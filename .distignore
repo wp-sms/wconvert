@@ -84,6 +84,8 @@
 /vite.config.block-pro.mjs
 /vite.config.analytics.mjs
 /vite.config.commerce.mjs
+/vite.config.content-lock.mjs
+/vite.config.journeys.mjs
 /vite.config.revenue.mjs
 /vite.config.loader-pro.mjs
 /vite.config.inspector-pro.mjs

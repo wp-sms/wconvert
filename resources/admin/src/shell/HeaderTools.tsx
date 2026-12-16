@@ -15,7 +15,7 @@ import { TryAgain } from './Region';
 import { RowsSkeleton } from './RowsSkeleton';
 import { messageOf } from './loadable';
 import { whenQuiet } from '../lib/requestActivity';
-import { adminSettings } from '../settings';
+import { adminSettings, canAdminister } from '../settings';
 import { PlanBadge } from './Brand';
 import { DOCS_URL, GUIDES, PRICING_URL, SITE_URL, SUPPORT_URL, docsUrl, linkTags, taggedUrl, type ProSurface } from './docs';
 
@@ -93,7 +93,9 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
         // The screen's own reads from the last 30 s serve these (#395).
         recentOptins(),
         recentDestinations(),
-        apiFetch<{ rules_configured?: boolean; rules_available?: boolean }>({ path: '/wconvert/v1/protection' }).catch(() => null),
+        canAdminister()
+          ? apiFetch<{ rules_configured?: boolean; rules_available?: boolean }>({ path: '/wconvert/v1/protection' }).catch(() => null)
+          : Promise.resolve(null),
       ]);
       if (current !== request.current) return;
       setNotices({
@@ -238,7 +240,7 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
                         formatCount(notices.sending),
                       )}
                     </p>
-                    <a href={sendingIssuesHref()}>{__('Review sending issues', 'wconvert')}</a>
+                    {canAdminister() && <a href={sendingIssuesHref()}>{__('Review sending issues', 'wconvert')}</a>}
                   </div>
                 )}
               </>

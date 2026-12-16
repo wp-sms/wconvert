@@ -139,3 +139,14 @@ it('waits for a screen’s code to arrive before the bell reads', async () => {
   arrive();
   await waitFor(() => expect(requests('/wconvert/v1/protection')).toHaveLength(1));
 });
+
+it('skips the admin-only protection read for marketing-only users such as Shop Managers', async () => {
+  (window as unknown as { wconvertAdmin?: { canAdminister?: boolean } }).wconvertAdmin = { canAdminister: false };
+  try {
+    render(<HeaderTools />);
+    await waitFor(() => expect(requests('/wconvert/v1/optins')).toHaveLength(1), { timeout: 4000 });
+    expect(requests('/wconvert/v1/protection')).toHaveLength(0);
+  } finally {
+    delete (window as unknown as { wconvertAdmin?: unknown }).wconvertAdmin;
+  }
+});

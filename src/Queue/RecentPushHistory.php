@@ -133,13 +133,14 @@ final class RecentPushHistory
         $likePrefix = method_exists($wpdb, 'esc_like')
             ? $wpdb->esc_like(self::PREFIX) . '%'
             : self::PREFIX . '%';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- bounded integer IN list.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- bounded integer IN list built from array_fill('%d').
         $logRows = $wpdb->get_results($wpdb->prepare(
             "SELECT action_id, message, log_date_gmt FROM %i WHERE action_id IN ({$placeholders}) AND message LIKE %s ORDER BY log_id ASC",
             $logsTable,
             ...$ids,
             ...[$likePrefix]
         ), ARRAY_A);
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
         $outcomes = [];
         foreach (is_array($logRows) ? $logRows : [] as $log) {
