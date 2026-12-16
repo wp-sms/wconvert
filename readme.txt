@@ -4,7 +4,7 @@ Tags: popup, popup builder, optin form, lead capture, email list
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -290,6 +290,17 @@ Privacy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 1.3.0 =
+* New: Admin notification email destination — get an email whenever a visitor submits a campaign.
+* New: FluentCRM destination (available when FluentCRM is active on your site), plus clearer gray locked tiles with hover explanations for integrations that require another plugin.
+* New: Optional destination outage alert emails when a destination repeatedly fails to send.
+* New: Opt-in WooCommerce Shop Manager access in Settings → Data & privacy so store managers can manage campaigns, analytics and leads without changing site settings or connections.
+* New: Public `wconvert:cta` browser event when a visitor clicks a campaign link button.
+* Faster and lighter: ~33% smaller admin bundle, lazy REST controller loading, batched delivery history reads, 35–55% smaller lead storage, automatic expired transient and 90-day screen stats cleanup, and proxy-safe rate limiting.
+* Smoother forms and admin: live inline validation that clears as visitors type, improved mobile modal scrolling, quick Copy/Email/Call actions in Lead details, sortable Analytics campaigns table, remembered List/Gallery view, and `Cmd/Ctrl+S` editor saving.
+* Fixed: enquiry messages and choice labels saved reliably, popups no longer appear inside Elementor, Divi, Bricks, Beaver Builder, Oxygen, Breakdance or Customizer previews, and the editor stays pinned when the WordPress sidebar is tall.
+* Compatibility with WordPress 7.2 and PHP 8.6.
+
 = 1.2.0 =
 * Fixed: a campaign with an emoji in it now goes live on sites whose database cannot store emoji. Before, the site kept showing the old version while the editor said it was live.
 * If the live version cannot be updated, the editor now says so instead of "It's live."
@@ -309,6 +320,9 @@ Privacy: https://policies.google.com/privacy
 * First public release: a popup builder and inline optin forms created goal-first, 150+ ready-made designs, design import and export, multistep signups, a lead log with consent records and CSV export, analytics by goal with monthly targets, a MailPoet integration, and abilities for AI agents.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Adds Admin notification email, FluentCRM, destination outage alerts, opt-in Shop Manager access, major speed and database storage improvements, and WordPress 7.2 / PHP 8.6 compatibility. Update WConvert Free before updating WConvert Pro to 1.2.0.
 
 = 1.2.0 =
 Fixes campaigns with an emoji not going live on some databases. Requires WordPress 6.9. Settings saved by 1.2.0 cannot be read by 1.1.0, so do not roll back.
