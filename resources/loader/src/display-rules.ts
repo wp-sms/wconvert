@@ -27,7 +27,7 @@ export const leafAnswer = (rule: Rule, raw: Answer, known = true): Answer =>
 
 /** Shared three-valued ALL/ANY reduction, including empty-group rejection. */
 function combine<T>(rules: readonly T[], match: 'all' | 'any', read: (rule: T) => Answer): Answer {
-  if (!rules.length || !['all', 'any'].includes(match)) return false;
+  if (!rules.length || (match !== 'all' && match !== 'any')) return false;
   let blocked = false;
   for (const rule of rules) {
     const answer = read(rule);

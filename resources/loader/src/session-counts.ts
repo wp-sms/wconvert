@@ -1,4 +1,4 @@
-import { captureEndpoint } from './payload';
+import { captureEndpoint, isRecord } from './payload';
 /** Tab-local functional pacing, with document-memory fallback when storage is denied. */
 export const SESSION_KEY = 'wcv_display_session_v1';
 export function sessionCounts() {
@@ -7,8 +7,8 @@ export function sessionCounts() {
   let counts: Record<string, number> = {};
   try {
     const parsed: unknown = JSON.parse(sessionStorage.getItem(key) ?? '{}');
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      counts = Object.fromEntries(Object.entries(parsed).filter(([id, n]) => id.length <= 64 && Number.isSafeInteger(n) && Number(n) > 0).slice(-128));
+    if (isRecord(parsed)) {
+      counts = Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, number] => entry[0].length <= 64 && Number.isSafeInteger(entry[1]) && (entry[1] as number) > 0).slice(-128));
     }
   } catch { /* No cookie or persistent fallback. */ }
   return {

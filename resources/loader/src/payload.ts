@@ -106,7 +106,7 @@ export function beaconEndpoint(): string | null {
  * renderer's second lock, not its only one.
  */
 export function googleFontsAllowed(): boolean {
-  return document.getElementById(PAYLOAD_ELEMENT_ID)?.getAttribute('data-google-fonts') === '1';
+  return attributeAt('data-google-fonts') === '1';
 }
 
 /**
@@ -121,17 +121,20 @@ export function googleFontsAllowed(): boolean {
  * takes. A visitor meeting one extra popup because an optimiser rewrote an
  * attribute is annoying; a visitor meeting nothing at all is broken.
  */
-export function siteAllowance(): Frequency | undefined {
-  const raw = document.getElementById(PAYLOAD_ELEMENT_ID)?.getAttribute(SITE_ALLOWANCE_ATTRIBUTE) ?? '';
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-  if (raw === '') {
+export function siteAllowance(): Frequency | undefined {
+  const raw = attributeAt(SITE_ALLOWANCE_ATTRIBUTE);
+
+  if (raw === null) {
     return undefined;
   }
 
   try {
     const parsed: unknown = JSON.parse(raw);
 
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+    return isRecord(parsed)
       ? (parsed as Frequency)
       : undefined;
   } catch {

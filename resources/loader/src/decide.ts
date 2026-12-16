@@ -143,8 +143,7 @@ export function explicitBlock(entry: PayloadEntry, decision: Decision): string |
   return answer === true ? null : answer === 'blocked' ? 'consent' : 'condition';
 }
 
-/** Nothing is live except what could still change, so `capped`, `inert` and `shown` are not. */
-const STILL_LIVE: ReadonlySet<Standing> = new Set<Standing>(['ready', 'waiting', 'ineligible', 'blocked']);
+export const isClick = (entry: PayloadEntry): boolean => entry.display_rules?.opening.mode === 'click';
 
 /**
  * Has this device spent the allowance the whole site shares?
@@ -178,7 +177,7 @@ export function decide(decision: Decision): Verdict {
     }
   }
 
-  const explicit = ready.filter(entry => entry.display_rules?.opening.mode === 'click');
+  const explicit = ready.filter(isClick);
   const show = arbitrate(explicit.length ? explicit : ready, Boolean(decision.activeOverlay) || (decision.overlayDone && !explicit.length));
   const showing = new Set(show.map((entry) => entry.id));
   const overlayClosed = decision.overlayDone || show.some(isOverlay);
@@ -189,9 +188,9 @@ export function decide(decision: Decision): Verdict {
     // dismissal is ready forever and will never be shown again, and a page
     // held live for it never releases its listeners. What keeps the page live
     // is a candidate that could still be SHOWN.
-    live: candidates.some((candidate) => {
-      if (!STILL_LIVE.has(candidate.standing)) return false;
-      const click = decision.entries.find((entry) => entry.id === candidate.id)?.display_rules?.opening.mode === 'click';
+    live: candidates.some((candidate, index) => {
+      if (candidate.standing === 'capped' || candidate.standing === 'inert' || candidate.standing === 'shown') return false;
+      const click = isClick(decision.entries[index]);
       return (!showing.has(candidate.id) || click) && (!candidate.overlay || !overlayClosed || click);
     }),
     candidates,
@@ -201,7 +200,7 @@ export function decide(decision: Decision): Verdict {
 function standingOf(entry: PayloadEntry, decision: Decision, siteCapped: boolean): Standing {
   const plan = entry.display_rules;
   if (!plan || (plan.opening.mode !== 'immediate' && !plan.opening.rules.length)) return 'inert';
-  const explicit = plan.opening.mode === 'click';
+  const explicit = isClick(entry);
   if (!explicit && decision.shown.has(entry.id)) return 'shown';
   // Loss of any supplied implementation suspends the whole authored policy.
   if (rulesOf(entry).some(rule => !decision.evaluators.has(rule.type) && !decision.withheld.has(rule.type))) return 'inert';
@@ -210,10 +209,12 @@ function standingOf(entry: PayloadEntry, decision: Decision, siteCapped: boolean
   if (explicit) {
     const block = explicitBlock(entry, decision);
     if (block) return block === 'consent' ? 'blocked' : 'ineligible';
-  } else if (siteCapped || !isAllowed(entry.frequency, decision.state[entry.id], decision.day)
-    || (entry.frequency?.maxPerSession !== undefined && (decision.sessionCounts?.[entry.campaign ?? entry.id] ?? 0) >= entry.frequency.maxPerSession)) return 'capped';
-  const audience = audienceAnswer(entry, decision);
-  if (audience !== true) return audience === 'blocked' ? 'blocked' : 'ineligible';
+  } else {
+    if (siteCapped || !isAllowed(entry.frequency, decision.state[entry.id], decision.day)
+      || (entry.frequency?.maxPerSession !== undefined && (decision.sessionCounts?.[entry.campaign ?? entry.id] ?? 0) >= entry.frequency.maxPerSession)) return 'capped';
+    const audience = audienceAnswer(entry, decision);
+    if (audience !== true) return audience === 'blocked' ? 'blocked' : 'ineligible';
+  }
   if (decision.visible === false) return 'waiting';
   const opening = openingMatches(plan.opening, rule => readRule(rule, decision), decision.elapsedSeconds ?? 0);
   return opening === true ? 'ready' : opening === 'blocked' ? 'blocked' : 'waiting';

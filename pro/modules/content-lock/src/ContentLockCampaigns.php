@@ -29,7 +29,7 @@ final class ContentLockCampaigns
 
     public function hooks(): void
     {
-        add_action('wconvert_frontend_entries', function (array $entries): void {
+        add_action('wconvert_frontend_runtime_entries', function (array $entries): void {
             foreach ($entries as $entry) {
                 if (is_array($entry) && (($entry['content_lock']['mode'] ?? null) === 'hide')) {
                     $this->needsRuntime = true;

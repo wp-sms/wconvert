@@ -45,9 +45,13 @@ export type PayloadNarrowing = (
   entries: readonly PayloadEntry[],
 ) => readonly PayloadEntry[];
 
-export function boot(loader: Loader, presenter: Presenter, narrow?: PayloadNarrowing): void {
-  document.documentElement.dataset.wconvertLoader = 'entered';
+const notifyStatus = (status: string): void => {
+  document.documentElement.dataset.wconvertLoader = status;
   document.dispatchEvent(new Event('wconvert-loader-status'));
+};
+
+export function boot(loader: Loader, presenter: Presenter, narrow?: PayloadNarrowing): void {
+  notifyStatus('entered');
   if (payloadWasInTheDom(loader, presenter, narrow)) {
     return;
   }
@@ -87,8 +91,7 @@ function payloadWasInTheDom(
     start({ loader, entries, presenter });
   }
 
-  document.documentElement.dataset.wconvertLoader = 'completed';
-  document.dispatchEvent(new Event('wconvert-loader-status'));
+  notifyStatus('completed');
 
   return true;
 }

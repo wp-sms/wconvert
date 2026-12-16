@@ -70,12 +70,21 @@ jobs:
       visual: ${{ steps.visual.outputs.run }}
     steps:
       - uses: actions/checkout@v4
-      # wp-cli makes the POTs check:pot compares; missing is red, never a skip.
+      # wp-cli makes the POTs check:pot compares; pinned to 2.12.0 (matching
+      # php-tests.yml) so make-pot's stricter extraction rules and pot-coverage
+      # self-check stay deterministic across local and CI runs.
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
           coverage: none
-          tools: wp-cli
+      - name: Install WP-CLI
+        run: |
+          set -euo pipefail
+          base=https://github.com/wp-cli/wp-cli/releases/download/v2.12.0
+          curl -fsSL --retry 3 -o wp-cli.phar "$base/wp-cli-2.12.0.phar"
+          echo "$(curl -fsSL --retry 3 "$base/wp-cli-2.12.0.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
+          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
+          rm wp-cli.phar
       # ADR 0029 check a: source text only, so before any install.
       - name: Source contract (free carries no Pro)
         run: bash bin/verify-source-contract.sh
@@ -100,6 +109,7 @@ jobs:
           path: |
             public/
             pro/public/
+            pro/modules/*/public/
             pro/packages/
             vendor/
           retention-days: 1

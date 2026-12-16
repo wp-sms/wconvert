@@ -143,6 +143,10 @@ final class LoaderEnqueue
             );
         }
 
+        // On-demand runtimes (Pro journeys, content lock) are needed on draft
+        // previews too so merchants see the exact experience they are testing.
+        do_action('wconvert_frontend_runtime_entries', $entries);
+
         // A preview is not a page view anyone should count, so the observers
         // that report one — Pro's analytics among them — are not told.
         if ($preview === null) {

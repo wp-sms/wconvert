@@ -20,7 +20,7 @@ final class JourneysRuntime
 
     public function hooks(): void
     {
-        add_action('wconvert_frontend_entries', function (array $entries): void {
+        add_action('wconvert_frontend_runtime_entries', function (array $entries): void {
             foreach ($entries as $entry) {
                 if (is_array($entry) && self::needed($entry)) {
                     $this->needed = true;

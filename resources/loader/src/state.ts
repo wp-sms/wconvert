@@ -1,5 +1,6 @@
 import type { OptinRecord, VisitorState } from './types';
 import type { Store } from './storage';
+import { isRecord } from './payload';
 
 /**
  * What this device remembers, and the four events that change it.
@@ -59,9 +60,7 @@ export function loadState(store: Store): VisitorState {
   try {
     const parsed: unknown = JSON.parse(raw);
 
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as VisitorState)
-      : {};
+    return isRecord(parsed) ? (parsed as VisitorState) : {};
   } catch {
     return {};
   }

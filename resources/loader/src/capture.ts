@@ -23,9 +23,10 @@ import { pageLabel } from '@renderer/page-labels';
 export const CAPTURE_ERROR_CLASS = 'wc-error';
 
 const ERROR_ID = 'wc-capture-error';
+const CONTROLS = 'input,select,textarea';
 type CaptureInput = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 const isControl = (value: EventTarget | null): value is CaptureInput =>
-  value instanceof Element && value.matches('input,select,textarea');
+  value instanceof Element && value.matches(CONTROLS);
 
 /**
  * The one sentence the loader words itself, because there was no response to
@@ -34,7 +35,7 @@ const isControl = (value: EventTarget | null): value is CaptureInput =>
  * the server. Translated by PHP and read off the page, as the close button's
  * name is.
  */
-const noResponse = () => pageLabel(16, 'Submission not confirmed. Please try again.');
+export const noResponse = () => pageLabel(16, 'Submission not confirmed. Please try again.');
 
 export interface CaptureOptions {
   readonly optinId: string;
@@ -65,7 +66,7 @@ export function bindValidation(root: HTMLElement): void {
     const input = event.target;
     if (!isControl(input)) return;
     event.preventDefault();
-    if (input !== [...root.querySelectorAll<CaptureInput>('input,select,textarea')].find((c) => c.willValidate && !c.validity.valid)) return;
+    if (input !== [...root.querySelectorAll<CaptureInput>(CONTROLS)].find((c) => c.willValidate && !c.validity.valid)) return;
     refuse(root, input.validationMessage, input.name || null);
   }, true);
 
@@ -165,20 +166,22 @@ async function send(endpoint: string, payload: string): Promise<RefusalBody | nu
 
 /** Keep submitted values steady and make waiting visible; restore on failure. */
 export function pending(root: HTMLElement, active?: HTMLButtonElement | null): () => void {
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button.wc-button')].filter((button) => !button.disabled);
-  const busyButton = active ?? buttons.find((button) => button.type === 'submit' || button.dataset.action === 'submit') ?? buttons[0];
-  const fields = [...root.querySelectorAll<HTMLInputElement>('input.wc-input')].filter((input) => !input.readOnly);
-  const checkboxes = [...root.querySelectorAll<CaptureInput>('input.wc-checkbox,select.wc-input')].filter((input) => !input.disabled);
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button.wc-button')].filter((b) => !b.disabled);
+  const busyButton = active ?? buttons.find((b) => b.type === 'submit' || b.dataset.action === 'submit') ?? buttons[0];
+  const fields = [...root.querySelectorAll<HTMLInputElement>('input.wc-input')].filter((i) => !i.readOnly);
+  const toDisable: (HTMLButtonElement | CaptureInput)[] = [
+    ...buttons,
+    ...[...root.querySelectorAll<CaptureInput>('input.wc-checkbox,select.wc-input')].filter((i) => !i.disabled),
+  ];
 
   const mark = (element: Element | undefined, busy: boolean) =>
     busy ? element?.setAttribute('aria-busy', 'true') : element?.removeAttribute('aria-busy');
 
   const set = (busy: boolean) => {
     mark(root, busy);
-    for (const button of buttons) button.disabled = busy;
     mark(busyButton, busy);
+    for (const el of toDisable) el.disabled = busy;
     for (const input of fields) input.readOnly = busy;
-    for (const input of checkboxes) input.disabled = busy;
   };
   set(true);
   return () => set(false);
