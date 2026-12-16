@@ -172,14 +172,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # wp-cli makes Pro's catalogue template, which ships in the ZIP because
-      # Pro is not on wp.org (bin/build.sh, `npm run build:pot:pro`).
+      # wp-cli makes Pro's catalogue template and compiles translations in
+      # bin/build.sh; pinned to 2.12.0 (matching php-tests.yml and
+      # frontend-tests.yml) because wp-cli 3.0.1 rejects `i18n make-json --no-purge`.
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
           coverage: none
-          tools: composer, wp-cli
+          tools: composer
+      - name: Install WP-CLI
+        run: |
+          set -euo pipefail
+          base=https://github.com/wp-cli/wp-cli/releases/download/v2.12.0
+          curl -fsSL --retry 3 -o wp-cli.phar "$base/wp-cli-2.12.0.phar"
+          echo "$(curl -fsSL --retry 3 "$base/wp-cli-2.12.0.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
+          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
+          rm wp-cli.phar
 
       - uses: actions/setup-node@v4
         with:
