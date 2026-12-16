@@ -27,10 +27,15 @@
 /* The provider tiles, for the Settings screen's Add dialog: the builder's copy
  * in editor.css only loads with the editor chunk. */
 .wconvert-provider-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.wconvert-provider-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; inline-size: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.wconvert-provider-tile { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; inline-size: 100%; block-size: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .wconvert-provider-tile:hover:not([aria-disabled='true']) { background: var(--accent); }
-.wconvert-provider-tile[aria-disabled='true'] { cursor: default; color: var(--muted-foreground); }
+.wconvert-provider-tile[aria-disabled='true'] { cursor: not-allowed; background: var(--muted); color: var(--muted-foreground); }
+.wconvert-provider-tile[aria-disabled='true'] > :not(.wconvert-provider-tile__tip) { opacity: .75; }
 .wconvert-provider-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.wconvert-provider-tile__tip { position: absolute; inset-block-start: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 30; width: max-content; max-inline-size: min(16rem, 100%); padding: .375rem .625rem; border-radius: var(--radius-md); background: var(--foreground); color: var(--background); font-size: var(--text-micro); font-weight: 500; line-height: 1.35; text-align: center; white-space: normal; pointer-events: none; opacity: 0; transition: opacity 120ms ease; }
+.wconvert-provider-tile__tip::before { content: ''; position: absolute; inset-block-end: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-block-end-color: var(--foreground); }
+.wconvert-provider-tile:hover .wconvert-provider-tile__tip,
+.wconvert-provider-tile:focus-visible .wconvert-provider-tile__tip { opacity: 1; }
 #wconvert-admin .wconvert-region-icon { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; flex: none; color: var(--action); background: var(--secondary); border-radius: .5rem; }
 #wconvert-admin .wconvert-region-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
 #wconvert-admin .wconvert-daily-numbers { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

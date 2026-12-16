@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { __, _x, sprintf } from '@wordpress/i18n';
+import { Lock } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
 import { isShown, renderingFor, tierProductName } from '../goals/availability';
 import { ProviderMark } from './ProviderMark';
@@ -116,9 +117,10 @@ export function ProviderTiles({ types, rule, suggested, onChoose }: {
               <ProviderMark type={type} className="size-6 shrink-0" />
               <span className="min-w-0">
                 <span className="block font-medium">{type.label}</span>
-                {refusal !== null ? <span id={`${id}-${type.id}`} className="block text-note text-muted-foreground">{refusal}</span>
-                  : suggested.includes(type.id) && <Badge id={`${id}-${type.id}`} variant="outline" className="mt-1">{__('Suggested', 'wconvert')}</Badge>}
+                {refusal === null && suggested.includes(type.id) && <Badge id={`${id}-${type.id}`} variant="outline" className="mt-1">{__('Suggested', 'wconvert')}</Badge>}
               </span>
+              {refusal !== null && <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+              {refusal !== null && <span id={`${id}-${type.id}`} role="tooltip" className="wconvert-provider-tile__tip">{refusal}</span>}
             </button>
           </li>
         );
