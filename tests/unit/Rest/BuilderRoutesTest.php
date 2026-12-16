@@ -66,7 +66,8 @@ final class BuilderRoutesTest extends TestCase
             $this->assertSame(Routes::NAMESPACE, $registered['namespace']);
             if ($registered['route'] === '/theme/google-fonts') {
                 $this->assertSame(['GET', 'POST'], array_column($registered['args'], 'methods'));
-                foreach ($registered['args'] as $handler) $this->assertSame([Routes::class, 'canManage'], $handler['permission_callback']);
+                $this->assertSame([Routes::class, 'canManage'], $registered['args'][0]['permission_callback']);
+                $this->assertSame([Routes::class, 'canAdminister'], $registered['args'][1]['permission_callback']);
                 continue;
             }
             $this->assertCount(1, $registered['args'], $registered['route'] . ' registers more than one handler');

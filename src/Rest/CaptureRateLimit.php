@@ -20,7 +20,7 @@ final class CaptureRateLimit
     ) {
     }
 
-    public function allows(string $ip, string $optinId, int $now): bool
+    public function allows(string $ip, string $optinId, int $now, string $phase = 'submit'): bool
     {
         // Do not make a proxy/server configuration problem prevent a real
         // visitor from submitting. Size and field validation still apply.
@@ -28,7 +28,10 @@ final class CaptureRateLimit
             return true;
         }
 
-        $key = self::PREFIX . substr(wp_hash($ip . '|' . $optinId), 0, 32);
+        // Separate the grant handshake (`start`) from actual submissions so a
+        // normal two-step signup counts as one submission rather than two.
+        $suffix = $phase === 'submit' ? '' : '|' . $phase;
+        $key = self::PREFIX . substr(wp_hash($ip . '|' . $optinId . $suffix), 0, 32);
         $bucket = $this->transients->get($key);
         $start = is_array($bucket) ? (int) ($bucket['start'] ?? 0) : 0;
         $hits = is_array($bucket) ? (int) ($bucket['hits'] ?? 0) : 0;

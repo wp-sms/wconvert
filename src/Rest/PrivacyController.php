@@ -23,7 +23,7 @@ final class PrivacyController implements RestController
         register_rest_route(Routes::NAMESPACE, '/privacy/data-map', [
             'methods' => 'GET',
             'callback' => [$this, 'show'],
-            'permission_callback' => [Routes::class, 'canManage'],
+            'permission_callback' => [Routes::class, 'canAdminister'],
         ]);
 
         register_rest_route(Routes::NAMESPACE, '/privacy/guidance', [
@@ -35,7 +35,23 @@ final class PrivacyController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'updateGuidance'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
+                'args' => [
+                    'enabled' => ['type' => 'boolean', 'required' => true],
+                ],
+            ],
+        ]);
+
+        register_rest_route(Routes::NAMESPACE, '/access', [
+            [
+                'methods' => 'GET',
+                'callback' => [$this, 'showAccess'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
+            ],
+            [
+                'methods' => 'POST',
+                'callback' => [$this, 'updateAccess'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     'enabled' => ['type' => 'boolean', 'required' => true],
                 ],
@@ -58,5 +74,17 @@ final class PrivacyController implements RestController
         $this->guidance->set((bool) $request->get_param('enabled'));
 
         return $this->showGuidance();
+    }
+
+    public function showAccess(): WP_REST_Response
+    {
+        return new WP_REST_Response(['enabled' => Routes::shopManagerAccessEnabled()]);
+    }
+
+    public function updateAccess(WP_REST_Request $request): WP_REST_Response
+    {
+        Routes::setShopManagerAccess((bool) $request->get_param('enabled'));
+
+        return $this->showAccess();
     }
 }

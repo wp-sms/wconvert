@@ -40,7 +40,7 @@ final class ProductActivity
             || (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] !== 'same-origin')) wp_send_json(null, 403);
         if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1024 || strlen((string) wp_json_encode($_POST)) > 1024) wp_send_json(null, 413);
         if (!BeaconTraffic::countable((string) ($_SERVER['HTTP_SEC_PURPOSE'] ?? ''), (string) ($_SERVER['HTTP_PURPOSE'] ?? ''), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) wp_send_json(null, 204);
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = \WConvert\Rest\ClientIp::fromServer();
         if ($ip === '' || !$this->limit->allows('product-activity:' . $ip, time())) wp_send_json(null, 429);
         $id = self::field('id'); $product = self::field('product'); $kind = self::field('kind');
         if (!preg_match('/^[1-9][0-9]{0,9}$/D', $product) || !in_array($kind, ['product_shown', 'product_click'], true)) wp_send_json(null, 204);

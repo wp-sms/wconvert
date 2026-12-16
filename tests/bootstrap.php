@@ -278,6 +278,54 @@ if (!function_exists('is_embed')) {
     }
 }
 
+if (!function_exists('is_preview')) {
+    function is_preview(): bool
+    {
+        return (bool) ($GLOBALS['wconvertTestRequestKind']['is_preview'] ?? false);
+    }
+}
+
+if (!function_exists('get_the_ID')) {
+    function get_the_ID(): int
+    {
+        return (int) wconvertTestQueried('the_id', wconvertTestQueried('queried_object_id', 0));
+    }
+}
+
+if (!function_exists('post_password_required')) {
+    /** @param int|object|null $post */
+    function post_password_required($post = null): bool
+    {
+        return (bool) wconvertTestQueried('post_password_required', false);
+    }
+}
+
+if (!function_exists('get_post_meta')) {
+    /** @return mixed */
+    function get_post_meta(int $post_id, string $key = '', bool $single = false)
+    {
+        $meta = $GLOBALS['wconvertTestPostMeta'][$post_id] ?? [];
+        if ($key === '') {
+            return $meta;
+        }
+        return $single ? ($meta[$key] ?? '') : (isset($meta[$key]) ? [$meta[$key]] : []);
+    }
+}
+
+if (!class_exists('WP_Block')) {
+    class WP_Block
+    {
+        /** @var array<string, mixed> */
+        public array $context = [];
+
+        /** @param array<string, mixed> $context */
+        public function __construct(array $context = [])
+        {
+            $this->context = $context;
+        }
+    }
+}
+
 if (!function_exists('nocache_headers')) {
     /** Recorded rather than sent — headers are not a thing a unit suite has. */
     function nocache_headers(): void

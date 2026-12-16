@@ -30,12 +30,12 @@ final class ReportController implements RestController
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'show'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
             ],
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'update'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     'enabled' => ['type' => 'boolean', 'required' => true],
                     'recipients' => ['type' => 'string', 'required' => true],
@@ -46,7 +46,7 @@ final class ReportController implements RestController
         register_rest_route(Routes::NAMESPACE, '/reports/weekly/test', [
             'methods' => 'POST',
             'callback' => [$this, 'test'],
-            'permission_callback' => [Routes::class, 'canManage'],
+            'permission_callback' => [Routes::class, 'canAdminister'],
             'args' => [
                 'recipients' => ['type' => 'string', 'required' => true],
             ],

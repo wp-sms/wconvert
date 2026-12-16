@@ -22,23 +22,95 @@ defined('ABSPATH') || exit;
 final class Routes implements RouteNamespace
 {
     /**
-     * The one capability every administration surface is gated on.
+     * Site administration capability (Settings, Connections, Privacy, License).
+     */
+    public const ADMIN_CAPABILITY = 'manage_options';
+
+    /**
+     * Default capability for campaign management.
      *
      * Named rather than written out at each `current_user_can()`, because the
-     * eligibility inspector is gated on it OUTSIDE the REST layer — it prints
-     * a report of every Optin on the site into a front-end page, and the day
-     * this capability changes, that gate and the routes must change together
-     * or the quietest surface is the one left open.
+     * eligibility inspector and draft preview share this gate outside REST.
      */
     public const MANAGE_CAPABILITY = 'manage_options';
 
     /**
-     * Campaign management uses one capability. Capture and beacons are public
-     * by nature.
+     * Non-autoloaded opt-in flag allowing WooCommerce Shop Managers (`manage_woocommerce`)
+     * to manage Campaigns, Analytics, and Leads while keeping Settings, Connections,
+     * Privacy/Erasure, and Pro License restricted to Administrators.
+     */
+    public const SHOP_MANAGER_ACCESS_OPTION = 'wconvert_shop_manager_access';
+
+    /**
+     * Site-wide configuration: Settings, Connections/Destinations writes,
+     * Privacy/Retention/Erasure, Spam Protection, Email Reports, and License.
+     */
+    public static function canAdminister(): bool
+    {
+        return current_user_can(self::ADMIN_CAPABILITY);
+    }
+
+    /**
+     * Whether Administrators have opted in to WooCommerce Shop Manager marketing access.
+     */
+    public static function shopManagerAccessEnabled(): bool
+    {
+        return function_exists('get_option') && get_option(self::SHOP_MANAGER_ACCESS_OPTION, '0') === '1';
+    }
+
+    public static function setShopManagerAccess(bool $enabled): void
+    {
+        if (!function_exists('update_option')) {
+            return;
+        }
+        update_option(self::SHOP_MANAGER_ACCESS_OPTION, $enabled ? '1' : '0', false);
+    }
+
+    /**
+     * Capability string for WordPress admin menu registration.
+     *
+     * Administrators always keep `manage_options` even if WooCommerce is later
+     * deactivated; Shop Managers get `manage_woocommerce` when opted in; and
+     * sites can override campaign access via the `wconvert_manage_capability` filter.
+     */
+    public static function manageCapability(): string
+    {
+        if (self::canAdminister()) {
+            return self::ADMIN_CAPABILITY;
+        }
+
+        $filtered = function_exists('apply_filters')
+            ? apply_filters('wconvert_manage_capability', self::MANAGE_CAPABILITY)
+            : self::MANAGE_CAPABILITY;
+        if (is_string($filtered) && $filtered !== '' && $filtered !== self::ADMIN_CAPABILITY && current_user_can($filtered)) {
+            return $filtered;
+        }
+
+        if (self::shopManagerAccessEnabled() && current_user_can('manage_woocommerce')) {
+            return 'manage_woocommerce';
+        }
+
+        return is_string($filtered) && $filtered !== '' ? $filtered : self::MANAGE_CAPABILITY;
+    }
+
+    /**
+     * Campaign management (Campaigns, Analytics, Leads, Help, Preview, Inspector).
+     * Capture and beacons are public by nature.
      */
     public static function canManage(): bool
     {
-        return current_user_can(self::MANAGE_CAPABILITY);
+        if (self::canAdminister()) {
+            return true;
+        }
+
+        $filtered = function_exists('apply_filters')
+            ? apply_filters('wconvert_manage_capability', self::MANAGE_CAPABILITY)
+            : self::MANAGE_CAPABILITY;
+        if (is_string($filtered) && $filtered !== '' && $filtered !== self::ADMIN_CAPABILITY && current_user_can($filtered)) {
+            return true;
+        }
+
+        return self::shopManagerAccessEnabled() && current_user_can('manage_woocommerce');
     }
 
     /**
@@ -54,6 +126,43 @@ final class Routes implements RouteNamespace
     public static function canPlaceCampaign(): bool
     {
         return current_user_can('edit_posts') || current_user_can('edit_pages');
+    }
+
+    /**
+     * The specific REST route WordPress is dispatching, or null for index
+     * discovery (`/`), batch requests (`/batch/*`), and direct PHP/test calls.
+     */
+    public static function requestedRestRoute(): ?string
+    {
+        $wp = $GLOBALS['wp'] ?? null;
+        $route = is_object($wp) && isset($wp->query_vars) && is_array($wp->query_vars)
+            ? ($wp->query_vars['rest_route'] ?? null)
+            : null;
+        if (!is_string($route) || $route === '' || $route === '/' || str_starts_with($route, '/batch/')) {
+            return null;
+        }
+        return '/' . ltrim($route, '/');
+    }
+
+    /**
+     * Whether a controller for `$routePrefix` (or the whole WConvert namespace
+     * when null) needs to be constructed on this `rest_api_init` request.
+     */
+    public static function matchesRestRequest(?string $routePrefix = null): bool
+    {
+        $route = self::requestedRestRoute();
+        if ($route === null) {
+            return true;
+        }
+        $namespace = '/' . self::NAMESPACE;
+        if ($route === $namespace || $route === $namespace . '/') {
+            return true;
+        }
+        if ($routePrefix === null) {
+            return str_starts_with($route, $namespace . '/');
+        }
+        $target = $namespace . $routePrefix;
+        return $route === $target || str_starts_with($route, $target . '/');
     }
 
     /*

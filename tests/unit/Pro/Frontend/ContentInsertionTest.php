@@ -70,4 +70,42 @@ final class ContentInsertionTest extends TestCase
         self::assertSame($html . 'ANCHOR', ContentInsertion::insert($html, 'ANCHOR',
             ['position' => 'after_paragraph', 'paragraph' => 10, 'fallback' => 'after_content']));
     }
+
+    public function test_block_theme_product_block_inserts_once_and_skips_query_loops(): void
+    {
+        $campaignId = '01J00000000000000000000009';
+        $prevBlock = $GLOBALS['wconvertTestBlockTheme'];
+        $prevQuery = $GLOBALS['wconvertTestQuery'];
+        $prevHooks = $GLOBALS['wconvertTestHooks'] ?? [];
+        try {
+            $GLOBALS['wconvertTestBlockTheme'] = true;
+            $GLOBALS['wconvertTestQuery'] = ['is_singular' => true, 'queried_object_id' => 42, 'the_id' => 42];
+            $inline = new AutomaticInline(
+                new \WConvert\Optin\PublishedSet(new \WConvert\Tests\Unit\Support\FakeOptionStore()),
+                \WConvert\Tests\Unit\Support\InstalledRules::withPro(),
+                new \WConvert\Targeting\RoleRegistry(),
+            );
+            $inline->hooks();
+            do_action('wconvert_frontend_entries', [
+                ['id' => $campaignId, 'display_type' => 'inline', 'inline_placement' => ['position' => 'after_product_summary']],
+            ]);
+
+            $loopBlock = new \WP_Block(['postId' => 42, 'queryId' => 7]);
+            self::assertSame('<form>Add</form>', $inline->productBlock('<form>Add</form>', [], $loopBlock));
+
+            $otherProductBlock = new \WP_Block(['postId' => 99]);
+            self::assertSame('<form>Add</form>', $inline->productBlock('<form>Add</form>', [], $otherProductBlock));
+
+            $mainBlock = new \WP_Block(['postId' => 42]);
+            $rendered = $inline->productBlock('<form>Add</form>', [], $mainBlock);
+            self::assertSame('<form>Add</form><div hidden data-wconvert-auto="' . $campaignId . '" data-wconvert-owner="' . $campaignId . '"></div>', $rendered);
+
+            // Second call on the same product page is a no-op (inserted once).
+            self::assertSame('<form>Again</form>', $inline->productBlock('<form>Again</form>', [], $mainBlock));
+        } finally {
+            $GLOBALS['wconvertTestBlockTheme'] = $prevBlock;
+            $GLOBALS['wconvertTestQuery'] = $prevQuery;
+            $GLOBALS['wconvertTestHooks'] = $prevHooks;
+        }
+    }
 }

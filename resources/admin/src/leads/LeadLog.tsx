@@ -18,6 +18,7 @@ import { LineSkeleton } from '../shell/LineSkeleton';
 import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
 import { formatCount, formatDay, formatRange, formatWhen } from '../lib/format';
 import { PickerSearch } from '../discovery/PickerSearch';
+import { canAdminister } from '../settings';
 import { canExport, eraseIdentifier, exportLeads, readLog, type Lead, type LeadGroup, type LeadLog as LeadLogPayload, type LeadPage, type LeadQuery } from './api';
 import { EventTable } from './EventTable';
 import { ExportMenu } from './ExportMenu';
@@ -332,9 +333,9 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
         else document.getElementById('wconvert-lead-search')?.focus();
       }}>
         {opened?.kind === 'submission' && <LeadDetail lead={opened.lead} campaign={nameOf(opened.lead.optin_id)} goal={goalOf(opened.lead.optin_id)}
-          returnTo={leadsHref(applied.query)} closes onBack={() => setOpened(null)} onSeeAll={seeAll} onErase={eraseFrom} notSent={notSentOf(opened.lead.id)} />}
+          returnTo={leadsHref(applied.query)} closes onBack={() => setOpened(null)} onSeeAll={seeAll} onErase={canAdminister() ? eraseFrom : undefined} notSent={notSentOf(opened.lead.id)} />}
         {opened?.kind === 'history' && <LeadHistory key={`${opened.group.identifier}:${opened.query.snapshot}`} group={opened.group} query={opened.query}
-          filtered={queryKeyOf(opened.query) !== '{}'} nameOf={nameOf} goalOf={goalOf} notSentOf={notSentOf} onClose={() => setOpened(null)} onSeeAll={seeAll} onErase={eraseFrom} />}
+          filtered={queryKeyOf(opened.query) !== '{}'} nameOf={nameOf} goalOf={goalOf} notSentOf={notSentOf} onClose={() => setOpened(null)} onSeeAll={seeAll} onErase={canAdminister() ? eraseFrom : undefined} />}
       </AdminDialogContent>
     </AdminDialog>
     <AlertDialog open={erasureTarget !== null} onOpenChange={(isOpen) => { if (!erasing && !isOpen) setErasureTarget(null); }}>

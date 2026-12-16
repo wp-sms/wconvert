@@ -134,9 +134,6 @@ final class CommerceContext
         if ($products !== null && (($products['context'] ?? 'cart') === 'product' || array_key_exists('main_product_id', $products)) && !self::publicProduct((int) ($products['main_product_id'] ?? 0))) {
             $issues[] = __('Choose an available main product for these recommendations.', 'wconvert-pro');
         }
-        if (($config['inline_placement']['position'] ?? '') === 'after_product_summary' && wp_is_block_theme()) {
-            $issues[] = __('Block theme: add the campaign block to the product template, choose Manual placement.', 'wconvert-pro');
-        }
         if ($products !== null && ($products['source'] ?? 'selected') !== 'cross_sells') {
             $ids = $products['product_ids'] ?? [];
             if (!RuleValue::ids($ids) || count($ids) > 6 || count($this->existing(['type' => 'recommendation', 'ids' => $ids])) !== count($ids)) $issues[] = __('Choose up to six available catalog products for the recommendations.', 'wconvert-pro');
@@ -166,7 +163,7 @@ final class CommerceContext
             return $node;
         });
         $config['targeting']['include'] = [['type' => 'singular', 'value' => 'product']];
-        $config['inline_placement'] = wp_is_block_theme() ? null : ['position' => 'after_product_summary'];
+        $config['inline_placement'] = ['position' => 'after_product_summary'];
         $checkout = wc_get_page_id('checkout');
         // Checkout endpoints retain this queried page ID, including order-received.
         if ($checkout > 0) $config['targeting']['exclude'][] = ['type' => 'post', 'value' => (string) $checkout];
@@ -235,7 +232,7 @@ final class CommerceContext
         $site = wp_parse_url(home_url());
         $source = is_string($origin) ? wp_parse_url($origin) : false;
         if ($origin !== '' && (!is_array($source) || !is_array($site) || ($source['scheme'] ?? '') !== ($site['scheme'] ?? '') || ($source['host'] ?? '') !== ($site['host'] ?? '') || ($source['port'] ?? null) !== ($site['port'] ?? null))) wp_send_json_error(null, 403);
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = \WConvert\Rest\ClientIp::fromServer();
         if ($ip === '' || !$this->rateLimit->allows('commerce:' . $ip, time())) wp_send_json_error(null, 429);
         if (function_exists('wp_has_consent') && !wp_has_consent('functional')) wp_send_json_error(null, 403);
         $raw = isset($_POST['campaigns']) && is_string($_POST['campaigns']) ? wp_unslash($_POST['campaigns']) : '';

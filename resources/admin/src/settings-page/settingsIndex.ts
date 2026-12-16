@@ -80,6 +80,7 @@ export function settingsIndex(): SettingEntry[] {
     { key: 'erase-personal-data', group: 'data', label: __('Erase personal data', 'wconvert'), terms: __('gdpr delete forget request right to be forgotten', 'wconvert'), find: [setting('erase-personal-data')] },
     { key: 'template-library', group: 'data', label: __('Online template library', 'wconvert'), terms: __('templates designs library online cloudflare download gallery consent', 'wconvert'), find: [setting('template-library')] },
     { key: 'privacy-guidance', group: 'data', label: __('Privacy guidance in the editor', 'wconvert'), terms: __('privacy notice consent campaign editor', 'wconvert'), find: [setting('privacy-guidance')] },
+    { key: 'team-access', group: 'data', label: __('Allow WooCommerce Shop Managers', 'wconvert'), terms: __('team access role permissions shop manager woocommerce capability', 'wconvert'), find: [setting('team-access')] },
 
     { key: 'weekly-summary', group: 'reports', label: __('Send me a weekly summary', 'wconvert'), terms: __('email report weekly summary digest monday notifications', 'wconvert'), find: [setting('weekly-summary')] },
     { key: 'weekly-summary-recipients', group: 'reports', label: __('Weekly summary recipients', 'wconvert'), terms: __('email report send to address admin', 'wconvert'), find: [setting('weekly-summary-recipients'), setting('weekly-summary')] },

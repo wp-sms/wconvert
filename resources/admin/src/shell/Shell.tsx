@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { SECTIONS, hashFor, type SectionId } from '../nav';
-import { adminSettings } from '../settings';
+import { adminSettings, canAdminister } from '../settings';
 import { PageActionSlotProvider, PageTitle, type PageHeadingContent } from './PageActions';
 import './header.css';
 import { BrandMark, PlanBadge } from './Brand';
@@ -68,7 +68,7 @@ export function Shell({
           {navigable && (
             <div className="wconvert-measure wconvert-navigation-row mx-auto w-full">
               <nav className="wconvert-section-nav" aria-label={__('WConvert sections', 'wconvert')}>
-                <ul>{SECTIONS.map((entry) => (
+                <ul>{SECTIONS.filter((entry) => entry.id !== 'settings' || canAdminister()).map((entry) => (
                   <li key={entry.id}>
                     <a href={hashFor(entry.id)} aria-current={section === entry.id ? 'page' : undefined}
                       onPointerEnter={() => preloadSection(entry.id)} onFocus={() => preloadSection(entry.id)}>

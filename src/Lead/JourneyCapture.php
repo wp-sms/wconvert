@@ -37,7 +37,7 @@ final class JourneyCapture
             $stored = is_string($leadId) ? $this->db->row(Connection::TABLE_LEADS,
                 'SELECT id, optin_id, email, phone, fields, created_at FROM %i WHERE id = %s FOR UPDATE', $leadId) : null;
             if ($leadId !== null && $stored === null) { throw new CaptureConflict('erased'); }
-            $data = $stored === null ? ['answers' => [], 'capture' => ['contract' => $contract, 'receipt_key' => $key, 'expires' => $grant['expires'], 'submissions' => []]]
+            $data = $stored === null ? ['capture' => ['contract' => $contract, 'receipt_key' => $key, 'expires' => $grant['expires'], 'submissions' => []]]
                 : json_decode((string) $stored['fields'], true);
             if (!is_array($data) || ($data['capture']['contract'] ?? null) !== $contract) { throw new CaptureConflict('changed'); }
             $values = array_filter(['email' => $submitted->email, 'phone' => $submitted->phone, ...$submitted->fields], static fn ($value): bool => $value !== null);
@@ -54,14 +54,14 @@ final class JourneyCapture
             foreach ($submitted->questionAnswers as $answer) {
                 $currentQuestions[$answer['id']] = $answer['values'];
             }
-            foreach ($accepted as $snapshot) {
+            foreach ($accepted as $acceptedId => $snapshot) {
                 if (array_intersect(array_keys($snapshot['values']), array_diff(array_keys($values), ['consent_text'])) !== []) { throw new CaptureConflict('fixed'); }
                 $priorQuestions = [];
                 foreach ($snapshot['question_answers'] ?? [] as $answer) {
                     $priorQuestions[$answer['id']] = $answer['values'];
                 }
                 $covered = $snapshot['question_ids'] ?? QuestionCapture::coveredIds($tree, $snapshot['question_answers'] ?? [],
-                    (string) ($snapshot['submission_id'] ?? $tree['submissions'][0]['id']));
+                    (string) ($snapshot['submission_id'] ?? $acceptedId));
                 foreach ($covered as $id) {
                     if (($priorQuestions[$id] ?? null) !== ($currentQuestions[$id] ?? null)) { throw new CaptureConflict('fixed'); }
                 }
@@ -72,22 +72,28 @@ final class JourneyCapture
                 $destination = $this->destinations?->find($destinationId);
                 if ($destination !== null) $routes[$destinationId] = \WConvert\Destination\RouteIdentity::of($destination);
             }
-            $data['capture']['submissions'][$submissionId] = [
-                'accepted_at' => $now, 'request_hash' => $hash, 'consent_ids' => $tree['submissions'][array_search($submissionId, array_column($tree['submissions'], 'id'), true)]['consents'], 'purpose' => $setting['purpose'],
-                'values' => $values, 'question_answers' => $submitted->questionAnswers,
-                'question_ids' => QuestionCapture::coveredIds($tree, $submitted->questionAnswers, $submissionId),
-                'submission_id' => $submissionId, 'destination_ids' => $setting['destination_ids'],
-                'field_mappings' => is_array($setting['field_mappings'] ?? null) ? $setting['field_mappings'] : [],
-                'route_identities' => $routes,
+            $consents = $tree['submissions'][array_search($submissionId, array_column($tree['submissions'], 'id'), true)]['consents'];
+            $coveredIds = QuestionCapture::coveredIds($tree, $submitted->questionAnswers, $submissionId);
+            $fieldMappings = is_array($setting['field_mappings'] ?? null) ? $setting['field_mappings'] : [];
+            // Compact canonical snapshot: omit redundant top-level copies (`answers`,
+            // `question_answers`) and empty optional arrays; Lead::fromRow() derives
+            // them cleanly on read while keeping legacy rows readable.
+            $snapshot = [
+                'accepted_at' => $now,
+                'request_hash' => $hash,
+                'purpose' => $setting['purpose'],
+                'values' => $values,
                 'handoff' => $setting['destination_ids'] === [] ? 'complete' : 'pending',
             ];
-            $data['answers'] += $submitted->fields;
-            $data['question_answers'] = array_merge($data['question_answers'] ?? [], $submitted->questionAnswers);
-            if ($setting['purpose'] !== 'request') {
-                $prefix = $setting['purpose'] === 'email_marketing' ? 'email' : 'sms';
-                $data['answers'][$prefix . '_accepted_at'] = $now;
-                $data['answers'][$prefix . '_consent_text'] = $submitted->fields['consent_text'] ?? '';
+            if ($consents !== []) $snapshot['consent_ids'] = $consents;
+            if ($coveredIds !== [] || $submitted->questionAnswers !== []) {
+                $snapshot['question_answers'] = $submitted->questionAnswers;
+                $snapshot['question_ids'] = $coveredIds;
             }
+            if ($setting['destination_ids'] !== []) $snapshot['destination_ids'] = $setting['destination_ids'];
+            if ($fieldMappings !== []) $snapshot['field_mappings'] = $fieldMappings;
+            if ($routes !== []) $snapshot['route_identities'] = $routes;
+            $data['capture']['submissions'][$submissionId] = $snapshot;
             // The page the Lead started on. A later step of the journey does not move it.
             if ($stored === null && $submitted->source !== null) $data['capture']['source'] = $submitted->source;
             $email = $stored['email'] ?? $submitted->email;

@@ -46,7 +46,7 @@ final class LicenseControllerTest extends TestCase
 
         foreach ($routes as $route) {
             $this->assertSame(Routes::NAMESPACE, $route['namespace']);
-            $this->assertSame([Routes::class, 'canManage'], $route['args'][0]['permission_callback'], $route['route']);
+            $this->assertSame([Routes::class, 'canAdminister'], $route['args'][0]['permission_callback'], $route['route']);
         }
     }
 

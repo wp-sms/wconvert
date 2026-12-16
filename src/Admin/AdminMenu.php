@@ -133,7 +133,7 @@ final class AdminMenu
         $screenId = add_menu_page(
             __('WConvert', 'wconvert'),
             __('WConvert', 'wconvert'),
-            'manage_options',
+            \WConvert\Rest\Routes::manageCapability(),
             self::SLUG,
             [$this, 'renderScreen'],
             self::menuIcon(),
@@ -214,11 +214,12 @@ final class AdminMenu
      */
     public function registerSubmenu(): void
     {
-        add_submenu_page(self::SLUG, __('Campaigns', 'wconvert'), __('Campaigns', 'wconvert'), 'manage_options', self::SLUG);
-        add_submenu_page(self::SLUG, __('Analytics', 'wconvert'), __('Analytics', 'wconvert'), 'manage_options', self::href('analytics'));
-        add_submenu_page(self::SLUG, __('Leads', 'wconvert'), __('Leads', 'wconvert'), 'manage_options', self::href('leads'));
-        add_submenu_page(self::SLUG, __('Settings', 'wconvert'), __('Settings', 'wconvert'), 'manage_options', self::href('settings'));
-        add_submenu_page(self::SLUG, __('Help', 'wconvert'), __('Help', 'wconvert'), 'manage_options', self::HELP_HREF);
+        $manage = \WConvert\Rest\Routes::manageCapability();
+        add_submenu_page(self::SLUG, __('Campaigns', 'wconvert'), __('Campaigns', 'wconvert'), $manage, self::SLUG);
+        add_submenu_page(self::SLUG, __('Analytics', 'wconvert'), __('Analytics', 'wconvert'), $manage, self::href('analytics'));
+        add_submenu_page(self::SLUG, __('Leads', 'wconvert'), __('Leads', 'wconvert'), $manage, self::href('leads'));
+        add_submenu_page(self::SLUG, __('Settings', 'wconvert'), __('Settings', 'wconvert'), \WConvert\Rest\Routes::ADMIN_CAPABILITY, self::href('settings'));
+        add_submenu_page(self::SLUG, __('Help', 'wconvert'), __('Help', 'wconvert'), $manage, self::HELP_HREF);
     }
 
     /**
@@ -340,6 +341,8 @@ final class AdminMenu
             // language as the published page does (`page-labels.ts`).
             'pageLabels' => (object) \WConvert\Frontend\PageLabels::differing(),
             'installedTier' => $pro->installedTier()->value,
+            'canAdminister' => \WConvert\Rest\Routes::canAdminister(),
+            'hasWooCommerce' => class_exists('WooCommerce'),
             // The contextual Pro hints, and whether they say "Activate it" (ADR 0147).
             'proHints' => ProHints::shown($pro),
             'proInstalledInactive' => ProHints::proInstalledInactive($pro),

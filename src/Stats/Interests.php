@@ -15,9 +15,10 @@ final class Interests
         $questions = [];
         foreach ($rows as $row) {
             $data = json_decode($row['fields'] ?? '{}', true);
+            $data = is_array($data) ? $data : [];
             $seen = [];
-            foreach ($data['question_answers'] ?? [] as $answer) {
-                if (!is_array($answer) || !in_array($answer['type'] ?? '', ['single', 'multi'], true)
+            foreach (\WConvert\Lead\Lead::derivedQuestionAnswers($data) as $answer) {
+                if (!in_array($answer['type'] ?? '', ['single', 'multi'], true)
                     || !is_string($answer['id'] ?? null) || !is_string($answer['question'] ?? null)
                     || !is_array($answer['values'] ?? null) || !is_array($answer['labels'] ?? null) || $answer['labels'] === []) continue;
                 $question = hash('sha256', $answer['id'] . "\0" . $answer['question'] . "\0" . $answer['type']);
@@ -33,8 +34,9 @@ final class Interests
                     $questions[$question]['choices'][$key]['count']++;
                 }
             }
-            $value = $data['answers']['interest'] ?? null;
-            $label = $data['answers']['interest_label'] ?? null;
+            $answers = \WConvert\Lead\Lead::derivedAnswers($data);
+            $value = $answers['interest'] ?? null;
+            $label = $answers['interest_label'] ?? null;
             if (!is_string($value) || $value === '' || !is_string($label) || $label === '') continue;
             $key = hash('sha256', $value . "\0" . $label);
             $choices[$key] ??= ['label' => $label, 'count' => 0];

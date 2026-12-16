@@ -34,6 +34,8 @@ final class AutomaticInline
             $this->entries = array_values($entries);
         });
         add_action('woocommerce_after_single_product_summary', [$this, 'product'], 5);
+        add_filter('render_block_woocommerce/add-to-cart-form', [$this, 'productBlock'], 20, 3);
+        add_filter('render_block_woocommerce/add-to-cart-with-options', [$this, 'productBlock'], 20, 3);
         add_filter('the_content', [$this, 'content'], 20);
         add_filter('render_block_core/post-content', [$this, 'block'], 20, 3);
     }
@@ -63,21 +65,52 @@ final class AutomaticInline
         return $parts[1] . $this->place($parts[3], (int) ($block->context['postId'] ?? 0)) . $parts[4];
     }
 
-    /** Classic WooCommerce boundary; block/custom templates use the manual campaign block. */
+    /** Classic WooCommerce hook (also fired by block themes using the legacy product template). */
     public function product(): void
     {
         $id = (int) get_queried_object_id();
-        if ($this->inserted || wp_is_block_theme() || is_admin() || is_feed() || is_preview()
-            || (defined('REST_REQUEST') && REST_REQUEST) || !is_singular('product')
-            || $id !== (int) get_the_ID() || post_password_required($id)
-            || get_post_meta($id, '_elementor_edit_mode', true) === 'builder'
-            || get_post_meta($id, '_et_pb_use_builder', true) === 'on') return;
+        if (!$this->canInsertOnProduct($id, (int) get_the_ID())) return;
         $entries = $this->resolvedEntries();
         if ($entries === []) return;
         $html = self::insertCandidates('', $entries, 'product');
         $this->inserted = $html !== '';
         // Only escaped, hidden campaign markers are emitted; no merchant HTML.
         echo $html;
+    }
+
+    /** Blockified WooCommerce single-product template boundary (never fires inside related/query loops).
+     * @param array<string, mixed> $parsed */
+    public function productBlock(string $html, array $parsed, \WP_Block $block): string
+    {
+        if (!wp_is_block_theme() || isset($block->context['queryId'])) {
+            return $html;
+        }
+        $id = (int) get_queried_object_id();
+        $postId = (int) ($block->context['postId'] ?? get_the_ID());
+        if (!$this->canInsertOnProduct($id, $postId)) {
+            return $html;
+        }
+        $entries = $this->resolvedEntries();
+        if ($entries === []) {
+            return $html;
+        }
+        $markers = self::insertCandidates('', $entries, 'product');
+        if ($markers === '') {
+            return $html;
+        }
+        $this->inserted = true;
+        return $html . $markers;
+    }
+
+    private function canInsertOnProduct(int $queriedId, int $postId): bool
+    {
+        return !$this->inserted && $queriedId > 0 && $postId === $queriedId
+            && !is_admin() && !is_feed() && !is_preview()
+            && !(defined('REST_REQUEST') && REST_REQUEST)
+            && is_singular('product')
+            && !post_password_required($queriedId)
+            && get_post_meta($queriedId, '_elementor_edit_mode', true) !== 'builder'
+            && get_post_meta($queriedId, '_et_pb_use_builder', true) !== 'on';
     }
 
     private function place(string $html, int $postId): string

@@ -21,12 +21,12 @@ final class AgentController implements RestController
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'show'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
             ],
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'update'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => ['enabled' => ['type' => 'boolean', 'required' => true]],
             ],
         ]);

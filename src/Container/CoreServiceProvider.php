@@ -933,6 +933,18 @@ final class CoreServiceProvider implements ServiceProvider
          */
         TemplateTransferController::hooks();
         add_action('rest_api_init', static function () use ($container): void {
+            if (!\WConvert\Rest\Routes::matchesRestRequest()) {
+                return;
+            }
+            $requested = \WConvert\Rest\Routes::requestedRestRoute();
+            $hotPublic = [
+                '/' . \WConvert\Rest\Routes::NAMESPACE . '/beacon' => BeaconController::class,
+                '/' . \WConvert\Rest\Routes::NAMESPACE . '/capture' => CaptureController::class,
+            ];
+            if ($requested !== null && isset($hotPublic[$requested])) {
+                $container->resolve($hotPublic[$requested])->registerRoutes();
+                return;
+            }
             foreach (self::REST_CONTROLLERS as $controller) {
                 $container->resolve($controller)->registerRoutes();
             }

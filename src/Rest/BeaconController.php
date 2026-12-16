@@ -131,7 +131,7 @@ final class BeaconController implements RestController
         // REMOTE_ADDR is not a bare IP — a port appended, an IPv6 zone, a
         // socket name — would have every request refused. The value is only
         // ever hashed into a bucket key; it is never printed or stored.
-        $address = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $address = ClientIp::fromServer();
 
         // The clock is READ HERE and passed down, the same way the day is —
         // neither {@see RateLimit} nor {@see StatsRepository} owns one, so

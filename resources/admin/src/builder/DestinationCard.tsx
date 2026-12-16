@@ -41,8 +41,8 @@ export function DestinationCard({
   mapping: Readonly<Record<string, string>>;
   /** Moves focus to this card's actions — after it was just created and selected. */
   focusOnMount?: boolean;
-  onEdit: (trigger: HTMLElement | null, focusField?: string) => void;
-  onTest: (trigger: HTMLElement | null) => void;
+  onEdit?: (trigger: HTMLElement | null, focusField?: string) => void;
+  onTest?: (trigger: HTMLElement | null) => void;
   onRemove: () => void;
   onMappingChange?: (map: Record<string, string>) => void;
 }) {
@@ -82,7 +82,7 @@ export function DestinationCard({
         <div className="wconvert-destination-card__side wconvert-toolbar">
           {status.badge}
           {/* Review & publish asks for a test before launch, so the door is on the card, not in a menu. */}
-          {runnable && <Button type="button" variant="outline" aria-describedby={`${id}-name`} onClick={(event) => onTest(event.currentTarget)}>
+          {runnable && onTest && <Button type="button" variant="outline" aria-describedby={`${id}-name`} onClick={(event) => onTest(event.currentTarget)}>
             <Send aria-hidden="true" />{__('Send a test', 'wconvert')}
           </Button>}
           <DropdownMenu modal={false}>
@@ -92,12 +92,12 @@ export function DestinationCard({
               </Button>
             </DropdownMenuTrigger>
             <OptionMenuContent align="end" sideOffset={5}>
-              <OptionItem icon={Pencil} name={__('Edit settings', 'wconvert')} onSelect={() => onEdit(actions.current)} />
-              <OptionItem icon={Send} name={__('Send a test', 'wconvert')} onSelect={() => onTest(actions.current)}
+              {onEdit && <OptionItem icon={Pencil} name={__('Edit settings', 'wconvert')} onSelect={() => onEdit(actions.current)} />}
+              {onTest && <OptionItem icon={Send} name={__('Send a test', 'wconvert')} onSelect={() => onTest(actions.current)}
                 refused={runnable ? null : refusal(destination.availability === 'ready'
                   ? __('Finish setup first.', 'wconvert')
-                  : __('Not running on this site.', 'wconvert'))} />
-              <OptionSeparator />
+                  : __('Not running on this site.', 'wconvert'))} />}
+              {(onEdit || onTest) && <OptionSeparator />}
               <OptionItem icon={CircleMinus} name={__('Remove from this campaign', 'wconvert')} onSelect={onRemove} />
             </OptionMenuContent>
           </DropdownMenu>
@@ -107,12 +107,12 @@ export function DestinationCard({
       {status.issue !== null ? (
         <div className={`wconvert-destination-card__issue wconvert-destination-card__issue--${status.state === 'failing' ? 'bad' : 'warn'}`}>
           <p className="m-0">{status.issue}</p>
-          {status.state === 'needs_setup' && <div>
+          {status.state === 'needs_setup' && onEdit && <div>
             <Button type="button" variant="outline" onClick={(event) => onEdit(event.currentTarget, firstField)}>
               {__('Finish setup', 'wconvert')}
             </Button>
           </div>}
-          {status.state === 'failing' && <div>
+          {status.state === 'failing' && onEdit && <div>
             <Button asChild variant="outline"><a href={sendingIssuesHref()}>{__('View sending issues', 'wconvert')}</a></Button>
           </div>}
         </div>
@@ -126,7 +126,7 @@ export function DestinationCard({
       <div className="wconvert-destination-card__extra empty:hidden">
         {template && onMappingChange && type?.supports_mapping &&
           <ExtraAnswerMapping providerLabel={type.label} destination={destination} submissionId={submissionId} template={template}
-            value={mapping} onChange={onMappingChange} onSettings={(trigger) => onEdit(trigger)} />}
+            value={mapping} onChange={onMappingChange} onSettings={onEdit ? (trigger) => onEdit(trigger) : undefined} />}
         {template && type && !type.supports_mapping && !type.forwards_submission && hasExtraAnswers(template, submissionId) && <UnsupportedAnswerMapping />}
       </div>
     </article>

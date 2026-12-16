@@ -130,7 +130,7 @@ final class OptinController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'updateSiteFrequency'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 // No `args` schema and no defaults, deliberately. All four
                 // fields default OFF at this scope, so a REST default of
                 // `true` on either switch would turn a site-wide cap on for
@@ -142,7 +142,7 @@ final class OptinController implements RestController
 
         register_rest_route(Routes::NAMESPACE, '/optins/phone-country', [
             ['methods' => 'GET', 'callback' => static fn (): WP_REST_Response => new WP_REST_Response(self::phoneCountry()), 'permission_callback' => [Routes::class, 'canManage']],
-            ['methods' => 'POST', 'callback' => [$this, 'updatePhoneCountry'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'updatePhoneCountry'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
 
         register_rest_route(Routes::NAMESPACE, '/optins/' . self::ID_PATTERN, [

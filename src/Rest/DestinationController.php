@@ -68,19 +68,19 @@ final class DestinationController implements RestController
     public function registerRoutes(): void
     {
         register_rest_route(Routes::NAMESPACE, '/connections', [
-            ['methods' => 'POST', 'callback' => [$this, 'saveConnection'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'saveConnection'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/connections/' . self::ID_PATTERN, [
-            ['methods' => 'DELETE', 'callback' => [$this, 'deleteConnection'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'DELETE', 'callback' => [$this, 'deleteConnection'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/connections/' . self::ID_PATTERN . '/regenerate', [
-            ['methods' => 'POST', 'callback' => [$this, 'regenerateConnection'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'regenerateConnection'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/connections/' . self::ID_PATTERN . '/check', [
-            ['methods' => 'POST', 'callback' => [$this, 'checkConnection'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'checkConnection'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/destinations/schema', [
-            ['methods' => 'GET', 'callback' => [$this, 'selectedSchema'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'GET', 'callback' => [$this, 'selectedSchema'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/destinations', [
             [
@@ -91,7 +91,7 @@ final class DestinationController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'store'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     'id' => ['type' => 'string', 'pattern' => '^' . Ulid::PATTERN . '$'],
                     'type' => ['type' => 'string', 'required' => true],
@@ -106,7 +106,7 @@ final class DestinationController implements RestController
             [
                 'methods' => 'DELETE',
                 'callback' => [$this, 'destroy'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
             ],
         ]);
 
@@ -114,12 +114,12 @@ final class DestinationController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'repush'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
             ],
         ]);
 
         register_rest_route(Routes::NAMESPACE, '/destinations/' . self::ID_PATTERN . '/recent', [
-            ['methods' => 'GET', 'callback' => [$this, 'recent'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'GET', 'callback' => [$this, 'recent'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/destinations/' . self::ID_PATTERN . '/mapping-fields', [
             ['methods' => 'GET', 'callback' => [$this, 'mappingFields'], 'permission_callback' => [Routes::class, 'canManage']],
@@ -128,7 +128,7 @@ final class DestinationController implements RestController
             ['methods' => 'POST', 'callback' => [$this, 'draftPreview'], 'permission_callback' => [Routes::class, 'canManage']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/destinations/' . self::ID_PATTERN . '/draft-test', [
-            ['methods' => 'POST', 'callback' => [$this, 'draftTest'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'draftTest'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
 
         // ====================================================================
@@ -149,7 +149,7 @@ final class DestinationController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'testConnection'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
             ],
         ]);
 
@@ -157,7 +157,7 @@ final class DestinationController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'testSend'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     // Explicit, never silently taken from the WordPress profile.
                     // Identifier::email validates the same value a capture uses;

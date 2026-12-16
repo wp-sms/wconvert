@@ -59,3 +59,13 @@ export const savePrivacyGuidance = (enabled: boolean) => apiFetch<PrivacyGuidanc
   method: 'POST',
   data: { enabled },
 });
+
+export const readTeamAccess = () => apiFetch<{ enabled: boolean }>({
+  path: '/wconvert/v1/access',
+});
+
+export const saveTeamAccess = (enabled: boolean) => apiFetch<{ enabled: boolean }>({
+  path: '/wconvert/v1/access',
+  method: 'POST',
+  data: { enabled },
+});

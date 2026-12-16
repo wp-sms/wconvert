@@ -39,17 +39,77 @@ final class Lead
     public static function fromRow(array $row): self
     {
         $decoded = json_decode((string) ($row['fields'] ?? '{}'), true);
+        $decoded = is_array($decoded) ? $decoded : [];
 
         return new self(
             (string) ($row['id'] ?? ''),
             (string) ($row['optin_id'] ?? ''),
             self::nullableString($row['email'] ?? null),
             self::nullableString($row['phone'] ?? null),
-            array_filter(is_array($decoded['answers'] ?? null) ? $decoded['answers'] : [], 'is_string'),
+            self::derivedAnswers($decoded),
             (string) ($row['created_at'] ?? ''),
             is_array($decoded['capture'] ?? null) ? $decoded['capture'] : [],
-            self::questionAnswers($decoded['question_answers'] ?? null)
+            self::derivedQuestionAnswers($decoded)
         );
+    }
+
+    /**
+     * Derive the flat answers map from either legacy top-level `answers` or
+     * compact `capture.submissions` snapshots.
+     *
+     * @param array<string, mixed> $decoded
+     * @return array<string, string>
+     */
+    public static function derivedAnswers(array $decoded): array
+    {
+        $stored = is_array($decoded['answers'] ?? null) ? array_filter($decoded['answers'], 'is_string') : [];
+        if ($stored !== [] || !is_array($decoded['capture']['submissions'] ?? null)) {
+            return $stored;
+        }
+        $answers = [];
+        foreach ($decoded['capture']['submissions'] as $snapshot) {
+            if (!is_array($snapshot)) continue;
+            $values = is_array($snapshot['values'] ?? null) ? array_filter($snapshot['values'], 'is_string') : [];
+            $fields = $values;
+            unset($fields['email'], $fields['phone']);
+            $answers += $fields;
+            $purpose = is_string($snapshot['purpose'] ?? null) ? $snapshot['purpose'] : 'request';
+            if ($purpose !== 'request') {
+                $prefix = $purpose === 'email_marketing' ? 'email' : 'sms';
+                $answers[$prefix . '_accepted_at'] = is_string($snapshot['accepted_at'] ?? null) ? $snapshot['accepted_at'] : '';
+                $answers[$prefix . '_consent_text'] = $values['consent_text'] ?? '';
+            }
+        }
+        return $answers;
+    }
+
+    /**
+     * Derive submitted question answers from either legacy top-level
+     * `question_answers` or compact `capture.submissions` snapshots.
+     *
+     * @param array<string, mixed> $decoded
+     * @return list<array<string, mixed>>
+     */
+    public static function derivedQuestionAnswers(array $decoded): array
+    {
+        if (is_array($decoded['question_answers'] ?? null)) {
+            return self::questionAnswers($decoded['question_answers']);
+        }
+        if (!is_array($decoded['capture']['submissions'] ?? null)) {
+            return [];
+        }
+        $seen = [];
+        $merged = [];
+        foreach ($decoded['capture']['submissions'] as $snapshot) {
+            if (!is_array($snapshot)) continue;
+            foreach (self::questionAnswers($snapshot['question_answers'] ?? null) as $answer) {
+                $id = is_string($answer['id'] ?? null) ? $answer['id'] : null;
+                if ($id !== null && isset($seen[$id])) continue;
+                if ($id !== null) $seen[$id] = true;
+                $merged[] = $answer;
+            }
+        }
+        return $merged;
     }
 
     /**

@@ -62,6 +62,8 @@ $wconvertOptions = [
     'wconvert_retention_days',
     // Privacy\PrivacyGuidance::OPTION — authoring help for new Campaign drafts.
     'wconvert_privacy_guidance',
+    // Rest\Routes::SHOP_MANAGER_ACCESS_OPTION — opt-in Shop Manager access flag.
+    'wconvert_shop_manager_access',
     // Report\WeeklySummarySettings::OPTION — the weekly summary email's switch and recipients.
     'wconvert_weekly_summary',
     // Template\GoogleFonts::OPTION — optional remote font delivery.

@@ -88,7 +88,7 @@ final class RevenueHooks
     {
         register_rest_route(Routes::NAMESPACE, '/revenue', [
             ['methods' => 'GET', 'callback' => [$this, 'report'], 'permission_callback' => [Routes::class, 'canManage'], 'args' => \WConvert\Rest\ReportWindow::args(true) + ['optin_id' => ['type' => 'string', 'pattern' => '^[A-Z0-9]{26}$']]],
-            ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
     }
 
@@ -152,7 +152,7 @@ final class RevenueHooks
             wp_send_json_success();
         }
         $id = is_string($_POST['id'] ?? null) ? $_POST['id'] : '';
-        if (!$this->active() || !$this->consentAllowed() || !$this->limit->allows('revenue:' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''), time())) wp_send_json_error(null, 403);
+        if (!$this->active() || !$this->consentAllowed() || !$this->limit->allows('revenue:' . \WConvert\Rest\ClientIp::fromServer(), time())) wp_send_json_error(null, 403);
         $event = is_string($_POST['event'] ?? null) ? $_POST['event'] : '';
         $at = is_string($_POST['at'] ?? null) && ctype_digit($_POST['at']) ? (int) $_POST['at'] : 0;
         if (!Attribution::clickToken($event, $at, time())) wp_send_json_error(null, 422);

@@ -72,7 +72,7 @@ final class LeadController implements RestController
             [
                 'methods' => 'POST',
                 'callback' => [$this, 'updateRetention'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     // Nullable on purpose: null is keep-forever, which is what
                     // clearing the field means and what WConvert ships as
@@ -86,7 +86,7 @@ final class LeadController implements RestController
             [
                 'methods' => 'DELETE',
                 'callback' => [$this, 'eraseIdentifier'],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => [
                     'identifier' => ['type' => 'string', 'required' => true, 'maxLength' => 254],
                     'confirmed_identifier' => ['type' => 'string', 'required' => true, 'maxLength' => 254],

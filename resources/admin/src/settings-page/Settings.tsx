@@ -18,6 +18,7 @@ import { PrivacyDataMap } from '../privacy/PrivacyDataMap';
 import { LibrarySettings } from '../templates/LibrarySettings';
 import { catalogConfigured } from '../settings';
 import { PrivacyGuidanceSettings } from '../privacy/PrivacyGuidanceSettings';
+import { TeamAccessSettings } from './TeamAccessSettings';
 import { Destinations } from '../destinations/Destinations';
 import { AgentSettings } from '../agents/AgentSettings';
 import type { SettingsEditing } from './useSettingsEditing';
@@ -226,7 +227,8 @@ function VisitorExperienceSettings({ onEditingStateChange }: { onEditingStateCha
 function DataPrivacySettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing }) {
   const [retention, rest] = usePairedEditing(onEditingStateChange);
   const [guidance, external] = usePairedEditing(rest);
-  const [library, fonts] = usePairedEditing(external);
+  const [library, tail] = usePairedEditing(external);
+  const [fonts, team] = usePairedEditing(tail);
 
   return (
     <div className="flex flex-col gap-4">
@@ -272,6 +274,7 @@ function DataPrivacySettings({ onEditingStateChange }: { onEditingStateChange?: 
       </Region>
       <PrivacyGuidanceSettings onEditingStateChange={guidance} />
       <GoogleFontSettings onEditingStateChange={fonts} />
+      <TeamAccessSettings onEditingStateChange={team} />
       {catalogConfigured() && <LibrarySettings onEditingStateChange={library} />}
     </div>
   );

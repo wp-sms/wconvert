@@ -126,7 +126,7 @@ function Automatic({ id, placement, compatible, priority, onPlacement, onPriorit
       <ChoiceChips label={__('Position in the content', 'wconvert-pro')} value={placement.position} options={positions}
         onChange={next => onPlacement(next === 'after_paragraph' ? { position: 'after_paragraph', paragraph: 3, fallback: 'after_content' } : { position: next })} />
       {placement.position === 'after_paragraph' && !validParagraph && <p role="alert" className="wconvert-quick-picks__error">{__('Enter a whole paragraph number from 1 to 100.', 'wconvert-pro')}</p>}
-      {placement.position === 'after_product_summary' && <p className="wconvert-display-hint">{__('Classic themes only. For block themes, use Manual in the product template.', 'wconvert-pro')}</p>}
+      {placement.position === 'after_product_summary' && <p className="wconvert-display-hint">{__('Works on classic and block WooCommerce product templates. For custom page builders, use Manual instead.', 'wconvert-pro')}</p>}
     </div>
     {placement.position === 'after_paragraph' && <Field label={__('If there are fewer paragraphs', 'wconvert-pro')} htmlFor={`${id}-fallback`}>
       <NativeSelect id={`${id}-fallback`} className="self-start" value={placement.fallback ?? 'after_content'} onChange={event => onPlacement({ ...placement, fallback: event.target.value })}>

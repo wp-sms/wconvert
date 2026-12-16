@@ -19,6 +19,8 @@ const privacy = vi.hoisted(() => ({
   readDataMap: vi.fn(),
   readPrivacyGuidance: vi.fn(),
   savePrivacyGuidance: vi.fn(),
+  readTeamAccess: vi.fn(),
+  saveTeamAccess: vi.fn(),
 }));
 vi.mock('../../resources/admin/src/privacy/api', () => privacy);
 const agents = vi.hoisted(() => ({
@@ -55,6 +57,8 @@ beforeEach(() => {
   });
   privacy.readPrivacyGuidance.mockResolvedValue({ enabled: true });
   privacy.savePrivacyGuidance.mockImplementation(async (enabled) => ({ enabled }));
+  privacy.readTeamAccess.mockResolvedValue({ enabled: false });
+  privacy.saveTeamAccess.mockImplementation(async (enabled) => ({ enabled }));
   agents.readAgentPublishing.mockResolvedValue({ enabled: false });
   agents.saveAgentPublishing.mockImplementation(async (enabled) => ({ enabled }));
   request.mockReset().mockImplementation(async ({ data }: { data?: { country: string } }) => ({ country: data?.country ?? 'AM', countries: COUNTRIES }));
@@ -243,7 +247,7 @@ it('orders Data & privacy by use: retention, the data map, requests, then guidan
   const content = screen.getByRole('table', { name: 'What is stored' }).closest('.max-w-\\[900px\\]') as HTMLElement;
   // The data map is a closed card between retention and requests (ADR 0132).
   expect(within(content).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-    'How long submissions are kept', 'Export and personal data', 'Privacy guidance', 'Google Fonts',
+    'How long submissions are kept', 'Export and personal data', 'Privacy guidance', 'Google Fonts', 'Team access',
   ]);
   const map = within(content).getByText('What visitor data is stored').closest('details')!;
   expect(map.compareDocumentPosition(within(content).getByRole('heading', { name: 'Export and personal data' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
