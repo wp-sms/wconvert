@@ -70,7 +70,7 @@ final class QuizProducts
             || ($source['port'] ?? null) !== ($site['port'] ?? null)
             || (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] !== 'same-origin')) wp_send_json(null, 403);
         if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1024 || strlen((string) wp_json_encode($_POST)) > 1024) wp_send_json(null, 413);
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = \WConvert\Rest\ClientIp::fromServer();
         if ($ip === '' || !$this->limit->allows('quiz-products:' . $ip, time())) wp_send_json(null, 429);
         foreach ($this->published->all() as $entry) {
             if ($entry['id'] !== self::field('id')) continue;

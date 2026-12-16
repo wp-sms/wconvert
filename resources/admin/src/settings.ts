@@ -16,6 +16,10 @@
 export interface AdminSettings {
   readonly phoneDefaultCountry?: string;
   readonly installedTier?: 'free' | 'pro';
+  /** True for WordPress Administrators; false for opted-in Shop Managers (marketing-only access). */
+  readonly canAdminister?: boolean;
+  /** Whether WooCommerce is active on this site. */
+  readonly hasWooCommerce?: boolean;
   /**
    * The contextual Pro hints show (ADR 0147): a free install, a user who can
    * install plugins, and `wconvert_show_pro_hints` not turned off. Absent reads as no.
@@ -195,6 +199,9 @@ declare global {
  * reader has to survive it, so none of them gets a throw.
  */
 export const adminSettings = (): AdminSettings | undefined => window.wconvertAdmin;
+
+/** True for WordPress Administrators; defaults true when unset (e.g., isolated unit tests). */
+export const canAdminister = (): boolean => adminSettings()?.canAdminister !== false;
 
 /**
  * Whether this install can author question journeys. Absent reads as no — the

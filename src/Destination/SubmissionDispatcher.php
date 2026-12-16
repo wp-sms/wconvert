@@ -52,7 +52,7 @@ final class SubmissionDispatcher
             $data = json_decode((string) $row['fields'], true);
             $submission = $data['capture']['submissions'][$submissionId] ?? null;
             if (!is_array($submission) || ($submission['handoff'] ?? null) !== 'pending') { return; }
-            foreach ($submission['destination_ids'] as $id) {
+            foreach ($submission['destination_ids'] ?? [] as $id) {
                 $destination = $this->destinations->find($id);
                 if ($destination === null || !$this->registry->isDispatchable($destination->type)) {
                     $data['capture']['submissions'][$submissionId]['unavailable_routes'][] = $id;

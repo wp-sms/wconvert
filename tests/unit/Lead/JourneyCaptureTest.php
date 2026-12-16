@@ -112,7 +112,16 @@ final class JourneyCaptureTest extends TestCase
         self::assertFalse($second['replay']);
         $fields = json_decode((string) $db->rows[$leadId]['fields'], true);
         self::assertCount(2, $fields['capture']['submissions']);
-        self::assertSame(['garden'], $fields['question_answers'][0]['values']);
+        self::assertArrayNotHasKey('answers', $fields, 'compact lead JSON omits duplicated top-level answers');
+        self::assertArrayNotHasKey('question_answers', $fields, 'compact lead JSON omits duplicated top-level question_answers');
+        $lead = \WConvert\Lead\Lead::fromRow($db->rows[$leadId]);
+        self::assertSame(['garden'], $lead->questionAnswers[0]['values']);
+        self::assertCount(1, $lead->questionAnswers, 'duplicate question answers across steps are collapsed');
+        self::assertSame('Email consent', $lead->fields['email_consent_text']);
+        self::assertSame('SMS consent', $lead->fields['sms_consent_text']);
+        $summary = \WConvert\Stats\Interests::summarize([$db->rows[$leadId]]);
+        self::assertSame(1, $summary['questions'][0]['answered']);
+        self::assertSame('Garden', $summary['questions'][0]['choices'][0]['label']);
     }
 
     /** The reward rides the primary signup and its replay, never the optional one (ADR 0164). */

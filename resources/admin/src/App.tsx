@@ -21,6 +21,7 @@ import { RegionSkeleton } from './shell/RegionSkeleton';
 import { extraPageFor, registerPage } from './extraPages';
 import { HELP_PAGE } from './help/page';
 import { markSubmenuCurrent } from './shell/menuHighlight';
+import { canAdminister } from './settings';
 
 // Free's own registered page (ADR 0144). Here rather than in `main.tsx`, so
 // Pro's entry, which imports this app and not free's entry, has it too.
@@ -50,7 +51,9 @@ registerPage(HELP_PAGE);
 export function App() {
   const navigation = useAdminNavigation();
   const { route, navigate, onEditingStateChange } = navigation;
-  const section = route.section;
+  const isAdmin = canAdminister();
+  const section = !isAdmin && route.section === 'settings' ? 'optins' : route.section;
+  const leadsView = !isAdmin && route.leadsView === 'issues' ? undefined : route.leadsView;
   const [campaignBusy, setCampaignBusy] = useState(false);
   // Null until the list is in, so the header's occasion menu never flashes on an empty site.
   const [campaignsEmpty, setCampaignsEmpty] = useState<boolean | null>(null);
@@ -78,12 +81,12 @@ export function App() {
   const [sendingCount, setSendingCount] = useState<number | null>(null);
   const [sendingRefresh, setSendingRefresh] = useState(0);
   useEffect(() => {
-    if (section !== 'leads' || route.leadsView === 'issues') return;
+    if (!isAdmin || section !== 'leads' || leadsView === 'issues') return;
     let active = true;
     setSendingCount(null);
     void destinationsAfter(sendingRefresh).then((data) => { if (active) setSendingCount(issueCount(data)); }).catch(() => { if (active) setSendingCount(null); });
     return () => { active = false; };
-  }, [section, route.leadsView, sendingRefresh]);
+  }, [isAdmin, section, leadsView, sendingRefresh]);
 
   // wp-admin's WConvert submenu names every section (ADR 0176); all are one
   // page, so the current one is marked here from the hash. Help marks itself.
@@ -128,7 +131,7 @@ export function App() {
   // current, and the page — reached by its hash, never by a tab.
   const page = extraPageFor(navigation.hash);
 
-  if (page) {
+  if (page && (isAdmin || page.id === 'help')) {
     return (
       <Shell page={page}>
         <Suspense fallback={page.skeleton ? <page.skeleton /> : <RegionSkeleton label={page.title} lines={5} />}>
@@ -142,7 +145,7 @@ export function App() {
     <Shell section={section} hidePageHeading={section === 'optins' && creating}
       // Leads opens straight on its submissions, with no subtitle above the table (ADR 0091).
       hideDescription={section === 'leads'}
-      pageTitle={section === 'leads' && route.leadsView === 'issues' ? __('Sending issues', 'wconvert') : undefined}
+      pageTitle={section === 'leads' && leadsView === 'issues' ? __('Sending issues', 'wconvert') : undefined}
       // An empty list carries its own Create button; one primary action per screen.
       actions={section === 'optins' && !creating ? <>
         {/* Import is here even before the site has an occasion (#280), but
@@ -151,7 +154,7 @@ export function App() {
         {campaignsEmpty === false && <ImportOccasionMenu disabled={campaignBusy} onImported={(imported) => { setNotice(imported); setListVersion((n) => n + 1); }}
           onCreated={(occasion) => navigate(occasionHref(occasion))} />}
         {!campaignsEmpty && createButton}
-      </> : section === 'leads' && route.leadsView !== 'issues' && sendingCount !== null && sendingCount > 0
+      </> : isAdmin && section === 'leads' && leadsView !== 'issues' && sendingCount !== null && sendingCount > 0
         // The count is destinations with a known problem, not undelivered
         // submissions; the amber badge is the shared "held back" colour.
         ? <Button asChild variant="outline"><a href={sendingIssuesHref()}>
@@ -159,7 +162,7 @@ export function App() {
           <Badge variant="warning" className="tabular-nums">{sendingCount}</Badge>
         </a></Button>
         : undefined}>
-      {section === 'leads' && route.leadsView === 'issues' && <PageBack href={leadsHref(route.leads)}>{__('Back to leads', 'wconvert')}</PageBack>}
+      {section === 'leads' && leadsView === 'issues' && <PageBack href={leadsHref(route.leads)}>{__('Back to leads', 'wconvert')}</PageBack>}
       {/* A backstop: each chunk Campaigns loads has its own boundary (a
           thumbnail falls back to its box), but nothing here may blank the admin. */}
       {section === 'optins' && <ChunkBoundary>
@@ -183,9 +186,9 @@ export function App() {
       </ChunkBoundary>}
       {section === 'analytics' && <AnalyticsSection query={route.report} onQueryChange={(query) => navigate(reportHref(query))} />}
       {section === 'leads' && <>
-        {route.leadsView === 'issues' ? <SendingIssuesSection mode="issues" onIssueCount={setSendingCount} onEditingStateChange={navigation.onEditingStateChange} /> : <LeadsSection query={route.leads} onRefresh={() => setSendingRefresh((value) => value + 1)} onQueryChange={(query) => navigate(leadsHref(query))} />}
+        {leadsView === 'issues' ? <SendingIssuesSection mode="issues" onIssueCount={setSendingCount} onEditingStateChange={navigation.onEditingStateChange} /> : <LeadsSection query={route.leads} onRefresh={() => setSendingRefresh((value) => value + 1)} onQueryChange={(query) => navigate(leadsHref(query))} />}
       </>}
-      {section === 'settings' && <SettingsSection group={route.settingsGroup} destinationId={route.destinationId} onEditingStateChange={navigation.onEditingStateChange} />}
+      {section === 'settings' && isAdmin && <SettingsSection group={route.settingsGroup} destinationId={route.destinationId} onEditingStateChange={navigation.onEditingStateChange} />}
       <ConfirmDialog open={navigation.pending} onOpenChange={(open) => { if (!open) navigation.stay(); }}
         title={__('Leave without saving?', 'wconvert')} description={__('Unsaved changes are lost. What you saved stays as it is.', 'wconvert')}
         confirmLabel={__('Discard changes', 'wconvert')} cancelLabel={__('Keep editing', 'wconvert')}

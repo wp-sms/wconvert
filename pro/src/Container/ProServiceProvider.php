@@ -272,6 +272,9 @@ final class ProServiceProvider implements ServiceProvider
         // the same reasoning the rule registration below sits above the guard.
         if (class_exists(AbTestController::class)) {
             add_action('rest_api_init', static function () use ($container): void {
+                if (!\WConvert\Rest\Routes::matchesRestRequest('/optins')) {
+                    return;
+                }
                 $container->resolve(AbTestController::class)->registerRoutes();
             });
         }

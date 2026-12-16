@@ -111,10 +111,13 @@ final class DestinationRoutesTest extends TestCase
 
         foreach ($routes as $route) {
             foreach ($route['args'] as $method) {
+                $isBuilderRead = ($route['route'] === '/destinations' && ($method['methods'] ?? '') === 'GET')
+                    || str_ends_with($route['route'], '/mapping-fields')
+                    || str_ends_with($route['route'], '/draft-preview');
                 self::assertSame(
-                    [Routes::class, 'canManage'],
+                    [Routes::class, $isBuilderRead ? 'canManage' : 'canAdminister'],
                     $method['permission_callback'] ?? null,
-                    'A Destination route holds credentials and health; it is administration.'
+                    'Destination writes and credential checks are Administrator-only; campaign builder reads stay marketing-accessible.'
                 );
             }
         }

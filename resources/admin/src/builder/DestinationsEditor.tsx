@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { DestinationSetupDialog } from './DestinationSetupDialog';
 import { DestinationCard } from './DestinationCard';
 import { listWithAnd } from './rules/sentence';
+import { canAdminister } from '../settings';
 import { AddDestinationPicker, ProviderTiles, type ChannelRule } from './AddDestinationPicker';
 import { Description } from '../shell/Description';
 import { EmptyState } from '../shell/EmptyState';
@@ -174,12 +175,18 @@ export function DestinationsEditor({
           {available.status === 'loading' ? <RowsSkeleton status={__('Loading services…', 'wconvert')} />
             : available.status === 'failed' ? <RegionErrorState message={available.message} hint={__('Your draft is unchanged.', 'wconvert')} onRetry={onRefresh} />
             : site.length === 0 ? (
-              <div className="flex flex-col gap-2">
-                <p className="m-0 font-medium">{__('Choose a service to set up', 'wconvert')}</p>
-                {outcome && !handoffIssue && primary && <Description>{__('Optional. Leads stay in WConvert either way.', 'wconvert')}</Description>}
-                <ProviderTiles types={types} rule={channel} suggested={suggested}
-                  onChoose={(type, trigger) => { returnFocus.current = trigger; setSetup({ type: type.id }); }} />
-              </div>
+              canAdminister() ? (
+                <div className="flex flex-col gap-2">
+                  <p className="m-0 font-medium">{__('Choose a service to set up', 'wconvert')}</p>
+                  {outcome && !handoffIssue && primary && <Description>{__('Optional. Leads stay in WConvert either way.', 'wconvert')}</Description>}
+                  <ProviderTiles types={types} rule={channel} suggested={suggested}
+                    onChoose={(type, trigger) => { returnFocus.current = trigger; setSetup({ type: type.id }); }} />
+                </div>
+              ) : (
+                <EmptyState icon={Plug} title={__('No destinations set up yet', 'wconvert')}>
+                  {__('Ask an administrator to connect a service in Settings. Leads are still saved in WConvert.', 'wconvert')}
+                </EmptyState>
+              )
             ) : cards.length === 0 ? (
               <EmptyState icon={Plug} title={__('No destinations selected', 'wconvert')}
                 action={<Button ref={addButton} variant="outline" onClick={(event) => openPicker(event.currentTarget)}><Plus aria-hidden="true" />{__('Add destination', 'wconvert')}</Button>}>
@@ -189,8 +196,8 @@ export function DestinationsEditor({
               <DestinationCard key={destination.id} destination={destination} type={typeOf(destination)} template={template}
                 submissionId={submission} connections={connections} mapping={mappings[destination.id] ?? {}}
                 focusOnMount={focusId === destination.id}
-                onEdit={(trigger, focusField) => { returnFocus.current = trigger; setSetup({ destination, focusField }); }}
-                onTest={(trigger) => { returnFocus.current = trigger; setTesting(destination); }}
+                onEdit={canAdminister() ? (trigger, focusField) => { returnFocus.current = trigger; setSetup({ destination, focusField }); } : undefined}
+                onTest={canAdminister() ? (trigger) => { returnFocus.current = trigger; setTesting(destination); } : undefined}
                 onRemove={() => remove(destination.id)}
                 onMappingChange={onMappingChange ? (map) => onMappingChange(destination.id, map) : undefined} />
             ))}
@@ -210,11 +217,12 @@ export function DestinationsEditor({
 
       {picking && <AddDestinationPicker destinations={site} types={types} connections={connections} bound={bound} rule={channel}
         suggested={suggested} returnFocusTo={returnFocus}
-        description={title === undefined ? __('Choose one you already use, or set up a new one.', 'wconvert')
+        description={title === undefined
+          ? (canAdminister() ? __('Choose one you already use, or set up a new one.', 'wconvert') : __('Choose a destination already set up on this site.', 'wconvert'))
           : sprintf(/* translators: %s: the signup this route is for, e.g. “Optional SMS signup”. */ __('For %s.', 'wconvert'), title)}
         onClose={() => setPicking(false)}
         onPick={(id) => { returnFocus.current = null; setFocusId(id); setPicking(false); onChange([...bound, id]); }}
-        onCreate={(type) => { setPicking(false); setSetup({ type: type.id }); }} />}
+        onCreate={canAdminister() ? (type) => { setPicking(false); setSetup({ type: type.id }); } : undefined} />}
 
       {setup !== null && <DestinationSetupDialog destination={setup.destination} initialType={setup.type} focusField={setup.focusField}
         types={types} connections={connections} onConnectionSaved={onConnectionSaved} returnFocusTo={returnFocus} onClose={() => setSetup(null)}

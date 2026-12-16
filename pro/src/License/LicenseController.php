@@ -67,7 +67,7 @@ final class LicenseController implements RestController
             [[
                 'methods' => $methods,
                 'callback' => $callback,
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => $args,
             ]]
         );

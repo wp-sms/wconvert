@@ -209,7 +209,7 @@ final class DraftPreview
             return null;
         }
 
-        if (!current_user_can(Routes::MANAGE_CAPABILITY)) {
+        if (!Routes::canManage()) {
             return null;
         }
 

@@ -34,7 +34,7 @@ export function AddDestinationPicker({
   description: string;
   returnFocusTo: RefObject<HTMLElement | null>;
   onPick: (id: string) => void;
-  onCreate: (type: DestinationType) => void;
+  onCreate?: (type: DestinationType) => void;
   onClose: () => void;
 }) {
   const id = useId();
@@ -81,11 +81,11 @@ export function AddDestinationPicker({
               })}
             </ul>}
         </section>}
-        <section className="flex flex-col gap-2" aria-labelledby={`${id}-new`}>
+        {onCreate && <section className="flex flex-col gap-2" aria-labelledby={`${id}-new`}>
           <h3 id={`${id}-new`} className="wconvert-picker-label">{__('Set up a new one', 'wconvert')}</h3>
           {providers.length === 0 && needle !== '' ? <p className="m-0 text-note text-muted-foreground">{__('No providers match.', 'wconvert')}</p>
             : <ProviderTiles types={providers} rule={rule} suggested={suggested} onChoose={(type) => onCreate(type)} />}
-        </section>
+        </section>}
         </AdminDialogBody>
         <AdminDialogFooter back={<Button type="button" variant="outline" onClick={onClose}>{__('Cancel', 'wconvert')}</Button>} />
       </AdminDialogContent>

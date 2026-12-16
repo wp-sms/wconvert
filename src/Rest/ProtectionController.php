@@ -17,11 +17,11 @@ final class ProtectionController implements RestController
     public function registerRoutes(): void
     {
         register_rest_route(Routes::NAMESPACE, '/protection', [
-            ['methods' => 'GET', 'callback' => [$this, 'show'], 'permission_callback' => [Routes::class, 'canManage']],
-            ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [Routes::class, 'canManage']],
+            ['methods' => 'GET', 'callback' => [$this, 'show'], 'permission_callback' => [Routes::class, 'canAdminister']],
+            ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
         register_rest_route(Routes::NAMESPACE, '/protection/test', [
-            'methods' => 'POST', 'callback' => [$this, 'test'], 'permission_callback' => [Routes::class, 'canManage'],
+            'methods' => 'POST', 'callback' => [$this, 'test'], 'permission_callback' => [Routes::class, 'canAdminister'],
         ]);
         // Public like the capture it guards (see the note at the end of Routes), and it takes
         // no input: the page is built from the saved settings alone.

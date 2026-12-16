@@ -71,7 +71,7 @@ final class FirstRunRedirect
             'ajax' => wp_doing_ajax(),
             'cli' => self::cli(),
             'network' => is_network_admin(),
-            'capable' => current_user_can('manage_options'),
+            'capable' => \WConvert\Rest\Routes::canManage(),
             'has_campaigns' => ($this->hasCampaigns)(),
         ]);
 

@@ -66,7 +66,7 @@ final class LeadExport
 
     public function handle(): void
     {
-        if (!current_user_can('manage_options') || !check_admin_referer(self::ACTION)) {
+        if (!\WConvert\Rest\Routes::canManage() || !check_admin_referer(self::ACTION)) {
             wp_die(esc_html__('You are not allowed to export leads.', 'wconvert'), '', ['response' => 403]);
         }
 

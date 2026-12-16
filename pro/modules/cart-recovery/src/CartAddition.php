@@ -68,7 +68,7 @@ final class CartAddition
             || (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] !== 'same-origin')
             || (function_exists('wp_has_consent') && !wp_has_consent('functional'))) wp_send_json(['state' => 'rejected'], 403);
         if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 4096 || strlen((string) wp_json_encode($_POST)) > 4096) wp_send_json(['state' => 'rejected'], 413);
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = \WConvert\Rest\ClientIp::fromServer();
         if ($ip === '' || !$this->limit->allows('cart-add:' . $ip, time())) wp_send_json(['state' => 'rejected'], 429);
         if (!WC()->session || !WC()->cart) wp_send_json(['state' => 'rejected'], 503);
     }

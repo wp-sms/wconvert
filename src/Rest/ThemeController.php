@@ -32,7 +32,7 @@ final class ThemeController implements RestController
     {
         register_rest_route(Routes::NAMESPACE, '/theme/google-fonts', [
             ['methods' => 'GET', 'callback' => [$this, 'fonts'], 'permission_callback' => [Routes::class, 'canManage']],
-            ['methods' => 'POST', 'callback' => [$this, 'saveFonts'], 'permission_callback' => [Routes::class, 'canManage'],
+            ['methods' => 'POST', 'callback' => [$this, 'saveFonts'], 'permission_callback' => [Routes::class, 'canAdminister'],
                 'args' => ['enabled' => ['type' => 'boolean', 'required' => true], 'acknowledged' => ['type' => 'boolean', 'default' => false]]],
         ]);
         register_rest_route(Routes::NAMESPACE, '/theme', [

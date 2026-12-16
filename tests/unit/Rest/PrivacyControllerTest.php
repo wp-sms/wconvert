@@ -36,11 +36,11 @@ final class PrivacyControllerTest extends TestCase
 
         /** @var list<array{namespace: string, route: string, args: array<mixed>}> $routes */
         $routes = $GLOBALS['wconvertTestRoutes'];
-        $this->assertCount(2, $routes);
+        $this->assertCount(3, $routes);
         $this->assertSame(Routes::NAMESPACE, $routes[0]['namespace']);
         $this->assertSame('/privacy/data-map', $routes[0]['route']);
         $this->assertSame('GET', $routes[0]['args']['methods']);
-        $this->assertSame([Routes::class, 'canManage'], $routes[0]['args']['permission_callback']);
+        $this->assertSame([Routes::class, 'canAdminister'], $routes[0]['args']['permission_callback']);
 
         $response = $controller->show();
         $this->assertNull($response->get_data()['retention_days']);
@@ -51,10 +51,15 @@ final class PrivacyControllerTest extends TestCase
         $this->assertSame('GET', $routes[1]['args'][0]['methods']);
         $this->assertSame('POST', $routes[1]['args'][1]['methods']);
         $this->assertSame([Routes::class, 'canManage'], $routes[1]['args'][0]['permission_callback']);
+        $this->assertSame([Routes::class, 'canAdminister'], $routes[1]['args'][1]['permission_callback']);
         $this->assertTrue($controller->showGuidance()->get_data()['enabled']);
 
         $request = new WP_REST_Request('POST', '/wconvert/v1/privacy/guidance');
         $request->set_param('enabled', false);
         $this->assertFalse($controller->updateGuidance($request)->get_data()['enabled']);
+
+        $this->assertSame('/access', $routes[2]['route']);
+        $this->assertSame([Routes::class, 'canAdminister'], $routes[2]['args'][0]['permission_callback']);
+        $this->assertSame([Routes::class, 'canAdminister'], $routes[2]['args'][1]['permission_callback']);
     }
 }

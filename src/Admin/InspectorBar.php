@@ -120,6 +120,6 @@ final class InspectorBar
      */
     private static function offered(): bool
     {
-        return !is_admin() && current_user_can(Routes::MANAGE_CAPABILITY);
+        return !is_admin() && Routes::canManage();
     }
 }

@@ -235,7 +235,7 @@ final class InspectorEnqueue
             return false;
         }
 
-        if (!current_user_can(Routes::MANAGE_CAPABILITY)) {
+        if (!Routes::canManage()) {
             return false;
         }
 

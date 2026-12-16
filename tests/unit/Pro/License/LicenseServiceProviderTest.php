@@ -34,11 +34,14 @@ final class LicenseServiceProviderTest extends TestCase
     /** @var list<string> */
     private array $capabilities;
 
+    private bool $isAdmin;
+
     protected function setUp(): void
     {
         $this->actions = $GLOBALS['wconvertTestActions'];
         $this->filters = $GLOBALS['wconvertTestFilters'];
         $this->capabilities = $GLOBALS['wconvertTestCapabilities'];
+        $this->isAdmin = (bool) ($GLOBALS['wconvertTestIsAdmin'] ?? false);
         $GLOBALS['wconvertTestActions'] = [];
         $GLOBALS['wconvertTestFilters'] = [];
     }
@@ -48,6 +51,7 @@ final class LicenseServiceProviderTest extends TestCase
         $GLOBALS['wconvertTestActions'] = $this->actions;
         $GLOBALS['wconvertTestFilters'] = $this->filters;
         $GLOBALS['wconvertTestCapabilities'] = $this->capabilities;
+        $GLOBALS['wconvertTestIsAdmin'] = $this->isAdmin;
         unset($_GET['wps_oauth_code'], $_GET['wcv_oauth_state'], $_REQUEST['wps_oauth_code'], $_REQUEST['wcv_oauth_state']);
     }
 
@@ -126,8 +130,27 @@ final class LicenseServiceProviderTest extends TestCase
         $this->assertSame('', $config->installedTier());
     }
 
+    public function testVisitorPageViewsNeverBootTheLicenseSdk(): void
+    {
+        $GLOBALS['wconvertTestIsAdmin'] = false;
+        $container = (new \ReflectionClass(ServiceContainer::class))->newInstanceWithoutConstructor();
+        $provider = new LicenseServiceProvider();
+        $provider->register($container);
+        $built = false;
+        $container->register(PremiumServiceProvider::class, static function () use (&$built): object {
+            $built = true;
+            throw new \LogicException('SDK must not build on visitor page views');
+        });
+
+        $provider->boot($container);
+
+        $this->assertFalse($built, 'public storefront boot constructed the license SDK');
+        $this->assertArrayHasKey('rest_api_init', $GLOBALS['wconvertTestActions']);
+    }
+
     private function boot(): PremiumServiceProvider
     {
+        $GLOBALS['wconvertTestIsAdmin'] = true;
         $container = (new \ReflectionClass(ServiceContainer::class))->newInstanceWithoutConstructor();
         $provider = new LicenseServiceProvider();
         $provider->register($container);

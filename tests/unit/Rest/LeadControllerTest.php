@@ -188,11 +188,16 @@ final class LeadControllerTest extends TestCase
     public function testEveryRouteHereRequiresTheManageCapability(): void
     {
         foreach (self::routes() as $route) {
-            /** @var list<array{permission_callback: mixed}> $handlers */
+            /** @var list<array{methods: string, permission_callback: mixed}> $handlers */
             $handlers = $route['args'];
 
             foreach ($handlers as $handler) {
-                $this->assertSame([Routes::class, 'canManage'], $handler['permission_callback']);
+                $adminOnly = ($route['route'] === '/leads/retention' && $handler['methods'] === 'POST')
+                    || $route['route'] === '/leads/identifier';
+                $this->assertSame(
+                    [Routes::class, $adminOnly ? 'canAdminister' : 'canManage'],
+                    $handler['permission_callback']
+                );
             }
         }
     }

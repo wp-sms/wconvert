@@ -124,12 +124,13 @@ final class CaptureController implements RestController
             );
         }
 
-        // Only the address the web server identifies as the peer. Trusting a
-        // caller-supplied forwarding header would let a bot choose its bucket.
-        // Sanitized rather than validated as an IP — see BeaconController.
-        $address = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        // Only the address the web server identifies as the peer (or what the
+        // site explicitly returns from `wconvert_client_ip`).
+        $address = ClientIp::fromServer();
+        $body = self::submitted($request);
+        $phase = ($body['phase'] ?? null) === 'start' ? 'start' : 'submit';
 
-        if (!$this->rateLimit->allows($address, $optin->id, time())) {
+        if (!$this->rateLimit->allows($address, $optin->id, time(), $phase)) {
             $this->protection?->diagnostics->record('rate_limit');
             return new WP_Error(
                 'wconvert_capture_rate_limited',
@@ -152,7 +153,6 @@ final class CaptureController implements RestController
         $goal = $saved->goal;
         $policy = get_privacy_policy_url();
         $contract = \WConvert\Template\CaptureContract::fingerprint($config, $goal, $policy);
-        $body = self::submitted($request);
         if (!is_string($body['contract'] ?? null) || !hash_equals($contract, $body['contract'])
             || \WConvert\Template\CaptureContract::issue($config, $goal, $policy) !== null) {
             return new WP_Error('wconvert_capture_changed', __('This form changed. Refresh the page to review it. Details already received remain saved.', 'wconvert'), ['status' => 409]);
