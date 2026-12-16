@@ -1,0 +1,47 @@
+{
+  "id": "trade-account-enquiry",
+  "revision": "85152c1be76c0b32b217dfe07fa5f087275d35cee5136c25d6f7c653347dbccb",
+  "base_id": "9d34340c1e42cabb3f251b3d288020234b343f9332d2156f284088c46dcdea41",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/trade-account-enquiry-320.png",
+          "sha256": "5b68cf61a355335a554eb14180728bf4cf87ad3b6ffa9dde7c70e66be23da453"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/trade-account-enquiry-1440.png",
+          "sha256": "1f6ea82c0e58e2e6d2463704648a4b313de1c9552759235548b41a317332ad8c"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "948331bdcfa9a87c1403d333fc50e4b3ce1853ddf1f7ebbaa8667423184498ee"
+}

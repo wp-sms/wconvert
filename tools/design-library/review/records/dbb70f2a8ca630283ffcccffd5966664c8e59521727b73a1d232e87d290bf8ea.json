@@ -1,0 +1,47 @@
+{
+  "id": "access-enquiry",
+  "revision": "b01cf2989a3c450daca7402e23eb96321204e32369f63a8453803a7771f7f8fc",
+  "base_id": "bfeb63732f60694739f0c94de635654722e83e6b614f07ed13dd469cab9093f2",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/access-enquiry-320.png",
+          "sha256": "3b7c7d42a7210b8db2405a787ab706151a28558e480092783262c0ffeac90952"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/access-enquiry-1440.png",
+          "sha256": "55a297e693bc3a6879b2287b543c630d62df2c1ec90aa63003f2d53cb1c73300"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "dbb70f2a8ca630283ffcccffd5966664c8e59521727b73a1d232e87d290bf8ea"
+}

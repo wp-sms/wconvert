@@ -186,6 +186,13 @@ namespace {
         ): void {
         }
     }
+
+    if (!function_exists('wc_add_notice')) {
+        /** @param array<string, mixed> $data */
+        function wc_add_notice(string $message, string $notice_type = 'success', array $data = []): void
+        {
+        }
+    }
 }
 
 namespace MailPoet\DI {

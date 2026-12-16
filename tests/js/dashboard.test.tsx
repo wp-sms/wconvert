@@ -622,7 +622,7 @@ describe('Goal and campaign reports', () => {
 it('explains publication after the selected dates without implying a display problem', async () => {
   api.readReport.mockResolvedValue({ ...payload(), goals: [goal([{ ...row(), ...numbers(0, 0), published_at: '2026-09-14 09:00:00' }])] });
   render(<Dashboard query={{ optinId: 'email' }} />);
-  expect(await screen.findByText('Published after these report dates. New activity appears after each day ends.')).toBeVisible();
+  expect(await screen.findByText('Published after these report dates. Choose a range that includes today to see new activity.')).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Needs attention' })).not.toBeInTheDocument();
 });
 

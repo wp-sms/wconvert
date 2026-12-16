@@ -289,7 +289,15 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
       ) : shownGrouped ? <DataTable>
         <DataTableHead><DataTableColumn>{__('Email or phone', 'wconvert')}</DataTableColumn><DataTableColumn numeric>{__('Submissions', 'wconvert')}</DataTableColumn><DataTableColumn>{__('Last submitted', 'wconvert')}</DataTableColumn><DataTableActionsColumn>{__('Actions', 'wconvert')}</DataTableActionsColumn></DataTableHead>
         <DataTableBody>{data.groups.map((group) => <DataTableRow key={group.identifier}>
-          <DataTableCell label={__('Email or phone', 'wconvert')} heading><bdi dir="ltr" className="break-all">{group.identifier}</bdi></DataTableCell>
+          <DataTableCell label={__('Email or phone', 'wconvert')} heading>
+            <button
+              type="button"
+              className="w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}
+            >
+              <bdi dir="ltr" className="break-all">{group.identifier}</bdi>
+            </button>
+          </DataTableCell>
           <DataTableCell label={__('Submissions', 'wconvert')} numeric>{formatCount(group.submissions)}</DataTableCell>
           <DataTableCell label={__('Last submitted', 'wconvert')}>{group.latest_at === null ? '—' : <time className="text-note" dateTime={group.latest_at.replace(' ', 'T')} title={formatWhen(group.latest_at, 'detail')}>{formatWhen(group.latest_at, 'list')}</time>}</DataTableCell>
           <DataTableActions><Button variant="ghost" size="icon-sm" aria-label={sprintf(/* translators: %s: an email address or phone number. */ __('Open submissions from %s', 'wconvert'), group.identifier)} onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}>
@@ -458,7 +466,11 @@ function HistoryFilters({ query, optins, onApply }: { query: LeadQuery; optins: 
     onSubmit={(event) => { event.preventDefault(); if (event.target === event.currentTarget) apply(draft); }}>
     {/* Below `sm` the search takes the line, its button an icon so the placeholder is not cut off; the campaign and period share the next. */}
     <div className="flex min-w-0 flex-1 basis-full gap-2 sm:basis-64">
-      <PickerSearch id="wconvert-lead-search" label={__('Search submissions', 'wconvert')} maxLength={254} value={draft.search} onChange={(search) => setDraft({ ...draft, search })} placeholder={__('Name, email, phone or message', 'wconvert')} />
+      <PickerSearch id="wconvert-lead-search" label={__('Search submissions', 'wconvert')} maxLength={254} value={draft.search} onChange={(search) => {
+        const next = { ...draft, search };
+        setDraft(next);
+        if (search === '' && (query.search || query.identifier || query.leadId)) apply(next);
+      }} placeholder={__('Name, email, phone or message', 'wconvert')} />
       <Button type="submit" variant="outline"><Search aria-hidden="true" className="sm:hidden" /><span className="max-sm:sr-only">{__('Search', 'wconvert')}</span></Button>
     </div>
     {/* "All campaigns" says what it filters, so its name is for a screen reader alone. */}

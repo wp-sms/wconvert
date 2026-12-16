@@ -1,0 +1,47 @@
+{
+  "id": "basket-product-help",
+  "revision": "76b7a5b9eafc7b33c0fcffc66b2d56d38fc5a5d2d8e36a1265d04c9070fa2720",
+  "base_id": "7ea645121deb2f7c5c3aa518b4b38d6392aa862c05cfb187357350610aeddd14",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-320.png",
+          "sha256": "ac5d892e76140c247094a949a9aa66e08c98ea9dbd0d68b55a3ad18070db77f6"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-1440.png",
+          "sha256": "a3d4b83b22f7cc7b0cd6cc0a28e6d4e9f78c18809126e7ab7fa013a76243b570"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/review.md",
+          "sha256": "438777d237ee10d12f22d764d859c4d671cd876f0b72e0bcaf0afc84d211265e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    }
+  },
+  "record_id": "f2e7081ba95e3281c798c376c6eda7d3c1a60b5ddf0adf8c0e62306750d9f52e"
+}

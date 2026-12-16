@@ -143,6 +143,16 @@ final class CouponLink
                 // to still be theirs on the add-to-cart that follows.
                 WC()->session->set_customer_session_cookie(true);
                 WC()->session->set(self::PENDING, $code);
+                if (function_exists('wc_add_notice')) {
+                    wc_add_notice(
+                        sprintf(
+                            /* translators: %s: coupon code */
+                            __('Coupon "%s" saved — it will be applied automatically when you add an item to your cart.', 'wconvert-pro'),
+                            mb_strtoupper($code)
+                        ),
+                        'notice'
+                    );
+                }
                 WC()->session->save_data();
             } elseif ($action === 'apply') {
                 WC()->cart->apply_coupon($code);

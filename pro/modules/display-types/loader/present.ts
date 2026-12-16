@@ -2,6 +2,7 @@ import { scheduledMount } from '@loader/scheduled-mount';
 import { observePresentation } from '../../analytics/loader/bridge';
 import { campaignLifecycle, notifyCampaign } from '@loader/events';
 import type { OptinControls, PayloadEntry, PresentationSession, Presenter } from '@loader/types';
+import type { TemplateTree } from '@renderer/types';
 import { captureInto, createTemplatePresenter, whenInViewport } from '@loader/present';
 import { captureEndpoint, googleFontsAllowed } from '@loader/payload';
 import { decide, audienceAnswer, rulesOf } from '@loader/decide';
@@ -15,7 +16,20 @@ import { selectAutomatic, showAutomatic } from '../../inline-placement/loader';
 import { connectRecovery } from './recovery';
 import type { connectContentLockCore, LockEntry } from '../../content-lock/loader/core';
 
+const preserveQueryLinks = (mounted: { readonly root: HTMLElement | null }): void => {
+  const host = mounted.root?.getRootNode();
+  host?.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest?.<HTMLAnchorElement>('a.wc-button[href^="?"]');
+    const raw = link?.getAttribute('href');
+    if (!link || !raw || !location.search) return;
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of new URLSearchParams(raw)) params.set(key, value);
+    link.href = `${location.pathname}?${params}${location.hash}`;
+  });
+};
+
 const capture: typeof captureInto = (mounted, entry, controls) => {
+  preserveQueryLinks(mounted);
   const fn = (window as Window & { __wcvJourneysCapture?: typeof captureInto }).__wcvJourneysCapture;
   (fn ?? captureInto)(mounted, entry, controls);
 };
@@ -68,6 +82,7 @@ function connectLock(base: PresentationSession, entries: readonly PayloadEntry[]
 export const proPresenter: Presenter = {
   connect: ({ entries, changed }) => observePresentation(connectLock(connectRecovery(proPresenter, entries, changed), entries, changed)),
   select: selectAutomatic,
+  isResultFirst: (tree) => (window as Window & { __wcvJourneysResultFirst?: (tree: TemplateTree | null | undefined) => boolean }).__wcvJourneysResultFirst?.(tree) ?? false,
   show(entry: PayloadEntry, controls: OptinControls): void {
     if (entry.display_type !== 'floating_bar' && entry.display_type !== 'slide_in' && entry.display_type !== 'fullscreen') {
       showAutomatic(entry, controls, createTemplatePresenter(capture));

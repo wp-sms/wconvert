@@ -51,13 +51,15 @@ export function InspectView({ card, template, gist, action, error = null, conver
       <div className="wconvert-inspect">
         <div className="wconvert-inspect__view">
           <div className="wconvert-inspect__bar">
-            <OptionStrip label={__('Device', 'wconvert')} value={device} onChange={value => setDevice(value === 'mobile' ? 'mobile' : 'desktop')}
-              options={[{ value: 'desktop', label: __('Desktop', 'wconvert') }, { value: 'mobile', label: __('Mobile', 'wconvert') }]} />
-            {device === 'desktop' && <OptionStrip label={__('Zoom', 'wconvert')} value={zoom} onChange={value => setZoom(value === 'actual' ? 'actual' : 'fit')}
-              options={[{ value: 'fit', label: __('Fit', 'wconvert') }, { value: 'actual', label: __('Actual size', 'wconvert') }]} />}
+            {template !== undefined ? <>
+              <OptionStrip label={__('Device', 'wconvert')} value={device} onChange={value => setDevice(value === 'mobile' ? 'mobile' : 'desktop')}
+                options={[{ value: 'desktop', label: __('Desktop', 'wconvert') }, { value: 'mobile', label: __('Mobile', 'wconvert') }]} />
+              {device === 'desktop' && <OptionStrip label={__('Zoom', 'wconvert')} value={zoom} onChange={value => setZoom(value === 'actual' ? 'actual' : 'fit')}
+                options={[{ value: 'fit', label: __('Fit', 'wconvert') }, { value: 'actual', label: __('Actual size', 'wconvert') }]} />}
+            </> : <span className="text-note text-muted-foreground">{__('Desktop preview', 'wconvert')}</span>}
           </div>
           <div className="wconvert-inspect__stage">
-            <DesignStage displayType={card.displayType} size="inspect" device={device} zoom={zoom} step={step} interactive={template !== undefined}
+            <DesignStage displayType={card.displayType} size="inspect" device={template !== undefined ? device : 'desktop'} zoom={template !== undefined ? zoom : 'fit'} step={step} interactive={template !== undefined}
               source={template ? { live: { template } } : card.thumbnail ? { image: card.thumbnail } : undefined}
               region={{ label: __('Scrollable design preview', 'wconvert') }} />
           </div>

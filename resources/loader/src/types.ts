@@ -209,6 +209,8 @@ export interface Presenter {
   connect?(context: { entries: readonly PayloadEntry[]; changed: () => void }): PresentationSession;
   /** Optional container selection after visitor eligibility, shared with diagnostics. */
   select?(ready: readonly PayloadEntry[]): readonly PayloadEntry[];
+  /** Whether a template holds a result-first journey whose conversion is beaconed client-side. */
+  isResultFirst?(tree: Template['tree'] | null | undefined): boolean;
   show(entry: PayloadEntry, controls: OptinControls): void | boolean;
 }
 

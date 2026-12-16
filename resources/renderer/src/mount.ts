@@ -74,6 +74,7 @@ const DIALOG_ARMOUR: Readonly<Record<string, string>> = {
   border: '0',
   background: 'transparent',
   overflow: 'visible',
+  'overscroll-behavior': 'contain',
   'z-index': 'auto',
 };
 
@@ -488,7 +489,8 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
 
   let dismissible = true;
   let opened = false;
-  const label = () => dialog.setAttribute('aria-label', parts.root.querySelector('h1,h2')?.textContent || pageLabel(1, 'Campaign'));
+  const heading = () => parts.root.querySelector<HTMLElement>('h1,h2');
+  const label = () => dialog.setAttribute('aria-label', heading()?.textContent || pageLabel(1, 'Campaign'));
 
   const closed = () => {
     // Native close events are queued. A stale event must not hide a reopened dialog.
@@ -521,6 +523,9 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
       closed();
       dismissible = true;
       parts.resume();
+      const target = heading() ?? parts.root;
+      target.tabIndex = -1;
+      target.setAttribute('autofocus', '');
       surface.prepare?.(parts.root);
       label();
       documentStyle();

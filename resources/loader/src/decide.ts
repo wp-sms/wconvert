@@ -189,12 +189,11 @@ export function decide(decision: Decision): Verdict {
     // dismissal is ready forever and will never be shown again, and a page
     // held live for it never releases its listeners. What keeps the page live
     // is a candidate that could still be SHOWN.
-    live: candidates.some(
-      (candidate) =>
-        STILL_LIVE.has(candidate.standing) &&
-        (!showing.has(candidate.id) || decision.entries.find(entry => entry.id === candidate.id)?.display_rules?.opening.mode === 'click') &&
-        (!candidate.overlay || !overlayClosed || decision.entries.find(entry => entry.id === candidate.id)?.display_rules?.opening.mode === 'click'),
-    ),
+    live: candidates.some((candidate) => {
+      if (!STILL_LIVE.has(candidate.standing)) return false;
+      const click = decision.entries.find((entry) => entry.id === candidate.id)?.display_rules?.opening.mode === 'click';
+      return (!showing.has(candidate.id) || click) && (!candidate.overlay || !overlayClosed || click);
+    }),
     candidates,
   };
 }

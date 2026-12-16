@@ -40,7 +40,7 @@ import { PickerDialogBody } from '../discovery/PickerDialog';
 import { ConfirmDialog } from '../shell/ConfirmDialog';
 import { EmptyState } from '../shell/EmptyState';
 import { PageAction } from '../shell/PageActions';
-import { PageError, Region, RegionErrorState } from '../shell/Region';
+import { PageError, Region, RegionBody, RegionErrorState } from '../shell/Region';
 import { LOADING, failed, messageOf, read, ready, type Loadable } from '../shell/loadable';
 import { TemplatePickerDialog } from './TemplatePickerDialog';
 import { asksQuestionsIn } from './TemplateDesignDetail';
@@ -564,6 +564,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     setError(null);
     return persistDraft(next, nextGoal).catch(report).finally(() => setBusy(false));
   };
+  const saveRef = useRef(save);
+  saveRef.current = save;
 
   const publish = async () => {
     setBusy(true);
@@ -639,7 +641,23 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'z') {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === 's') {
+        if (event.target instanceof HTMLElement && event.target.closest('[role="dialog"], [role="alertdialog"]')) {
+          return;
+        }
+        event.preventDefault();
+        if (dirty && !busy) {
+          void saveRef.current();
+        }
+        return;
+      }
+
+      if (key !== 'z' && !(key === 'y' && event.ctrlKey && !event.metaKey)) {
         return;
       }
 
@@ -648,13 +666,13 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       }
 
       event.preventDefault();
-      stepping(event.shiftKey ? redo : undo)();
+      stepping(key === 'y' || event.shiftKey ? redo : undo)();
     };
 
     window.addEventListener('keydown', onKeyDown);
 
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stepping]);
+  }, [stepping, dirty, busy]);
 
   const goTo = (path: Path) => {
     setTab('edit');
@@ -838,9 +856,13 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     onRetryGoal: loadGoals,
   };
 
-  // The first campaign is led through the two tabs a new merchant otherwise
-  // never opens; the tabs stay free, and this only changes where the button goes.
-  const nextTab = firstCampaign && publishedAt === null ? (['rules', 'destinations'] as const).find(id => !visitedTabs.has(id)) : undefined;
+  // Every design that saves a lead asks where it goes, whatever the goal (ADR 0133).
+  const capturesLead = template !== undefined && template.tree.submissions.some(signup => submissionScreen(template.tree, signup.id) >= 0);
+
+  // The first campaign is led through the tabs a new merchant otherwise never opens;
+  // non-form campaigns skip Destinations since they collect no leads.
+  const guidedTabs = capturesLead ? (['rules', 'destinations'] as const) : (['rules'] as const);
+  const nextTab = firstCampaign && publishedAt === null ? guidedTabs.find(id => !visitedTabs.has(id)) : undefined;
   const nextStep = nextTab === undefined ? undefined : nextTab === 'rules'
     ? { label: __('Next: Display rules', 'wconvert'), onGo: () => setTab('rules') }
     : { label: __('Next: Destinations', 'wconvert'), onGo: () => setTab('destinations') };
@@ -876,10 +898,22 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   };
   const routes: Loadable<readonly Destination[]> = destinations.status === 'ready' ? ready(destinations.data.destinations) : destinations;
   const localCapture = captureMode === 'local';
-  // Every design that saves a lead asks where it goes, whatever the goal (ADR 0133).
-  const capturesLead = template !== undefined && template.tree.submissions.some(signup => submissionScreen(template.tree, signup.id) >= 0);
   const hint = hintIn(config);
-  const destinationEditor = <>
+  const destinationEditor = !capturesLead && bound.length === 0 ? (
+    <Region className="wconvert-destinations-region">
+      <RegionBody>
+        <EmptyState
+          icon={Blocks}
+          title={__('This campaign has no form', 'wconvert')}
+          action={requestCapture
+            ? <Button type="button" variant="outline" onClick={() => requestCapture('email')}>{__('Add an email form', 'wconvert')}</Button>
+            : <Button type="button" variant="outline" onClick={() => setTab('edit')}>{__('Back to design', 'wconvert')}</Button>}
+        >
+          {__('Destinations only run when a campaign collects contact details. Add a form to save submissions or send them to an email or SMS service.', 'wconvert')}
+        </EmptyState>
+      </RegionBody>
+    </Region>
+  ) : <>
             {capturesLead && <CaptureModeChoice disabled={busy} selectedCount={bound.length} mode={captureMode}
               onChange={(mode) => edit({ capture_mode: mode, ...(mode === 'local' ? { destinations: [] } : {}) })} />}
             <DestinationsEditor

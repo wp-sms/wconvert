@@ -78,7 +78,13 @@ export function EventTable({
             <DataTableRow key={lead.id}>
               {showPerson && (
                 <DataTableCell label={__('Submitted by', 'wconvert')} heading>
-                  <LeadIdentity lead={lead} />
+                  <button
+                    type="button"
+                    className="w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={(event) => onOpen(lead, event.currentTarget)}
+                  >
+                    <LeadIdentity lead={lead} />
+                  </button>
                 </DataTableCell>
               )}
               <DataTableCell label={__('Campaign', 'wconvert')}>

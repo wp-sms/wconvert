@@ -1,0 +1,47 @@
+{
+  "id": "contributor-guidelines",
+  "revision": "9f37c850161e01663a51c11ecc6445faca3b00d80c7230e8fad0a54199594874",
+  "base_id": "8fa891e4c0849b148867b870e0c44c7a28fd9cf40fc32ced9ba4df3a05c7c165",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/contributor-guidelines-320.png",
+          "sha256": "0ff27ea165d44279bb48fe1e4b4da18df49b2efee9e596112b66f417b7176c17"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/contributor-guidelines-1440.png",
+          "sha256": "1440b08b1dc1ca7ba56465312db107bab667966d0481f6aa04ddbdd839f23185"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "41b483921b0c3f50665b11597d0220213ba3db1aa0390e3c50072665c672679a"
+}

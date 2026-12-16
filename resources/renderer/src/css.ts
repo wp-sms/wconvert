@@ -103,10 +103,10 @@ export const SHADOW_CSS = [
    *
    * `none` is a legal layer in the list, so the default costs no branch.
    */
-  `.wc-root{font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);line-height:var(--wc-leading,1.5);color:var(--wc-fg,#111827);background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--wc-pad,1.5rem);container:wc/inline-size;text-align:var(--wc-align,start);inline-size:min(var(--wc-width,${A_DESIGNS_OWN_WIDTH}),100%);max-block-size:85vh;overflow:auto;position:relative;box-shadow:var(--wc-shadow,0 10px 40px rgba(0,0,0,.18))}`,
+  `.wc-root{background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--wc-pad,1.5rem);container:wc/inline-size;inline-size:min(var(--wc-width,${A_DESIGNS_OWN_WIDTH}),100%);max-block-size:85dvh;overflow:auto;position:relative;box-shadow:var(--wc-shadow,0 10px 40px rgba(0,0,0,.18))}`,
 
   // Resolve inherited typography at each scope, so a local bag changes its own text.
-  `.wc-stack,.wc-row,.wc-grid,.wc-split,.wc-panel,.wc-media,.wc-leaf{font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);line-height:var(--wc-leading,1.5);color:var(--wc-fg,#111827);text-align:var(--wc-align,start)}`,
+  `.wc-root,.wc-stack,.wc-row,.wc-grid,.wc-split,.wc-panel,.wc-media,.wc-leaf{font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);line-height:var(--wc-leading,1.5);color:var(--wc-fg,#111827);text-align:var(--wc-align,start)}`,
 
   `.wc-leaf{min-inline-size:0;overflow-wrap:anywhere}`,
   `.wc-stack{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem)}`,
@@ -149,7 +149,7 @@ export const SHADOW_CSS = [
    * Without that, one `bg-image` on the design would be painted again, cover
    * and centred, inside every panel in it.
    */
-  `.wc-panel{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);color:var(--wc-fg,#111827);background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
+  `.wc-panel{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
   /*
    * Two edge treatments, and the widths are different because the jobs are.
    * `block-start` is a GRAPHIC — the accent rule over a result panel, which is
@@ -215,7 +215,7 @@ export const SHADOW_CSS = [
    * pseudo-element sits between the two — no extra markup, and the children
    * take `position:relative` to clear it.
    */
-  `.wc-media{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);overflow:hidden;color:var(--wc-fg,#111827);background:var(--wc-bg,#fff);background-image:var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
+  `.wc-media{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);overflow:hidden;background:var(--wc-bg,#fff);background-image:var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
   `.wc-media::before{content:"";position:absolute;inset:0;background:var(--wc-overlay,#0000);pointer-events:none}`,
   `.wc-media>*{position:relative}`,
   /*
@@ -313,7 +313,7 @@ export const SHADOW_CSS = [
    */
   `h3.wc-heading{font-size:calc(var(--wc-heading-size,1.5rem)*.72)}`,
   `.wc-text{margin:0;font-weight:var(--wc-text-weight,400)}`,
-  `.wc-answer-review{margin-block:.75rem;text-align:start;overflow-wrap:anywhere}.wc-answer-review h3{font-size:inherit}.wc-answer-review dl{margin:.5rem 0}.wc-answer-review dt{font-weight:600;margin-block-start:.5rem}.wc-answer-review dd{margin:0;white-space:pre-wrap}.wc-capture-note{font-size:max(.875rem,.875em);white-space:pre-wrap}`,
+  `.wc-capture-note{font-size:max(.875rem,.875em);white-space:pre-wrap}`,
   // Secondary copy must remain readable, including when the design reduces
   // its body scale. Keep larger authored sizes; never shrink essential copy below 14px.
   `[data-role=fine_print]{font-size:max(.875rem,.6875em);line-height:1.5;color:var(--wc-muted,#6b7280)}`,
@@ -568,8 +568,6 @@ export const SHADOW_CSS = [
    * container, so the shorthand was already inert there.
    */
   `.wc-field{display:flex;flex-direction:column;gap:.25rem;text-align:start;position:relative}`,
-  `.wc-product{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:.75rem;padding:.75rem;border:1px solid var(--wc-border,#e5e7eb);border-radius:var(--wc-radius,.5rem)}`,
-  `.wc-product>img{inline-size:4.5rem;block-size:4.5rem;object-fit:cover}`,
   `.wc-row>.wc-field{flex:1 1 12rem}`,
   /*
    * ==========================================================================
@@ -673,9 +671,9 @@ export const SHADOW_CSS = [
   `.wc-panel[data-notch=true][data-notch-position=sides]{-webkit-mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px);mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px)}`,
   `.wc-button:hover{opacity:.88}`,
   `.wc-button[aria-busy=true]{position:relative;cursor:wait;opacity:.7}`,
-  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.25em;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:wc-sending .8s linear infinite}`,
+  `.wc-button[aria-busy=true] .wc-action-icon{visibility:hidden}`,
+  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.5rem;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:wc-sending .8s linear infinite}`,
   `@keyframes wc-sending{to{transform:rotate(360deg)}}`,
-  `@media (prefers-reduced-motion:reduce){.wc-button[aria-busy=true]::after{animation:none}}`,
 
   `.wc-consent{display:flex;flex-wrap:wrap;align-items:start;gap:.5rem;text-align:start}`,
   `.wc-consent-text{flex:1;min-inline-size:0;font-size:max(.875rem,.8125em);color:var(--wc-muted,#6b7280)}`,
@@ -763,7 +761,7 @@ export const SHADOW_CSS = [
    * REMOVAL behind exactly that event. At `0` a reduced-motion visitor would
    * press Close on an overlay that never finishes closing.
    */
-  `@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}`,
+  `@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.wc-button[aria-busy=true]::after{animation:none}}`,
 
   /* ------------------------------------------------------------------------
    * A SECOND BAG PER BOX, AND ONE RULE IS THE WHOLE RUNTIME OF IT.

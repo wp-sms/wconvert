@@ -49,6 +49,7 @@ const CSS = [
   `.wc-result{display:grid;gap:var(--wc-gap,.75rem);text-align:start}`,
   `.wc-result [hidden]{display:none}`,
   `.wc-result .wc-text{margin:0}`,
+  `.wc-answer-review{margin-block:.75rem;text-align:start;overflow-wrap:anywhere}.wc-answer-review h3{font-size:inherit}.wc-answer-review dl{margin:.5rem 0}.wc-answer-review dt{font-weight:600;margin-block-start:.5rem}.wc-answer-review dd{margin:0;white-space:pre-wrap}`,
   `.wc-products-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;list-style:none;margin:0;padding:0}`,
   `.wc-products-list li{display:grid;align-content:start;gap:.4rem;min-width:0;padding:.75rem;border:1px solid var(--wc-border,#ddd);border-radius:var(--wc-radius,.5rem)}`,
   `.wc-products-list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.25rem}`,

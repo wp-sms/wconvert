@@ -1,0 +1,47 @@
+{
+  "id": "personalisation-enquiry",
+  "revision": "b96a7577ba42d25cddf3c4d10054a9112b14a3e2131bf1c4d0ecc2318ca6cfd5",
+  "base_id": "ebdd94db24bdf921af283d72cbeda6e2296ac4353bc306294a0a86bf49611761",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/personalisation-enquiry-320.png",
+          "sha256": "dbc5ac735c321bcf68eaf20b874f3df86e7436359baceb0d0942a80132c7e3de"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/personalisation-enquiry-1440.png",
+          "sha256": "4c5f88e28c23c707d4450f6fc5fa94a5692ea1649c67f8b8e7f34c8a93fac184"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "d2422948b5b9ffb81cd1dc64abb02b95139d0ef62f99300a2a783b9532cad1b5"
+}

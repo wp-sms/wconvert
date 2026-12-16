@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowDown, ArrowUp, Eye, EyeOff, Search, Split } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { NativeSelect } from '../components/ui/native-select';
 import { PickerSearch } from '../discovery/PickerSearch';
 import { ListFoot } from '../shell/ListFoot';
 import { OptionStrip } from '../shell/OptionStrip';
@@ -284,7 +285,7 @@ export function GoalDetail({
         description={optin && card.label}
       />
       {optin?.status === 'published' && optin.published_at && optin.published_at.slice(0, 10) > payload.to && numbers.impressions === 0 && (
-        <p className="wa-notice">{__('Published after these report dates. New activity appears after each day ends.', 'wconvert')}</p>
+        <p className="wa-notice">{__('Published after these report dates. Choose a range that includes today to see new activity.', 'wconvert')}</p>
       )}
       {optin?.status === 'paused' && (
         <p className="wa-notice">
@@ -425,15 +426,25 @@ export function CampaignTable({
   query: ReportQuery;
 }) {
   const [search, setSearch] = useState(''),
-    [status, setStatus] = useState<'all' | OptinReport['status']>('all');
+    [status, setStatus] = useState<'all' | OptinReport['status']>('all'),
+    [sort, setSort] = useState<'results' | 'impressions' | 'rate' | 'name'>('results');
   const all = cards.flatMap((card) => families(card).map((family) => ({ card, ...family })));
-  const groups = all.filter((f) =>
-    f.arms.some(
-      (a) =>
-        a.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) &&
-        (status === 'all' || a.status === status),
-    ),
-  );
+  const groups = all
+    .filter((f) =>
+      f.arms.some(
+        (a) =>
+          a.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) &&
+          (status === 'all' || a.status === status),
+      ),
+    )
+    .sort((a, b) => {
+      if (sort === 'name') return a.root.name.localeCompare(b.root.name);
+      if (sort === 'impressions') return b.numbers.impressions - a.numbers.impressions || a.root.name.localeCompare(b.root.name);
+      if (sort === 'rate') return (b.numbers.conversion_rate ?? -1) - (a.numbers.conversion_rate ?? -1) || b.numbers.impressions - a.numbers.impressions;
+      const aVal = countsNothing(a.card) ? a.numbers.impressions : a.numbers.conversions;
+      const bVal = countsNothing(b.card) ? b.numbers.impressions : b.numbers.conversions;
+      return bVal - aVal || b.numbers.impressions - a.numbers.impressions;
+    });
   const filters = [
     ['all', __('All', 'wconvert')],
     ['published', __('Published', 'wconvert')],
@@ -458,6 +469,14 @@ export function CampaignTable({
             }))
             .filter((option) => option.value === 'all' || option.value === status || option.count !== 0)}
         />
+        {all.length > 1 && (
+          <NativeSelect aria-label={__('Sort campaigns', 'wconvert')} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="results">{__('Most results', 'wconvert')}</option>
+            <option value="impressions">{__('Most shown', 'wconvert')}</option>
+            <option value="rate">{__('Highest rate', 'wconvert')}</option>
+            <option value="name">{__('Name (A–Z)', 'wconvert')}</option>
+          </NativeSelect>
+        )}
       </Toolbar>
       {groups.length === 0 ? (
         <EmptyState
@@ -644,7 +663,7 @@ function CampaignActions({
       </div>
       {card.action === 'submit' && payload.days === 0 && (
         <p id={reason} className="wa-muted mb-0 mt-3">
-          {__('Submissions open once this month has a complete day.', 'wconvert')}
+          {__('Submissions open once the selected dates cover at least one day.', 'wconvert')}
         </p>
       )}
       </RegionBody>
