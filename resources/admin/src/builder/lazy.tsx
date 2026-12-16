@@ -5,7 +5,7 @@ import { GoalStepSkeleton } from '../goals/GoalStepSkeleton';
 import type { OptinBuilderProps } from './OptinBuilder';
 import type { GoalScreenProps } from '../goals/GoalScreen';
 import { lazyScreen } from '../lib/requestActivity';
-import { withRenderExtensions } from '../renderExtensions';
+import { withBuilderExtensions } from '../renderExtensions';
 
 /**
  * ============================================================================
@@ -37,8 +37,8 @@ import { withRenderExtensions } from '../renderExtensions';
  * and there is no such thing as a generic one.
  */
 
-// With the renderer's extensions (Pro's journeys), which the builder draws with.
-const deferred = () => withRenderExtensions(import('./deferred'));
+// With both renderer and editor-only extensions (Pro's journeys).
+const deferred = () => withBuilderExtensions(import('./deferred'));
 
 // Through `lazyScreen`, so the header's bell waits for the download as it waits for a read (#395).
 const Builder = lazyScreen(() =>

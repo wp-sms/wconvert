@@ -18,6 +18,9 @@ final class AutomaticInline
 {
     private bool $inserted = false;
 
+    /** @var list<array<string, mixed>>|null */
+    private ?array $entries = null;
+
     public function __construct(
         private readonly PublishedSet $published,
         private readonly Degradation $degradation,
@@ -27,6 +30,9 @@ final class AutomaticInline
 
     public function hooks(): void
     {
+        add_action('wconvert_frontend_entries', function (array $entries): void {
+            $this->entries = array_values($entries);
+        });
         add_action('woocommerce_after_single_product_summary', [$this, 'product'], 5);
         add_filter('the_content', [$this, 'content'], 20);
         add_filter('render_block_core/post-content', [$this, 'block'], 20, 3);
@@ -66,8 +72,8 @@ final class AutomaticInline
             || $id !== (int) get_the_ID() || post_password_required($id)
             || get_post_meta($id, '_elementor_edit_mode', true) === 'builder'
             || get_post_meta($id, '_et_pb_use_builder', true) === 'on') return;
-        $set = PublishedOptin::fromSet($this->published->all());
-        $entries = Payload::forRequest($set, RequestContextFactory::forPublishedSet($set, $this->roles), $this->degradation);
+        $entries = $this->resolvedEntries();
+        if ($entries === []) return;
         $html = self::insertCandidates('', $entries, 'product');
         $this->inserted = $html !== '';
         // Only escaped, hidden campaign markers are emitted; no merchant HTML.
@@ -84,11 +90,27 @@ final class AutomaticInline
             || get_post_meta($postId, '_et_pb_use_builder', true) === 'on') {
             return $html;
         }
-        $set = PublishedOptin::fromSet($this->published->all());
-        $entries = Payload::forRequest($set, RequestContextFactory::forPublishedSet($set, $this->roles), $this->degradation);
+        $entries = $this->resolvedEntries();
+        if ($entries === []) {
+            return $html;
+        }
         $result = self::insertCandidates($html, $entries);
         $this->inserted = $result !== $html;
         return $result;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function resolvedEntries(): array
+    {
+        if ($this->entries !== null) {
+            return $this->entries;
+        }
+        $raw = $this->published->all();
+        if ($raw === []) {
+            return $this->entries = [];
+        }
+        $set = PublishedOptin::fromSet($raw);
+        return $this->entries = $set === [] ? [] : Payload::forRequest($set, RequestContextFactory::forPublishedSet($set, $this->roles), $this->degradation);
     }
 
     /** @param list<array<string, mixed>> $entries */

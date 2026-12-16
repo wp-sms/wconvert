@@ -5,9 +5,8 @@ import type { OptinControls, PayloadEntry } from '@loader/types';
 import { bindJourney } from './journey';
 import { registerPremiumJourneyRenderer } from './render';
 
-registerPremiumJourneyRenderer();
-
 export function premiumCaptureInto(mounted: Mounted, entry: PayloadEntry, controls: OptinControls): void {
+  registerPremiumJourneyRenderer();
   bindJourney(mounted, entry, { onLeadAccepted: () => notifyCampaign(entry, 'capture'), onCaptured: () => controls.convert(), onCompleted: () => controls.convert(), onDismiss: () => controls.dismiss() });
 }
 

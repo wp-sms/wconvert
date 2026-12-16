@@ -14,7 +14,7 @@ import { registerProviderMarks } from '../../../modules/destinations/admin/marks
 import { connectionSetup } from '@/destinations/connectionSetup';
 import { registerPage } from '@/extraPages';
 import { lazyScreen } from '@/lib/requestActivity';
-import { renderExtensions } from '@/renderExtensions';
+import { builderExtensions, renderExtensions } from '@/renderExtensions';
 import { __, sprintf } from '@wordpress/i18n';
 import { tierProductName } from '@/goals/availability';
 import { LicenseSkeleton } from './license/LicenseSkeleton';
@@ -29,10 +29,10 @@ registerPage({
   skeleton: LicenseSkeleton,
 });
 
-// Loaders, not calls: all three reach the renderer or the journey editor, and
-// only a screen that draws a design needs them (`renderExtensions`).
+// Loaders, not calls: renderer extensions load whenever a design is drawn;
+// journey authoring loads only when the campaign editor itself opens.
 renderExtensions.load(() => import('../../../modules/journeys/loader/render').then((module) => module.registerPremiumJourneyRenderer()));
-renderExtensions.load(() => import('../../../modules/journeys/admin/register').then((module) => module.registerJourneyAuthoring()));
+builderExtensions.load(() => import('../../../modules/journeys/admin/register').then((module) => module.registerJourneyAuthoring()));
 renderExtensions.load(() => import('./productPreview').then((module) => module.registerProductPreview()));
 registerProviderMarks();
 connectionSetup.connectionForms.webhook = lazy(() => import('../../../modules/destinations/admin/WebhookConnectionForm'));

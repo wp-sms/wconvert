@@ -77,9 +77,21 @@ final class Dashboard
     {
         if ($range->days() === 0) return $this->read($range) + ['complete_days' => true];
         $optins = $this->optins->interpretations();
-        $current = self::of($range, $this->stats->inRange($range), $optins);
         $previous = $range->previous();
-        $current['previous'] = self::of($previous, $this->stats->inRange($previous), $optins);
+        // Both windows are adjacent, so one scan of wconvert_stats answers both (ADR 0140).
+        $all = $this->stats->inDates($previous->from, $range->to);
+        $currentRows = [];
+        $previousRows = [];
+        foreach ($all as $row) {
+            $day = (string) ($row['stat_date'] ?? '');
+            if ($day >= $range->from && $day <= $range->to) {
+                $currentRows[] = $row;
+            } elseif ($day >= $previous->from && $day <= $previous->to) {
+                $previousRows[] = $row;
+            }
+        }
+        $current = self::of($range, $currentRows, $optins);
+        $current['previous'] = self::of($previous, $previousRows, $optins);
         $current['complete_days'] = true;
         $current['insights'] = Insights::forReport($current);
         return $current;

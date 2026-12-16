@@ -805,6 +805,9 @@ final class CoreServiceProvider implements ServiceProvider
     public function boot(ServiceContainer $container): void
     {
         \WConvert\Stats\ProductStats::hooks($container->lazy(\WConvert\Stats\ProductStats::class));
+        add_action(\WConvert\Retention\LeadPruner::HOOK, static function () use ($container): void {
+            (new \WConvert\Stats\ScreenStatsPruner($container->resolve(Connection::class)))->prune();
+        });
         add_action(\WConvert\Destination\SubmissionDispatcher::RECOVER, static function () use ($container): void {
             $db = $container->resolve(Connection::class);
             (new \WConvert\Protection\ResourceSendGuard($db, $container->resolve(\WConvert\Protection\Diagnostics::class)))->prune();
@@ -975,7 +978,9 @@ final class CoreServiceProvider implements ServiceProvider
         }
 
         if (!is_admin()) {
-            $container->resolve(LoaderEnqueue::class)->hooks();
+            add_action('wp_enqueue_scripts', static function () use ($container): void {
+                $container->resolve(LoaderEnqueue::class)->enqueue();
+            }, LoaderEnqueue::PRIORITY);
             // Beside the loader, because it is the same front-end read path
             // with one more question asked of it. WHEN it runs relative to the
             // loader is `InspectorEnqueue::PRIORITY`'s to state and is not

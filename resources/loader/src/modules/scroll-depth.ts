@@ -26,8 +26,11 @@ export const scrollDepth: LoaderModule = {
     let deepest = depth();
 
     const onScroll = (): void => {
-      deepest = Math.max(deepest, depth());
-      changed();
+      const next = depth();
+      if (next > deepest) {
+        deepest = next;
+        changed();
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });

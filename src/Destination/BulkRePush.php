@@ -82,11 +82,12 @@ final class BulkRePush
         }
 
         $throughput = max(1, ($this->registry->find($destination->type)?->throughput()) ?? 1);
+        $routeIdentity = RouteIdentity::of($destination);
         $since = $this->health->of($destinationId)->lastSuccessAt;
         $queued = 0;
 
         foreach ($this->boundOptins($destinationId) as $optinId) {
-            $queued = $this->replayOptin($optinId, $destinationId, $this->boundary($since), $throughput, $queued);
+            $queued = $this->replayOptin($optinId, $destinationId, $routeIdentity, $this->boundary($since), $throughput, $queued);
 
             if ($queued >= self::MAX_JOBS) {
                 return new RePushReport($queued, true, $since, $this->needsReview);
@@ -141,6 +142,7 @@ final class BulkRePush
     private function replayOptin(
         string $optinId,
         string $destinationId,
+        string $routeIdentity,
         string $boundary,
         int $throughput,
         int $queued
@@ -162,8 +164,7 @@ final class BulkRePush
                 foreach ($lead->capture['submissions'] ?? [] as $submissionId => $submission) {
                     if (!in_array($destinationId, $submission['destination_ids'] ?? [], true)) { continue; }
                     $expected = $submission['route_identities'][$destinationId] ?? null;
-                    $destination = $this->destinations->find($destinationId);
-                    if (is_string($expected) && $destination !== null && !hash_equals($expected, RouteIdentity::of($destination))) {
+                    if (is_string($expected) && !hash_equals($expected, $routeIdentity)) {
                         $this->needsReview++;
                         continue;
                     }

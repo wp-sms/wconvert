@@ -803,6 +803,15 @@ export const SHADOW_CSS = [
   `@container wc (max-width:24rem){[data-narrow]{${'bg fg muted placeholder accent accent-fg border input-bg font heading-font heading-size heading-weight heading-leading heading-style image-height bg-size countdown-size tracking text-size text-weight leading radius pad gap width align bg-image image-position overlay shadow motion backdrop close-fg close-bg close-border close-radius close-inset error-fg error-bg'.split(' ').map(name => `--wc-${name}:var(--wc-n-${name})!important`).join(';')}}}`,
 ].join('');
 
-let premiumStyles = '';
-export function registerJourneyStyles(css: string): void { premiumStyles = css; }
+let premiumStyles = '', sharedSheet: CSSStyleSheet | undefined;
+export function registerJourneyStyles(css: string): void { premiumStyles = css; sharedSheet = undefined; }
 export function mountedStyles(): string { return SHADOW_CSS + premiumStyles; }
+export function attachMountedStyles(shadow: ShadowRoot): void {
+  const css = mountedStyles();
+  try {
+    if (!sharedSheet) (sharedSheet = new CSSStyleSheet()).replaceSync(css);
+    shadow.adoptedStyleSheets = [sharedSheet];
+  } catch {
+    const s = document.createElement('style'); s.textContent = css; shadow.append(s);
+  }
+}

@@ -205,9 +205,12 @@ final class TemplateVocabulary
         return $this->nodes[$type]['copy'] ?? [];
     }
 
+    /** @var array<string, self> */
+    private static array $cache = [];
+
     public static function fromManifest(string $pluginDir = WCONVERT_DIR): self
     {
-        return self::fromArray(TemplateManifest::load($pluginDir));
+        return self::$cache[$pluginDir] ??= self::fromArray(TemplateManifest::load($pluginDir));
     }
 
     /**

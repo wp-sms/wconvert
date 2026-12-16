@@ -89,7 +89,7 @@ final class Hooks
     {
         if (is_admin() || is_preview() || is_feed() || is_embed() || is_robots()) return;
         $debug = $this->diagnostic();
-        if (!$debug && (!$this->enabled() || $this->entries === [])) return;
+        if (!$debug && ($this->entries === [] || !$this->enabled())) return;
         $path = WCONVERT_PRO_DIR . 'public/analytics/analytics.js';
         if (!is_file($path)) return;
         $campaigns = Metadata::forEntries($this->entries, $this->published->all());

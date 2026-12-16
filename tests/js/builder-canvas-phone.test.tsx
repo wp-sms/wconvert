@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Template, TemplateNode } from '@renderer/types';
 import type { Mounted } from '../../resources/renderer/src/mount';
@@ -33,17 +33,19 @@ const list = () => (drawn().getRootNode() as ShadowRoot).querySelector('.lpi__dr
 
 afterEach(() => { cleanup(); mounts.length = 0; delete (window as Window & { __wcPhone?: unknown }).__wcPhone; });
 
-it('selects the phone field on the canvas instead of opening the country list', () => {
+it('selects the phone field on the canvas instead of opening the country list', async () => {
   const onSelect = vi.fn();
   render(<Preview template={template} selected={null} onSelect={onSelect} />);
+  await waitFor(() => expect(trigger()).not.toBeNull());
   fireEvent.click(trigger());
   expect(list()).toBeNull();
   expect(trigger()).toHaveAttribute('aria-expanded', 'false');
   expect(onSelect).toHaveBeenCalledTimes(1);
 });
 
-it('still opens the country list where the form can be tried', () => {
+it('still opens the country list where the form can be tried', async () => {
   render(<Preview template={template} interactive />);
+  await waitFor(() => expect(trigger()).not.toBeNull());
   fireEvent.click(trigger());
   expect(list()).not.toBeNull();
 });

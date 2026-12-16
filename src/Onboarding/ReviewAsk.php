@@ -114,7 +114,9 @@ final class ReviewAsk
         }
 
         $day = $scan();
-        set_transient(self::CACHE, $day ?? '', $day === null ? HOUR_IN_SECONDS : 0);
+        // Use a finite TTL (1 year) so WordPress stores this transient with autoload='no'
+        // instead of adding a permanent autoloaded row to every frontend request.
+        set_transient(self::CACHE, $day ?? '', $day === null ? HOUR_IN_SECONDS : YEAR_IN_SECONDS);
 
         return $day;
     }

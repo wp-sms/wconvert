@@ -304,8 +304,9 @@ describe('Pro’s main file', () => {
 
   it('registers them as loaders instead', () => {
     const source = readFileSync(PRO_ENTRY, 'utf8');
-    for (const target of ['../../../modules/journeys/loader/render', '../../../modules/journeys/admin/register', './productPreview']) {
+    for (const target of ['../../../modules/journeys/loader/render', './productPreview']) {
       expect(source).toContain(`renderExtensions.load(() => import('${target}')`);
     }
+    expect(source).toContain("builderExtensions.load(() => import('../../../modules/journeys/admin/register')");
   });
 });

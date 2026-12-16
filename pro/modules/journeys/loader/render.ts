@@ -56,8 +56,15 @@ const CSS = [
   `.wc-products{display:grid;gap:.75rem}`,
 ].join('');
 
+export function registerPremiumJourneyRendererWith(
+  addRenderer: typeof registerJourneyRenderer,
+  addStyles: typeof registerJourneyStyles,
+): void {
+  addRenderer({ question, result });
+  addStyles(CSS);
+}
+
 /** Called through `renderExtensions` before any boundary that draws a design resolves. */
 export function registerPremiumJourneyRenderer(): void {
-  registerJourneyRenderer({ question, result });
-  registerJourneyStyles(CSS);
+  registerPremiumJourneyRendererWith(registerJourneyRenderer, registerJourneyStyles);
 }

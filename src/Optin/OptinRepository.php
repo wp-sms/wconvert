@@ -693,7 +693,13 @@ final class OptinRepository
      */
     private function countArms(string $parentId): int
     {
-        return count($this->armsByParent(true)[$parentId] ?? []);
+        $rows = $this->db->results(
+            Connection::TABLE_OPTINS,
+            'SELECT id, parent_id FROM %i WHERE parent_id = %s',
+            $parentId
+        );
+
+        return count(array_filter($rows, static fn (array $row): bool => ($row['parent_id'] ?? null) === $parentId));
     }
 
     /**

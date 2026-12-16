@@ -175,6 +175,8 @@ fi
 
 if [ "$slug" = "wconvert-pro" ]; then
     require_file modules/cart-recovery/public/commerce.js "cart intelligence runtime must be built" || true
+    require_file modules/content-lock/public/content-lock.js "content lock runtime must be built" || true
+    require_file modules/journeys/public/journeys.js "pro journeys runtime must be built" || true
     require_file modules/analytics/public/revenue.js "campaign sales tracking runtime must be built" || true
     require_file public/analytics/analytics.js "the optional analytics adapter must be built" || true
 fi

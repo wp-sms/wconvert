@@ -40,12 +40,18 @@ describe('session cart projection', () => {
     consent.allowed = true; Object.defineProperty(document, 'visibilityState', { value: 'hidden' }); consent.changed();
     await vi.advanceTimersByTimeAsync(60000); expect(fetcher).toHaveBeenCalledTimes(1);
   });
-  it('expires facts before attempting a refresh and rejects malformed answers', async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(response(true)).mockResolvedValue({ ok: true, json: async () => ({ campaign: { known: true, rules: { 'campaign:r1': 'yes' }, cards: [] } }) });
+  it('expires facts after 30s without blind polling, and refreshes on tab return', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(response(true)).mockResolvedValueOnce(response(false));
     vi.stubGlobal('fetch', fetcher);
     const context = await import('../../modules/cart-recovery/loader/context'); dispose = context.watchCart(() => {});
     await vi.advanceTimersByTimeAsync(0); expect(context.cartMatch('campaign:r1')).toBe(true);
-    await vi.advanceTimersByTimeAsync(30000); expect(context.cartMatch('campaign:r1')).toBe(false);
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(context.cartMatch('campaign:r1')).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(50);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(context.cartMatch('campaign:r1')).toBe(false);
   });
   it('observes Blocks quantity/coupon store changes without sending cart contents', async () => {
     let changed = () => {}; let cart = {}; const unsubscribe = vi.fn();

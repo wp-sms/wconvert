@@ -27,16 +27,23 @@ export function reserveBesideClose(root: HTMLElement, close: HTMLElement): void 
     }
 
     // Room for one line can re-wrap what follows it under the control.
+    // Batch DOM reads before writes in each pass to avoid layout thrashing.
+    const pad = `${close.offsetWidth + 8}px`;
+    const candidates = root.querySelectorAll<HTMLElement>('.wc-heading,.wc-text,.wc-eyebrow,.wc-badge,.wc-rating,.wc-code,.wc-countdown,.wc-field,.wc-button');
     for (let pass = 0, moved = 1; moved && pass < 3; pass++) {
       const c = close.getBoundingClientRect();
-      moved = 0;
-      for (const element of root.querySelectorAll<HTMLElement>('.wc-heading,.wc-text,.wc-eyebrow,.wc-badge,.wc-rating,.wc-code,.wc-countdown,.wc-field,.wc-button')) {
-        const b = element.getBoundingClientRect();
+      const hits: HTMLElement[] = [];
+      for (const element of candidates) {
         const target = element.matches('.wc-field,.wc-button') ? element.closest<HTMLElement>('.wc-row') ?? element : element;
-        if (target.hasAttribute('data-wcr') || b.top >= c.bottom + 8 || b.bottom <= c.top || b.right <= c.left - 8 || b.left >= c.right + 8) continue;
+        if (target.hasAttribute('data-wcr')) continue;
+        const b = element.getBoundingClientRect();
+        if (b.top >= c.bottom + 8 || b.bottom <= c.top || b.right <= c.left - 8 || b.left >= c.right + 8) continue;
+        hits.push(target);
+      }
+      moved = hits.length ? 1 : 0;
+      for (const target of hits) {
         target.setAttribute('data-wcr', '');
-        target.style.paddingInlineEnd = `${close.offsetWidth + 8}px`;
-        moved = 1;
+        target.style.paddingInlineEnd = pad;
       }
     }
   }).observe(root);
