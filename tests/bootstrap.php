@@ -1295,6 +1295,16 @@ if (!function_exists('wp_schedule_event')) {
     }
 }
 
+if (!function_exists('wp_schedule_single_event')) {
+    /** @param array<mixed> $args */
+    function wp_schedule_single_event(int $timestamp, string $hook, array $args = []): bool
+    {
+        $GLOBALS['wconvertTestSchedule'][$hook] = $timestamp;
+
+        return true;
+    }
+}
+
 if (!function_exists('wp_clear_scheduled_hook')) {
     /** @param array<mixed> $args Ignored: the record is per hook. */
     function wp_clear_scheduled_hook(string $hook, array $args = [], bool $wp_error = false): int

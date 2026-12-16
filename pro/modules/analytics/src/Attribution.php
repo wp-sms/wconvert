@@ -26,9 +26,17 @@ final class Attribution
             && abs($now - $sentAt) <= 120;
     }
 
-    public static function consent(): bool
+    public static function wpConsentReady(): bool
     {
-        return function_exists('wp_has_consent') && in_array(apply_filters('wp_get_consent_type', false), ['optin', 'optout'], true)
-            && wp_has_consent('statistics');
+        return function_exists('wp_has_consent') && in_array(apply_filters('wp_get_consent_type', false), ['optin', 'optout'], true);
+    }
+
+    public static function consent(string $policy = 'wp'): bool
+    {
+        if ($policy === 'site') {
+            return true;
+        }
+
+        return function_exists('wp_has_consent') && self::wpConsentReady() && wp_has_consent('statistics');
     }
 }

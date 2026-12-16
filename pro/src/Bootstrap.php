@@ -90,6 +90,7 @@ final class Bootstrap
     {
         self::purgePageCache();
         RefreshCron::unschedule();
+        wp_unschedule_hook(Claims::HOOK);
     }
 
     /**

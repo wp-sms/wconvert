@@ -26,4 +26,30 @@ final class AnalyticsRevenueTest extends TestCase
         self::assertFalse(\WConvert\Pro\Module\Analytics\Attribution::eligible($value, 999));
         self::assertFalse(\WConvert\Pro\Module\Analytics\Attribution::eligible([], 1000));
     }
+
+    public function testConsentPolicyAllowsSiteManagedModeWithoutWpConsentApi(): void
+    {
+        self::assertFalse(\WConvert\Pro\Module\Analytics\Attribution::consent('wp'));
+        self::assertTrue(\WConvert\Pro\Module\Analytics\Attribution::consent('site'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testSimpleProductsSupportDirectAddEvenWithGlobalCartFiltersRegistered(): void
+    {
+        eval('class WC_Product { public function supports(string $f): bool { return $f === "ajax_add_to_cart" && !empty($GLOBALS["wconvertTestAjaxAdd"]); } }');
+        eval('class WC_Product_Simple extends WC_Product {}');
+
+        $GLOBALS['wconvertTestFilters']['woocommerce_add_cart_item_data'] = [static fn ($data) => $data];
+        $GLOBALS['wconvertTestAjaxAdd'] = true;
+
+        $simple = new \WC_Product_Simple();
+        self::assertTrue(\WConvert\Pro\Module\CartRecovery\CartAddition::supported($simple));
+
+        $GLOBALS['wconvertTestAjaxAdd'] = false;
+        self::assertFalse(\WConvert\Pro\Module\CartRecovery\CartAddition::supported($simple));
+
+        $GLOBALS['wconvertTestAjaxAdd'] = true;
+        $subclass = new class extends \WC_Product_Simple {};
+        self::assertFalse(\WConvert\Pro\Module\CartRecovery\CartAddition::supported($subclass));
+    }
 }

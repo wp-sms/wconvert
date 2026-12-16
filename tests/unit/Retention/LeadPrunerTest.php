@@ -77,7 +77,24 @@ final class LeadPrunerTest extends TestCase
         $this->assertSame(12, $removed);
         $this->assertCount(1, $this->db->deletes);
         $this->assertSame(Connection::TABLE_LEADS, $this->db->deletes[0]['table']);
-        $this->assertSame('DELETE FROM %i WHERE id < %s', $this->db->deletes[0]['sql']);
+        $this->assertSame('DELETE FROM %i WHERE id < %s LIMIT %d', $this->db->deletes[0]['sql']);
+        $this->assertSame(LeadRepository::PRUNE_BATCH, $this->db->deletes[0]['params'][1]);
+        $this->assertFalse(wp_next_scheduled(LeadPruner::HOOK));
+    }
+
+    public function testAFullBatchSchedulesAFiveMinuteCatchup(): void
+    {
+        $this->retention->set(30);
+        $this->db->removes = LeadRepository::PRUNE_BATCH;
+
+        $before = time();
+        $removed = $this->pruner->run();
+
+        $this->assertSame(LeadRepository::PRUNE_BATCH, $removed);
+        $next = wp_next_scheduled(LeadPruner::HOOK);
+        $this->assertIsInt($next);
+        $this->assertGreaterThanOrEqual($before + 300, $next);
+        $this->assertLessThanOrEqual($before + 305, $next);
     }
 
     /**

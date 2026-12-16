@@ -215,10 +215,15 @@ final class CaptureController implements RestController
         $body = is_array($body) ? $body : [];
         $fields = is_array($body['fields'] ?? null) ? $body['fields'] : [];
 
-        $body['fields'] = array_map(
-            static fn ($value): mixed => is_string($value) ? sanitize_text_field($value) : $value,
-            $fields
-        );
+        $sanitized = [];
+        foreach ($fields as $key => $value) {
+            if (!is_string($value)) {
+                $sanitized[$key] = $value;
+                continue;
+            }
+            $sanitized[$key] = $key === 'message' ? sanitize_textarea_field($value) : sanitize_text_field($value);
+        }
+        $body['fields'] = $sanitized;
 
         return $body;
     }

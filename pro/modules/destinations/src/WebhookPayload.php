@@ -49,6 +49,8 @@ final class WebhookPayload
                     'name' => $details['contact']['name'] ?? null,
                 ],
                 'interest' => $details['interest'] ?? null,
+                'interest_label' => $details['interest_label'] ?? null,
+                'message' => $details['message'] ?? null,
                 // An object even when empty, so a receiver never sees `[]` one day and `{}` the next.
                 'answers' => (object) ($details['answers'] ?? []),
                 'campaign' => $sample

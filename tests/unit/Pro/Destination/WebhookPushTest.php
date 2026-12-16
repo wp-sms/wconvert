@@ -106,6 +106,10 @@ final class WebhookPushTest extends TestCase
         self::assertStringContainsString('"answers":{}', $this->calls[0][1]['body']);
         self::assertSame(['page_url' => null, 'utm' => ['source' => null, 'medium' => null, 'campaign' => null, 'term' => null, 'content' => null]], $data['source']);
         self::assertArrayHasKey('interest', $data);
+        self::assertArrayHasKey('interest_label', $data);
+        self::assertArrayHasKey('message', $data);
+        self::assertNull($data['interest_label']);
+        self::assertNull($data['message']);
     }
 
     public function testARetryIsTheSameDeliveryWithAFreshSignature(): void

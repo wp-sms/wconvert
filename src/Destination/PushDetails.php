@@ -26,7 +26,8 @@ final class PushDetails
 {
     /**
      * @return array{lead_id: string, submission: string, accepted_at: string|null,
-     *     contact: array{email: string|null, phone: string|null, name: string|null}, interest: string|null,
+     *     contact: array{email: string|null, phone: string|null, name: string|null},
+     *     interest: string|null, interest_label: string|null, message: string|null,
      *     answers: array<string, array{question: string, answer: string|list<string>}>,
      *     consent: array{purpose: string, email: array{text: string, accepted_at: string|null}|null, sms: array{text: string, accepted_at: string|null}|null},
      *     source: array{page_url: string, utm: array<string, string|null>}|null}
@@ -73,6 +74,8 @@ final class PushDetails
         return ['lead_id' => $lead->id, 'submission' => $submissionId, 'accepted_at' => $acceptedAt,
             'contact' => ['email' => self::text($values['email'] ?? null), 'phone' => self::text($values['phone'] ?? null), 'name' => self::text($values['name'] ?? null)],
             'interest' => self::text($values['interest'] ?? null),
+            'interest_label' => self::text($values['interest_label'] ?? null),
+            'message' => self::text($values['message'] ?? null),
             'answers' => $answers, 'consent' => $consent,
             'source' => $source];
     }
@@ -92,6 +95,8 @@ final class PushDetails
         return ['lead_id' => '01TEST00000000000000SAMPLE', 'submission' => 'primary', 'accepted_at' => $now,
             'contact' => ['email' => $values['email'] ?? 'sample@example.com', 'phone' => $values['phone'] ?? '+12025550123', 'name' => $values['name'] ?? 'Sample Person'],
             'interest' => $values['interest'] ?? 'Sample interest',
+            'interest_label' => $values['interest_label'] ?? 'Sample interest',
+            'message' => $values['message'] ?? __('Sample message', 'wconvert'),
             'answers' => $answers ?? ['sample_question' => ['question' => __('Sample question', 'wconvert'), 'answer' => __('Sample answer', 'wconvert')]],
             'consent' => ['purpose' => $purpose,
                 'email' => ['text' => __('Sample consent wording', 'wconvert'), 'accepted_at' => $now],

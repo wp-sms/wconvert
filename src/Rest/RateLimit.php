@@ -121,9 +121,15 @@ final class RateLimit
 
         $hits++;
 
-        // Written on every request, refused ones included: a caller who keeps
-        // knocking does not get a quieter window for it.
-        $this->transients->set($key, ['start' => $start, 'hits' => $hits], self::WINDOW);
+        // Persist the fixed window with its remaining TTL, and stop rewriting
+        // once already past the cap so 429 bursts do not hammer `wp_options`.
+        if ($hits <= self::ALLOWED + 1) {
+            $this->transients->set(
+                $key,
+                ['start' => $start, 'hits' => $hits],
+                max(1, ($start + self::WINDOW) - $now)
+            );
+        }
 
         return $hits <= self::ALLOWED;
     }

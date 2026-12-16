@@ -204,4 +204,15 @@ final class RateLimitTest extends TestCase
 
         $this->assertSame($this->transients->now + self::WINDOW, $held['expires']);
     }
+
+    public function testRefusedBurstsStopRewritingTheBucketAndKeepTheFixedWindow(): void
+    {
+        $this->knock(self::IP, self::ALLOWED + 1, self::NOW);
+        $afterCap = array_values($this->transients->stored)[0];
+
+        // Later knocks inside the same window stay refused without rewriting or extending TTL.
+        $this->transients->now = self::NOW + 30;
+        $this->assertFalse($this->limit->allows(self::IP, self::NOW + 30));
+        $this->assertSame($afterCap, array_values($this->transients->stored)[0]);
+    }
 }

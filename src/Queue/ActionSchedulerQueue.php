@@ -58,6 +58,11 @@ final class ActionSchedulerQueue implements Queue
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- operator text: caught upstream and returned or stored as plain text, never printed as HTML.
             throw new QueueFailure(__('Submission handoff requires the Action Scheduler database store.', 'wconvert'));
         }
+        if (defined('DB_ENGINE') && DB_ENGINE === 'sqlite') {
+            // SQLite is natively transactional and has no information_schema.
+            $this->storageChecked = true;
+            return;
+        }
         global $wpdb;
         // A one-off read of the schema itself, which no WordPress API exposes;
         // its answer is cached in this object for the request.

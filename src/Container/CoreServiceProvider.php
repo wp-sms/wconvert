@@ -806,7 +806,9 @@ final class CoreServiceProvider implements ServiceProvider
     {
         \WConvert\Stats\ProductStats::hooks($container->lazy(\WConvert\Stats\ProductStats::class));
         add_action(\WConvert\Destination\SubmissionDispatcher::RECOVER, static function () use ($container): void {
-            (new \WConvert\Protection\ResourceSendGuard($container->resolve(Connection::class), $container->resolve(\WConvert\Protection\Diagnostics::class)))->prune();
+            $db = $container->resolve(Connection::class);
+            (new \WConvert\Protection\ResourceSendGuard($db, $container->resolve(\WConvert\Protection\Diagnostics::class)))->prune();
+            (new \WConvert\Storage\TransientSweeper($db))->prune();
         });
         // A plugin updated by overwriting its directory never fires an
         // activation hook, so the schema has to be able to catch up somewhere

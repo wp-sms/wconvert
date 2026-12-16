@@ -17,24 +17,45 @@ final class RevenueReport
         if ($range->days() === 0) return $base;
         $start = new \DateTimeImmutable($range->from, wp_timezone());
         $end = (new \DateTimeImmutable($range->to, wp_timezone()))->modify('+1 day');
+        $statuses = array_unique(array_merge(wc_get_is_paid_statuses(), ['refunded']));
+        $datePaid = $start->getTimestamp() . '...' . ($end->getTimestamp() - 1);
         $started = microtime(true);
         $scanned = 0;
         $currencies = [];
         $orders = [];
-        $eligible = 0;
         $linked = 0;
+        // Count eligible paid orders without hydrating every unattributed order in the store.
+        $summary = wc_get_orders([
+            'type' => 'shop_order',
+            'status' => $statuses,
+            'date_paid' => $datePaid,
+            'limit' => 1,
+            'paginate' => true,
+            'return' => 'ids',
+        ]);
+        $eligible = is_object($summary) && isset($summary->total) ? (int) $summary->total : 0;
         for ($page = 1; $page <= 21; $page++) {
-            $batch = wc_get_orders(['type' => 'shop_order', 'status' => array_unique(array_merge(wc_get_is_paid_statuses(), ['refunded'])),
-                'date_paid' => $start->getTimestamp() . '...' . ($end->getTimestamp() - 1),
-                'limit' => 100, 'page' => $page, 'orderby' => 'ID', 'order' => 'DESC', 'return' => 'objects']);
+            $batch = wc_get_orders([
+                'type' => 'shop_order',
+                'status' => $statuses,
+                'date_paid' => $datePaid,
+                'meta_query' => [
+                    ['key' => Attribution::META, 'compare' => 'EXISTS'],
+                ],
+                'limit' => 100,
+                'page' => $page,
+                'orderby' => 'ID',
+                'order' => 'DESC',
+                'return' => 'objects',
+            ]);
+            if (!is_array($batch)) break;
             foreach ($batch as $order) {
                 if (++$scanned > 2000 || microtime(true) - $started > 8) return array_replace($base, ['complete' => false]);
                 if (!$order instanceof \WC_Order || !$order->get_date_paid() || $order->get_meta('_wconvert_test_order')) continue;
-                $eligible++;
                 $credit = $order->get_meta(Attribution::META);
                 if (!is_array($credit) || ($credit['version'] ?? null) !== 1 || !is_string($credit['arm'] ?? null)
                     || !Ulid::isOne($credit['arm']) || !is_string($credit['family'] ?? null) || !Ulid::isOne($credit['family'])
-                    || ($campaign !== '' && $credit['arm'] !== $campaign)) continue;
+                    || ($campaign !== '' && $credit['arm'] !== $campaign && $credit['family'] !== $campaign)) continue;
                 $linked++;
                 $currency = $order->get_currency();
                 $amount = self::amount($order);
