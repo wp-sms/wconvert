@@ -5,6 +5,7 @@ import { PageError } from '../shell/Region';
 import { readRetention, type Retention } from './api';
 import { formatCount } from '../lib/format';
 import { settingsHref } from '../nav';
+import { canAdminister } from '../settings';
 import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
 
 /**
@@ -63,10 +64,15 @@ export function RetentionSummary({ refreshKey = 0 }: { refreshKey?: number }) {
                 'wconvert',
               ),
               formatCount(days),
-            )}{' '}
-        <a className="underline underline-offset-2" href={settingsHref('data')}>
-          {__('Change retention', 'wconvert')}
-        </a>
+            )}
+        {canAdminister() && (
+          <>
+            {' '}
+            <a className="underline underline-offset-2" href={settingsHref('data')}>
+              {__('Change retention', 'wconvert')}
+            </a>
+          </>
+        )}
       </p>
     </>
   );

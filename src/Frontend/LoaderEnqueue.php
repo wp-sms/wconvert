@@ -383,7 +383,7 @@ final class LoaderEnqueue
             || isset($_GET['et_fb'])
             || isset($_GET['fl_builder'])
             || isset($_GET['ct_builder'])
-            || (($_GET['bricks'] ?? null) === 'run')
+            || (isset($_GET['bricks']) && is_string($_GET['bricks']) && sanitize_key(wp_unslash($_GET['bricks'])) === 'run')
             || isset($_GET['breakdance_iframe'])
         ) {
             return true;
