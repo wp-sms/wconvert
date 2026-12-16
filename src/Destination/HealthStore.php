@@ -111,6 +111,12 @@ final class HealthStore
             static fn (DestinationHealth $health): array => $health->toArray(),
             $all
         ));
+
+        $alerts = $this->options->get(OutageAlert::OPTION, []);
+        if (is_array($alerts) && isset($alerts[$destinationId])) {
+            unset($alerts[$destinationId]);
+            $this->options->set(OutageAlert::OPTION, $alerts);
+        }
     }
 
     private function write(string $destinationId, DestinationHealth $health): void

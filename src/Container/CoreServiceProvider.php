@@ -23,17 +23,22 @@ defined('ABSPATH') || exit;
 use WConvert\Database\Connection;
 use WConvert\Database\Installer;
 use WConvert\Database\WpdbConnection;
+use WConvert\Destination\AdminNotification\AdminNotificationDestinationType;
+use WConvert\Destination\AdminNotification\WpNotificationMailer;
 use WConvert\Destination\BulkRePush;
 use WConvert\Destination\ConnectionStore;
 use WConvert\Destination\DeliveryFailures;
 use WConvert\Destination\DestinationRegistry;
 use WConvert\Destination\DestinationStore;
+use WConvert\Destination\FluentCrm\FluentCrmDestinationType;
+use WConvert\Destination\FluentCrm\WpFluentCrmContacts;
 use WConvert\Destination\HealthStore;
 use WConvert\Destination\LeadMagnet\DeliveryCount;
 use WConvert\Destination\LeadMagnet\LeadMagnetDestinationType;
 use WConvert\Destination\LeadMagnet\WpMailer;
 use WConvert\Destination\MailPoet\MailPoetDestinationType;
 use WConvert\Destination\MailPoet\WpMailPoetSubscribers;
+use WConvert\Destination\OutageAlert;
 use WConvert\Destination\PushDispatcher;
 use WConvert\Destination\PushWorker;
 use WConvert\Frontend\InlineOptinBlock;
@@ -585,25 +590,33 @@ final class CoreServiceProvider implements ServiceProvider
             static fn (ServiceContainer $c): DeliveryFailures => new DeliveryFailures($c->resolve(OptionStore::class))
         );
 
+        $container->register(
+            OutageAlert::class,
+            static fn (ServiceContainer $c): OutageAlert => new OutageAlert(
+                $c->resolve(OptionStore::class),
+                new WpNotificationMailer()
+            )
+        );
+
         // **Pro registers its own types into this same registry** from its
         // service provider's boot(), by pulling it out of the shared container
-        // (ADR 0015). Free registers two types and **both are in-process** —
-        // every Destination that makes an outbound HTTP call is Pro's (#4,
-        // ADR 0007). MailPoet is a sibling plugin in this process reading this
-        // database; `wp_mail()` is WordPress's own.
+        // (ADR 0015). Free's registered types are all in-process — every
+        // Destination that makes an outbound HTTP call is Pro's (#4, ADR 0007).
         $container->register(
             DestinationRegistry::class,
             static fn (ServiceContainer $c): DestinationRegistry => (new DestinationRegistry(
                 $c->resolve(ProPresence::class),
                 $c->resolve(SitePresence::class)
             ))
-                // The type that gives `Goal::GrowEmailList` somewhere to put an
-                // address — which is what that Goal claims to do (#87).
+                // Free in-process plugins reading/writing this WordPress database.
                 ->register(new MailPoetDestinationType(new WpMailPoetSubscribers()))
-                // The one type that works on a Standalone install: `wp_mail()`
-                // is WordPress's, so it needs nothing and is never
-                // `unavailable` (ADR 0007, ADR 0026).
+                ->register(new FluentCrmDestinationType(new WpFluentCrmContacts()))
+                // Free `wp_mail()` destinations that work on every Standalone install.
                 ->register(new LeadMagnetDestinationType(new WpMailer()))
+                ->register(new AdminNotificationDestinationType(
+                    new WpNotificationMailer(),
+                    $c->resolve(OptionStore::class)
+                ))
         );
 
         $container->register(
@@ -638,7 +651,8 @@ final class CoreServiceProvider implements ServiceProvider
                 $c->resolve(DeliveryFailures::class),
                 $c->resolve(Queue::class),
                 $c->resolve(DeliveryCount::class),
-                new \WConvert\Protection\ResourceSendGuard($c->resolve(Connection::class), $c->resolve(\WConvert\Protection\Diagnostics::class))
+                new \WConvert\Protection\ResourceSendGuard($c->resolve(Connection::class), $c->resolve(\WConvert\Protection\Diagnostics::class)),
+                $c->resolve(OutageAlert::class)
             )
         );
 

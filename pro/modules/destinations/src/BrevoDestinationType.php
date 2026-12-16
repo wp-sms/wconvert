@@ -12,7 +12,7 @@ use WConvert\Support\Tier;
 
 defined('ABSPATH') || exit;
 
-/** Email Contacts sent to one Brevo list, without touching blacklist flags. */
+/** Email and SMS Contacts sent to one Brevo list, without touching blacklist flags. */
 final class BrevoDestinationType implements DestinationType
 {
     public function id(): string { return 'brevo'; }
@@ -26,7 +26,13 @@ final class BrevoDestinationType implements DestinationType
 
     public function requirements(): DestinationRequirements
     {
-        return new DestinationRequirements([CanonicalFields::EMAIL], ['lists' => ['label' => __('List', 'wconvert-pro'), 'type' => 'ids', 'max' => 1]], [CanonicalFields::EMAIL, CanonicalFields::NAME], [], ['email']);
+        return new DestinationRequirements(
+            [CanonicalFields::EMAIL, CanonicalFields::PHONE],
+            ['lists' => ['label' => __('List', 'wconvert-pro'), 'type' => 'ids', 'max' => 1]],
+            [CanonicalFields::EMAIL, CanonicalFields::PHONE, CanonicalFields::NAME],
+            [],
+            ['email', 'phone']
+        );
     }
 
     public function testConnection(array $credentials): void
@@ -80,7 +86,7 @@ final class BrevoDestinationType implements DestinationType
         foreach ($body['attributes'] ?? [] as $attribute) {
             if (!is_array($attribute) || ($attribute['category'] ?? '') !== 'normal' || ($attribute['type'] ?? '') !== 'text') continue;
             $name = $attribute['name'] ?? null;
-            if (!is_string($name) || in_array($name, ['FIRSTNAME', 'LASTNAME', 'EMAIL'], true)) continue;
+            if (!is_string($name) || in_array($name, ['FIRSTNAME', 'LASTNAME', 'EMAIL', 'SMS'], true)) continue;
             $options[] = ['value' => $name, 'label' => $name];
         }
         return $options;
@@ -89,24 +95,39 @@ final class BrevoDestinationType implements DestinationType
     public function push(PushSubject $subject, PushContext $context): PushResult
     {
         $email = $subject->values[CanonicalFields::EMAIL] ?? '';
-        if (!is_email($email)) return PushResult::terminal(__('This submission has no valid email address.', 'wconvert-pro'));
+        $phone = $subject->values[CanonicalFields::PHONE] ?? '';
+        $hasEmail = $email !== '' && is_email($email) !== false;
+        $hasPhone = $phone !== '' && preg_match('/^\+[1-9]\d{6,14}$/', $phone) === 1;
+        if (!$hasEmail && !$hasPhone) return PushResult::terminal(__('This submission has no valid email address or phone number.', 'wconvert-pro'));
         $lists = DestinationRequirements::ids($context->settings['lists'] ?? null);
         if (count($lists) !== 1 || !ctype_digit($lists[0])) return PushResult::attention(__('Choose one Brevo list.', 'wconvert-pro'));
         $listId = (int) $lists[0];
         $attributes = [];
         if (isset($subject->values[CanonicalFields::NAME])) $attributes['FIRSTNAME'] = $subject->values[CanonicalFields::NAME];
+        if ($hasPhone) $attributes['SMS'] = $phone;
         foreach ($subject->mapped as $key => $value) {
-            if (preg_match('/^[A-Z][A-Z0-9_]{0,31}$/D', $key) && !in_array($key, ['FIRSTNAME', 'LASTNAME', 'EMAIL'], true)) $attributes[$key] = $value;
+            if (preg_match('/^[A-Z][A-Z0-9_]{0,31}$/D', $key) && !in_array($key, ['FIRSTNAME', 'LASTNAME', 'EMAIL', 'SMS'], true)) $attributes[$key] = $value;
         }
         // Enquiries may be stored as Contacts but must not enter a marketing list.
-        $marketing = $subject->purpose === 'email_marketing';
-        $payload = ['email' => $email, 'updateEnabled' => false];
+        $marketing = in_array($subject->purpose, ['email_marketing', 'sms_marketing'], true);
+        $payload = ['updateEnabled' => false];
+        if ($hasEmail) $payload['email'] = $email;
         if ($marketing) $payload['listIds'] = [$listId];
         if ($attributes !== []) $payload['attributes'] = $attributes;
         try {
             [$status, $body] = $this->request($context->credentials, 'POST', '/contacts', $payload);
             if ($status >= 200 && $status < 300 && $status !== 204) return PushResult::success();
             if ($status === 204 || ($status === 400 && ($body['code'] ?? '') === 'duplicate_parameter')) {
+                if (!$hasEmail) {
+                    $change = $marketing ? ['listIds' => [$listId]] : [];
+                    if (($context->settings['existing_contact'] ?? 'keep') === 'update') {
+                        $updateAttrs = array_diff_key($attributes, ['SMS' => true]);
+                        if ($updateAttrs !== []) $change['attributes'] = $updateAttrs;
+                    }
+                    if ($change === []) return PushResult::success();
+                    [$updated] = $this->request($context->credentials, 'PUT', '/contacts/' . rawurlencode($phone) . '?identifierType=sms_id', $change);
+                    return $updated >= 200 && $updated < 300 ? PushResult::success() : $this->failure($updated);
+                }
                 if (($context->settings['existing_contact'] ?? 'keep') === 'update') {
                     $change = $marketing ? ['listIds' => [$listId]] : [];
                     if ($attributes !== []) $change['attributes'] = $attributes;

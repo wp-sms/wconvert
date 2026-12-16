@@ -38,6 +38,8 @@ use WConvert\Database\Installer;
 use WConvert\Destination\DestinationRegistry;
 use WConvert\Destination\DestinationStore;
 use WConvert\Destination\HealthStore;
+use WConvert\Destination\AdminNotification\AdminNotificationDestinationType;
+use WConvert\Destination\FluentCrm\FluentCrmDestinationType;
 use WConvert\Destination\LeadMagnet\LeadMagnetDestinationType;
 use WConvert\Destination\MailPoet\MailPoetDestinationType;
 use WConvert\Destination\MailPoet\WpMailPoetSubscribers;
@@ -166,11 +168,14 @@ echo "\nThe registry\n";
 /** @var DestinationRegistry $registry */
 $registry = $container->resolve(DestinationRegistry::class);
 
-// Free's own types, whatever Pro adds beside them: the lead-magnet email and
-// MailPoet, and nothing else (ADR 0174).
+// Free's own in-process types, whatever Pro adds beside them (ADR 0007).
 $freeTypes = array_keys(array_filter($registry->all(), static fn ($type): bool => $type->tier() === \WConvert\Support\Tier::Free));
 sort($freeTypes);
-$verify->check('free registers exactly the lead-magnet email and MailPoet', [LeadMagnetDestinationType::ID, MailPoetDestinationType::ID], $freeTypes);
+$verify->check(
+    'free registers the four in-process destinations',
+    [AdminNotificationDestinationType::ID, FluentCrmDestinationType::ID, LeadMagnetDestinationType::ID, MailPoetDestinationType::ID],
+    $freeTypes
+);
 
 /** @var DestinationStore $destinations */
 $destinations = $container->resolve(DestinationStore::class);

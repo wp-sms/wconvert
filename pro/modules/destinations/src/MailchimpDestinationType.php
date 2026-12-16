@@ -69,11 +69,27 @@ final class MailchimpDestinationType implements DestinationType
             if (count($lists) < 100 || (isset($body['total_items']) && $offset + count($lists) >= (int) $body['total_items'])) break;
             if ($offset + 100 >= 10000) throw new \RuntimeException(__('Mailchimp has too many audiences to display.', 'wconvert-pro'));
         }
-        return ['audiences' => ['type' => 'ids', 'label' => __('Audience', 'wconvert-pro'), 'max' => 1, 'options' => $options],
+        return [
+            'audiences' => ['type' => 'ids', 'label' => __('Audience', 'wconvert-pro'), 'max' => 1, 'options' => $options],
+            'opt_in' => [
+                'type' => 'select',
+                'label' => __('New email subscribers', 'wconvert-pro'),
+                'default' => 'pending',
+                'options' => [
+                    ['value' => 'pending', 'label' => __('Double opt-in (send confirmation email)', 'wconvert-pro')],
+                    ['value' => 'subscribed', 'label' => __('Single opt-in (subscribe immediately)', 'wconvert-pro')],
+                ],
+            ],
+            'tags' => [
+                'type' => 'text',
+                'label' => __('Tags', 'wconvert-pro'),
+                'description' => __('Optional comma-separated tags to apply to each contact.', 'wconvert-pro'),
+            ],
             'existing_contact' => ['type' => 'select', 'label' => __('If the contact exists', 'wconvert-pro'), 'default' => 'keep', 'options' => [
                 ['value' => 'keep', 'label' => __('Keep existing details', 'wconvert-pro')],
                 ['value' => 'update', 'label' => __('Update mapped fields', 'wconvert-pro')],
-            ]]];
+            ]],
+        ];
     }
 
     /** @param array<string, mixed> $credentials
@@ -112,23 +128,52 @@ final class MailchimpDestinationType implements DestinationType
         foreach ($subject->mapped as $tag => $value) {
             if (preg_match('/^[A-Z][A-Z0-9_]{0,9}$/D', $tag) && !in_array($tag, ['FNAME', 'LNAME', 'EMAIL'], true)) $merge[$tag] = $value;
         }
+        $tags = self::tags($context->settings['tags'] ?? null);
+        $optIn = ($context->settings['opt_in'] ?? 'pending') === 'subscribed' ? 'subscribed' : 'pending';
         // A request/enquiry is a Contact, not permission to send marketing.
-        $payload = ['email_address' => $email, 'status' => $subject->purpose === 'email_marketing' ? 'pending' : 'transactional'];
+        $payload = ['email_address' => $email, 'status' => $subject->purpose === 'email_marketing' ? $optIn : 'transactional'];
         if ($merge !== []) $payload['merge_fields'] = $merge;
+        if ($tags !== []) $payload['tags'] = $tags;
         try {
             [$status, $body] = $this->request($context->credentials, 'POST', '/lists/' . $audience . '/members', $payload);
             if ($status >= 200 && $status < 300) return PushResult::success();
             if ($status === 400 && ($body['title'] ?? '') === 'Member Exists') {
-                if (($context->settings['existing_contact'] ?? 'keep') !== 'update' || $merge === []) return PushResult::success();
                 $hash = md5(strtolower($email));
-                [$updated] = $this->request($context->credentials, 'PATCH', '/lists/' . $audience . '/members/' . $hash, ['merge_fields' => $merge]);
-                if ($updated >= 200 && $updated < 300) return PushResult::success();
-                return $this->failure($updated);
+                if (($context->settings['existing_contact'] ?? 'keep') === 'update' && $merge !== []) {
+                    [$updated] = $this->request($context->credentials, 'PATCH', '/lists/' . $audience . '/members/' . $hash, ['merge_fields' => $merge]);
+                    if ($updated < 200 || $updated >= 300) return $this->failure($updated);
+                }
+                if ($tags !== []) {
+                    $tagItems = array_map(static fn (string $name): array => ['name' => $name, 'status' => 'active'], $tags);
+                    [$tagged] = $this->request($context->credentials, 'POST', '/lists/' . $audience . '/members/' . $hash . '/tags', ['tags' => $tagItems]);
+                    if ($tagged < 200 || $tagged >= 300) return $this->failure($tagged);
+                }
+                return PushResult::success();
             }
             return $this->failure($status);
         } catch (\Throwable $failure) {
             return PushResult::retryable(__('Mailchimp could not be reached. The result may be uncertain.', 'wconvert-pro'));
         }
+    }
+
+    /**
+     * @param mixed $raw
+     * @return list<string>
+     */
+    private static function tags(mixed $raw): array
+    {
+        if (!is_string($raw) || trim($raw) === '') return [];
+        $seen = [];
+        $tags = [];
+        foreach (explode(',', $raw) as $part) {
+            $tag = trim($part);
+            $key = strtolower($tag);
+            if ($tag === '' || isset($seen[$key])) continue;
+            $seen[$key] = true;
+            $tags[] = $tag;
+            if (count($tags) >= 20) break;
+        }
+        return $tags;
     }
 
     private function failure(int $status): PushResult

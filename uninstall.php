@@ -83,6 +83,8 @@ $wconvertOptions = [
     'wconvert_protection',
     // Destination\HealthStore::OPTION
     'wconvert_destination_health',
+    // Destination\OutageAlert::OPTION
+    'wconvert_destination_alerts',
     // Destination\DeliveryFailures::OPTION
     'wconvert_delivery_failures',
     // Template\Catalog\TemplateCatalog::{CACHE_OPTION,SOURCE_OPTION,CONSENT_OPTION}

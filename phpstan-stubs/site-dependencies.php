@@ -193,6 +193,16 @@ namespace {
         {
         }
     }
+
+    if (!function_exists('FluentCrmApi')) {
+        /**
+         * @return mixed
+         */
+        function FluentCrmApi(string $key = 'contacts')
+        {
+            return null;
+        }
+    }
 }
 
 namespace MailPoet\DI {

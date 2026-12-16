@@ -455,5 +455,63 @@ namespace WConvert\Tests\Unit\Pro\Destination {
                 self::assertStringNotContainsString('list_ids_excluded', $body);
             }
         }
+
+        public function testMailchimpSupportsSingleOptInAndTagsForNewAndExistingMembers(): void
+        {
+            $type = new MailchimpDestinationType();
+            $subject = PushSubject::test(['email' => 'tag@example.com', 'name' => 'Ada']);
+            $credentials = ['api_key' => 'secret-us1'];
+
+            // New member with single opt-in + tags.
+            $this->reply([[200, []]]);
+            self::assertSame(PushOutcome::Success, $type->push($subject, new PushContext(null, [
+                'audiences' => ['list-1'],
+                'opt_in' => 'subscribed',
+                'tags' => 'popup, spring-sale, Popup',
+            ], $credentials))->outcome);
+            self::assertCount(1, $this->calls);
+            $createBody = $this->sent(0);
+            self::assertSame('subscribed', $createBody['status']);
+            self::assertSame(['popup', 'spring-sale'], $createBody['tags']);
+
+            // Existing member with tags posts to /members/{hash}/tags without touching status.
+            $this->reply([[400, ['title' => 'Member Exists']], [204, []]]);
+            self::assertSame(PushOutcome::Success, $type->push($subject, new PushContext(null, [
+                'audiences' => ['list-1'],
+                'existing_contact' => 'keep',
+                'tags' => 'vip, launch',
+            ], $credentials))->outcome);
+            self::assertCount(2, $this->calls);
+            self::assertStringEndsWith('/members/' . md5('tag@example.com') . '/tags', $this->calls[1][0]);
+            self::assertSame([
+                'tags' => [
+                    ['name' => 'vip', 'status' => 'active'],
+                    ['name' => 'launch', 'status' => 'active'],
+                ],
+            ], $this->sent(1));
+        }
+
+        public function testBrevoSupportsSmsOnlyContactsAndDualEmailPhoneContacts(): void
+        {
+            $type = new BrevoDestinationType();
+            self::assertSame(['email', 'phone'], $type->requirements()->audienceChannels);
+
+            // Phone-only SMS signup creates contact with SMS attribute and listIds.
+            $smsSubject = PushSubject::test(['phone' => '+12025550199', 'name' => 'Sam'], [], 'sms_marketing');
+            $this->reply([[201, ['id' => 9]]]);
+            self::assertSame(PushOutcome::Success, $type->push($smsSubject, new PushContext(null, ['lists' => ['42']], ['api_key' => 'secret']))->outcome);
+            $body = $this->sent(0);
+            self::assertArrayNotHasKey('email', $body);
+            self::assertSame([42], $body['listIds']);
+            self::assertSame('+12025550199', $body['attributes']['SMS']);
+            self::assertSame('Sam', $body['attributes']['FIRSTNAME']);
+
+            // Duplicate SMS-only contact updates list membership via sms_id without touching blacklist.
+            $this->reply([[400, ['code' => 'duplicate_parameter']], [204, []]]);
+            self::assertSame(PushOutcome::Success, $type->push($smsSubject, new PushContext(null, ['lists' => ['42'], 'existing_contact' => 'keep'], ['api_key' => 'secret']))->outcome);
+            self::assertSame('PUT', $this->calls[1][1]['method']);
+            self::assertStringEndsWith('/contacts/' . rawurlencode('+12025550199') . '?identifierType=sms_id', $this->calls[1][0]);
+            self::assertSame(['listIds' => [42]], $this->sent(1));
+        }
     }
 }

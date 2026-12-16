@@ -43,6 +43,10 @@ final class WpSitePresence implements SitePresence
      */
     public function has(SiteDependency $dependency): bool
     {
+        if ($dependency === SiteDependency::FluentCrm) {
+            return function_exists('FluentCrmApi');
+        }
+
         $class = match ($dependency) {
             SiteDependency::WooCommerce => 'WooCommerce',
             // MailPoet's own container wrapper: it is the class that owns the

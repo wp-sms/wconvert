@@ -137,7 +137,7 @@ final class UninstallTest extends TestCase
         $options = self::everyOptionInTheSource();
         $contents = self::contents();
 
-        $this->assertCount(19, $options, 'every new option needs an uninstall entry');
+        $this->assertCount(20, $options, 'every new option needs an uninstall entry');
 
         foreach ($options as $option) {
             $this->assertStringContainsString(
