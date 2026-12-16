@@ -68,6 +68,7 @@ final class CommerceContext
      * @return list<array<string, mixed>> */
     public function annotate(array $entries): array
     {
+        if (array_filter($entries, [self::class, 'needed']) === []) return $entries;
         $published = [];
         foreach ($this->published->all() as $entry) $published[$entry['id']] = $entry['payload'];
         foreach ($entries as &$entry) {

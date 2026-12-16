@@ -117,8 +117,8 @@ namespace {
     }
     if (!function_exists('wc_get_orders')) {
         /** @param array<string, mixed> $args
-         * @return list<WC_Order> */
-        function wc_get_orders(array $args): array { return []; }
+         * @return list<WC_Order|int>|object */
+        function wc_get_orders(array $args): array|object { return []; }
         /** @return list<string> */
         function wc_get_is_paid_statuses(): array { return []; }
         function wc_load_cart(): void {}
@@ -184,6 +184,23 @@ namespace {
             bool $secure = false,
             bool $httponly = false
         ): void {
+        }
+    }
+
+    if (!function_exists('wc_add_notice')) {
+        /** @param array<string, mixed> $data */
+        function wc_add_notice(string $message, string $notice_type = 'success', array $data = []): void
+        {
+        }
+    }
+
+    if (!function_exists('FluentCrmApi')) {
+        /**
+         * @return mixed
+         */
+        function FluentCrmApi(string $key = 'contacts')
+        {
+            return null;
         }
     }
 }

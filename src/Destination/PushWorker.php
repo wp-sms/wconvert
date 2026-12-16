@@ -61,6 +61,7 @@ final class PushWorker
         private readonly Queue $queue,
         private readonly DeliveryCount $deliveries,
         private readonly ?\WConvert\Protection\ResourceSendGuard $sendGuard = null,
+        private readonly ?OutageAlert $alerts = null,
     ) {
     }
 
@@ -124,7 +125,7 @@ final class PushWorker
         if ($snapshot === null) { RecentPushHistory::record('skipped', $job->attempt); return; }
         $expected = $snapshot->capture['route_identities'][$job->destinationId] ?? null;
         if (is_string($expected) && !hash_equals($expected, RouteIdentity::of($destination))) {
-            $this->record($job, $lead->optinId, $destination->type,
+            $this->record($job, $lead->optinId, $destination,
                 PushResult::terminal(__('This destination’s account, target or policy changed after capture. Review before resending.', 'wconvert')), [], []);
             return;
         }
@@ -147,7 +148,7 @@ final class PushWorker
             $result = PushResult::retryable(__('The destination stopped unexpectedly. The result may be uncertain.', 'wconvert'));
         }
 
-        $this->record($job, $lead->optinId, $destination->type, $result, $subject->values, $credentials,
+        $this->record($job, $lead->optinId, $destination, $result, $subject->values, $credentials,
             $type instanceof DeclaresRetrySchedule ? $type->retryDelays() : null);
     }
 
@@ -181,7 +182,7 @@ final class PushWorker
     private function record(
         PushJob $job,
         string $optinId,
-        string $destinationType,
+        Destination $destination,
         PushResult $result,
         array $personal,
         array $secrets,
@@ -199,7 +200,7 @@ final class PushWorker
             // retryable failure and stops here, so it reaches Success at most
             // once. The two seams that can replay it anyway are named in
             // {@see DeliveryCount} and clamped by the dashboard.
-            $this->deliveries->landed($optinId, $destinationType);
+            $this->deliveries->landed($optinId, $destination->type);
 
             return;
         }
@@ -213,6 +214,7 @@ final class PushWorker
 
         if ($result->needsAttention) {
             $this->health->failed($job->destinationId, $error, $now);
+            $this->alerts?->notifyIfNeeded($destination, $error, true, $this->health->of($job->destinationId)->consecutiveFailures);
             RecentPushHistory::record('needs_attention', $job->attempt);
             return;
         }
@@ -221,6 +223,7 @@ final class PushWorker
         // class docblock.
         if ($result->retryable) {
             $this->health->failed($job->destinationId, $error, $now);
+            $this->alerts?->notifyIfNeeded($destination, $error, false, $this->health->of($job->destinationId)->consecutiveFailures);
 
             if ($job->hasAttemptsLeft($delays)) {
                 try {
@@ -234,6 +237,7 @@ final class PushWorker
                 } catch (QueueFailure $failure) {
                     $error = DiagnosticSanitizer::message($failure->getMessage(), $personal, $secrets);
                     $this->health->failed($job->destinationId, $error, $now);
+                    $this->alerts?->notifyIfNeeded($destination, $error, false, $this->health->of($job->destinationId)->consecutiveFailures);
                 }
             }
         }

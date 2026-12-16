@@ -184,3 +184,43 @@ it.each([['skips', 'skip'], ['completes', 'submit']])('shows the code and link t
   root.querySelector<HTMLButtonElement>('.wc-code ~ button')!.click(); await settle();
   expect(writeText).toHaveBeenCalledWith('FRIDAY25');
 });
+
+it('shows accessible inline validation errors and clears them when the visitor edits', () => {
+  const { mounted } = setup(structuredClone(source) as Template);
+  const root = mounted.root!;
+  const email = root.querySelector<HTMLInputElement>('[name="email"]')!;
+  root.querySelector<HTMLButtonElement>('[data-action="submit"]')!.click();
+  const alert = root.querySelector<HTMLElement>('.wc-error[role="alert"]');
+  expect(alert).not.toBeNull();
+  expect(email).toHaveAttribute('aria-invalid', 'true');
+  email.value = 'visitor@example.com';
+  email.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(root.querySelector('.wc-error')).toBeNull();
+  expect(email).not.toHaveAttribute('aria-invalid');
+});
+
+it('marks only the active submit button as aria-busy while sending', async () => {
+  let resolveSecond!: (value: unknown) => void;
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ grant: 'g1' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'lead-0' }) })
+    .mockImplementationOnce(() => new Promise(resolve => { resolveSecond = resolve; }));
+  vi.stubGlobal('fetch', fetcher);
+  const { mounted } = setup(structuredClone(source) as Template);
+  mounted.root!.querySelector<HTMLInputElement>('[name="email"]')!.value = 'visitor@example.com';
+  mounted.root!.querySelector<HTMLInputElement>('[name="consent"]')!.checked = true;
+  mounted.root!.querySelector<HTMLButtonElement>('[data-action="submit"]')!.click();
+  await settle();
+  const root = mounted.root!;
+  const submit = root.querySelector<HTMLButtonElement>('[data-action="submit"]')!;
+  const skip = root.querySelector<HTMLButtonElement>('[data-action="skip"]')!;
+  root.querySelector<HTMLInputElement>('[name="phone"]')!.value = '+12025551234';
+  root.querySelector<HTMLInputElement>('[name="consent"]')!.checked = true;
+  submit.click();
+  expect(submit).toHaveAttribute('aria-busy', 'true');
+  expect(submit.disabled).toBe(true);
+  expect(skip.disabled).toBe(true);
+  expect(skip).not.toHaveAttribute('aria-busy');
+  resolveSecond({ ok: true, json: async () => ({ id: 'lead-1' }) });
+  await settle();
+});

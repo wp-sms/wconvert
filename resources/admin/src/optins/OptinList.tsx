@@ -132,7 +132,17 @@ export function OptinList({
   const [selected, setSelected] = useState<OptinSummary | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | OptinStatus>('all');
-  const [layout, setLayout] = useState<'list' | 'gallery'>('list');
+  const [layout, setLayoutState] = useState<'list' | 'gallery'>(() => {
+    try {
+      return window.sessionStorage.getItem('wconvert_optin_layout') === 'gallery' ? 'gallery' : 'list';
+    } catch {
+      return 'list';
+    }
+  });
+  const setLayout = (next: 'list' | 'gallery') => {
+    setLayoutState(next);
+    try { window.sessionStorage.setItem('wconvert_optin_layout', next); } catch { /* ignore */ }
+  };
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(0);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());

@@ -562,7 +562,7 @@ if ($queryLog) {
 
     $wpdb->queries = [];
     $compared = $dashboard->compare(StatRange::completeDays(30, $today));
-    $verify->check('comparison uses three statements, not one per campaign', 3, count($wpdb->queries));
+    $verify->check('comparison uses two statements, not one per campaign', 2, count($wpdb->queries));
     $verify->check('comparison ends before the in-progress site day', true, $compared['to'] < $today);
     $verify->check('the previous window is equally long', $compared['days'], $compared['previous']['days']);
 } else {

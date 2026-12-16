@@ -1,8 +1,10 @@
 import { boot } from '@loader/boot';
-import { registerQuizProducts } from '../../../modules/cart-recovery/loader/result-products';
+import { registerJourneyRenderer } from '@renderer/render';
+import { registerJourneyStyles } from '@renderer/css';
 import { narrowToArms } from '../../../modules/ab-testing/loader';
 import { presenter, proLoaderFor } from './compose';
 import { PRO_MODULES } from './modules';
+import type { JourneyRuntimeHost } from '../../../modules/journeys/loader/runtime';
 
 /**
  * WConvert Pro's shipped loader: every module Pro ships, composed, then booted.
@@ -18,7 +20,12 @@ import { PRO_MODULES } from './modules';
  * `pro/tests/js/tier-modules.test.ts` asserts the module set is exactly the
  * union of the modules `tiers.json` declares for Pro.
  */
-registerQuizProducts();
+// On pages with Pro question/result/graph campaigns, journeys.js loads as a
+// script dependency before this loader and registers its runtime hooks here.
+(window as Window & { __wcvJourneysInit?: (host: JourneyRuntimeHost) => void }).__wcvJourneysInit?.({
+  registerJourneyRenderer,
+  registerJourneyStyles,
+});
 const loader = proLoaderFor(PRO_MODULES);
 
 // Insertion and manual precedence need the whole document, including a

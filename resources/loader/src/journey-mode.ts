@@ -1,6 +1,20 @@
-import type { TemplateTree } from '@renderer/types';
+import type { JourneyGraph, TemplateTree } from '@renderer/types';
 import { journeyNodes } from './journey-nodes';
-import { graphReaches } from './journey-graph';
+
+export function graphReaches(graph: JourneyGraph, from: string, to: string): boolean {
+  const seen = new Set<string>();
+  const pending = [from];
+  while (pending.length) {
+    const current = pending.pop()!;
+    if (seen.has(current)) continue;
+    seen.add(current);
+    for (const edge of graph.edges) if (edge.from === current) {
+      if (edge.to === to) return true;
+      pending.push(edge.to);
+    }
+  }
+  return false;
+}
 
 export function isResultFirst(tree: TemplateTree | null | undefined): boolean {
   if (!tree) return false;

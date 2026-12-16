@@ -15,22 +15,23 @@ use WConvert\Tests\Unit\Support\FakeOptionStore;
 
 final class ImpactReportTest extends TestCase
 {
-    public function testComparisonReadsOneInterpretationAndTwoBoundedWindows(): void
+    public function testComparisonReadsOneInterpretationAndOneCombinedStatScan(): void
     {
         $db = new FakeConnection();
         $db->answers = [
             [['id' => 'email', 'goal' => 'grow_email_list', 'was_published' => '1']],
-            [['optin_id' => 'email', 'stat_date' => '2026-09-13', 'kind' => 'conversion', 'count' => '12']],
-            [['optin_id' => 'email', 'stat_date' => '2026-09-06', 'kind' => 'conversion', 'count' => '6']],
+            [
+                ['optin_id' => 'email', 'stat_date' => '2026-09-13', 'kind' => 'conversion', 'count' => '12'],
+                ['optin_id' => 'email', 'stat_date' => '2026-09-06', 'kind' => 'conversion', 'count' => '6'],
+            ],
         ];
         $options = new FakeOptionStore();
         $dashboard = new Dashboard(new StatsRepository($db), new OptinRepository(
             $db, new PublishedSet($options), RuleVocabulary::fromManifest(__DIR__ . '/../../..'), new MilestoneStore($options)
         ));
         $report = $dashboard->compare(StatRange::completeDays(7, '2026-09-14'));
-        self::assertCount(3, $db->reads);
-        self::assertSame(['2026-09-07', '2026-09-13'], $db->reads[1]['params']);
-        self::assertSame(['2026-08-31', '2026-09-06'], $db->reads[2]['params']);
+        self::assertCount(2, $db->reads);
+        self::assertSame(['2026-08-31', '2026-09-13'], $db->reads[1]['params']);
         self::assertSame(12, $report['impact'][0]['count']);
         self::assertSame(6, $report['previous']['impact'][0]['count']);
         self::assertSame([], $db->writes);

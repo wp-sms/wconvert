@@ -1,7 +1,7 @@
 import { loadGoogleFonts } from './fonts';
 import { controlIcon } from './stroke-icon';
 import type { Template } from './types';
-import { A_DESIGNS_OWN_WIDTH, DOCUMENT_CSS, SHADOW_CSS, mountedStyles } from './css';
+import { A_DESIGNS_OWN_WIDTH, DOCUMENT_CSS, SHADOW_CSS, attachMountedStyles } from './css';
 import { COUNTDOWN_SLOT, render } from './render';
 import { pageLabel } from './page-labels';
 
@@ -74,6 +74,7 @@ const DIALOG_ARMOUR: Readonly<Record<string, string>> = {
   border: '0',
   background: 'transparent',
   overflow: 'visible',
+  'overscroll-behavior': 'contain',
   'z-index': 'auto',
 };
 
@@ -225,10 +226,7 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
 } {
   const host = document.createElement('div');
   const shadow = host.attachShadow({ mode: options.shadowMode ?? 'closed' });
-  const style = document.createElement('style');
-
-  style.textContent = mountedStyles();
-  shadow.appendChild(style);
+  attachMountedStyles(shadow);
 
   let root = render(template.tree, template.tokens, 0, { paths: options.paths });
 
@@ -347,7 +345,11 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
     update();
     motionCleanup = () => { observer?.disconnect(); document.removeEventListener('visibilitychange', update); };
   };
-  let ticking = options.endsAt === undefined ? undefined : setInterval(() => paint(root), 1000);
+  let ticking: ReturnType<typeof setInterval> | undefined;
+  const syncClock = () => {
+    clearInterval(ticking);
+    ticking = options.endsAt !== undefined && root.querySelector(`.${COUNTDOWN_SLOT}`) ? setInterval(() => paint(root), 1000) : undefined;
+  };
 
   return {
     host,
@@ -362,7 +364,7 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
       root = next;
       root.dataset.motion = active ? 'running' : 'paused';
       bind(next);
-      if (active) watchMotion();
+      if (active) { watchMotion(); syncClock(); }
 
       return next;
     },
@@ -373,7 +375,7 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
       loadGoogleFonts(template, options.googleFonts === true, options.siteFontFamilies);
       root.dispatchEvent(new Event('wconvert:shown'));
       paint(root);
-      if (options.endsAt !== undefined && ticking === undefined) ticking = setInterval(() => paint(root), 1000);
+      syncClock();
     },
     stop(): void {
       active = false;
@@ -487,7 +489,8 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
 
   let dismissible = true;
   let opened = false;
-  const label = () => dialog.setAttribute('aria-label', parts.root.querySelector('h1,h2')?.textContent || pageLabel(1, 'Campaign'));
+  const heading = () => parts.root.querySelector<HTMLElement>('h1,h2');
+  const label = () => dialog.setAttribute('aria-label', heading()?.textContent || pageLabel(1, 'Campaign'));
 
   const closed = () => {
     // Native close events are queued. A stale event must not hide a reopened dialog.
@@ -520,6 +523,9 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
       closed();
       dismissible = true;
       parts.resume();
+      const target = heading() ?? parts.root;
+      target.tabIndex = -1;
+      target.setAttribute('autofocus', '');
       surface.prepare?.(parts.root);
       label();
       documentStyle();

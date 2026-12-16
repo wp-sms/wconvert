@@ -29,7 +29,7 @@ final class RevenueHooks
             try {
                 if (!function_exists('WC') || !WC()->session) return;
                 $pending = WC()->session->get(Attribution::KEY);
-                if ($pending !== null && (!$this->active() || !Attribution::consent() || !is_array($pending) || !Attribution::eligible($pending, time()))) {
+                if ($pending !== null && (!$this->active() || !$this->consentAllowed() || !is_array($pending) || !Attribution::eligible($pending, time()))) {
                     WC()->session->__unset(Attribution::KEY);
                     WC()->session->save_data();
                 }
@@ -43,7 +43,7 @@ final class RevenueHooks
         add_action('wc_ajax_wconvert_interaction', [$this, 'interaction']);
         add_action('wconvert_submission_accepted', function (string $id): void {
             try {
-                if (!$this->active() || !Attribution::consent()) return;
+                if (!$this->active() || !$this->consentAllowed()) return;
                 $lead = $this->leads->find($id);
                 if ($lead !== null && count($lead->capture['submissions'] ?? []) === 1) $this->remember($lead->optinId, true);
             } catch (\Throwable) { /* Capture already succeeded. */ }
@@ -62,13 +62,20 @@ final class RevenueHooks
         });
     }
 
-    /** @return array{enabled: bool, since: ?string, home: string} */
+    /** @return array{enabled: bool, since: ?string, home: string, consent: 'wp'|'site'} */
     public function settings(): array
     {
         $value = $this->options->get(self::OPTION, []);
+        $consent = is_array($value) && ($value['consent'] ?? null) === 'site' ? 'site' : 'wp';
         return ['enabled' => is_array($value) && ($value['enabled'] ?? false) === true,
             'since' => is_array($value) && is_string($value['since'] ?? null) ? $value['since'] : null,
-            'home' => is_array($value) && is_string($value['home'] ?? null) ? $value['home'] : ''];
+            'home' => is_array($value) && is_string($value['home'] ?? null) ? $value['home'] : '',
+            'consent' => $consent];
+    }
+
+    private function consentAllowed(): bool
+    {
+        return Attribution::consent($this->settings()['consent']);
     }
 
     private function active(): bool
@@ -88,9 +95,21 @@ final class RevenueHooks
     public function save(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         $body = $request->get_json_params();
-        if (!function_exists('WC') || !is_array($body) || !is_bool($body['enabled'] ?? null) || count($body) !== 1) return new WP_Error('wconvert_revenue_settings', __('Choose whether to track campaign sales on this WooCommerce site.', 'wconvert-pro'), ['status' => 422]);
+        if (!function_exists('WC') || !is_array($body) || array_diff(array_keys($body), ['enabled', 'consent']) !== []) {
+            return new WP_Error('wconvert_revenue_settings', __('Choose whether to track campaign sales on this WooCommerce site.', 'wconvert-pro'), ['status' => 422]);
+        }
         $prior = $this->settings();
-        $this->options->set(self::OPTION, ['enabled' => $body['enabled'], 'since' => $prior['home'] === home_url('/') ? ($prior['since'] ?? ($body['enabled'] ? gmdate('c') : null)) : ($body['enabled'] ? gmdate('c') : null), 'home' => home_url('/')]);
+        $enabled = array_key_exists('enabled', $body) ? $body['enabled'] : $prior['enabled'];
+        $consent = array_key_exists('consent', $body) ? $body['consent'] : $prior['consent'];
+        if (!is_bool($enabled) || !in_array($consent, ['wp', 'site'], true)) {
+            return new WP_Error('wconvert_revenue_settings', __('Choose whether to track campaign sales on this WooCommerce site.', 'wconvert-pro'), ['status' => 422]);
+        }
+        $this->options->set(self::OPTION, [
+            'enabled' => $enabled,
+            'consent' => $consent,
+            'since' => $prior['home'] === home_url('/') ? ($prior['since'] ?? ($enabled ? gmdate('c') : null)) : ($enabled ? gmdate('c') : null),
+            'home' => home_url('/'),
+        ]);
         PageCache::purge();
         return new WP_REST_Response(['settings' => $this->settings()]);
     }
@@ -98,8 +117,10 @@ final class RevenueHooks
     public function report(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         $settings = $this->settings();
+        $wpConsent = Attribution::wpConsentReady();
         $base = ['available' => function_exists('wc_get_orders'), 'settings' => $settings, 'site_matches' => $settings['home'] === home_url('/'),
-            'consent_ready' => function_exists('wp_has_consent') && in_array(apply_filters('wp_get_consent_type', false), ['optin', 'optout'], true)];
+            'consent_ready' => $settings['consent'] === 'site' || $wpConsent,
+            'wp_consent_detected' => $wpConsent];
         if (!$base['available'] || $settings['since'] === null) return new WP_REST_Response($base);
         try { $range = \WConvert\Rest\ReportWindow::read($request); }
         catch (\InvalidArgumentException $refusal) { return \WConvert\Rest\ReportWindow::error($refusal); }
@@ -108,10 +129,10 @@ final class RevenueHooks
 
     public function enqueue(): void
     {
-        if (!$this->active() || is_admin() || is_feed() || is_embed() || isset($_GET['wconvert-analytics'])) return;
+        if ($this->entries === [] || !$this->active() || is_admin() || is_feed() || is_embed() || isset($_GET['wconvert-analytics'])) return;
         $path = WCONVERT_PRO_DIR . 'modules/analytics/public/revenue.js';
         if (!is_file($path)) return;
-        $config = ['endpoint' => \WC_AJAX::get_endpoint('wconvert_interaction'), 'campaigns' => Metadata::forEntries($this->entries, $this->published->all())];
+        $config = ['endpoint' => \WC_AJAX::get_endpoint('wconvert_interaction'), 'consent' => $this->settings()['consent'], 'campaigns' => Metadata::forEntries($this->entries, $this->published->all())];
         add_action('wp_head', static function () use ($config): void {
             echo '<script type="application/json" id="wconvert-revenue-config">' . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }, 6);
@@ -131,7 +152,7 @@ final class RevenueHooks
             wp_send_json_success();
         }
         $id = is_string($_POST['id'] ?? null) ? $_POST['id'] : '';
-        if (!$this->active() || !Attribution::consent() || !$this->limit->allows('revenue:' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''), time())) wp_send_json_error(null, 403);
+        if (!$this->active() || !$this->consentAllowed() || !$this->limit->allows('revenue:' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''), time())) wp_send_json_error(null, 403);
         $event = is_string($_POST['event'] ?? null) ? $_POST['event'] : '';
         $at = is_string($_POST['at'] ?? null) && ctype_digit($_POST['at']) ? (int) $_POST['at'] : 0;
         if (!Attribution::clickToken($event, $at, time())) wp_send_json_error(null, 422);
@@ -142,7 +163,7 @@ final class RevenueHooks
     private function remember(string $id, bool $capture, ?string $event = null, bool $addition = false): bool
     {
         try {
-            if (!$this->active() || !Attribution::consent()) return false;
+            if (!$this->active() || !$this->consentAllowed()) return false;
             $set = $this->published->all();
             if (!isset(\WConvert\Optin\PublishedOptin::servableIdsIn($set, $this->degradation)[$id])) return false;
             $entry = array_column($set, null, 'id')[$id] ?? null;
@@ -171,7 +192,7 @@ final class RevenueHooks
             $value = WC()->session->get(Attribution::KEY);
             WC()->session->__unset(Attribution::KEY);
             WC()->session->save_data();
-            if (!Attribution::consent() || !is_array($value) || !Attribution::eligible($value, time())) return;
+            if (!$this->consentAllowed() || !is_array($value) || !Attribution::eligible($value, time())) return;
             $created = $order->get_date_created()?->getTimestamp();
             if ($created === null || $created < $value['at'] || $created >= $value['at'] + Attribution::WINDOW) return;
             // A unique short-lived option is an atomic receipt claim, including concurrent checkout requests.

@@ -3,11 +3,10 @@ import type { Store } from './storage';
 import type { Beacon } from './beacon';
 import { createBeacon, reporting } from './beacon';
 import { beaconEndpoint, siteAllowance } from './payload';
-import { decide, isOverlay, rulesOf } from './decide';
+import { decide, isClick, isOverlay, rulesOf } from './decide';
 import { onConsentChange, withheldTypes } from './consent';
 import { sessionCounts } from './session-counts';
 import { persistentStore } from './storage';
-import { isResultFirst } from './journey-mode';
 import {
   SITE_SLOT,
   STATE_KEY,
@@ -86,18 +85,6 @@ export function start(options: ShellOptions): () => void {
   const siteFrequency = options.siteFrequency ?? siteAllowance();
   const beacon = options.beacon ?? createBeacon(beaconEndpoint());
 
-  /**
-   * Which records one act touches: the Optin's own, and the site's **only
-   * where the site has an allowance to spend**.
-   *
-   * That condition is the defaults-off case made structural. All four fields
-   * are off at site scope until a merchant asks for one, so an install that
-   * has asked for nothing writes exactly the bytes it writes today rather than
-   * filling a slot nothing reads (ADR 0047).
-   */
-  const scopesOf = (id: string): readonly string[] =>
-    siteFrequency === undefined ? [id] : [id, SITE_SLOT];
-
   const evaluators = new Map<string, RuleEvaluator>();
   const shown = new Set<string>();
 
@@ -123,7 +110,7 @@ export function start(options: ShellOptions): () => void {
    * (issue #11).
    */
   function attach(): void {
-    const inPlay = typesInPlay(entries.filter(entry => entry.display_rules?.opening.mode === 'click' || (!shown.has(entry.id) && (!overlayDone || !isOverlay(entry)))));
+    const inPlay = typesInPlay(entries.filter(entry => isClick(entry) || (!shown.has(entry.id) && (!overlayDone || !isOverlay(entry)))));
     for (const rule of session.watch?.() ?? []) inPlay.add(rule.type);
     for (const [type, evaluator] of evaluators) {
       if (!inPlay.has(type) || withheld.has(type)) { evaluator.stop?.(); evaluators.delete(type); }
@@ -142,8 +129,8 @@ export function start(options: ShellOptions): () => void {
     }
   }
 
-  function record(change: (state: VisitorState) => VisitorState): void {
-    state = change(loadState(store));
+  function record(id: string, change: (state: VisitorState, slot: string) => VisitorState): void {
+    state = (siteFrequency === undefined ? [id] : [id, SITE_SLOT]).reduce(change, loadState(store));
     saveState(store, state);
   }
 
@@ -162,6 +149,7 @@ export function start(options: ShellOptions): () => void {
       // decision straddle midnight — the day from before it and the instant
       // from after — which is one of those bugs that happens once a night.
       const instant = now();
+      const elapsed = performance.now();
 
       const verdict = (session.decide ?? decide)({
         entries,
@@ -175,15 +163,21 @@ export function start(options: ShellOptions): () => void {
         overlayDone,
         activeOverlay: session.activeOverlay ? session.activeOverlay() : activeOverlay,
         sessionCounts: pacing.read(),
-        elapsedSeconds: performance.now() / 1000,
+        elapsedSeconds: elapsed / 1000,
         visible: !document.hidden,
       });
 
       clearTimeout(wake);
-      const deadlines = entries.flatMap(entry => [entry.starts_at, entry.ends_at].filter((at): at is number => at !== undefined && at > instant));
-      const dwell = entries.flatMap(entry => entry.display_rules?.opening.mode === 'automatic' && (entry.display_rules.opening.minimum_seconds ?? 0) * 1000 > performance.now()
-        ? [instant + entry.display_rules.opening.minimum_seconds! * 1000 - performance.now()] : []);
-      const next = Math.min(...deadlines, ...dwell);
+      let next = Infinity;
+      for (const entry of entries) {
+        if (entry.starts_at !== undefined && entry.starts_at > instant) next = Math.min(next, entry.starts_at);
+        if (entry.ends_at !== undefined && entry.ends_at > instant) next = Math.min(next, entry.ends_at);
+        const opening = entry.display_rules?.opening;
+        if (opening?.mode === 'automatic') {
+          const minMs = (opening.minimum_seconds ?? 0) * 1000;
+          if (minMs > elapsed) next = Math.min(next, instant + minMs - elapsed);
+        }
+      }
       if (Number.isFinite(next)) wake = setTimeout(run, Math.min(Math.max(1, next - instant), 2147483647));
       let failed = false;
       for (const entry of session.select?.(verdict.show) ?? verdict.show) {
@@ -209,20 +203,18 @@ export function start(options: ShellOptions): () => void {
             const day = dayOf(now());
             if (entry.frequency?.maxPerSession !== undefined) pacing.increment(entry.campaign ?? entry.id);
 
-            record((current) =>
-              scopesOf(entry.id).reduce((state, slot) => withImpression(state, slot, day), current),
-            );
+            record(entry.id, (state, slot) => withImpression(state, slot, day));
           },
           dismiss: () => {
             if (activeOverlay === entry.id) activeOverlay = undefined;
-            record((current) => scopesOf(entry.id).reduce(withDismissal, current));
+            record(entry.id, withDismissal);
             run();
           },
           convert: () => {
-            record((current) => scopesOf(entry.id).reduce(withConversion, current));
+            record(entry.id, withConversion);
             run();
           },
-        }, entry.server_conversion === true || (entry.template?.tree.submissions.length ?? 0) > 0 && !isResultFirst(entry.template?.tree)));
+        }, entry.server_conversion === true || (entry.template?.tree.submissions.length ?? 0) > 0 && !presenter.isResultFirst?.(entry.template?.tree)));
         if (accepted === false) { failed = true; if (activeOverlay === entry.id) activeOverlay = undefined; }
         else overlayDone = overlayDone || isOverlay(entry);
       }

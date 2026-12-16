@@ -50,7 +50,8 @@ link's code no longer matches the block's. Free's slot for this
 
 With the code already in the cart it changes nothing. With items in the cart it
 applies the code. With an empty cart it keeps the
-code in the WooCommerce session as `wconvert_pending_coupon` and applies it on
+code in the WooCommerce session as `wconvert_pending_coupon`, queues a WooCommerce
+notice confirming the code is saved, and applies it on
 the first `woocommerce_add_to_cart`, asking all four questions again. Then it
 redirects to the same address without the parameter, with `nocache_headers()`.
 
@@ -82,8 +83,9 @@ measures: 14,712 B before, 14,756 B after. The free budget rises by 48 B, from
 A full-page cache that caches URLs with query strings answers before PHP runs,
 so the code is not applied. Most page caches skip query strings by default.
 
-`?coupon=<code>` replaces the page's own query string. On a site with plain
-permalinks (`?page_id=5`) or on a filtered shop page, the visitor gets the
-coupon and lands on the page without its query: the home page, or the shop
-unfiltered. A merchant who needs a fixed landing page types a full address,
-such as `/pricing/?coupon=BF30`, into the same field.
+`?coupon=<code>` replaces the page's own query string if followed without JavaScript.
+*Amended (Wave 3): Pro's loader merges existing `location.search` query parameters into
+relative `?` button links on click, so plain permalinks (`?page_id=5`) and filtered shop
+pages keep their parameters through the `remove_query_arg('coupon')` redirect. A merchant
+who needs a fixed landing page can still type a full address, such as
+`/pricing/?coupon=BF30`, into the same field.*

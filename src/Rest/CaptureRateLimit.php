@@ -39,11 +39,13 @@ final class CaptureRateLimit
         }
 
         $hits++;
-        $this->transients->set(
-            $key,
-            ['start' => $start, 'hits' => $hits],
-            max(1, ($start + self::WINDOW) - $now)
-        );
+        if ($hits <= self::ALLOWED + 1) {
+            $this->transients->set(
+                $key,
+                ['start' => $start, 'hits' => $hits],
+                max(1, ($start + self::WINDOW) - $now)
+            );
+        }
 
         return $hits <= self::ALLOWED;
     }

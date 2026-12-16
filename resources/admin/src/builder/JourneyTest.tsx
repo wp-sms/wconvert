@@ -244,7 +244,13 @@ export function JourneyTest({ template, onEdit, onShowPath, deliveryMode = 'none
     backAction.current = () => { saveDraft(); setFeedback(''); move(-1, read()); };
     root.addEventListener('click', advance);
     root.addEventListener('submit', event => event.preventDefault());
-    root.querySelectorAll('a').forEach(link => link.addEventListener('click', event => event.preventDefault()));
+    root.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
+      event.preventDefault();
+      const target = link.getAttribute('href') || link.textContent?.trim() || '';
+      setFeedback(target
+        ? sprintf(/* translators: %s: link destination or label shown in preview feedback. */ __('Link checked: %s (not opened in preview).', 'wconvert'), target)
+        : __('Link clicked (not opened in preview).', 'wconvert'));
+    }));
     return () => { cancelAnimationFrame(focusFrame); mounted.close(); };
   // Remount when the preview path or its answers change; this never sends data.
   }, [template, step, entry, answers, active, trace.indices, move, tree, captureValues, accepted, acceptedQuestions, deliveryMode, visited, deadline, deadlineReady]);

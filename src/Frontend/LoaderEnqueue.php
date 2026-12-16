@@ -71,9 +71,10 @@ final class LoaderEnqueue
 
     public function enqueue(): void
     {
-        // A feed, a robots.txt or an oEmbed response is not a page a visitor
-        // is looking at, and printing a script tag into one corrupts it.
-        if (is_admin() || is_feed() || is_robots() || is_embed()) {
+        // A feed, a robots.txt, an oEmbed response or a visual page-builder
+        // preview is not a visitor page view, and injecting overlays or script
+        // tags into one corrupts it or records false impressions.
+        if (is_admin() || is_feed() || is_robots() || is_embed() || self::isBuilderPreview()) {
             return;
         }
 
@@ -141,6 +142,10 @@ final class LoaderEnqueue
                 function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : null
             );
         }
+
+        // On-demand runtimes (Pro journeys, content lock) are needed on draft
+        // previews too so merchants see the exact experience they are testing.
+        do_action('wconvert_frontend_runtime_entries', $entries);
 
         // A preview is not a page view anyone should count, so the observers
         // that report one — Pro's analytics among them — are not told.
@@ -364,5 +369,27 @@ final class LoaderEnqueue
                 : $entry,
             $entries
         );
+    }
+
+    /**
+     * Whether the current request is a visual page-builder or Customizer preview,
+     * where live visitor overlays would block editing and record false impressions.
+     */
+    public static function isBuilderPreview(): bool
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- presence check only; values are never stored or echoed.
+        if (
+            isset($_GET['elementor-preview'])
+            || isset($_GET['et_fb'])
+            || isset($_GET['fl_builder'])
+            || isset($_GET['ct_builder'])
+            || (($_GET['bricks'] ?? null) === 'run')
+            || isset($_GET['breakdance_iframe'])
+        ) {
+            return true;
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+        return function_exists('is_customize_preview') && is_customize_preview();
     }
 }

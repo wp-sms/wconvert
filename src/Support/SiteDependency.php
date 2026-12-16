@@ -44,6 +44,11 @@ enum SiteDependency: string
     case MailPoet = 'mailpoet';
 
     /**
+     * FluentCRM, which the FluentCRM [[Destination]] pushes into in-process.
+     */
+    case FluentCrm = 'fluentcrm';
+
+    /**
      * What to call it on screen.
      *
      * Here rather than in the admin bundle because the slug is not copy: a
@@ -56,6 +61,7 @@ enum SiteDependency: string
         return match ($this) {
             self::WooCommerce => __('WooCommerce', 'wconvert'),
             self::MailPoet => __('MailPoet', 'wconvert'),
+            self::FluentCrm => __('FluentCRM', 'wconvert'),
         };
     }
 }

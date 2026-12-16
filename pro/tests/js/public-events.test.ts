@@ -1,6 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import '../../modules/journeys/loader/runtime';
+import { registerPremiumJourneyRenderer } from '../../modules/journeys/loader/render';
 import { proPresenter } from '../../modules/display-types/loader/present';
 import { premiumCaptureInto } from '../../modules/journeys/loader';
+
+registerPremiumJourneyRenderer();
 import { mount } from '@renderer/mount';
 import type { Template } from '@renderer/types';
 import guide from '../../modules/journeys/templates/journey-content-guide.json';

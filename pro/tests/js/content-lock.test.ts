@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { start } from '@loader/shell';
 import { createLoader } from '@loader/engine';
 import { FREE_MODULES } from '@loader/modules';
+import '../../modules/content-lock/loader/runtime';
 import { proPresenter } from '../../modules/display-types/loader/present';
 
 const campaign = displayEntry({

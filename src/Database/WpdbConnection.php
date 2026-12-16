@@ -35,18 +35,23 @@ final class WpdbConnection implements Connection
     public function transaction(callable $work): mixed
     {
         if (!$this->transactional) {
-            // Progressive capture must fail closed on non-transactional tables.
-            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- this IS the $wpdb->prepare() the sniff asks for, with every value bound as %s; it flags the call only because it is on a property. See the note in results().
-            $rows = $this->wpdb->get_results($this->wpdb->prepare(
-                'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s, %s)',
-                $this->wpdb->prefix . self::TABLE_OPTIONS, $this->wpdb->prefix . self::TABLE_LEADS, $this->wpdb->prefix . self::TABLE_STATS
-            ), ARRAY_A);
-            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
-            $this->assertSucceeded($rows);
-            if (count($rows ?? []) !== 3 || array_filter($rows, static fn (array $row): bool => strtoupper((string) $row['ENGINE']) !== 'INNODB') !== []) {
-                throw new DatabaseException('Capture requires transactional WordPress storage.');
+            if (defined('DB_ENGINE') && DB_ENGINE === 'sqlite') {
+                // SQLite is natively transactional and has no information_schema.
+                $this->transactional = true;
+            } else {
+                // Progressive capture must fail closed on non-transactional MySQL/MariaDB tables.
+                // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- this IS the $wpdb->prepare() the sniff asks for, with every value bound as %s; it flags the call only because it is on a property. See the note in results().
+                $rows = $this->wpdb->get_results($this->wpdb->prepare(
+                    'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s, %s)',
+                    $this->wpdb->prefix . self::TABLE_OPTIONS, $this->wpdb->prefix . self::TABLE_LEADS, $this->wpdb->prefix . self::TABLE_STATS
+                ), ARRAY_A);
+                // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+                $this->assertSucceeded($rows);
+                if (count($rows ?? []) !== 3 || array_filter($rows, static fn (array $row): bool => strtoupper((string) $row['ENGINE']) !== 'INNODB') !== []) {
+                    throw new DatabaseException('Capture requires transactional WordPress storage.');
+                }
+                $this->transactional = true;
             }
-            $this->transactional = true;
         }
         $this->assertSucceeded($this->wpdb->query('START TRANSACTION'));
         try {

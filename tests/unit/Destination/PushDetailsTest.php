@@ -80,4 +80,22 @@ final class PushDetailsTest extends TestCase
         $answers = ['service' => ['question' => 'Which service?', 'answer' => 'Repairs']];
         self::assertSame($answers, PushSubject::test(['email' => 'me@shop.example'], [], 'email_marketing', $answers)->details['answers']);
     }
+
+    public function testEnquiryMessageAndInterestLabelArePreservedInPushDetails(): void
+    {
+        $lead = new Lead('01LEAD000000000000000000EN', '01OPTIN', 'buyer@example.com', null, [], '2026-10-13 09:12:44',
+            ['submissions' => ['primary' => ['accepted_at' => '2026-10-13T09:12:44Z', 'purpose' => 'request',
+                'values' => [
+                    'email' => 'buyer@example.com',
+                    'interest' => 'custom_quote',
+                    'interest_label' => 'Custom quote',
+                    'message' => "Line one\nLine two",
+                ]]]]);
+
+        $details = self::subject($lead, 'primary')->details;
+
+        self::assertSame('custom_quote', $details['interest']);
+        self::assertSame('Custom quote', $details['interest_label']);
+        self::assertSame("Line one\nLine two", $details['message']);
+    }
 }

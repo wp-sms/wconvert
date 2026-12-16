@@ -372,6 +372,9 @@ final class ProServiceProvider implements ServiceProvider
             return;
         }
 
+        if (class_exists(\WConvert\Pro\Module\Journeys\JourneysRuntime::class)) {
+            (new \WConvert\Pro\Module\Journeys\JourneysRuntime())->hooks();
+        }
         $container->resolve(ProLoaderEnqueue::class)->hooks();
         $container->resolve(ProInspectorEnqueue::class)->hooks();
     }

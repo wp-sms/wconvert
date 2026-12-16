@@ -28,7 +28,7 @@
 @import 'tw-animate-css';
 @import './panel.css';
 @import './stats/analytics-frame.css';
-@import './shell/fonts.css';
+/* DM Sans is already declared via BundledFonts::printAdminFaces() (dm-sans.woff2 variable font). */
 
 /*
  * **`dark:` is bound to a class, and no element carries it.**

@@ -4,7 +4,6 @@ import { firstFamily, loadFontFaces, usedGoogleFonts } from '@renderer/fonts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { mount } from '@renderer/mount';
-import { enhancePhones } from '../../../phone/src/enhance';
 import { phoneSiteCountry } from '../phoneSiteCountry';
 import { A_DESIGNS_OWN_WIDTH } from '@renderer/css';
 import { SLOT_SELECTOR, keyOfElement, type SlotKey } from './slots';
@@ -12,6 +11,12 @@ import { policyUrl, withPolicyLink } from './policy';
 import type { ResultVariant, Template } from '@renderer/types';
 import { previewSurfaces } from '../previewSurfaces';
 import { TryAgain } from '../shell/Region';
+
+type PhoneEnhancer = (root: HTMLElement, shadow: ShadowRoot, defaultCountry?: string) => (() => void) | undefined;
+let phoneEnhancerPromise: Promise<PhoneEnhancer> | undefined;
+function loadPhoneEnhancer(): Promise<PhoneEnhancer> {
+  return (phoneEnhancerPromise ??= import('../../../phone/src/enhance').then(m => m.enhancePhones));
+}
 
 /**
  * A design, drawn by **the renderer the loader imports** — and, in the
@@ -290,7 +295,13 @@ export function Preview({ template, displayType = 'inline', step = 0, selected =
       invalid_country: __('Choose a supported country or check the country code.', 'wconvert'),
     };
     (window as Window & { __wcPhone?: (root: HTMLElement) => void }).__wcPhone =
-      root => { enhancePhones(root, root.getRootNode() as ShadowRoot, phoneSiteCountry()); };
+      root => {
+        if (!root.querySelector('input[name="phone"]')) return;
+        const country = phoneSiteCountry();
+        void loadPhoneEnhancer().then(enhance => {
+          if (root.isConnected) enhance(root, root.getRootNode() as ShadowRoot, country);
+        });
+      };
     const mounted = mount({
       displayType: 'inline',
       template: drawn,

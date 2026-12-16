@@ -50,9 +50,10 @@ it.each(cases)('%s navigates %j to %s without collecting contact details', (id, 
   const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
   const v = visitor(id);
   for (const values of path) {
-    const heading = v.root().textContent;
+    const heading = v.root().querySelector('h1,h2,h3')?.textContent ?? '';
     v.act('next'); // Required unanswered questions keep the visitor on this screen.
-    expect(v.root().textContent).toContain(heading?.split('\n')[0] ?? '');
+    expect(v.root().textContent).toContain(heading);
+    expect(v.root().querySelector('.wc-error[role="alert"]')).not.toBeNull();
     expect(v.root().querySelector('[data-result-heading]')).toBeNull();
     values.forEach(v.choose); v.act('next');
   }

@@ -87,12 +87,21 @@ final class SubmissionDispatcher
         if (count($rows) === 100) { $this->queue->dispatch(self::RECOVER, ['after' => $cursor]); }
         // Receipts contain no answers. Expired tokens cannot authenticate a replay.
         $expired = $this->db->results(Connection::TABLE_OPTIONS,
-            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 200', 'wconvert_capture_%');
+            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 500', 'wconvert\_capture\_%');
+        $removed = 0;
+        $now = time();
         foreach ($expired as $receipt) {
             $value = json_decode((string) $receipt['option_value'], true);
-            if (preg_match('/^wconvert_capture_[a-f0-9]{64}$/D', (string) $receipt['option_name']) === 1 && is_array($value) && ($value['expires'] ?? PHP_INT_MAX) <= time()) {
+            if (preg_match('/^wconvert_capture_[a-f0-9]{64}$/D', (string) $receipt['option_name']) === 1 && is_array($value) && ($value['expires'] ?? PHP_INT_MAX) <= $now) {
                 $this->db->delete(Connection::TABLE_OPTIONS, 'DELETE FROM %i WHERE option_name = %s', $receipt['option_name']);
                 wp_cache_delete((string) $receipt['option_name'], 'options');
+                $removed++;
+            }
+        }
+        if (count($expired) === 500 && $removed > 0) {
+            $next = wp_next_scheduled(self::RECOVER);
+            if ($next === false || $next > $now + 300) {
+                wp_schedule_single_event($now + 300, self::RECOVER);
             }
         }
     }

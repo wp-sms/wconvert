@@ -365,8 +365,15 @@ final class LeadRepository
      * `$boundary` is {@see \WConvert\Support\Ulid::floorAt()}, so the comparison is strict: a
      * Lead minted in the boundary millisecond itself is kept.
      */
-    public function pruneBefore(string $boundary): int
+    public const PRUNE_BATCH = 5000;
+
+    public function pruneBefore(string $boundary, int $limit = self::PRUNE_BATCH): int
     {
-        return $this->db->delete(Connection::TABLE_LEADS, 'DELETE FROM %i WHERE id < %s', $boundary);
+        return $this->db->delete(
+            Connection::TABLE_LEADS,
+            'DELETE FROM %i WHERE id < %s LIMIT %d',
+            $boundary,
+            max(1, $limit)
+        );
     }
 }

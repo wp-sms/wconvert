@@ -536,7 +536,8 @@ describe('capture history', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Open submission from +96899123456' }));
     const dialog = within(screen.getByRole('dialog', { name: '+96899123456' }));
     expect(dialog.getByText('Deleted campaign')).toBeVisible();
-    expect(dialog.queryByRole('link')).not.toBeInTheDocument();
+    expect(dialog.queryByRole('link', { name: 'Deleted campaign' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+96899123456');
     expect(dialog.getByText('Text me offers.')).toBeVisible();
     expect(dialog.getByText(/^Agreed Aug 1, 2026/)).toBeVisible();
     expect(dialog.getByRole('button', { name: 'See all 7 from +96899123456' })).toBeInTheDocument();

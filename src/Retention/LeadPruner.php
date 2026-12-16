@@ -97,6 +97,16 @@ final class LeadPruner
             return 0;
         }
 
-        return $this->leads->pruneBefore($boundary);
+        $removed = $this->leads->pruneBefore($boundary);
+
+        if ($removed >= LeadRepository::PRUNE_BATCH) {
+            $now = time();
+            $next = wp_next_scheduled(self::HOOK);
+            if ($next === false || $next > $now + 300) {
+                wp_schedule_single_event($now + 300, self::HOOK);
+            }
+        }
+
+        return $removed;
     }
 }

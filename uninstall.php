@@ -83,6 +83,8 @@ $wconvertOptions = [
     'wconvert_protection',
     // Destination\HealthStore::OPTION
     'wconvert_destination_health',
+    // Destination\OutageAlert::OPTION
+    'wconvert_destination_alerts',
     // Destination\DeliveryFailures::OPTION
     'wconvert_delivery_failures',
     // Template\Catalog\TemplateCatalog::{CACHE_OPTION,SOURCE_OPTION,CONSENT_OPTION}
@@ -202,13 +204,21 @@ foreach ($wconvertTables as $wconvertTable) {
  *   tables all have (`Bootstrap::activate()`).
  */
 
-// Owned, non-autoloaded capture receipts and anonymous flow labels. A static
-// statement with nothing to bind, so nothing to prepare; and not cached,
-// because it runs once, on the way out.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
-$wconvertDynamicOptions = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'wconvert\_capture\_%' OR option_name LIKE 'wconvert\_flow\_%' OR option_name LIKE 'wconvert\_mail\_%' OR option_name LIKE 'wconvert\_product\_tracking\_%'");
-foreach ($wconvertDynamicOptions as $wconvertOption) {
-    if (preg_match('/^wconvert_((?:capture|mail)_[a-f0-9]{64}|flow_[A-Z0-9]{26}_[a-f0-9]{64}|product_tracking_[A-Z0-9]{26})$/D', $wconvertOption)) delete_option($wconvertOption);
+// Owned, non-autoloaded capture receipts and anonymous flow labels. Batched so
+// a site with many receipts cannot exhaust PHP memory on uninstall.
+while (true) {
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once on uninstall.
+    $wconvertDynamicOptions = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'wconvert\_capture\_%' OR option_name LIKE 'wconvert\_flow\_%' OR option_name LIKE 'wconvert\_mail\_%' OR option_name LIKE 'wconvert\_product\_tracking\_%' LIMIT 1000");
+    $wconvertDeleted = 0;
+    foreach ($wconvertDynamicOptions as $wconvertOption) {
+        if (preg_match('/^wconvert_((?:capture|mail)_[a-f0-9]{64}|flow_[A-Z0-9]{26}_[a-f0-9]{64}|product_tracking_[A-Z0-9]{26})$/D', $wconvertOption)) {
+            delete_option($wconvertOption);
+            $wconvertDeleted++;
+        }
+    }
+    if ($wconvertDeleted === 0 || count($wconvertDynamicOptions) < 1000) {
+        break;
+    }
 }
 delete_option('wconvert_submission_checkpoint');
 
@@ -265,13 +275,34 @@ foreach ($wconvertPickerLocks as $wconvertPickerLock) {
 wp_clear_scheduled_hook('wconvert_product_stats_prune');
 
 // Every WConvert transient: the rate-limit records (hashed addresses, minutes
-// long) and the destination field and schema caches. They would expire on
-// their own, but a deleted plugin should not leave a row behind for the next
-// visit to find. Listed from the options table, then deleted through
-// WordPress so an object cache drops its copy too. Static, like the
-// statements above.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
-$wconvertTransients = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_wconvert\_%'");
-foreach ($wconvertTransients as $wconvertTransient) {
-    delete_transient(substr($wconvertTransient, strlen('_transient_')));
+// long) and the destination field and schema caches. Batched to bound memory on
+// sites with many uncollected transients, and followed by any orphaned timeout
+// rows left behind if a value row was already removed.
+while (true) {
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once on uninstall.
+    $wconvertTransients = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_wconvert\_%' LIMIT 1000");
+    $wconvertDeleted = 0;
+    foreach ($wconvertTransients as $wconvertTransient) {
+        if (str_starts_with($wconvertTransient, '_transient_wconvert_')) {
+            delete_transient(substr($wconvertTransient, strlen('_transient_')));
+            $wconvertDeleted++;
+        }
+    }
+    if ($wconvertDeleted === 0 || count($wconvertTransients) < 1000) {
+        break;
+    }
+}
+while (true) {
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once on uninstall.
+    $wconvertTimeouts = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_timeout\_wconvert\_%' LIMIT 1000");
+    $wconvertDeleted = 0;
+    foreach ($wconvertTimeouts as $wconvertTimeout) {
+        if (str_starts_with($wconvertTimeout, '_transient_timeout_wconvert_')) {
+            delete_option($wconvertTimeout);
+            $wconvertDeleted++;
+        }
+    }
+    if ($wconvertDeleted === 0 || count($wconvertTimeouts) < 1000) {
+        break;
+    }
 }

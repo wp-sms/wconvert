@@ -68,7 +68,11 @@ export function HowOften({ frequency, priority, overlay, custom, reopenEnabled, 
         {reopenEnabled && <InfoTip label={__('About the reopen button', 'wconvert')}>{__('Your reopen button skips display limits, waiting periods and closing restrictions. Completion stops it. Closing the reminder stops this campaign for the visit.', 'wconvert')}</InfoTip>}
       </div>
       {act !== null && <CheckRow className="wconvert-display-setting" checked={frequency.stopAfterConversion !== false} onChange={event => setSwitch('stopAfterConversion', event.target.checked)}
-        label={act === 'click' ? __('after they click the main button', 'wconvert') : __('after they submit the form', 'wconvert')} />}
+        label={act === 'click'
+          ? __('after they click the main button', 'wconvert')
+          : act === 'match'
+            ? __('after they reach a result', 'wconvert')
+            : __('after they submit the form', 'wconvert')} />}
       <CheckRow className="wconvert-display-setting" checked={frequency.stopAfterDismiss !== false} onChange={event => setSwitch('stopAfterDismiss', event.target.checked)} label={__('after they close it', 'wconvert')} />
       <CheckRow className="wconvert-display-setting" checked={capped}
         onChange={event => { const next = { ...frequency }; if (event.target.checked) next.maxImpressions = 3; else delete next.maxImpressions; onFrequency(next); }}

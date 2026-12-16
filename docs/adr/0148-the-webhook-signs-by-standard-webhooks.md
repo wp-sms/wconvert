@@ -73,7 +73,7 @@ mapping (`settingsSchema()` is empty), and it is JSON only.
  "site":{"url":"https://shop.com","environment":"production"},
  "data":{"lead_id":"01J…","submission":"primary",
    "contact":{"email":"…","phone":null,"name":"…"},
-   "interest":null,
+   "interest":null,"interest_label":null,"message":null,
    "answers":{"budget":{"question":"Budget?","answer":"1k–5k"}},
    "campaign":{"id":"…","name":"Spring sale popup","goal":"grow_email_list"},
    "source":{"page_url":"/pricing","utm":{"source":"fb","medium":null,"campaign":null,"term":null,"content":null}},

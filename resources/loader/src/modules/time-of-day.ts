@@ -95,10 +95,10 @@ function siteClock(zone: string | null): (now: Date) => number | null {
     return () => null;
   }
 
-  const fixed = /^([+-])(\d\d):(\d\d)$/.exec(zone);
+  const fixed = zone[0] === '+' || zone[0] === '-' ? minutesIn(zone.slice(1)) : null;
 
   if (fixed !== null) {
-    const offset = (Number(fixed[2]) * 60 + Number(fixed[3])) * (fixed[1] === '-' ? -1 : 1);
+    const offset = fixed * (zone[0] === '-' ? -1 : 1);
 
     return (now) =>
       // Twice, because `%` keeps the sign of its left operand and an offset

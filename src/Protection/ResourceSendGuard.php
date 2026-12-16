@@ -40,13 +40,22 @@ final class ResourceSendGuard
     public function prune(): void
     {
         $rows = $this->db->results(Connection::TABLE_OPTIONS,
-            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 500', 'wconvert_mail_%');
+            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 500', 'wconvert\_mail\_%');
+        $now = time();
+        $removed = 0;
         foreach ($rows as $row) {
             $value = json_decode((string) $row['option_value'], true);
-            if (preg_match('/^wconvert_mail_[a-f0-9]{64}$/D', (string) $row['option_name']) === 1 && ($value['expires'] ?? 0) <= time()) {
+            if (preg_match('/^wconvert_mail_[a-f0-9]{64}$/D', (string) $row['option_name']) === 1 && ($value['expires'] ?? 0) <= $now) {
                 // Compare the value as well: pruning must not remove a reservation renewed concurrently.
                 $this->db->delete(Connection::TABLE_OPTIONS, 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $row['option_name'], $row['option_value']);
                 wp_cache_delete((string) $row['option_name'], 'options');
+                $removed++;
+            }
+        }
+        if (count($rows) === 500 && $removed > 0) {
+            $next = wp_next_scheduled(\WConvert\Destination\SubmissionDispatcher::RECOVER);
+            if ($next === false || $next > $now + 300) {
+                wp_schedule_single_event($now + 300, \WConvert\Destination\SubmissionDispatcher::RECOVER);
             }
         }
     }

@@ -1,5 +1,6 @@
 import type { JourneyGraph, TemplateScreen } from '@renderer/types';
 import { matches, screenQuestionIds, type Answers } from './journey-rules';
+export { graphReaches } from './journey-mode';
 
 // Only editor traces consume branch explanations; visitor routing uses indices and answers.
 declare const __WCONVERT_VISITOR__: boolean;
@@ -7,21 +8,6 @@ const TRACE = typeof __WCONVERT_VISITOR__ === 'undefined' || !__WCONVERT_VISITOR
 
 export interface GraphDecision { readonly edge: string; readonly from: string; readonly to: string; readonly kind: 'answer' | 'default' | 'hidden'; readonly priority?: number; }
 export interface GraphTrace { readonly indices: readonly number[]; readonly answers: Answers; readonly decisions: readonly GraphDecision[]; readonly hidden: readonly string[]; }
-
-export function graphReaches(graph: JourneyGraph, from: string, to: string): boolean {
-  const seen = new Set<string>();
-  const pending = [from];
-  while (pending.length) {
-    const current = pending.pop()!;
-    if (seen.has(current)) continue;
-    seen.add(current);
-    for (const edge of graph.edges) if (edge.from === current) {
-      if (edge.to === to) return true;
-      pending.push(edge.to);
-    }
-  }
-  return false;
-}
 
 /** Route by stable screen and edge IDs. Array position and canvas layout have no effect. */
 export function graphTrace(steps: readonly TemplateScreen[], graph: JourneyGraph, answers: Answers): GraphTrace {

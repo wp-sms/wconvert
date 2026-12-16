@@ -1,0 +1,47 @@
+{
+  "id": "course-advice-request",
+  "revision": "fb0c5c13ff0eb6cb480a5eae5aac4292ce1b8179ef3020a5252499192b225455",
+  "base_id": "231c23b745c4f6d158d48901b4b69cbb5e3747f328e7faf4fa618261626a7265",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/course-advice-request-320.png",
+          "sha256": "ce6e73e903d818bfb2d5bca4483a57980b1555e8f003ee73bf8f90f9489448ab"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/course-advice-request-1440.png",
+          "sha256": "bd04285df699c7110b5b080288ada81b97fe294eb62be241c0caf9cd55d88e47"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "734167855106efc7c52349199a221e0556e96c70e9c24fdb43e3156e1e9923c4"
+}

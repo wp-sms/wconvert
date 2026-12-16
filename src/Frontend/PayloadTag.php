@@ -136,16 +136,26 @@ final class PayloadTag
         // escaped into two and six bytes per character.
         // Site policy is evaluated at delivery, not frozen in a campaign snapshot.
         $googleFonts = \WConvert\Template\GoogleFonts::enabled();
-        $bundledFamilies = array_map('strtolower', \WConvert\Template\BundledFonts::families());
         $localFonts = [];
-        $siteFamilies = $googleFonts ? \WConvert\Template\GoogleFonts::siteFamilies(\WConvert\Template\ThemeTokens::fontsFromSite()) : [];
-        foreach ($entries as &$entry) {
-            if (!isset($entry['template']['tree']['fonts'])) continue;
-            $fonts = \WConvert\Template\DesignFeatures::fonts($entry['template']['tree']['fonts']);
-            $localFonts = array_merge($localFonts, array_column($fonts, 'family'));
-            $entry['template']['tree']['fonts'] = $googleFonts ? array_values(array_filter($fonts, static fn (array $font): bool => !in_array(strtolower($font['family']), array_merge($siteFamilies, $bundledFamilies), true))) : [];
+        $hasFonts = false;
+        foreach ($entries as $entry) {
+            if (isset($entry['template']['tree']['fonts'])) {
+                $hasFonts = true;
+                break;
+            }
         }
-        unset($entry);
+        if ($hasFonts) {
+            $bundledFamilies = array_map('strtolower', \WConvert\Template\BundledFonts::families());
+            $siteFamilies = $googleFonts ? \WConvert\Template\GoogleFonts::siteFamilies(\WConvert\Template\ThemeTokens::fontsFromSite()) : [];
+            $excludedFamilies = array_merge($siteFamilies, $bundledFamilies);
+            foreach ($entries as &$entry) {
+                if (!isset($entry['template']['tree']['fonts'])) continue;
+                $fonts = \WConvert\Template\DesignFeatures::fonts($entry['template']['tree']['fonts']);
+                $localFonts = array_merge($localFonts, array_column($fonts, 'family'));
+                $entry['template']['tree']['fonts'] = $googleFonts ? array_values(array_filter($fonts, static fn (array $font): bool => !in_array(strtolower($font['family']), $excludedFamilies, true))) : [];
+            }
+            unset($entry);
+        }
         $entries = apply_filters('wconvert_payload_entries', $entries);
         $json = wp_json_encode($entries, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 

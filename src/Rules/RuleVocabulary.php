@@ -122,9 +122,12 @@ final class RuleVocabulary
     ) {
     }
 
+    /** @var array<string, self> */
+    private static array $cache = [];
+
     public static function fromManifest(string $pluginDir = WCONVERT_DIR): self
     {
-        return self::fromArray(RuleManifest::load($pluginDir));
+        return self::$cache[$pluginDir] ??= self::fromArray(RuleManifest::load($pluginDir));
     }
 
     /**

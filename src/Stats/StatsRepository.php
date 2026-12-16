@@ -97,11 +97,21 @@ final class StatsRepository
      */
     public function inRange(StatRange $range): array
     {
+        return $this->inDates($range->from, $range->to);
+    }
+
+    /**
+     * Every headline counter (`scope = ''`) between two inclusive site-calendar days.
+     *
+     * @return list<array<string, string|null>>
+     */
+    public function inDates(string $from, string $to): array
+    {
         return $this->db->results(
             Connection::TABLE_STATS,
             'SELECT optin_id, stat_date, kind, `count` FROM %i WHERE scope = \'\' AND stat_date BETWEEN %s AND %s',
-            $range->from,
-            $range->to
+            $from,
+            $to
         );
     }
 

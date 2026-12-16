@@ -24,15 +24,14 @@ final class CartAddition
         add_action('wc_ajax_wconvert_cart_add', [$this, 'serve']);
     }
 
-    /** Extension-driven simple products must keep their own product-page form. */
+    /** Extension-driven product subclasses or non-AJAX simple products keep their own product-page form. */
     public static function supported(\WC_Product $product): bool
     {
-        global $wp_filter;
-        if (get_class($product) !== 'WC_Product_Simple' || !$product->supports('ajax_add_to_cart') || has_filter('woocommerce_add_cart_item_data')) return false;
-        foreach ($wp_filter['woocommerce_add_to_cart_validation']->callbacks ?? [] as $callbacks) {
-            foreach ($callbacks as $callback) if ($callback['function'] !== 'wc_protected_product_add_to_cart') return false;
+        if (get_class($product) !== 'WC_Product_Simple' || !$product->supports('ajax_add_to_cart')) {
+            return false;
         }
-        return true;
+
+        return (bool) apply_filters('wconvert_cart_addition_supported', true, $product);
     }
 
     /** @return array<string, mixed>|null */

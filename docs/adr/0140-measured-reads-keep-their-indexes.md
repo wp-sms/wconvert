@@ -68,7 +68,11 @@ warm runs, and the same query texts were also run on a real site.
    half the table again, because InnoDB copies the four primary-key columns into
    it: +2.6 MB on 5.5 MB, +34 MB on 75 MB, +115 MB on 261 MB. Upserts would not
    slow down, but the product prune would, from 338 to 563 ms per 5,000-row
-   batch.
+   batch. *Follow-up:* `Dashboard::compare()` now reads both adjacent comparison
+   windows in a single table scan (`StatsRepository::inDates()`), and
+   `ScreenStatsPruner` prunes `screen:*` dimension rows older than 90 days
+   (matching `ProductStats::RETENTION_DAYS`, leaving headline `scope = ''` and
+   `channel:*` lifetime totals untouched) to keep full-table scans bounded.
 
 ## Consequences
 

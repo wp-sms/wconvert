@@ -24,11 +24,30 @@ wp_unschedule_hook('wconvert_claims_sweep');
 delete_option('wconvert_claims_mark');
 global $wpdb;
 // Only exact plugin-owned receipt keys, never a shopper's session or order.
-$wconvertClaims = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'wconvert\\_order\\_claim\\_%'");
-foreach ($wconvertClaims as $wconvertClaim) {
-    if (preg_match('/^wconvert_order_claim_[a-f0-9]{64}$/D', $wconvertClaim)) delete_option($wconvertClaim);
+while (true) {
+    $wconvertClaims = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'wconvert\\_order\\_claim\\_%' OR option_name LIKE 'wconvert\\_cart\\_claim\\_%' LIMIT 1000");
+    $wconvertDeleted = 0;
+    foreach ($wconvertClaims as $wconvertClaim) {
+        if (preg_match('/^wconvert_(?:order|cart)_claim_[a-f0-9]{64}$/D', $wconvertClaim)) {
+            delete_option($wconvertClaim);
+            $wconvertDeleted++;
+        }
+    }
+    if ($wconvertDeleted === 0 || count($wconvertClaims) < 1000) {
+        break;
+    }
 }
-$wconvertCartClaims = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'wconvert\\_cart\\_claim\\_%'");
-foreach ($wconvertCartClaims as $wconvertCartClaim) {
-    if (preg_match('/^wconvert_cart_claim_[a-f0-9]{64}$/D', $wconvertCartClaim)) delete_option($wconvertCartClaim);
+delete_transient('wconvert_pro_license_checked');
+while (true) {
+    $wconvertProTransients = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_wconvert\\_template\\_retry\\_%' OR option_name LIKE '\\_transient\\_wconvert\\_pro\\_oauth\\_%' LIMIT 1000");
+    $wconvertDeleted = 0;
+    foreach ($wconvertProTransients as $wconvertProTransient) {
+        if (strpos($wconvertProTransient, '_transient_wconvert_') === 0) {
+            delete_transient(substr($wconvertProTransient, strlen('_transient_')));
+            $wconvertDeleted++;
+        }
+    }
+    if ($wconvertDeleted === 0 || count($wconvertProTransients) < 1000) {
+        break;
+    }
 }

@@ -23,8 +23,10 @@ import { pageLabel } from '@renderer/page-labels';
 export const CAPTURE_ERROR_CLASS = 'wc-error';
 
 const ERROR_ID = 'wc-capture-error';
-type CaptureInput = HTMLInputElement | HTMLSelectElement;
-const isControl = (value: EventTarget | null): value is CaptureInput => value instanceof HTMLInputElement || value instanceof HTMLSelectElement;
+const CONTROLS = 'input,select,textarea';
+type CaptureInput = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+const isControl = (value: EventTarget | null): value is CaptureInput =>
+  value instanceof Element && value.matches(CONTROLS);
 
 /**
  * The one sentence the loader words itself, because there was no response to
@@ -33,7 +35,7 @@ const isControl = (value: EventTarget | null): value is CaptureInput => value in
  * the server. Translated by PHP and read off the page, as the close button's
  * name is.
  */
-const noResponse = () => pageLabel(16, 'Submission not confirmed. Please try again.');
+export const noResponse = () => pageLabel(16, 'Submission not confirmed. Please try again.');
 
 export interface CaptureOptions {
   readonly optinId: string;
@@ -55,34 +57,30 @@ interface RefusalBody {
   readonly data?: { readonly field?: unknown };
 }
 
+/**
+ * Route native constraint validation into `.wc-error` inside the shadow tree
+ * (where browser tooltips clip) and clear errors as soon as the visitor edits.
+ */
+export function bindValidation(root: HTMLElement): void {
+  root.addEventListener('invalid', (event) => {
+    const input = event.target;
+    if (!isControl(input)) return;
+    event.preventDefault();
+    if (input !== [...root.querySelectorAll<CaptureInput>(CONTROLS)].find((c) => c.willValidate && !c.validity.valid)) return;
+    refuse(root, input.validationMessage, input.name || null);
+  }, true);
+
+  const dismiss = (event: Event) => {
+    if (isControl(event.target) && event.target.matches(`[aria-describedby~="${ERROR_ID}"]`)) clear(root);
+  };
+  root.addEventListener('input', dismiss);
+  root.addEventListener('change', dismiss);
+}
+
 export function bindCapture(root: HTMLElement, options: CaptureOptions): void {
   let inFlight = false;
 
-  // Native constraints still prevent submission. Use the browser's translated
-  // wording, and focus only the first invalid field in a validation pass.
-  root.addEventListener('invalid', (event) => {
-    const input = event.target;
-
-    if (!isControl(input)) return;
-
-    event.preventDefault();
-
-    // Chrome can drain microtasks between invalid events. Read native
-    // validity in DOM order instead of relying on a timing-based pass guard.
-    const first = [...root.querySelectorAll<CaptureInput>('input,select')]
-      .find((candidate) => candidate.willValidate && !candidate.validity.valid);
-    if (input !== first) return;
-
-    refuse(root, input.validationMessage, input.name);
-  }, true);
-
-  root.addEventListener('input', (event) => {
-    const input = event.target;
-
-    if (isControl(input) && input.matches(`[aria-describedby~="${ERROR_ID}"]`)) {
-      clear(root);
-    }
-  });
+  bindValidation(root);
 
   root.addEventListener('submit', (event) => {
     // The container already prevented the default, and prevents it whether or
@@ -167,21 +165,23 @@ async function send(endpoint: string, payload: string): Promise<RefusalBody | nu
 }
 
 /** Keep submitted values steady and make waiting visible; restore on failure. */
-export function pending(root: HTMLElement): () => void {
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button.wc-button')].filter((button) => !button.disabled);
-  const fields = [...root.querySelectorAll<HTMLInputElement>('input.wc-input')].filter((input) => !input.readOnly);
-  const checkboxes = [...root.querySelectorAll<CaptureInput>('input.wc-checkbox,select.wc-input')].filter((input) => !input.disabled);
+export function pending(root: HTMLElement, active?: HTMLButtonElement | null): () => void {
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button.wc-button')].filter((b) => !b.disabled);
+  const busyButton = active ?? buttons.find((b) => b.type === 'submit' || b.dataset.action === 'submit') ?? buttons[0];
+  const fields = [...root.querySelectorAll<HTMLInputElement>('input.wc-input')].filter((i) => !i.readOnly);
+  const toDisable: (HTMLButtonElement | CaptureInput)[] = [
+    ...buttons,
+    ...[...root.querySelectorAll<CaptureInput>('input.wc-checkbox,select.wc-input')].filter((i) => !i.disabled),
+  ];
+
+  const mark = (element: Element | undefined, busy: boolean) =>
+    busy ? element?.setAttribute('aria-busy', 'true') : element?.removeAttribute('aria-busy');
 
   const set = (busy: boolean) => {
-    if (busy) root.setAttribute('aria-busy', 'true');
-    else root.removeAttribute('aria-busy');
-    for (const button of buttons) {
-      button.disabled = busy;
-      if (busy) button.setAttribute('aria-busy', 'true');
-      else button.removeAttribute('aria-busy');
-    }
+    mark(root, busy);
+    mark(busyButton, busy);
+    for (const el of toDisable) el.disabled = busy;
     for (const input of fields) input.readOnly = busy;
-    for (const input of checkboxes) input.disabled = busy;
   };
   set(true);
   return () => set(false);
@@ -235,7 +235,7 @@ export function refuse(root: HTMLElement, message: string, field: string | null)
   error.textContent = message;
 
   const input = field === null ? null : root.querySelector<CaptureInput>(`[name="${CSS.escape(field)}"]`);
-  const container = input?.closest('.wc-field,.wc-consent');
+  const container = input?.closest('.wc-field,.wc-consent,.wc-question');
 
   (container ?? root).appendChild(error);
 

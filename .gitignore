@@ -8,7 +8,8 @@
 /dist/
 
 /pro/modules/cart-recovery/public/
-
+/pro/modules/content-lock/public/
+/pro/modules/journeys/public/
 /pro/modules/analytics/public/
 /packages/
 /pro/vendor/

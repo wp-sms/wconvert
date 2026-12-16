@@ -1,0 +1,55 @@
+{
+  "id": "everyday-fix-it-friday",
+  "revision": "45b5cb1b31ab3bb7491665e43f778f6a41a96f990b28510b93632cf05d313ce3",
+  "base_id": "111e6c0c8ee69e5b63b64a3ee4a8c3072c24b7961d30d56fb9dd70d3cfa7c0db",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 3963d2aea7631d86f486556113ab3a0fb5d5b0e5 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-16T10:04:15Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/review.md",
+          "sha256": "f6b502dde0c4c73b459faf3f1a57081ad88a66a77bc19b5a5095f11c7f8a8573"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/everyday-fix-it-friday-320.png",
+          "sha256": "d0bea15d15e88c3aa39b33122e0f83bd86394dcd30ada291d2cb6efb06d07a12"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/everyday-fix-it-friday-1440.png",
+          "sha256": "926b7110bfa81a983b8fef9d86bcb18c0d83a63b36d792e91daea75ba5727ddd"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/fidelity.json",
+          "sha256": "358e4290ffc8f1760ac04e1994edfb346f4ef8391aee56aa07bf2c3c173f96c1"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/layout.json",
+          "sha256": "d7b61c2cf2f4caab48c27de857e575e2d6f6629973bf2defca7e3a5589679645"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/results.json",
+          "sha256": "aeed28a507f4ca7fcdb9372be362c5f920f35da8f4942ac727686496b3f8cbf6"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/results.json",
+          "sha256": "aeed28a507f4ca7fcdb9372be362c5f920f35da8f4942ac727686496b3f8cbf6"
+        }
+      ]
+    }
+  },
+  "record_id": "4ea2b4e8e4b232a67d7df795c1f32cf928586aa2db0c525e3fc0acb03b826fd1"
+}

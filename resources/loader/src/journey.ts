@@ -7,11 +7,14 @@ import type { TemplateNode } from '@renderer/types';
 import type { PayloadEntry } from './types';
 import { beaconEndpoint } from './payload';
 import { createBeacon, type BeaconKind } from './beacon';
-import { clear, pending, refuse } from './capture';
+import { clear, bindValidation, noResponse, pending, refuse } from './capture';
+import { journeyNodes } from './journey-nodes';
 import { fillReward } from './reward';
+import { whenInViewport } from './viewport';
 
 type Input = HTMLInputElement | HTMLSelectElement;
 type PhoneControl = HTMLInputElement & { __p?: (value: string) => void; __r?: () => void };
+const isCheck = (el: Input): boolean => el instanceof HTMLInputElement && el.type === 'checkbox';
 interface Options { onLeadAccepted?(): void; onCaptured(): void; onDismiss?(): void; onRefused?(kind: 'correctable' | 'unconfirmed'): void; }
 
 /** One mounted page owns unsaved answers and the expiring request capability. */
@@ -33,15 +36,12 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
   const fixed = new Set<string>();
   const cleared = new Set<string>();
   const nodes = new Map<string, { node: TemplateNode; screen: number }>();
-  function collect(node: TemplateNode, screen: number) {
-    if ('id' in node && typeof node.id === 'string') nodes.set(node.id, { node, screen });
-    const branches = node as { children?: TemplateNode[]; start?: TemplateNode[]; end?: TemplateNode[] };
-    [...(branches.children ?? []), ...(branches.start ?? []), ...(branches.end ?? [])].forEach(child => collect(child, screen));
-  }
-  tree.steps.forEach((screen, i) => collect(screen.content, i));
+  tree.steps.forEach((screen, i) => journeyNodes(screen.content).forEach(node => {
+    if ('id' in node && typeof node.id === 'string') nodes.set(node.id, { node, screen: i });
+  }));
   const submitScreen = (id: string) => [...nodes.values()].find(({ node }) => node.type === 'button' && 'submission' in node && node.submission === id && 'action' in node && node.action === 'submit')?.screen ?? -1;
   const controls = () => [...(mounted.root?.querySelectorAll<Input>('[data-capture-id]') ?? [])];
-  const save = () => { for (const input of controls()) if (!fixed.has(input.dataset.captureId!)) answers.set(input.dataset.captureId!, input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.dataset.e164 ?? input.value); };
+  const save = () => { for (const input of controls()) if (!fixed.has(input.dataset.captureId!)) answers.set(input.dataset.captureId!, isCheck(input) ? (input as HTMLInputElement).checked : input.dataset.e164 ?? input.value); };
   function show(index: number) {
     if (index < 0 || index >= tree!.steps.length) return;
     step = index; mounted.showStep(index); bind();
@@ -55,27 +55,24 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     const root = mounted.root;
     if (!root) return;
     const website = protectionField(root);
+    bindValidation(root);
     root.setAttribute('aria-label', tree!.steps[step].name);
     const index = step;
-    let observer: IntersectionObserver | undefined;
+    let stopObserve: (() => void) | undefined;
     const visible = () => {
-      if (typeof window.IntersectionObserver !== 'function') { report('screen_shown'); return; }
-      observer?.disconnect();
-      observer = new IntersectionObserver(entries => {
-        if (root.isConnected && entries.some(e => e.isIntersecting)) { report('screen_shown', index); observer?.disconnect(); }
-      });
-      observer.observe(root);
+      stopObserve?.();
+      stopObserve = whenInViewport(root, () => { if (root.isConnected) report('screen_shown', index); });
     };
     visible();
     root.addEventListener('wconvert:shown', visible);
-    root.addEventListener('wconvert:closed', () => observer?.disconnect());
+    root.addEventListener('wconvert:closed', () => stopObserve?.());
     root.addEventListener('wconvert:dismissed', () => report('screen_dismissed'));
     root.querySelector('.wc-close')?.addEventListener('click', () => report('screen_dismissed'));
     let reviewing = false;
     for (const input of controls()) {
       const id = input.dataset.captureId!;
       const value = answers.get(id);
-      if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = value === true;
+      if (isCheck(input)) (input as HTMLInputElement).checked = value === true;
       else if (typeof value === 'string') {
         const widget = (input as PhoneControl).__p;
         if (widget) widget(value);
@@ -85,7 +82,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       if (fixed.has(id)) {
         reviewing = true;
         input.required = false;
-        if (input instanceof HTMLSelectElement || (input instanceof HTMLInputElement && input.type === 'checkbox')) input.disabled = true;
+        if (input instanceof HTMLSelectElement || isCheck(input)) input.disabled = true;
         else input.readOnly = true;
       }
     }
@@ -97,18 +94,19 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     }
     root.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button[data-action]');
-      if (!button || button.dataset.action === 'submit' || (button.dataset.action === 'next' && root instanceof HTMLFormElement)) return;
+      const action = button?.dataset.action;
+      if (!button || action === 'submit' || (action === 'next' && root instanceof HTMLFormElement)) return;
       event.preventDefault();
       if (busy) return;
-      if (button.dataset.action === 'next') {
+      if (action === 'next') {
         const invalid = controls().find(input => !input.checkValidity());
-        if (invalid) { invalid.reportValidity(); invalid.focus(); return; }
+        if (invalid) { invalid.reportValidity(); return; }
       }
       save();
-      if (button.dataset.action === 'next') { report('screen_advanced'); show(step + 1); }
-      if (button.dataset.action === 'back') show(step - 1);
-      if (button.dataset.action === 'close') { report('screen_dismissed'); options.onDismiss?.(); mounted.close(); }
-      if (button.dataset.action === 'skip') {
+      if (action === 'next') { report('screen_advanced'); show(step + 1); }
+      if (action === 'back') show(step - 1);
+      if (action === 'close') { report('screen_dismissed'); options.onDismiss?.(); mounted.close(); }
+      if (action === 'skip') {
         const submission = tree!.submissions.find(s => s.id === button.dataset.submission && !s.required);
         if (!submission || accepted.has(submission.id)) return;
         [...submission.fields, ...submission.consents].forEach(id => { answers.delete(id); cleared.add(id); });
@@ -132,7 +130,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
         const node = nodes.get(id)?.node;
         if (node && 'name' in node && typeof node.name === 'string' && typeof answers.get(id) === 'string') fields[node.name] = answers.get(id) as string;
       }
-      busy = true; clear(root); const release = pending(root);
+      busy = true; clear(root); const release = pending(root, button);
       void (async () => {
         try {
           const base = { optin_id: entry.id, contract: entry.capture_contract, website: website(), page_url: location.href };
@@ -160,7 +158,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
               : [...nodes.values()].find(({ node }) => 'name' in node && node.name === field);
             if (target && target.screen !== step) show(target.screen);
           }
-          if (mounted.root) refuse(mounted.root, reply?.message || pageLabel(16, 'Submission not confirmed. Please try again.'), field ?? null);
+          if (mounted.root) refuse(mounted.root, reply?.message || noResponse(), field ?? null);
           options.onRefused?.(field || reply?.code?.startsWith('wconvert_verification_') ? 'correctable' : 'unconfirmed');
         }
       })();

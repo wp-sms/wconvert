@@ -8,7 +8,7 @@ import type { TemplateNode } from '@renderer/types';
 import type { PayloadEntry } from '@loader/types';
 import { beaconEndpoint } from '@loader/payload';
 import { createBeacon, type BeaconKind } from '@loader/beacon';
-import { clear, pending, refuse } from '@loader/capture';
+import { bindValidation, clear, pending, refuse } from '@loader/capture';
 import { chooseResult, journeyTrace, type Answers } from '@loader/journey-rules';
 import { graphTrace } from '@loader/journey-graph';
 import { journeyNodes } from '@loader/journey-nodes';
@@ -135,6 +135,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     const root = mounted.root;
     if (!root) return;
     const website = protectionField(root);
+    bindValidation(root);
     root.setAttribute('aria-label', tree!.steps[step].name);
     if (tree!.steps[step].review_answers) answerReview(root, visited.filter(index => index !== step).flatMap(index => journeyNodes(tree!.steps[index].content)), activeFor(questionAnswers), pageLabel(20, 'Review your answers'));
     if (step === entryIndex && resultAt >= 0 && !resultFirst) {
@@ -178,7 +179,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       if (input instanceof HTMLTextAreaElement) input.value = typeof value === 'string' ? value : '';
       else input.checked = Array.isArray(value) ? value.includes(input.value) : value === input.value;
       if (lockedQuestions.has(input.dataset.questionId ?? '')) { input.disabled = true; reviewing = true; }
-      input.addEventListener('input', () => { for (const peer of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-question-id]')) if (peer.dataset.questionId === input.dataset.questionId) peer.setCustomValidity(''); });
+      input.addEventListener('input', () => { for (const peer of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-question-id]')) if (peer.dataset.questionId === input.dataset.questionId) peer.setCustomValidity(''); clear(root); });
     }
     if (reviewing) journeyNotice(root, pageLabel(19, 'Already saved. You can review these details, but cannot change them.'));
     for (const button of root.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -197,7 +198,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       if (button.dataset.action === 'next') {
         if (!validQuestions(root)) return;
         const invalid = [...controls(), ...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-question-id]')].find(input => !input.checkValidity());
-        if (invalid) { invalid.reportValidity(); invalid.focus(); return; }
+        if (invalid) { invalid.reportValidity(); return; }
       }
       save();
       if (button.dataset.action === 'next') { report('screen_advanced'); const target = next(step, 1); if (target !== step) { visited.push(target); show(target); } }
@@ -230,10 +231,10 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
         const node = nodes.get(id)?.node;
         if (node && 'name' in node && typeof node.name === 'string' && typeof answers.get(id) === 'string') fields[node.name] = answers.get(id) as string;
       }
-      busy = true; clear(root); const release = pending(root);
+      busy = true; clear(root); const release = pending(root, button);
       void (async () => {
         try {
-          const base = { optin_id: entry.id, contract: entry.capture_contract, website: website() };
+          const base = { optin_id: entry.id, contract: entry.capture_contract, website: website(), page_url: location.href };
           if (!grant) {
             const start = await requestCapture({ ...base, phase: 'start' });
             if (typeof start.grant !== 'string' || start.grant.trim() === '') throw {};

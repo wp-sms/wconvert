@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { ArrowLeft, CalendarDays, Globe, Megaphone, ShieldCheck, Target, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, Copy, Globe, Mail, Megaphone, Phone, ShieldCheck, Target, Trash2 } from 'lucide-react';
 import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
 import { Button } from '../components/ui/button';
 import { Disclosure } from '../shell/Disclosure';
@@ -250,7 +250,9 @@ export function LeadDetail({
       <AdminDialogHeader
         title={contact !== null ? <bdi dir="ltr" title={contact}>{contact}</bdi> : title}
         meta={meta.length > 0 ? meta.flatMap((part, index) => index === 0 ? [part] : [' · ', part]) : undefined}
-      />
+      >
+        {contact !== null && <ContactActions email={lead.email} phone={lead.phone} contact={contact} />}
+      </AdminDialogHeader>
       <AdminDialogBody className="flex flex-col gap-6">
         {notSent.length > 0 && <Group title={__('Sending', 'wconvert')}><Sending notSent={notSent} /></Group>}
         {answers.length > 0 && <Group title={__('Answers', 'wconvert')}><Facts facts={answers} /></Group>}
@@ -292,5 +294,43 @@ export function LeadDetail({
         )}
       </AdminDialogFooter>
     </>
+  );
+}
+
+function ContactActions({ email, phone, contact }: { email: string | null; phone: string | null; contact: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const copy = () => {
+    void navigator.clipboard?.writeText(contact).then(() => setCopied(true)).catch(() => undefined);
+  };
+
+  return (
+    <div className="wconvert-toolbar mt-2 flex flex-wrap items-center gap-2">
+      <Button type="button" variant="outline" onClick={copy}>
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {copied ? __('Copied', 'wconvert') : __('Copy', 'wconvert')}
+      </Button>
+      {email && (
+        <Button asChild variant="outline">
+          <a href={`mailto:${email}`}>
+            <Mail aria-hidden="true" />
+            {__('Email', 'wconvert')}
+          </a>
+        </Button>
+      )}
+      {phone && (
+        <Button asChild variant="outline">
+          <a href={`tel:${phone}`}>
+            <Phone aria-hidden="true" />
+            {__('Call', 'wconvert')}
+          </a>
+        </Button>
+      )}
+    </div>
   );
 }

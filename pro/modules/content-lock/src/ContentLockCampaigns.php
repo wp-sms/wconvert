@@ -1,7 +1,9 @@
 <?php
 namespace WConvert\Pro\Module\ContentLock;
 
+use WConvert\Assets\BuiltAsset;
 use WConvert\Frontend\InlineOptinBlock;
+use WConvert\Frontend\LoaderEnqueue;
 use WConvert\Optin\DisplayType;
 use WConvert\Optin\OptinRepository;
 use WConvert\Optin\PublishedOptin;
@@ -14,6 +16,11 @@ defined('ABSPATH') || exit;
 /** A narrow, refreshable editor list. Never exposes drafts, designs or Leads. */
 final class ContentLockCampaigns
 {
+    private const RUNTIME_HANDLE = 'wconvert-content-lock';
+    private const RUNTIME_DIST = 'modules/content-lock/public/content-lock.js';
+
+    private bool $needsRuntime = false;
+
     public function __construct(
         private readonly PublishedSet $published,
         private readonly OptinRepository $optins,
@@ -22,6 +29,21 @@ final class ContentLockCampaigns
 
     public function hooks(): void
     {
+        add_action('wconvert_frontend_runtime_entries', function (array $entries): void {
+            foreach ($entries as $entry) {
+                if (is_array($entry) && (($entry['content_lock']['mode'] ?? null) === 'hide')) {
+                    $this->needsRuntime = true;
+                    return;
+                }
+            }
+        });
+        add_action('wp_enqueue_scripts', [$this, 'enqueueRuntime'], LoaderEnqueue::PRIORITY + 5);
+        add_filter('wconvert_pro_loader_dependencies', static function (array $deps): array {
+            if (wp_script_is(self::RUNTIME_HANDLE, 'enqueued')) {
+                $deps[] = self::RUNTIME_HANDLE;
+            }
+            return $deps;
+        });
         add_action('enqueue_block_editor_assets', function (): void {
             if (!self::canPlaceCampaign()) return;
             wp_add_inline_script(InlineOptinBlock::HANDLE, 'window.wconvertContentLockEditor = ' . wp_json_encode($this->data()) . ';', 'before');
@@ -33,6 +55,24 @@ final class ContentLockCampaigns
                 'callback' => fn (): \WP_REST_Response => new \WP_REST_Response($this->data(), 200, ['Cache-Control' => 'no-store']),
             ]);
         });
+    }
+
+    public function enqueueRuntime(): void
+    {
+        if (!$this->needsRuntime || is_admin() || is_feed() || is_robots() || is_embed()) {
+            return;
+        }
+        $path = WCONVERT_PRO_DIR . self::RUNTIME_DIST;
+        if (!is_file($path)) {
+            return;
+        }
+        wp_enqueue_script(
+            self::RUNTIME_HANDLE,
+            WCONVERT_PRO_URL . self::RUNTIME_DIST,
+            [],
+            BuiltAsset::version($path),
+            true
+        );
     }
 
     /**

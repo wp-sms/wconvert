@@ -7,7 +7,7 @@ declare global {
     __wcvRevenueResult?: (id: string) => void;
   }
 }
-interface RevenueConfig { endpoint: string; campaigns: Record<string, CampaignMetadata>; }
+interface RevenueConfig { endpoint: string; consent?: 'wp' | 'site'; campaigns: Record<string, CampaignMetadata>; }
 function eventId(): string {
   if (crypto.randomUUID) return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -18,6 +18,7 @@ function eventId(): string {
 export function startRevenue(config: RevenueConfig) {
   const site = window as Window & { wp_consent_type?: string; wp_has_consent?: (category: string) => boolean };
   const permitted = () => {
+    if (config.consent === 'site') return true;
     try { return ['optin', 'optout'].includes(site.wp_consent_type ?? '') && site.wp_has_consent?.('statistics') === true; }
     catch { return false; }
   };
@@ -35,8 +36,10 @@ export function startRevenue(config: RevenueConfig) {
   window.__wcvRevenueResult = id => remember(id, 'quiz');
   // Unknown consent does not create a session. A withdrawal clears only our pending value.
   const clear = () => { if (!permitted()) send(new URLSearchParams({ clear: '1' })); };
-  document.addEventListener('wp_listen_for_consent_change', clear);
-  clear();
+  if (config.consent !== 'site') {
+    document.addEventListener('wp_listen_for_consent_change', clear);
+    clear();
+  }
 }
 const element = document.getElementById('wconvert-revenue-config');
 if (element) { try { startRevenue(JSON.parse(element.textContent ?? '')); } catch { /* Optional tracking cannot block campaigns. */ } }

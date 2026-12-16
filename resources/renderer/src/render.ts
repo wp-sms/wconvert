@@ -1068,13 +1068,17 @@ function code(node: CodeNode, at: string | null): HTMLElement {
     status.setAttribute('role', 'status');
     wrapper.append(copy, status);
     // A selectable preview has addresses and edits the block instead of copying.
+    let reset: ReturnType<typeof setTimeout> | undefined;
     if (!EDITABLE || at === null) copy.addEventListener('click', async () => {
       copy.disabled = true;
+      clearTimeout(reset);
       try {
         await navigator.clipboard.writeText(node.text ?? '');
         status.textContent = node.copied_label || pageLabel(13, 'Copied');
+        reset = setTimeout(() => { status.textContent = ''; }, 2500);
       } catch {
         status.textContent = node.copy_failed_label || pageLabel(14, 'Copy failed. Select the code.');
+        try { getSelection()?.selectAllChildren(value); } catch { /* ignore */ }
       } finally {
         copy.disabled = false;
       }
