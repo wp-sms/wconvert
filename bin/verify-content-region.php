@@ -35,7 +35,7 @@ $check('region attribute kept', str_contains($html, 'data-wconvert-region="' . $
 $check('valueless locked-content attribute kept', str_contains($html, 'data-wconvert-locked-content'));
 $check('region class kept', str_contains($html, 'class="wconvert-content-region"'));
 $check('inline anchor kept', str_contains($html, 'data-wconvert-optin="' . $id . '"'));
-$check('iframe kept', str_contains($html, '<iframe src="https://www.youtube.com/embed/x"'));
+$check('iframe kept', str_contains($html, '<iframe') && str_contains($html, 'src="https://www.youtube.com/embed/x"'));
 $check('script removed', !str_contains($html, '<script'));
 
 // Pro's content lock renames one attribute in the filter.

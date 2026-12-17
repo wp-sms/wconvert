@@ -138,20 +138,31 @@ final class Routes implements RouteNamespace
         $route = is_object($wp) && isset($wp->query_vars) && is_array($wp->query_vars)
             ? ($wp->query_vars['rest_route'] ?? null)
             : null;
-        if (!is_string($route) || $route === '' || $route === '/' || str_starts_with($route, '/batch/')) {
+        if (!is_string($route) || $route === '') {
             return null;
         }
-        return '/' . ltrim($route, '/');
+        $normalized = '/' . ltrim($route, '/');
+        if ($normalized === '/' || str_starts_with($normalized, '/batch/')) {
+            return null;
+        }
+        return $normalized;
     }
 
     /**
      * Whether a controller for `$routePrefix` (or the whole WConvert namespace
      * when null) needs to be constructed on this `rest_api_init` request.
+     *
+     * WordPress Abilities (`/wp-abilities/*`) and MCP endpoints (`/wconvert/mcp`,
+     * `/mcp/*`) invoke WConvert's REST controllers internally via `InternalRest`,
+     * so routes that abilities reach pass `$includeAgentRoutes = true` (ADR 0154).
      */
-    public static function matchesRestRequest(?string $routePrefix = null): bool
+    public static function matchesRestRequest(?string $routePrefix = null, bool $includeAgentRoutes = true): bool
     {
         $route = self::requestedRestRoute();
         if ($route === null) {
+            return true;
+        }
+        if ($includeAgentRoutes && self::isAgentRestRoute($route)) {
             return true;
         }
         $namespace = '/' . self::NAMESPACE;
@@ -163,6 +174,14 @@ final class Routes implements RouteNamespace
         }
         $target = $namespace . $routePrefix;
         return $route === $target || str_starts_with($route, $target . '/');
+    }
+
+    private static function isAgentRestRoute(string $route): bool
+    {
+        return str_starts_with($route, '/wp-abilities/')
+            || $route === '/wconvert/mcp'
+            || str_starts_with($route, '/wconvert/mcp/')
+            || str_starts_with($route, '/mcp/');
     }
 
     /*

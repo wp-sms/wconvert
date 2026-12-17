@@ -88,9 +88,20 @@ final class LicenseServiceProvider implements ServiceProvider
         }
 
         // On `rest_api_init`, constructed only when a license route or REST index is requested.
-        add_action('rest_api_init', static function () use ($container): void {
-            if (!\WConvert\Rest\Routes::matchesRestRequest('/license')) {
+        // Hook the updater and UpdateGate before LicenseController handles requests so
+        // `POST /license/updates/check` injects Pro into `update_plugins` and license
+        // mutations flush WordPress's 12-hour update cache (ADR 0143).
+        $updaterHooked = $needsSdk;
+        add_action('rest_api_init', static function () use ($container, &$updaterHooked): void {
+            if (!\WConvert\Rest\Routes::matchesRestRequest('/license', false)) {
                 return;
+            }
+            if (!$updaterHooked) {
+                $updaterHooked = true;
+                /** @var PremiumServiceProvider $sdk */
+                $sdk = $container->get(PremiumServiceProvider::class);
+                $sdk->pluginUpdater()->register();
+                (new UpdateGate($sdk, plugin_basename(WCONVERT_PRO_MAIN_FILE)))->hooks();
             }
             $container->resolve(LicenseController::class)->registerRoutes();
         });

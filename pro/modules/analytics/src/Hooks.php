@@ -49,7 +49,7 @@ final class Hooks
     public function routes(): void
     {
         register_rest_route(Routes::NAMESPACE, '/analytics-integration', [
-            ['methods' => 'GET', 'callback' => [$this, 'show'], 'permission_callback' => [Routes::class, 'canAdminister']],
+            ['methods' => 'GET', 'callback' => [$this, 'show'], 'permission_callback' => [Routes::class, 'canManage']],
             ['methods' => 'POST', 'callback' => [$this, 'save'], 'permission_callback' => [Routes::class, 'canAdminister']],
         ]);
     }

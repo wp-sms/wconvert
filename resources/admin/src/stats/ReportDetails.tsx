@@ -25,7 +25,7 @@ import {
   type ReportQuery,
 } from '../nav';
 import { publishOptin, unpublishOptin, declareWinner } from '../optins/api';
-import { adminSettings } from '../settings';
+import { adminSettings, canAdminister } from '../settings';
 import { periodOf, type DashboardPayload, type GoalReport, type Numbers, type OptinReport } from './api';
 import { formatCount, formatRate } from './format';
 import { countsNothing } from '../goals/countsNothing';
@@ -336,11 +336,13 @@ export function GoalDetail({
             <strong>{formatCount(numbers.deliveries)}</strong>
             <span>{__('Emails accepted for sending', 'wconvert')}</span>
           </div>
-          <Button asChild variant="outline">
-            <a href={destinationHref()}>
-              {__('Review destinations', 'wconvert')}
-            </a>
-          </Button>
+          {canAdminister() && (
+            <Button asChild variant="outline">
+              <a href={destinationHref()}>
+                {__('Review destinations', 'wconvert')}
+              </a>
+            </Button>
+          )}
         </div>
       )}
       {family && family.arms.length > 1 && (

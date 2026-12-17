@@ -70,6 +70,32 @@ final class RoutesAccessTest extends TestCase
         self::assertFalse(Routes::canAdminister());
     }
 
+    public function testTemplateCatalogConsentRequiresAdministerWhileReadStaysManageable(): void
+    {
+        $prevRoutes = $GLOBALS['wconvertTestRoutes'] ?? [];
+        $GLOBALS['wconvertTestRoutes'] = [];
+
+        try {
+            $catalog = (new \ReflectionClass(\WConvert\Template\Catalog\TemplateCatalog::class))->newInstanceWithoutConstructor();
+            (new \WConvert\Rest\TemplateCatalogController($catalog))->registerRoutes();
+
+            $byRoute = [];
+            foreach ($GLOBALS['wconvertTestRoutes'] as $entry) {
+                $byRoute[$entry['route']] = $entry['args'];
+            }
+            self::assertSame(
+                [Routes::class, 'canAdminister'],
+                $byRoute['/template-catalog/consent']['permission_callback'] ?? null
+            );
+            self::assertSame(
+                [Routes::class, 'canManage'],
+                $byRoute['/template-catalog']['permission_callback'] ?? null
+            );
+        } finally {
+            $GLOBALS['wconvertTestRoutes'] = $prevRoutes;
+        }
+    }
+
     public function testRestRouteMatchingSkipsUnrelatedNamespacesAndNarrowsSubRoutes(): void
     {
         $prevWp = $GLOBALS['wp'] ?? null;
@@ -96,6 +122,23 @@ final class RoutesAccessTest extends TestCase
 
             $GLOBALS['wp'] = (object) ['query_vars' => ['rest_route' => '/batch/v1']];
             self::assertTrue(Routes::matchesRestRequest('/license'));
+
+            $GLOBALS['wp'] = (object) ['query_vars' => ['rest_route' => 'batch/v1']];
+            self::assertNull(Routes::requestedRestRoute(), 'plain-permalink batch route without leading slash must match');
+            self::assertTrue(Routes::matchesRestRequest('/license'));
+
+            foreach ([
+                '/wp-abilities/v1/abilities/wconvert/find-campaigns/run',
+                'wp-abilities/v1/abilities/wconvert/create-campaign/run',
+                '/wconvert/mcp',
+                '/wconvert/mcp/tools',
+                '/mcp/mcp-adapter-default-server',
+            ] as $agentRoute) {
+                $GLOBALS['wp'] = (object) ['query_vars' => ['rest_route' => $agentRoute]];
+                self::assertTrue(Routes::matchesRestRequest(), "{$agentRoute} must register core REST routes for InternalRest");
+                self::assertTrue(Routes::matchesRestRequest('/optins'), "{$agentRoute} must register Pro optins routes for InternalRest");
+                self::assertFalse(Routes::matchesRestRequest('/license', false), "{$agentRoute} does not register routes opting out of agent requests");
+            }
         } finally {
             if ($prevWp === null) {
                 unset($GLOBALS['wp']);

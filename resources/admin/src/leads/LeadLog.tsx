@@ -255,7 +255,7 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
             <p className="mb-0 text-muted-foreground">{__('Export includes every matching submission on all pages, as of when this list loaded. Grouping doesn’t change it.', 'wconvert')}</p>
           </InfoTip>
         </span>}
-        {privacyIdentifier !== null && <Button variant="outline" onClick={(event) => startErasure(privacyIdentifier, event.currentTarget)}>
+        {canAdminister() && privacyIdentifier !== null && <Button variant="outline" onClick={(event) => startErasure(privacyIdentifier, event.currentTarget)}>
           <Trash2 aria-hidden="true" />{__('Delete this lead', 'wconvert')}
         </Button>}
       </div>}>

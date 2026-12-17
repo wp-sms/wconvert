@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { canAdminister } from '../settings';
 import { AddDestinationDialog } from './AddDestinationDialog';
 import { AccountEditor } from './AccountEditor';
 import { DestinationSettingsForm } from './DestinationSettingsForm';
@@ -821,7 +822,7 @@ function Configured({
       : 'border-border bg-surface text-muted-foreground'}>
       {status.state === 'failing' ? <CircleAlert /> : status.state === 'paused' ? <TriangleAlert /> : <Info />}
       <AlertTitle className="line-clamp-none [overflow-wrap:anywhere]">{status.issue}</AlertTitle>
-      {status.state === 'failing' && destination.health.skipped_captures === 0 && <AlertDescription>
+      {canAdminister() && status.state === 'failing' && destination.health.skipped_captures === 0 && <AlertDescription>
         <Button variant="outline" className="mt-2" onClick={(event) => onRePush(event.currentTarget)}>
           <RotateCcw aria-hidden="true" />{__('Send again', 'wconvert')}
         </Button>
@@ -829,10 +830,11 @@ function Configured({
     </Alert>
   );
 
+  const isAdmin = canAdminister();
   const busySaid = busy === null ? undefined : BUSY_SAID[busy]?.();
   const health = error !== null || busySaid !== undefined || issue !== null || (status.issue === null && sent !== null)
     || destination.health.skipped_captures > 0 || report !== null || test !== null;
-  const footer = mode === 'issues';
+  const footer = mode === 'issues' && isAdmin;
 
   return (
     <div ref={region} data-destination-id={destination.id}><Region>
@@ -863,11 +865,11 @@ function Configured({
         </div>
         <div className="flex items-center gap-2">
           {status.badge}
-          {mode === 'settings' && <Button variant="outline" disabled={busy !== null} aria-describedby={`${id}-name`}
+          {isAdmin && mode === 'settings' && <Button variant="outline" disabled={busy !== null} aria-describedby={`${id}-name`}
             onClick={(event) => edit(event.currentTarget)}>
             <Pencil aria-hidden="true" />{__('Edit', 'wconvert')}
           </Button>}
-          <DropdownMenu modal={false}>
+          {isAdmin && <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button ref={menu} variant="ghost" size="icon" disabled={busy !== null}
                 aria-label={sprintf(/* translators: %s: a destination's name. */ __('Actions for %s', 'wconvert'), destination.label)}>
@@ -898,7 +900,7 @@ function Configured({
                 <OptionItem icon={Trash2} destructive name={__('Remove', 'wconvert')} onSelect={() => onRemove(menu.current)} />
               </>}
             </OptionMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
         </div>
       </div>
       {health && (
@@ -940,7 +942,7 @@ function Configured({
               </AlertTitle>
               <AlertDescription>
                 <p id={`${id}-recovery`}>{__('Once this destination can send, send them again.', 'wconvert')}</p>
-                <div className="mt-2 flex flex-col items-start gap-1">
+                {isAdmin && <div className="mt-2 flex flex-col items-start gap-1">
                   <Button variant="outline" aria-disabled={replayRefusal === null ? undefined : true}
                     aria-describedby={replayRefusal === null ? `${id}-recovery` : `${id}-recovery ${id}-recovery-refused`}
                     disabled={busy !== null}
@@ -948,7 +950,7 @@ function Configured({
                     <RotateCcw aria-hidden="true" />{__('Send again', 'wconvert')}
                   </Button>
                   {replayRefusal !== null && <p id={`${id}-recovery-refused`} className="m-0 text-note">{replayRefusal}</p>}
-                </div>
+                </div>}
               </AlertDescription>
             </Alert>
           )}

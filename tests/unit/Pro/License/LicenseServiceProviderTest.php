@@ -148,6 +148,41 @@ final class LicenseServiceProviderTest extends TestCase
         $this->assertArrayHasKey('rest_api_init', $GLOBALS['wconvertTestActions']);
     }
 
+    public function testLicenseRestRequestsHookUpdaterAndUpdateGateWithoutAdmin(): void
+    {
+        $prevWp = $GLOBALS['wp'] ?? null;
+        $GLOBALS['wconvertTestIsAdmin'] = false;
+        $GLOBALS['wp'] = (object) ['query_vars' => ['rest_route' => '/wconvert/v1/license/updates/check']];
+
+        try {
+            $container = (new \ReflectionClass(ServiceContainer::class))->newInstanceWithoutConstructor();
+            $container->register(\WConvert\Storage\TransientStore::class, static fn (): object => new \WConvert\Storage\WpTransientStore());
+            $provider = new LicenseServiceProvider();
+            $provider->register($container);
+            $provider->boot($container);
+
+            $this->assertEmpty($GLOBALS['wconvertTestFilters']['pre_set_site_transient_update_plugins'] ?? []);
+
+            foreach ($GLOBALS['wconvertTestActions']['rest_api_init'] ?? [] as $registered) {
+                ($registered['callback'])();
+            }
+
+            $this->assertCount(
+                2,
+                (array) ($GLOBALS['wconvertTestFilters']['pre_set_site_transient_update_plugins'] ?? []),
+                'both PluginUpdater and UpdateGate must hook pre_set_site_transient_update_plugins on license REST requests'
+            );
+            $this->assertNotEmpty($GLOBALS['wconvertTestActions']['update_option_' . SdkConfig::OPTION_KEY] ?? []);
+            $this->assertNotEmpty($GLOBALS['wconvertTestActions']['delete_option_' . SdkConfig::OPTION_KEY] ?? []);
+        } finally {
+            if ($prevWp === null) {
+                unset($GLOBALS['wp']);
+            } else {
+                $GLOBALS['wp'] = $prevWp;
+            }
+        }
+    }
+
     private function boot(): PremiumServiceProvider
     {
         $GLOBALS['wconvertTestIsAdmin'] = true;

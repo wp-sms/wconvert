@@ -64,6 +64,36 @@ final class UninstallOnOldPhpTest extends TestCase
         $this->assertFalse(get_option(SdkConfig::OPTION_KEY));
     }
 
+    public function testMultisiteUninstallCleansNonLicenseProDataOnEverySubsite(): void
+    {
+        $this->fakeNexus();
+        $claim = 'wconvert_order_claim_' . str_repeat('b', 64);
+        switch_to_blog(2);
+        foreach (['wconvert_revenue', 'wconvert_analytics', 'wconvert_claims_mark', $claim] as $option) {
+            update_option($option, 'subsite-2');
+        }
+        $GLOBALS['wconvertTestSchedule']['wconvert_claims_sweep'] = time();
+        restore_current_blog();
+
+        $GLOBALS['wconvertTestMultisite'] = true;
+        try {
+            $this->deleteProOn('8.1.0', [$claim]);
+        } finally {
+            $GLOBALS['wconvertTestMultisite'] = false;
+        }
+
+        switch_to_blog(2);
+        try {
+            foreach (['wconvert_revenue', 'wconvert_analytics', 'wconvert_claims_mark', $claim] as $option) {
+                $this->assertFalse(get_option($option), "subsite 2 {$option} outlived Pro uninstall");
+            }
+            $this->assertFalse(wp_next_scheduled('wconvert_claims_sweep'));
+        } finally {
+            restore_current_blog();
+            $GLOBALS['wconvertTestBlogTables'] = [];
+        }
+    }
+
     /** @param list<string> $claims The claim rows the database answers with. */
     private function deleteProOn(string $version, array $claims): void
     {

@@ -27,18 +27,18 @@ final class TemplateCatalogController implements RestController
     public function registerRoutes(): void
     {
         $routes = [
-            '' => ['GET', 'index', []],
-            '/refresh' => ['POST', 'refresh', ['if_stale' => ['type' => 'boolean', 'default' => false]]],
-            '/consent' => ['POST', 'consent', ['allowed' => ['type' => 'boolean', 'required' => true]]],
-            '/preview' => ['POST', 'preview', ['id' => self::OBJECT_ARGS['id']]],
-            '/install' => ['POST', 'install', self::OBJECT_ARGS],
-            '/setup' => ['POST', 'setup', self::OBJECT_ARGS],
+            '' => ['GET', 'index', [], 'canManage'],
+            '/refresh' => ['POST', 'refresh', ['if_stale' => ['type' => 'boolean', 'default' => false]], 'canManage'],
+            '/consent' => ['POST', 'consent', ['allowed' => ['type' => 'boolean', 'required' => true]], 'canAdminister'],
+            '/preview' => ['POST', 'preview', ['id' => self::OBJECT_ARGS['id']], 'canManage'],
+            '/install' => ['POST', 'install', self::OBJECT_ARGS, 'canManage'],
+            '/setup' => ['POST', 'setup', self::OBJECT_ARGS, 'canManage'],
         ];
-        foreach ($routes as $suffix => [$method, $callback, $args]) {
+        foreach ($routes as $suffix => [$method, $callback, $args, $permission]) {
             register_rest_route(Routes::NAMESPACE, '/template-catalog' . $suffix, [
                 'methods' => $method,
                 'callback' => [$this, $callback],
-                'permission_callback' => [Routes::class, 'canManage'],
+                'permission_callback' => [Routes::class, $permission],
                 'args' => $args,
             ]);
         }
