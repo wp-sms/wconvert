@@ -6,8 +6,12 @@ const ANCHOR = 'data-wconvert-optin';
 type PlacementEntry = PayloadEntry & { inline_placement?: unknown };
 
 const configured = (entry: PlacementEntry) => entry.display_type === 'inline' && entry.inline_placement != null;
-const manual = (entry: PayloadEntry) => [...document.querySelectorAll(`[${ANCHOR}]:not([${AUTO}])`)]
-  .some(node => node.getAttribute(ANCHOR) === (entry.anchor ?? entry.id));
+const anchorIds = (entry: PayloadEntry) => [entry.anchor ?? entry.id, ...(entry.anchors ?? [])];
+const manual = (entry: PayloadEntry) => {
+  const ids = anchorIds(entry);
+  return [...document.querySelectorAll(`[${ANCHOR}]:not([${AUTO}])`)]
+    .some(node => ids.includes(node.getAttribute(ANCHOR) ?? ''));
+};
 const candidate = (entry: PayloadEntry) => [...document.querySelectorAll<HTMLElement>(`[${AUTO}]`)]
   .find(node => node.getAttribute(AUTO) === entry.id);
 

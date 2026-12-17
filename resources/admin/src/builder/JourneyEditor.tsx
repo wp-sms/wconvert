@@ -23,6 +23,7 @@ import { JourneyScreenCard } from './JourneyScreenCard';
 import { JourneyArrivalSummary } from './JourneyArrivalSummary';
 import { FlowMapBoundary } from './FlowMapBoundary';
 import { FlowSkeleton } from './flow/FlowSkeleton';
+import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { journeyAuthoring, NO_AUTHORING, type JourneyAuthoringUI, type JourneyEditorContext, type QuestionReviewContext } from '../journeyAuthoring';
 import { JourneyScreenContent } from './JourneyScreenContent';
@@ -746,10 +747,12 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
           {/* Kept mounted while open, so a run survives a look at Who sees it. */}
           <TabsContent value="journey" forceMount className="wconvert-journey-test-dialog__body data-[state=inactive]:hidden">
             {testOpen && (
-              <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading preview…', 'wconvert')} />}>
-                <JourneyTest onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
-                  onEdit={(index, focus) => { returnToTestTrigger.current = false; select(index); leaveTest(); setOpen(true); if (focus === 'condition') setReferenceRequest({ screenId: tree.steps[index].id, section: 'content', serial: --referenceSerial.current }); }} />
-              </Suspense>
+              <ChunkBoundary>
+                <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading preview…', 'wconvert')} />}>
+                  <JourneyTest onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
+                    onEdit={(index, focus) => { returnToTestTrigger.current = false; select(index); leaveTest(); setOpen(true); if (focus === 'condition') setReferenceRequest({ screenId: tree.steps[index].id, section: 'content', serial: --referenceSerial.current }); }} />
+                </Suspense>
+              </ChunkBoundary>
             )}
           </TabsContent>
           {whoSeesIt && <TabsContent value="visit" className="wconvert-preview-tabs__visit wconvert-sample-dialog">{whoSeesIt(closeTest)}</TabsContent>}

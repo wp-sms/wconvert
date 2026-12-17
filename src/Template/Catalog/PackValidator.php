@@ -259,7 +259,8 @@ final class PackValidator
                 return $node;
             })['template']['tree'] : $tree;
             $issue = $graph ? \WConvert\Template\GraphCaptureContract::issue($checking, in_array('result', array_column($tree['steps'], 'kind'), true) ? 'find_match' : 'grow_email_list') : CaptureJourney::issue($checking);
-            self::check(count($acts) === 1 && $issue === null, __('This template does not provide one valid conversion flow.', 'wconvert'));
+            $allowedActs = $this->portable ? [0, 1] : [1];
+            self::check(in_array(count($acts), $allowedActs, true) && $issue === null, __('This template does not provide one valid conversion flow.', 'wconvert'));
             if ($this->portable) {
                 $pack['templates'][$position] = array_replace($template, $this->vocabulary->normalize($template));
             } else {

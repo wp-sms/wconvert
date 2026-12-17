@@ -204,3 +204,15 @@ describe('two anchors for one Optin on one page', () => {
     expect(beacon.counted).toEqual([[OPTIN, 'impression']]);
   });
 });
+
+describe('promoted winner anchor aliases (#460)', () => {
+  it('mounts into a retired parent anchor listed in anchor_aliases', () => {
+    const retiredParent = anchor('01H00000000000000000000001');
+    const beacon = run([{ ...inlineOptin(OPTIN), anchors: ['01H00000000000000000000001'] }]);
+
+    observed.forEach((intersect) => intersect());
+
+    expect(retiredParent.childElementCount).toBe(1);
+    expect(beacon.counted).toEqual([[OPTIN, 'impression']]);
+  });
+});

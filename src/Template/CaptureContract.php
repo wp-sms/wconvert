@@ -141,27 +141,36 @@ final class CaptureContract
      */
     private static function mappingIssue(array $settings, array $tree): bool
     {
+        $isGraph = TemplateTree::isGraph($tree);
+        $graph = $isGraph ? ($tree['graph'] ?? []) : [];
         $questions = [];
         $fields = [];
         foreach ($tree['steps'] ?? [] as $index => $step) {
+            $location = $isGraph ? (string) ($step['id'] ?? '') : $index;
             foreach (CaptureJourney::nodes($step['content'] ?? []) as $node) {
-                if (($node['type'] ?? '') === 'question' && is_string($node['id'] ?? null)) $questions[$node['id']] = $index;
+                if (($node['type'] ?? '') === 'question' && is_string($node['id'] ?? null)) $questions[$node['id']] = $location;
                 if (($node['type'] ?? '') === 'question' && ($node['answer_type'] ?? '') === 'multi' && is_string($node['id'] ?? null)) {
                     foreach ($node['options'] ?? [] as $option) {
-                        if (is_string($option['value'] ?? null)) $questions['choice:' . $node['id'] . ':' . $option['value']] = $index;
+                        if (is_string($option['value'] ?? null)) $questions['choice:' . $node['id'] . ':' . $option['value']] = $location;
                     }
                 }
-                if (($node['type'] ?? '') === 'field' && in_array($node['name'] ?? null, ['interest', 'message'], true)) $fields['field:' . $node['name']] = $index;
+                if (($node['type'] ?? '') === 'field' && in_array($node['name'] ?? null, ['interest', 'message'], true)) $fields['field:' . $node['name']] = $location;
             }
         }
         foreach ($settings as $submissionId => $setting) {
             $boundary = CaptureJourney::submitScreen($tree, (string) $submissionId);
+            $boundaryStepId = $isGraph && $boundary >= 0 ? (string) ($tree['steps'][$boundary]['id'] ?? '') : '';
             foreach ($setting['field_mappings'] ?? [] as $destinationId => $map) {
                 if (!in_array($destinationId, $setting['destination_ids'], true) || !is_array($map) || count($map) > 32) return true;
                 $targets = [];
                 foreach ($map as $source => $target) {
-                    $sourceIndex = $questions[$source] ?? $fields[$source] ?? null;
-                    if ($sourceIndex === null || $sourceIndex > $boundary) return true;
+                    $sourceLocation = $questions[$source] ?? $fields[$source] ?? null;
+                    if ($sourceLocation === null) return true;
+                    if ($isGraph) {
+                        if ($boundaryStepId === '' || ($sourceLocation !== $boundaryStepId && !JourneyGraph::reaches($graph, (string) $sourceLocation, $boundaryStepId))) return true;
+                    } elseif ($boundary < 0 || $sourceLocation > $boundary) {
+                        return true;
+                    }
                     if (!is_string($target) || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,31}$/D', $target) !== 1 || isset($targets[$target])) return true;
                     $targets[$target] = true;
                 }

@@ -78,6 +78,7 @@ import type { EditingState } from '../hooks/useAdminNavigation';
 import type { Template, Tokens as TokenBag } from '@renderer/types';
 import { formatCount } from '../lib/format';
 import {
+  DialogChunk,
   HistoryControls,
   TransferSkeleton,
   asConfigPatch,
@@ -86,6 +87,7 @@ import {
   entryFor,
   type BuilderConfig as Config,
 } from './builderHelpers';
+import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { useBuilderKeyboard } from './useBuilderKeyboard';
 import { BuilderHeader } from './BuilderHeader';
 
@@ -137,6 +139,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [publishing, setPublishing] = useState(false);
 
   const [suspended, setSuspended] = useState<string | null>(null);
+  const [suspendedNeeds, setSuspendedNeeds] = useState<string | null>(null);
   const [deletedAt, setDeletedAt] = useState<string | null>(null);
   const [vocabulary, setVocabulary] = useState<RuleVocabulary | null>(null);
   const [gallery, setGallery] = useState<TemplateIndex | null>(null);
@@ -386,6 +389,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         setAnalyticsParent(optin.parent_id ?? null);
         setUnpublishedChanges(optin.has_unpublished_changes);
         setSuspended(optin.suspended);
+        setSuspendedNeeds(optin.suspended_needs ?? null);
         setDeletedAt(optin.deleted_at);
         setSiblingAct(optin.sibling_act);
       })
@@ -580,6 +584,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       setCanChangeGoal(false);
       setUnpublishedChanges(accepted.has_unpublished_changes);
       setSuspended(accepted.suspended);
+      setSuspendedNeeds(accepted.suspended_needs ?? null);
       setDeletedAt(accepted.deleted_at);
       setSaved(false);
     } finally {
@@ -889,8 +894,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
 
   // Where each issue's fix is, for the review and the screens alike (ADR 0133).
   const issueRoutes: IssueRoutes = {
-    // The design in place: the open element if there is one, else the Look.
-    onEditDesign: () => { if (selection === null) openLook(); else setTab('edit'); },
+    // Design-level fixes always open Look so colors/contrast are editable even when a block is selected (#497).
+    onEditDesign: openLook,
     onEditJourney: repair => { setTab('edit'); setOpenRow(null); if (repair) setJourneyRepair({ ...repair, serial: ++journeyRepairSerial.current }); },
     onGoToDesign: () => { setTab('edit'); setBrowsing(true); },
     onGoToPlacement: goToInlinePlacement,
@@ -1053,7 +1058,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             captureMode={captureMode}
             issues={issues}
             optinId={id}
-            optin={{ published_at: publishedAt, deleted_at: deletedAt, suspended, has_unpublished_changes: unpublishedChanges }}
+            optin={{ published_at: publishedAt, deleted_at: deletedAt, suspended, suspended_needs: suspendedNeeds, has_unpublished_changes: unpublishedChanges }}
             dirty={dirty}
             busy={busy}
             goal={readinessGoal}
@@ -1091,7 +1096,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             formSwitch={formSwitch}
             announce={captureSaid}
             look={{ open: lookOpen, onOpen: openLook, colors: lookColors(entry), summary: lookSummary(displayType, chosenName(templateId, templates)) }}
-            lookPanel={lookOpen || showingReopen || lockRow ? <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading style controls…', 'wconvert')} />}><DesignSettings
+            lookPanel={lookOpen || showingReopen || lockRow ? <ChunkBoundary><Suspense fallback={<RowsSkeleton rows={5} status={__('Loading style controls…', 'wconvert')} />}><DesignSettings
                             pictureStep={shownStep}
                             pictureWidth={width === 'narrow' ? 'narrow' : 'tokens'}
                             browseRef={browse}
@@ -1111,7 +1116,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
                             onPlacementChange={(placement) => edit({ placement })}
                             pageSummary={displayType === 'inline' ? inlineSummary : undefined}
                             onEditPlacement={goToInlinePlacement}
-                          /></Suspense> : undefined}
+                          /></Suspense></ChunkBoundary> : undefined}
             elements={<ScreenElements template={entry} labels={gallery.labels} act={act} step={shownStep} selected={selection?.path ?? null}
               onSelect={chooseFromTree} onChange={(next, coalesce) => edit({ template: next }, coalesce)}
               onUndo={history.canUndo && !busy ? history.undo : undefined} draft={config} focus={focusRow} announcement={swapSaid} />}
@@ -1129,8 +1134,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               look={<ScopeStyle key={selection.path.join('.')} template={entry} labels={gallery.labels} path={selection.path} openToken={openToken} onOpenToken={setOpenToken} onSelect={chooseFromTree}
                 onChange={(next, coalesce) => edit({ template: next }, coalesce)} copied={copiedLook} onCopy={setCopiedLook} width={width === 'narrow' ? 'narrow' : 'tokens'} onWidth={next => setWidth(next === 'narrow' ? 'narrow' : 'own')} />} /> : undefined}
             testRequest={journeyTestRequest} testReturnFocus={previewButton} previewTitle={name || __('Untitled campaign', 'wconvert')}
-            whoSeesIt={close => <Suspense fallback={<RowsSkeleton rows={4} status={__('Loading the sample visit…', 'wconvert')} />}><SampleVisit template={template} cartRequired={entryOfGoal?.cart_required} act={offered} value={displayRules} vocabulary={vocabulary}
-              onClose={close} onOpenSection={section => { close(); setTab('rules'); setRevealSection({ id: section }); }} /></Suspense>} onTestExit={() => setPreviewFromRules(false)} onTestClose={() => { const returnTab = previewReturnTab.current; previewReturnTab.current = 'edit'; setTab(returnTab); }}
+            whoSeesIt={close => <ChunkBoundary><Suspense fallback={<RowsSkeleton rows={4} status={__('Loading the sample visit…', 'wconvert')} />}><SampleVisit template={template} cartRequired={entryOfGoal?.cart_required} act={offered} value={displayRules} vocabulary={vocabulary}
+              onClose={close} onOpenSection={section => { close(); setTab('rules'); setRevealSection({ id: section }); }} /></Suspense></ChunkBoundary>} onTestExit={() => setPreviewFromRules(false)} onTestClose={() => { const returnTab = previewReturnTab.current; previewReturnTab.current = 'edit'; setTab(returnTab); }}
             issues={issues} onIssue={issue => followIssue(issue.go, issueRoutes)} primaryChannel={entryOfGoal?.outcome.audience_channel} tree={entry.tree} tokens={entry.tokens} step={shownStep} repairRequest={journeyRepair ?? undefined}
             focusActions={<><HistoryControls history={activeHistory} />
               <Button type="button" variant="outline" disabled={busy || !dirty} onClick={handleSave}>{busy ? __('Saving…', 'wconvert') : __('Save draft', 'wconvert')}</Button></>}
@@ -1142,20 +1147,24 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         </TabsContent>
         <TabsContent value="rules" className="wconvert-workspace__secondary">
           <div className="wconvert-workspace__settings">
-            <Suspense fallback={<RegionSkeleton label={__('Display rules', 'wconvert')} lines={6} />}>
-              {displayEditor()}
-            </Suspense>
+            <ChunkBoundary>
+              <Suspense fallback={<RegionSkeleton label={__('Display rules', 'wconvert')} lines={6} />}>
+                {displayEditor()}
+              </Suspense>
+            </ChunkBoundary>
           </div>
         </TabsContent>
         <TabsContent value="destinations" className="wconvert-workspace__secondary">
           <div className="wconvert-workspace__settings">
-            <Suspense fallback={<RegionSkeleton label={__('Destinations', 'wconvert')} lines={4} />}>
-              {destinationEditor}
-            </Suspense>
+            <ChunkBoundary>
+              <Suspense fallback={<RegionSkeleton label={__('Destinations', 'wconvert')} lines={4} />}>
+                {destinationEditor}
+              </Suspense>
+            </ChunkBoundary>
           </div>
         </TabsContent>
       </div>
-      {detailsLoaded && <Suspense fallback={null}>
+      {detailsLoaded && <DialogChunk open={details} title={__('Campaign details', 'wconvert')} onClose={() => setDetails(false)}>
         <BuilderDetailsDialog
           open={details}
           onOpenChange={setDetails}
@@ -1187,7 +1196,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
           destinations={destinations}
           onEdit={edit}
         />
-      </Suspense>}
+      </DialogChunk>}
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
@@ -1203,7 +1212,9 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       />
 
       {/* The dialog's own body while its code loads, not a sentence pinned to the page. */}
-      {transfer && <Suspense fallback={<TransferSkeleton action={transfer.action} name={transfer.name} onClose={() => { setTransfer(null); campaignActions.current?.focus(); }} />}>
+      {transfer && <DialogChunk open title={transfer.action === 'export' ? __('Export as template', 'wconvert') : __('Import template', 'wconvert')}
+        onClose={() => { setTransfer(null); campaignActions.current?.focus(); }}
+        fallback={<TransferSkeleton action={transfer.action} name={transfer.name} onClose={() => { setTransfer(null); campaignActions.current?.focus(); }} />}>
         <TemplateTransferDialog action={transfer.action} optin={id} config={transfer.config}
           design={{ ...(transfer.config.template as Template), name: transfer.name, display_type: displayTypeOf(transfer.config, templates) }}
           onClose={() => { setTransfer(null); campaignActions.current?.focus(); }}
@@ -1211,9 +1222,9 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             if (config !== transfer.config) return __('Your draft changed during import. Close this and review the file again.', 'wconvert');
             edit(patch); setSelection(null); setStep(0); setImported(true); setTransfer(null); campaignActions.current?.focus();
           }} />
-      </Suspense>}
+      </DialogChunk>}
 
-      {pickerMounted && <Suspense fallback={null}>
+      {pickerMounted && <DialogChunk open={browsing} title={__('Change template', 'wconvert')} onClose={() => { setBrowsing(false); browse.current?.focus(); }}>
         <TemplatePickerDialog fieldMappings={config.integration_mappings} asksQuestions={asksQuestionsIn(template)}
           open={browsing}
           onOpenChange={setBrowsing}
@@ -1259,10 +1270,10 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             setBrowsing(false);
           }}
         />
-      </Suspense>}
+      </DialogChunk>}
 
 
-      {changingGoalMounted && <Suspense fallback={null}>
+      {changingGoalMounted && <DialogChunk open={changingGoal} title={__('Change goal', 'wconvert')} onClose={() => { setChangingGoal(false); campaignActions.current?.focus(); }}>
         <ChangeGoalDialog
           open={changingGoal}
           returnFocusTo={campaignActions}
@@ -1291,14 +1302,14 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               .finally(() => setBusy(false));
           }}
         />
-      </Suspense>}
+      </DialogChunk>}
     </Tabs>
-      {template && captureTarget && <Suspense fallback={null}>
+      {template && captureTarget && <DialogChunk open title={__('Change form', 'wconvert')} onClose={() => { setCapturing(null); captureRow.current?.focus(); }}>
         <CaptureChangeDialog open onOpenChange={next => { if (!next) setCapturing(null); }}
           before={template} displayType={displayTypeOf(config, templates)} target={captureTarget} convert={convert} mode={canChangeGoal ? 'apply' : 'copy'} hadForm={hadForm}
           copyName={copyName}
           onConfirm={canChangeGoal ? applyCapture : copyCapture} returnFocusTo={captureRow} />
-      </Suspense>}
+      </DialogChunk>}
     </CampaignPreviewDeadline>
     </CaptureRequest.Provider>
     </CountsNothing.Provider>

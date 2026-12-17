@@ -1,4 +1,4 @@
-import { registerJourneyRenderer } from '@renderer/render';
+import { registerJourneyRenderer, safeHref } from '@renderer/render';
 import { registerJourneyStyles } from '@renderer/css';
 import type { QuestionNode, TemplateScreen, TemplateNode } from '@renderer/types';
 
@@ -33,7 +33,8 @@ function result(screen: TemplateScreen): HTMLElement {
   const body = document.createElement('p'); body.className = 'wc-text'; body.dataset.resultBody = ''; body.textContent = fallback?.body ?? '';
   const products = document.createElement('div'); products.className = 'wc-products'; products.dataset.resultProducts = '';
   const link = document.createElement('a'); link.className = 'wc-button'; link.dataset.resultLink = ''; link.textContent = fallback?.link_label ?? '';
-  if (fallback?.href) link.href = fallback.href; else link.hidden = true;
+  const href = safeHref(fallback?.href);
+  if (href) { link.href = href; link.rel = 'noopener'; } else link.hidden = true;
   section.append(heading, body, products, link);
   return section;
 }

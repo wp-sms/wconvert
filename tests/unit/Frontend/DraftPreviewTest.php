@@ -172,4 +172,48 @@ final class DraftPreviewTest extends TestCase
         $this->assertFalse($GLOBALS['wconvertTestNocache']);
         $this->assertSame([], $this->db->reads);
     }
+
+    public function testDraftPreviewResolvesSiteDefaultPhoneCountry(): void
+    {
+        \WConvert\Optin\PhoneCountry::setSiteDefault('US');
+        try {
+            $optin = new \WConvert\Optin\Optin(
+                '01JQ00000000000000000000AB',
+                'Phone preview',
+                'grow_sms_list',
+                [
+                    'display_type' => 'popup',
+                    'template' => [
+                        'tokens' => [],
+                        'tree' => [
+                            'v' => 2,
+                            'steps' => [[
+                                'id' => 's1',
+                                'name' => 'Signup',
+                                'kind' => 'input',
+                                'content' => [
+                                    'type' => 'stack',
+                                    'children' => [[
+                                        'type' => 'field',
+                                        'id' => 'n1',
+                                        'name' => 'phone',
+                                        'label' => 'Phone',
+                                        'required' => true,
+                                        'phone_country' => 'site',
+                                    ]],
+                                ],
+                            ]],
+                            'submissions' => [],
+                        ],
+                    ],
+                ],
+            );
+
+            $row = DraftPreview::row($optin, '2026-08-25 09:00:00');
+            $decoded = json_decode((string) $row['published_config'], true);
+            $this->assertSame('US', $decoded['template']['tree']['steps'][0]['content']['children'][0]['phone_country'] ?? null);
+        } finally {
+            delete_option('wconvert_phone_default_country');
+        }
+    }
 }

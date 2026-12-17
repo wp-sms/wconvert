@@ -1,10 +1,12 @@
-import { memo } from 'react';
+import { memo, Suspense, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Dialog } from '../components/ui/dialog';
-import { AdminDialogContent, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
 import { PickerDialogBody } from '../discovery/PickerDialog';
+import { ChunkBoundary } from '../shell/ChunkBoundary';
+import { RegionErrorState } from '../shell/Region';
 import { RegionSkeleton } from '../shell/RegionSkeleton';
 import type { DisplayRulesValue } from './rules/summaries';
 import type { TemplateEntry, TemplateIndexEntry } from '../templates/api';
@@ -137,6 +139,49 @@ export function TransferSkeleton({ action, name, onClose }: { action: 'import' |
         <PickerDialogBody className="wconvert-transfer"><RegionSkeleton label={title} lines={4} /></PickerDialogBody>
       </AdminDialogContent>
     </Dialog>
+  );
+}
+
+export function DialogChunk({
+  open,
+  title,
+  onClose,
+  fallback,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  fallback?: ReactNode;
+  children: ReactNode;
+}) {
+  const loading = fallback ?? (open ? (
+    <div role="status" aria-busy="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
+      <div className="wconvert-dialog w-full max-w-md rounded-lg border bg-card p-6 shadow-lg">
+        <RegionSkeleton label={title} lines={3} />
+      </div>
+    </div>
+  ) : null);
+  const failed = open ? (
+    <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+      <AdminDialogContent size="sm">
+        <AdminDialogHeader title={title} />
+        <AdminDialogBody>
+          <RegionErrorState
+            message={__('Part of WConvert didn’t load.', 'wconvert')}
+            hint={__('Save your draft if needed, then reload the page. If it keeps happening, reinstall the plugin.', 'wconvert')}
+          />
+        </AdminDialogBody>
+        <AdminDialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>{__('Close', 'wconvert')}</Button>
+        </AdminDialogFooter>
+      </AdminDialogContent>
+    </Dialog>
+  ) : null;
+  return (
+    <ChunkBoundary failed={failed}>
+      <Suspense fallback={loading}>{children}</Suspense>
+    </ChunkBoundary>
   );
 }
 

@@ -142,11 +142,14 @@ final class DraftPreview
      */
     public static function row(Optin $optin, string $now): array
     {
+        $shown = self::shownNow($optin->config);
+        $resolved = \WConvert\Optin\PhoneCountry::resolved($shown) ?? $shown;
+
         return [
             'id' => $optin->id,
             'parent_id' => null,
             'goal' => $optin->goal,
-            'published_config' => (string) wp_json_encode(self::shownNow($optin->config)),
+            'published_config' => (string) wp_json_encode($resolved),
             'published_at' => $now,
             'deleted_at' => null,
         ];

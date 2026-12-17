@@ -303,4 +303,67 @@ final class GraphCaptureContractTest extends TestCase
         ]];
         self::assertSame('capture_paths', GraphCaptureContract::issue($tree, 'grow_email_list'));
     }
+
+    public function testFollowupNodeOnPrimarySubmitScreenIsRejected(): void
+    {
+        $tree = self::graphize('journey-email-then-sms');
+        $tree['steps'][0]['content']['children'][] = [
+            'type' => 'followup',
+            'id' => 'f_early',
+            'label' => 'Download guide',
+            'href' => 'https://example.com/secret.pdf',
+        ];
+        self::assertSame('followup', GraphCaptureContract::issue($tree, 'deliver_lead_magnet'));
+    }
+
+    public function testSecondarySubmissionFieldOnPrimaryScreenIsRejected(): void
+    {
+        $tree = self::graphize('journey-email-then-sms');
+        // Move Submission 2's phone field onto the primary (email) submit screen.
+        $phoneId = $tree['submissions'][1]['fields'][0];
+        $moved = null;
+        $tree['steps'][1]['content']['children'] = array_values(array_filter(
+            $tree['steps'][1]['content']['children'],
+            static function (array $node) use ($phoneId, &$moved): bool {
+                if (($node['id'] ?? null) === $phoneId) {
+                    $moved = $node;
+                    return false;
+                }
+                return true;
+            }
+        ));
+        self::assertNotNull($moved);
+        $tree['steps'][0]['content']['children'][] = $moved;
+        self::assertSame('references', GraphCaptureContract::issue($tree, 'grow_email_list'));
+    }
+
+    public function testDestinationFieldMappingFollowsGraphReachabilityNotStepsOrder(): void
+    {
+        $tree = self::graphize('journey-service-enquiry');
+        // Append an upstream question screen at the END of tree.steps (index > submit screen)
+        // and wire it before the entry screen in tree.graph.
+        $tree['steps'][] = [
+            'id' => 'upstream_late_index',
+            'name' => 'Budget',
+            'kind' => 'input',
+            'content' => ['type' => 'stack', 'children' => [
+                ['type' => 'question', 'id' => 'q_budget', 'label' => 'Budget?', 'answer_type' => 'single', 'required' => true,
+                    'options' => [['value' => 'low', 'label' => 'Under 5k'], ['value' => 'high', 'label' => '5k+']]],
+                ['type' => 'button', 'action' => 'next', 'label' => 'Continue'],
+            ]],
+        ];
+        $oldEntry = $tree['graph']['entry'];
+        $tree['graph']['entry'] = 'upstream_late_index';
+        $tree['graph']['edges'][] = ['id' => 'e_upstream', 'from' => 'upstream_late_index', 'to' => $oldEntry, 'kind' => 'default'];
+
+        $submissionId = $tree['submissions'][0]['id'];
+        $config = [
+            'template' => ['tree' => $tree],
+            'destinations' => ['dest_1'],
+            'integration_mappings' => [
+                $submissionId => ['dest_1' => ['q_budget' => 'BUDGET']],
+            ],
+        ];
+        self::assertNull(CaptureContract::issue($config, 'collect_enquiries', 'https://example.com/privacy', false));
+    }
 }

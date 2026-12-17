@@ -87,10 +87,13 @@ final class OccasionController implements RestController
         $created = []; $failed = [];
         foreach ($this->campaignsOf($source['id']) as $campaign) {
             $config = $campaign->config;
+            $shifted = NextYear::schedule(
+                is_string($config['starts_at'] ?? null) ? $config['starts_at'] : null,
+                is_string($config['ends_at'] ?? null) ? $config['ends_at'] : null
+            );
             foreach (['starts_at', 'ends_at'] as $key) {
-                $shifted = NextYear::wall(is_string($config[$key] ?? null) ? $config[$key] : null);
-                if ($shifted === null) unset($config[$key]);
-                else $config[$key] = $shifted;
+                if ($shifted[$key] === null) unset($config[$key]);
+                else $config[$key] = $shifted[$key];
             }
             // As Duplicate does: a label names one campaign in someone's reports.
             if (is_array($config['analytics'] ?? null)) $config['analytics']['label'] = '';

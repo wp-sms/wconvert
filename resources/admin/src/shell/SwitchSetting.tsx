@@ -51,6 +51,7 @@ export function SwitchSetting({
   onEditingStateChange?: SettingsEditing;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const confirming = useRef(false);
   const saveButton = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const [draft, setDraft] = useState<boolean | null>(null);
@@ -116,9 +117,9 @@ export function SwitchSetting({
 
   return (
     <Region>
-      {enableConfirmation && <ConfirmDialog open={confirm} onOpenChange={open => { setConfirm(open); if (!open) setDraft(saved); }} title={enableConfirmation.title} description={enableConfirmation.description}
+      {enableConfirmation && <ConfirmDialog open={confirm} onOpenChange={open => { setConfirm(open); if (!open) { if (confirming.current) confirming.current = false; else setDraft(saved); } }} title={enableConfirmation.title} description={enableConfirmation.description}
         confirmLabel={enableConfirmation.confirm} cancelLabel={enableConfirmation.cancel} returnFocusTo={saveButton}
-        onConfirm={() => { setConfirm(false); void save(); }} />}
+        onConfirm={() => { confirming.current = true; setConfirm(false); void save(); }} />}
       <RegionHeader title={title} tip={tip} />
       <RegionBody>
         <CheckRow
