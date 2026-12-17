@@ -1,13 +1,8 @@
 import { CampaignPreviewDeadline } from './PreviewDeadline';
-import { CampaignAnalytics } from '../analyticsIntegration';
-import { CampaignOccasion } from '../occasions/CampaignOccasion';
 import { useCompactEditor } from '../hooks/useCompactEditor';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../components/ui/dropdown-menu';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { BlockInspector } from './BlockInspector';
 import { JourneyEditor } from './JourneyEditor';
-import { ProductActivityReport } from '../stats/ProductActivityReport';
-import { JourneyReport } from '../stats/JourneyReport';
 import { referencedJourney, submissionScreen } from './structure/journey';
 import { isResultFirst } from '../../../loader/src/journey-mode';
 import type { JourneyRepair } from './structure/journeyReadiness';
@@ -18,24 +13,11 @@ import './preview-test.css';
 import { Activity, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import {
-  ArrowLeft,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Blocks,
-  Eye,
-  Info,
-  MonitorPlay,
-  MoreHorizontal,
-  Redo2,
-  Undo2,
-} from 'lucide-react';
+import { Blocks } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Tabs, TabsContent } from '../components/ui/tabs';
 import { BackLink, BuilderSkeleton, useEditingFrame } from '../shell/BuilderSkeleton';
 import { RegionSkeleton } from '../shell/RegionSkeleton';
-import { Dialog } from '../components/ui/dialog';
-import { PickerDialogBody } from '../discovery/PickerDialog';
 import { ConfirmDialog } from '../shell/ConfirmDialog';
 import { EmptyState } from '../shell/EmptyState';
 import { PageAction } from '../shell/PageActions';
@@ -48,15 +30,11 @@ import { ReadinessDialog } from './ReadinessDialog';
 import { notePublished, sitePublishedBefore } from './firstPublish';
 import { captureModeOf, routedMode } from './captureMode';
 import { campaignIssues, followIssue, type IssueRoutes } from './readiness/campaignIssues';
-import { ForDevelopers } from '../optins/DetailsDialog';
-import { CampaignSummary, HowItRuns, type CampaignResults, GoalLine } from '../optins/CampaignSummary';
-import { campaignFacts, factAct, linksIn } from '../optins/campaignFacts';
+import { type CampaignResults } from '../optins/CampaignSummary';
 import { CountsNothing } from './countsNothing';
 import { CaptureRequest, CaptureSwitch, type CaptureChoice } from './CaptureSwitch';
 import { CaptureChangeDialog } from './CaptureChangeDialog';
 import { captureState, captureSwitch, convertCapture, type CaptureTarget, type Conversion } from './structure/captureConversion';
-import { destinationsSaid } from './destinations';
-import { capturedFields } from '../destinations/requirements';
 import { fieldMappingsKept, hintIn, primaryMappings, type FieldMappings } from './destinations';
 import { planFrom } from './rules/plan';
 import { summarise, summaryOf, type DisplayRulesValue } from './rules/summaries';
@@ -68,17 +46,12 @@ import { EditorCanvas, DeviceControls } from './EditorCanvas';
 import { ScreenElements } from './BlockEditing';
 import { formatWordOf, lookColors, lookSummary } from './EditTree';
 import { Fullscreen } from './Fullscreen';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
-import { Disclosure } from '../shell/Disclosure';
-import { StatusBadge } from '../optins/StatusBadge';
 import { draftHistoryLabels, type DraftSnapshot } from './structure/draftEditLabel';
 import { canRedo, canUndo, historyOf, redo, remember, undo, type History } from './structure/history';
 import { nearestTo, samePath } from './structure/tree';
 import { convertingActOf } from './structure/guards';
 import type { ConvertingAct } from './structure/catalogue';
 import { listGoals, type GoalEntry } from '../goals/api';
-import { CampaignThumbnail } from '../optins/designChunks';
-import { offerableGoals } from '../goals/GoalCard';
 import { countsNothing } from '../goals/countsNothing';
 import { ChangeGoalDialog } from './ChangeGoalDialog';
 import { slotsOf, type Path } from './panel';
@@ -97,19 +70,28 @@ import {
   listTemplates,
   prepareTemplate,
   type TemplateIndex,
-  type TemplateIndexEntry,
-  type TemplateEntry,
 } from '../templates/api';
 import { numbersByOptin, readDashboard, type OptinNumbers } from '../stats/api';
 import { readDestinations, type Connection, type Destination, type DestinationsPayload } from '../destinations/api';
 import { adminSettings, catalogConfigured } from '../settings';
 import { readPrivacyGuidance } from '../privacy/api';
 import { copiedConfig, createOptin, publishOptin, statusOf } from '../optins/api';
-import { editorHref, reportHref } from '../nav';
-import { BrandMark } from '../shell/Brand';
+import { editorHref } from '../nav';
 import type { EditingState } from '../hooks/useAdminNavigation';
 import type { Template, Tokens as TokenBag } from '@renderer/types';
 import { formatCount } from '../lib/format';
+import {
+  HistoryControls,
+  TransferSkeleton,
+  asConfigPatch,
+  chosenName,
+  displayTypeOf,
+  entryFor,
+  type BuilderConfig as Config,
+} from './builderHelpers';
+import { useBuilderKeyboard } from './useBuilderKeyboard';
+import { BuilderHeader } from './BuilderHeader';
+import { BuilderDetailsDialog } from './BuilderDetailsDialog';
 
 export interface OptinBuilderProps {
   readonly id: string;
@@ -132,28 +114,12 @@ const loadDesignSettings = () => import('./DesignSettings');
 const DesignSettings = lazy(() => loadDesignSettings().then((module) => ({ default: module.DesignSettings })));
 const loadTemplatePickerDialog = () => import('./TemplatePickerDialog');
 const TemplatePickerDialog = lazy(() => loadTemplatePickerDialog().then((module) => ({ default: module.TemplatePickerDialog })));
-const DevExport = lazy(() => import('./DevExport').then((module) => ({ default: module.DevExport })));
-const PayloadMeter = lazy(() => import('./PayloadMeter').then((module) => ({ default: module.PayloadMeter })));
-
-type Config = Record<string, unknown>;
 
 type TabId = 'edit' | 'rules' | 'destinations';
 
 type Width = 'own' | 'narrow';
 
-const TYPES_INTO = new Set(['text', 'search', 'url', 'tel', 'email', 'password', 'number']);
-
-function typesInto(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  return (
-    target.isContentEditable ||
-    target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLInputElement && TYPES_INTO.has(target.type))
-  );
-}
+const CANVAS_VIEW = <Fullscreen />;
 
 export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStateChange, onCreated }: OptinBuilderProps) {
   const [name, setName] = useState('');
@@ -190,7 +156,20 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
 
   const [saved, setSaved] = useState(false);
   const [baseline, setBaseline] = useState('');
-  const dirty = config !== null && baseline !== JSON.stringify({ name, config, goal });
+  const savedSnapshotRef = useRef<{ name: string; config: Config; goal: string | null } | null>(null);
+  const dirty = useMemo(() => {
+    if (config === null) return false;
+    const savedSnapshot = savedSnapshotRef.current;
+    if (
+      savedSnapshot !== null
+      && savedSnapshot.name === name
+      && savedSnapshot.config === config
+      && savedSnapshot.goal === goal
+    ) {
+      return false;
+    }
+    return baseline !== JSON.stringify({ name, config, goal });
+  }, [baseline, name, config, goal]);
   useEffect(() => { onEditingStateChange?.({ dirty, busy }); }, [dirty, busy, onEditingStateChange]);
   const small = useCompactEditor(640);
   const sitePreview = draftPreviewUrl(id);
@@ -290,30 +269,45 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       : stats.status === 'failed' ? { status: 'failed', onRetry: () => setStatsRead((value) => value + 1) }
         : { status: 'ready', days: numbers!.days, result: { count: numbers!.report.headline, shown: numbers!.report.impressions, rate: numbers!.report.conversion_rate, label: entryOfGoal?.headline_label ?? numbers!.label, counted: !countsNothing(entryOfGoal?.outcome) } };
 
-  const bound = Array.isArray(config?.destinations) ? (config.destinations as string[]) : [];
+  const bound = useMemo(
+    () => (Array.isArray(config?.destinations) ? (config.destinations as string[]) : []),
+    [config?.destinations],
+  );
 
   const [displaySection, setDisplaySection] = useState<string>();
-  const displayRules = {
-    display_rules: planFrom(config?.display_rules),
-    targeting: (config?.targeting ?? {}) as Targeting,
-    frequency: (config?.frequency ?? {}) as Frequency,
+  const configDisplayRules = config?.display_rules;
+  const configTargeting = config?.targeting;
+  const configFrequency = config?.frequency;
+  const configStartsAt = config?.starts_at;
+  const configEndsAt = config?.ends_at;
+  const configPriority = config?.priority;
+  const displayRules = useMemo<DisplayRulesValue>(() => ({
+    display_rules: planFrom(configDisplayRules),
+    targeting: (configTargeting ?? {}) as Targeting,
+    frequency: (configFrequency ?? {}) as Frequency,
     // **Two flat keys, read into one value.** They are stored beside
     // `frequency` and `priority` rather than nested, which is what
     // `PublishedProjection` ships and what `src/Optin/Schedule.php`
     // normalises; the object is this screen's shape for them, because one
     // control writing both is one patch and one undo step.
     schedule: {
-      ...(typeof config?.starts_at === 'string' ? { starts_at: config.starts_at } : {}),
-      ...(typeof config?.ends_at === 'string' ? { ends_at: config.ends_at } : {}),
+      ...(typeof configStartsAt === 'string' ? { starts_at: configStartsAt } : {}),
+      ...(typeof configEndsAt === 'string' ? { ends_at: configEndsAt } : {}),
     },
-    priority: typeof config?.priority === 'number' ? config.priority : 0,
-  };
+    priority: typeof configPriority === 'number' ? configPriority : 0,
+  }), [configDisplayRules, configTargeting, configFrequency, configStartsAt, configEndsAt, configPriority]);
 
   const displayPlan = displayRules.display_rules;
-  const displayAxes = vocabulary && displayPlan ? summarise(displayRules, vocabulary) : null;
-  const displaySummary = displayAxes
-    ? `${summaryOf(displayAxes, 'who').text} · ${summaryOf(displayAxes, 'when').text}`
-    : __('Review display rules', 'wconvert');
+  const displayAxes = useMemo(
+    () => (vocabulary && displayPlan ? summarise(displayRules, vocabulary) : null),
+    [vocabulary, displayPlan, displayRules],
+  );
+  const displaySummary = useMemo(
+    () => (displayAxes
+      ? `${summaryOf(displayAxes, 'who').text} · ${summaryOf(displayAxes, 'when').text}`
+      : __('Review display rules', 'wconvert')),
+    [displayAxes],
+  );
   const destinationNames = bound.map(id => read(destinations)?.destinations.find(item => item.id === id)?.label).filter((name): name is string => !!name);
   const captureMode = captureModeOf(config);
   const destinationSummary = captureMode === 'local' ? __('Keep in WConvert only', 'wconvert')
@@ -324,6 +318,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const template = config?.template as Template | undefined;
   const templateId = typeof config?.template_id === 'string' ? config.template_id : undefined;
   const templates = gallery?.templates;
+  const displayType = config === null ? 'popup' : displayTypeOf(config, templates);
 
   // A message offers no act (ADR 0163): its design edits are a formless
   // design's, and nothing it does can stop it showing.
@@ -339,7 +334,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const readinessGoal = goalEntry.status === 'ready' && goalEntry.data && captureOutcome
     ? ready({ ...goalEntry.data, outcome: captureOutcome }) : goalEntry;
 
-  const overlay = config === null || displayTypeOf(config, templates) !== 'inline';
+  const overlay = config === null || displayType !== 'inline';
 
   const { trees, want, failed: failedTrees, retry: retryTree } = useTemplateTrees(getTemplateTrees);
 
@@ -376,6 +371,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       .then((optin) => {
         setName(optin.name);
         setConfig(optin.config);
+        savedSnapshotRef.current = { name: optin.name, config: optin.config, goal: optin.goal };
         setBaseline(JSON.stringify({ name: optin.name, config: optin.config, goal: optin.goal }));
         setGoal(optin.goal);
         setSavedGoal(optin.goal);
@@ -490,23 +486,6 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       .catch((cause: unknown) => setStats(failed(cause)));
   }, [detailsLoaded, id, goal, publishedAt, statsRead]);
 
-  useEffect(() => {
-    if (!dirty) {
-      return;
-    }
-
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      // The wording is the browser's and has been for years; what this does is
-      // opt in to being asked at all.
-      event.returnValue = '';
-    };
-
-    window.addEventListener('beforeunload', warn);
-
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
-
   const edit = useCallback((changes: Config, coalesce?: string) => {
     coalescing.current = coalesce ?? null;
     // Gallery metadata is display-only; edits store the renderer's document.
@@ -567,6 +546,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         setAnalyticsParent(optin.parent_id ?? null);
         setSaved(true);
         setImported(false);
+        savedSnapshotRef.current = { name: optin.name, config: optin.config, goal: optin.goal };
         setBaseline(JSON.stringify({ name: optin.name, config: optin.config, goal: optin.goal }));
       });
   };
@@ -652,40 +632,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     [past, busy, canChangeGoal, goal],
   );
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
-        return;
-      }
-
-      const key = event.key.toLowerCase();
-      if (key === 's') {
-        if (event.target instanceof HTMLElement && event.target.closest('[role="dialog"], [role="alertdialog"]')) {
-          return;
-        }
-        event.preventDefault();
-        if (dirty && !busy) {
-          void saveRef.current();
-        }
-        return;
-      }
-
-      if (key !== 'z' && !(key === 'y' && event.ctrlKey && !event.metaKey)) {
-        return;
-      }
-
-      if (typesInto(event.target) || (event.target instanceof HTMLElement && event.target.closest('[role="dialog"], [role="alertdialog"]'))) {
-        return;
-      }
-
-      event.preventDefault();
-      stepping(key === 'y' || event.shiftKey ? redo : undo)();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stepping, dirty, busy]);
+  useBuilderKeyboard({ dirty, busy, saveRef, stepping });
 
   const goTo = (path: Path) => {
     setTab('edit');
@@ -699,13 +646,19 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   };
 
   const historyLabels = useMemo(() => draftHistoryLabels(past), [past]);
-  const history = {
+  const undoStep = useMemo(() => stepping(undo), [stepping]);
+  const redoStep = useMemo(() => stepping(redo), [stepping]);
+  const history = useMemo(() => ({
     labels: historyLabels,
     canUndo: past !== null && canUndo(past) && (canChangeGoal || past.past.at(-1)?.goal === goal),
     canRedo: past !== null && canRedo(past) && (canChangeGoal || past.future[0]?.goal === goal),
-    undo: stepping(undo),
-    redo: stepping(redo),
-  };
+    undo: undoStep,
+    redo: redoStep,
+  }), [historyLabels, past, canChangeGoal, goal, undoStep, redoStep]);
+  const activeHistory = useMemo(
+    () => ({ ...history, canUndo: !busy && history.canUndo, canRedo: !busy && history.canRedo }),
+    [history, busy],
+  );
 
   // The form switch (ADR 0163): what it is offered on, what each choice
   // would build, and the box that applies it as one Undo step or copies it.
@@ -769,8 +722,106 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const formSwitch = switchOffer?.offered && <CaptureSwitch state={switchOffer.state} copy={!canChangeGoal} published={publishedAt !== null} sectionRef={captureRow}
     onChoose={choice => { if (choice !== formState) setCapturing(choice); }} />;
 
-  const leave = () => (dirty ? setLeaving(true) : onClose());
+  const leave = useCallback(() => (dirty ? setLeaving(true) : onClose()), [dirty, onClose]);
 
+  const openTreeRow = useCallback((row: 'look' | 'reopen' | 'lock') => {
+    setTab('edit');
+    setOpenRow(row);
+    setSelection(null);
+    setOpenToken(null);
+  }, []);
+  const openLook = useCallback(() => openTreeRow('look'), [openTreeRow]);
+  const showReopen = useCallback(() => openTreeRow('reopen'), [openTreeRow]);
+  const openPreview = useCallback(() => {
+    previewReturnTab.current = tab;
+    setPreviewFromRules(tab === 'rules');
+    setTab('edit');
+    setJourneyTestRequest(value => value + 1);
+  }, [tab]);
+
+  const preloadRules = useCallback(() => { void loadDisplayRules().catch(() => undefined); }, []);
+  const preloadDestinations = useCallback(() => {
+    void loadDestinationsEditor().catch(() => undefined);
+    void loadSubmissionSettings().catch(() => undefined);
+  }, []);
+  const handleNameChange = useCallback((value: string) => {
+    coalescing.current = 'name';
+    setName(value);
+    setSaved(false);
+  }, []);
+  const handleSave = useCallback(() => { void saveRef.current(); }, []);
+  const handleOpenDetails = useCallback(() => {
+    detailsTrigger.current = campaignActions.current;
+    setDetails(true);
+  }, []);
+
+  const canvasTools = useMemo(() => <DeviceControls width={width} onChange={setWidth} />, [width]);
+  const canvasTemplate = useMemo(() => {
+    const selectedResult = entry?.tree.steps[step]?.results?.find(result => result.id === editingResult);
+    return entry && selectedResult
+      ? { ...entry, tree: { ...entry.tree, steps: entry.tree.steps.map((screen, index) => index === step ? { ...screen, results: [{ ...selectedResult, when: undefined }] } : screen) } }
+      : entry;
+  }, [entry, step, editingResult]);
+
+  const policyUrl = adminSettings()?.policyUrl;
+  const configContentLock = config?.content_lock;
+  const configInlinePlacement = config?.inline_placement;
+  const configSubmissionSettings = config?.submission_settings;
+  const configUncheckedLinks = config?.unchecked_links;
+  const configIntegrationMappings = config?.integration_mappings;
+  const readinessOutcome = readinessGoal.status === 'loading'
+    ? undefined
+    : readinessGoal.status === 'ready'
+      ? readinessGoal.data?.outcome ?? null
+      : null;
+
+  const hasConfig = config !== null;
+  // The campaign's one issue list (ADR 0133): the review, the header count,
+  // each screen's warning, each map badge and each tab's dot all read it.
+  const issues = useMemo(
+    () => (!hasConfig || vocabulary === null
+      ? []
+      : campaignIssues({
+        template,
+        rules: displayRules,
+        vocabulary,
+        displayType,
+        contentLock: configContentLock,
+        inlinePlacement: configInlinePlacement,
+        outcome: readinessOutcome,
+        bound,
+        destinations: loadedDestinations ?? null,
+        captureMode,
+        submissionSettings: configSubmissionSettings,
+        uncheckedLinks: configUncheckedLinks,
+        integrationMappings: configIntegrationMappings,
+        privacyGuidance,
+        policyUrl,
+      })),
+    [
+      hasConfig,
+      vocabulary,
+      template,
+      displayRules,
+      displayType,
+      configContentLock,
+      configInlinePlacement,
+      readinessOutcome,
+      bound,
+      loadedDestinations,
+      captureMode,
+      configSubmissionSettings,
+      configUncheckedLinks,
+      configIntegrationMappings,
+      privacyGuidance,
+      policyUrl,
+    ],
+  );
+  // A blocker answered inside the review (a failed goal read) belongs to no tab.
+  const blockedTabs = useMemo(
+    () => new Set(issues.flatMap(issue => issue.blocks && issue.tab !== null ? [issue.tab] : [])),
+    [issues],
+  );
 
   if (fatal !== null) {
     return (
@@ -789,30 +840,13 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     return <BuilderSkeleton onClose={onClose} backLabel={backLabel} />;
   }
 
-  const canPreviewReopen = !!reopenControls.preview && !!config.teaser && ['popup', 'slide_in'].includes(displayTypeOf(config, templates));
+  const canPreviewReopen = !!reopenControls.preview && !!config.teaser && ['popup', 'slide_in'].includes(displayType);
   const showingReopen = canPreviewReopen && openRow === 'reopen';
-  const canPreviewLock = config.content_lock != null && displayTypeOf(config, templates) === 'inline' && !!inlinePlacementControls.preview;
+  const canPreviewLock = config.content_lock != null && displayType === 'inline' && !!inlinePlacementControls.preview;
   const lockRow = canPreviewLock && openRow === 'lock';
-  const openTreeRow = (row: 'look' | 'reopen' | 'lock') => {
-    setTab('edit');
-    setOpenRow(row);
-    setSelection(null);
-    setOpenToken(null);
-  };
   const reopenLabel = __('Reopen button', 'wconvert');
-  const showReopen = () => openTreeRow('reopen');
-
-  const openPreview = () => {
-    previewReturnTab.current = tab;
-    setPreviewFromRules(tab === 'rules');
-    setTab('edit');
-    setJourneyTestRequest(value => value + 1);
-  };
-  const openLook = () => openTreeRow('look');
 
   const showingLock = canPreviewLock && (tab === 'rules' || (tab === 'edit' && (previewFromRules || lockRow)));
-  const selectedResult = entry?.tree.steps[step]?.results?.find(result => result.id === editingResult);
-  const canvasTemplate = entry && selectedResult ? { ...entry, tree: { ...entry.tree, steps: entry.tree.steps.map((screen, index) => index === step ? { ...screen, results: [{ ...selectedResult, when: undefined }] } : screen) } } : entry;
   const previewPane =
     entry === null ? null : (
       <EditorCanvas
@@ -821,12 +855,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         width={width}
         selected={selection === null ? null : keyOf(selection.path)}
         onSelect={chooseFromPreview}
-        displayType={displayTypeOf(config, templates)}
+        displayType={displayType}
         placement={config.placement}
-        tools={<DeviceControls width={width} onChange={setWidth} />}
-        view={<Fullscreen />}
+        tools={canvasTools}
+        view={CANVAS_VIEW}
         onStage={openLook}
-        hint={sprintf(/* translators: %s: the campaign's format in lower case, e.g. “popup” or “slide-in”. */ __('Click anything on the %s to edit it', 'wconvert'), formatWordOf(displayTypeOf(config, templates)))}
+        hint={sprintf(/* translators: %s: the campaign's format in lower case, e.g. “popup” or “slide-in”. */ __('Click anything on the %s to edit it', 'wconvert'), formatWordOf(displayType))}
         screen={showingLock ? { inFlow: true, label: __('Content lock', 'wconvert'), controls: <ContentLockPreview controls template={entry} state={lockPreview} onStateChange={setLockPreview} />, content: <ContentLockPreview template={entry} state={lockPreview} onStateChange={setLockPreview} /> } : showingReopen ? { label: reopenLabel, content: <ReopenPreview value={config.teaser} template={entry} mobile={width === 'narrow'} onReopen={() => { setOpenRow(null); setStep(0); }} /> } : undefined}
       />
     );
@@ -845,16 +879,6 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     setRevealSection({ id: 'placement', focus: 'wconvert-display-placement' });
   };
 
-  // The campaign's one issue list (ADR 0133): the review, the header count,
-  // each screen's warning, each map badge and each tab's dot all read it.
-  const issues = campaignIssues({ template, rules: displayRules, vocabulary, displayType: displayTypeOf(config, templates),
-    contentLock: config.content_lock, inlinePlacement: config.inline_placement,
-    outcome: readinessGoal.status === 'loading' ? undefined : readinessGoal.status === 'ready' ? readinessGoal.data?.outcome ?? null : null,
-    bound, destinations: read(destinations)?.destinations ?? null, captureMode,
-    submissionSettings: config.submission_settings, uncheckedLinks: config.unchecked_links, integrationMappings: config.integration_mappings,
-    privacyGuidance, policyUrl: adminSettings()?.policyUrl });
-  // A blocker answered inside the review (a failed goal read) belongs to no tab.
-  const blockedTabs = new Set(issues.flatMap(issue => issue.blocks && issue.tab !== null ? [issue.tab] : []));
   // Where each issue's fix is, for the review and the screens alike (ADR 0133).
   const issueRoutes: IssueRoutes = {
     // The design in place: the open element if there is one, else the Look.
@@ -891,7 +915,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               overlay={overlay}
               onChange={(patch) => edit({ ...asConfigPatch(patch), ...(patch.display_rules ? { rules: undefined } : {}) } as Config)}
               reveal={revealSection}
-              placement={displayTypeOf(config, templates) === 'inline' ? {
+              placement={displayType === 'inline' ? {
                 summary: inlineSummary,
                 // The same condition Review & publish blocks on, held here instead (ADR 0132).
                 opensRightAway: config.inline_placement != null || config.content_lock != null,
@@ -980,88 +1004,39 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       }}
       className="wconvert-workspace gap-0"
     >
-      <header className="wconvert-workspace__header">
-        <Button
-          ref={back}
-          disabled={busy}
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={backLabel ?? __('Back to campaigns', 'wconvert')}
-          title={backLabel ?? __('Back to campaigns', 'wconvert')}
-          onClick={leave}
-        >
-          <ArrowLeft aria-hidden="true" className="rtl:-scale-x-100" />
-        </Button>
-        <BrandMark className="wconvert-workspace__brand-mark" />
-        <span className="sr-only">{__('WConvert', 'wconvert')}</span>
-        <h1 className="sr-only">{name || __('Untitled campaign', 'wconvert')}</h1>
-        <label className="sr-only" htmlFor="wconvert-optin-name">
-          {__('Name', 'wconvert')}
-        </label>
-        <div className="wconvert-workspace__identity">
-          <input
-            id="wconvert-optin-name"
-            className="wconvert-workspace__name"
-            // As wide as the name, so the status sits right beside it (ADR 0136); CSS caps it.
-            size={Math.min(32, Math.max(8, (name || __('Untitled campaign', 'wconvert')).length))}
-            value={name}
-            placeholder={__('Untitled campaign', 'wconvert')}
-            disabled={busy}
-            onChange={(event) => {
-              coalescing.current = 'name';
-              setName(event.target.value);
-              setSaved(false);
-            }}
-          />
-          <span
-            className="wconvert-workspace__save-state"
-            role="status"
-            data-published={!busy && !dirty && !unpublishedChanges && !saved && publishedAt && suspended === null && deletedAt === null ? '' : undefined}
-            data-suspended={!busy && !dirty && !unpublishedChanges && !saved && publishedAt && suspended !== null ? '' : undefined}
-          >
-            {busy
-              ? publishing ? __('Publishing…', 'wconvert') : __('Saving…', 'wconvert')
-              : dirty
-                ? imported ? __('Template imported, not saved', 'wconvert') : __('Unsaved changes', 'wconvert')
-                : unpublishedChanges
-                  ? __('Unpublished changes', 'wconvert')
-                  : saved
-                  ? __('Draft saved', 'wconvert')
-                  : deletedAt !== null
-                    ? __('In trash', 'wconvert')
-                    : publishedAt && suspended !== null
-                      ? __('Suspended', 'wconvert')
-                      : publishedAt
-                        ? __('Published', 'wconvert')
-                        : __('Draft', 'wconvert')}
-          </span>
-        </div>
-        <TabsList
-          className="wconvert-workspace__navigation"
-          aria-label={__('What you are editing', 'wconvert')}
-        >
-          {/* A tab holding something that blocks publishing carries a dot, described rather than renamed. */}
-          <TabsTrigger value="edit" aria-describedby={blockedTabs.has('edit') ? attentionId : undefined}>{__('Edit', 'wconvert')}{blockedTabs.has('edit') && <AttentionDot />}</TabsTrigger>
-          <TabsTrigger value="rules" onPointerEnter={() => { void loadDisplayRules().catch(() => undefined); }} onFocus={() => { void loadDisplayRules().catch(() => undefined); }} aria-describedby={blockedTabs.has('rules') ? attentionId : undefined}>{__('Display rules', 'wconvert')}{blockedTabs.has('rules') && <AttentionDot />}</TabsTrigger>
-          <TabsTrigger ref={destinationsTab} value="destinations" onPointerEnter={() => { void loadDestinationsEditor().catch(() => undefined); void loadSubmissionSettings().catch(() => undefined); }} onFocus={() => { void loadDestinationsEditor().catch(() => undefined); void loadSubmissionSettings().catch(() => undefined); }} aria-describedby={blockedTabs.has('destinations') ? attentionId : undefined}>{__('Destinations', 'wconvert')}{blockedTabs.has('destinations') && <AttentionDot />}</TabsTrigger>
-          <span id={attentionId} hidden>{__('Needs fixing before publishing', 'wconvert')}</span>
-        </TabsList>
-        <div className="wconvert-workspace__actions">
-
-          {!small && <HistoryControls
-            history={{ ...history, canUndo: !busy && history.canUndo, canRedo: !busy && history.canRedo }}
-          />}
-          {/* One Preview, no menu (ADR 0138): its two tabs are inside the dialog. */}
-          <Button variant="outline" ref={previewButton} size={small ? 'icon-sm' : 'default'} aria-label={__('Preview', 'wconvert')} disabled={entry === null || busy} onClick={openPreview}>
-            <Eye aria-hidden="true" />
-            {!small && __('Preview', 'wconvert')}
-          </Button>
-          <Button variant="outline" disabled={busy || !dirty} onClick={() => void save()}>
-            {busy
-              ? publishing ? __('Publishing…', 'wconvert') : __('Saving…', 'wconvert')
-              : __('Save draft', 'wconvert')}
-          </Button>
+      <BuilderHeader
+        backRef={back}
+        destinationsTabRef={destinationsTab}
+        previewButtonRef={previewButton}
+        campaignActionsRef={campaignActions}
+        backLabel={backLabel}
+        name={name}
+        onNameChange={handleNameChange}
+        busy={busy}
+        publishing={publishing}
+        dirty={dirty}
+        imported={imported}
+        unpublishedChanges={unpublishedChanges}
+        saved={saved}
+        deletedAt={deletedAt}
+        publishedAt={publishedAt}
+        suspended={suspended}
+        blockedTabs={blockedTabs}
+        attentionId={attentionId}
+        small={small}
+        hasEntry={entry !== null}
+        hasTemplate={template !== undefined}
+        sitePreview={sitePreview}
+        history={activeHistory}
+        onLeave={leave}
+        onPreview={openPreview}
+        onSave={handleSave}
+        onPreloadRules={preloadRules}
+        onPreloadDestinations={preloadDestinations}
+        onImport={() => setTransfer({ action: 'import', config, name })}
+        onExport={() => setTransfer({ action: 'export', config, name })}
+        onOpenDetails={handleOpenDetails}
+        readiness={(
           <ReadinessDialog
             next={nextStep}
             name={name}
@@ -1075,7 +1050,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             goalId={goal ?? ''}
             rules={displayRules}
             vocabulary={vocabulary}
-            displayType={displayTypeOf(config, templates)}
+            displayType={displayType}
             placement={config.placement}
             contentLock={config.content_lock}
             teaser={config.teaser}
@@ -1092,33 +1067,20 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             onPreview={openPreview}
             {...issueRoutes}
           />
-          <DropdownMenu><DropdownMenuTrigger asChild><Button ref={campaignActions} variant="ghost" size="icon-sm" disabled={busy} aria-label={__('Campaign actions', 'wconvert')}><MoreHorizontal aria-hidden="true" /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="wconvert-campaign-actions">
-              {small && <><DropdownMenuItem disabled={busy || !history.canUndo} onSelect={history.undo}><Undo2 aria-hidden="true" className="rtl:-scale-x-100" />{history.labels.undo}</DropdownMenuItem>
-              <DropdownMenuItem disabled={busy || !history.canRedo} onSelect={history.redo}><Redo2 aria-hidden="true" className="rtl:-scale-x-100" />{history.labels.redo}</DropdownMenuItem></>}
-              <DropdownMenuItem disabled={busy} onSelect={() => setTransfer({ action: 'import', config, name })}><ArrowUpFromLine aria-hidden="true" />{__('Import template', 'wconvert')}</DropdownMenuItem>
-              <DropdownMenuItem disabled={busy || !template} onSelect={() => setTransfer({ action: 'export', config, name })}><ArrowDownToLine aria-hidden="true" />{__('Export as template', 'wconvert')}</DropdownMenuItem>
-              {/* The SAVED draft is what the site shows, so unsaved edits ask for a save first (ADR 0151). */}
-              {sitePreview !== null && (dirty || !template
-                ? <DropdownMenuItem aria-disabled="true" onSelect={(event) => event.preventDefault()}><MonitorPlay aria-hidden="true" />{!template ? __('Choose a template to preview on site', 'wconvert') : __('Save draft to preview on site', 'wconvert')}</DropdownMenuItem>
-                : <DropdownMenuItem asChild disabled={busy}><a href={sitePreview} target="_blank" rel="noopener noreferrer"><MonitorPlay aria-hidden="true" />{__('Preview on site', 'wconvert')}<span className="sr-only">{__('(opens in a new tab)', 'wconvert')}</span></a></DropdownMenuItem>)}
-              <DropdownMenuItem disabled={busy} onSelect={() => { detailsTrigger.current = campaignActions.current; setDetails(true); }}><Info aria-hidden="true" />{__('Campaign details', 'wconvert')}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </header>
+        )}
+      />
       {error !== null && <PageError message={error} />}
       <div className="wconvert-workspace__body" inert={busy}>
         <TabsContent value="edit" forceMount={journeyVisited || undefined} className="wconvert-workspace__journey">
           <Activity mode={tab === 'edit' ? 'visible' : 'hidden'}>
           {!entry && <EmptyState icon={Blocks} title={__('Choose a template', 'wconvert')} action={<Button onClick={() => setBrowsing(true)}>{__('Browse templates', 'wconvert')}</Button>}>{__('Start from a ready-made template, then make it yours.', 'wconvert')}</EmptyState>}
-          {entry && <JourneyEditor displayType={displayTypeOf(config, templates)} onUndo={history.canUndo ? history.undo : undefined} embedded labels={gallery.labels} onResultSelect={setEditingResult}
+          {entry && <JourneyEditor displayType={displayType} onUndo={history.canUndo ? history.undo : undefined} embedded labels={gallery.labels} onResultSelect={setEditingResult}
             editorCanvas={previewPane}
             elementSelection={selection ?? undefined}
             onClearElement={() => setSelection(null)}
             formSwitch={formSwitch}
             announce={captureSaid}
-            look={{ open: lookOpen, onOpen: openLook, colors: lookColors(entry), summary: lookSummary(displayTypeOf(config, templates), chosenName(templateId, templates)) }}
+            look={{ open: lookOpen, onOpen: openLook, colors: lookColors(entry), summary: lookSummary(displayType, chosenName(templateId, templates)) }}
             lookPanel={lookOpen || showingReopen || lockRow ? <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading style controls…', 'wconvert')} />}><DesignSettings
                             pictureStep={shownStep}
                             pictureWidth={width === 'narrow' ? 'narrow' : 'tokens'}
@@ -1132,12 +1094,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
                             onChange={(next, coalesce) => edit({ template: next }, coalesce)}
                             onError={report}
                             onBrowse={() => setBrowsing(true)}
-                            displayType={displayTypeOf(config, templates)}
+                            displayType={displayType}
                             teaser={config.teaser}
                             onTeaserChange={(teaser) => { edit({ teaser }); setOpenRow(teaser ? 'reopen' : 'look'); }}
                             placement={config.placement}
                             onPlacementChange={(placement) => edit({ placement })}
-                            pageSummary={displayTypeOf(config, templates) === 'inline' ? inlineSummary : undefined}
+                            pageSummary={displayType === 'inline' ? inlineSummary : undefined}
                             onEditPlacement={goToInlinePlacement}
                           /></Suspense> : undefined}
             elements={<ScreenElements template={entry} labels={gallery.labels} act={act} step={shownStep} selected={selection?.path ?? null}
@@ -1152,7 +1114,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             elementPanel={!lookOpen && selection && selection.path.length > 1 ? <BlockInspector template={entry} labels={gallery.labels} path={selection.path} act={act} onBack={() => setSelection(null)}
               onChange={(next, coalesce) => edit({ template: next }, coalesce)} onSwap={(next, said) => { edit({ template: next }); setSwapSaid(current => ({ said, serial: (current?.serial ?? 0) + 1 })); }}
               endsAt={displayRules.schedule.ends_at} startsAt={displayRules.schedule.starts_at} onEndDateChange={value => edit({ ends_at: value || undefined }, 'schedule:ends_at')} onSetEndDate={goToSchedule} onPlacement={goToInlinePlacement}
-              placement={displayTypeOf(config, templates) === 'inline' ? inlineSummary : undefined}
+              placement={displayType === 'inline' ? inlineSummary : undefined}
               onDesign={openLook}
               look={<ScopeStyle key={selection.path.join('.')} template={entry} labels={gallery.labels} path={selection.path} openToken={openToken} onOpenToken={setOpenToken} onSelect={chooseFromTree}
                 onChange={(next, coalesce) => edit({ template: next }, coalesce)} copied={copiedLook} onCopy={setCopiedLook} width={width === 'narrow' ? 'narrow' : 'tokens'} onWidth={next => setWidth(next === 'narrow' ? 'narrow' : 'own')} />} /> : undefined}
@@ -1160,8 +1122,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             whoSeesIt={close => <Suspense fallback={<RowsSkeleton rows={4} status={__('Loading the sample visit…', 'wconvert')} />}><SampleVisit template={template} cartRequired={entryOfGoal?.cart_required} act={offered} value={displayRules} vocabulary={vocabulary}
               onClose={close} onOpenSection={section => { close(); setTab('rules'); setRevealSection({ id: section }); }} /></Suspense>} onTestExit={() => setPreviewFromRules(false)} onTestClose={() => { const returnTab = previewReturnTab.current; previewReturnTab.current = 'edit'; setTab(returnTab); }}
             issues={issues} onIssue={issue => followIssue(issue.go, issueRoutes)} primaryChannel={entryOfGoal?.outcome.audience_channel} tree={entry.tree} tokens={entry.tokens} step={shownStep} repairRequest={journeyRepair ?? undefined}
-            focusActions={<><HistoryControls history={{ ...history, canUndo: !busy && history.canUndo, canRedo: !busy && history.canRedo }} />
-              <Button type="button" variant="outline" disabled={busy || !dirty} onClick={() => void save()}>{busy ? __('Saving…', 'wconvert') : __('Save draft', 'wconvert')}</Button></>}
+            focusActions={<><HistoryControls history={activeHistory} />
+              <Button type="button" variant="outline" disabled={busy || !dirty} onClick={handleSave}>{busy ? __('Saving…', 'wconvert') : __('Save draft', 'wconvert')}</Button></>}
             onChange={(tree, coalesce) => edit({ template: { ...entry, tree } }, coalesce)} onSelect={chooseStep} displaySummary={displaySummary} destinationSummary={destinationSummary}
             deliveryMode={captureMode === 'local' ? 'local' : bound.length > 0 ? 'connected' : 'none'}
             onGoToDesign={openLook}
@@ -1183,60 +1145,37 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
           </div>
         </TabsContent>
       </div>
-      <AdminDialog open={details} onOpenChange={setDetails}>
-        <AdminDialogContent size="md" className="wconvert-optin-details" onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (!changingGoal) detailsTrigger.current?.focus();
-        }}>
-          <AdminDialogHeader
-            title={name || __('Untitled campaign', 'wconvert')}
-            badge={<StatusBadge status={campaignStatus} />}
-            meta={<GoalLine goal={goalEntry} goalId={goal ?? ''} also={dirty ? __('Unsaved changes', 'wconvert') : unpublishedChanges ? __('Unpublished changes', 'wconvert') : null} />}
-          />
-          <AdminDialogBody className="wconvert-campaign-detail__body">
-            {/* The list's Details body, read live from this draft (ADR 0138); the editor's own sections follow it. */}
-            <CampaignSummary
-              notes={[suspended, publishedAt !== null && (dirty || unpublishedChanges) ? __('The previous version is still published. Review & publish to replace it.', 'wconvert') : null,
-                withdrawnNote(templateId === undefined ? undefined : gallery.withdrawn?.[templateId])].filter((note): note is string => !!note)}
-              thumbnail={template !== undefined && template.tree.steps.length > 0
-                ? <div className="wconvert-campaign-thumbnail"><CampaignThumbnail template={template} displayType={displayTypeOf(config, templates)} /></div>
-                : undefined}
-              goal={goalEntry}
-              goalAction={goals.status === 'ready' && offerableGoals(goals.data, 'creation_flow', goal ?? '').length > 1 && (
-                <Button type="button" variant="outline" onClick={() => { setDetails(false); setChangingGoal(true); }}>
-                  {canChangeGoal ? __('Change goal', 'wconvert') : __('Duplicate for another goal', 'wconvert')}
-                </Button>
-              )}
-              results={detailResults}
-              status={campaignStatus}
-              howItRuns={displayAxes && <HowItRuns facts={campaignFacts({
-                rules: displayAxes,
-                where: displayTypeOf(config, templates) === 'inline' ? { text: config.content_lock == null && config.inline_placement == null ? __('Where you place its block or shortcode', 'wconvert') : inlineSummary } : undefined,
-                act: factAct(template, entryOfGoal?.outcome),
-                forwarding: destinationsSaid(bound, read(destinations)?.destinations ?? null, capturedFields(template), primaryMappings(config.integration_mappings, template)),
-                links: linksIn(template),
-              })} />}
-              developers={<ForDevelopers value={id} variant={analyticsParent !== null} />}
-            >
-              <CampaignOccasion value={typeof config.occasion === 'string' ? config.occasion : undefined} onChange={occasion => edit({ occasion })} />
-              <CampaignAnalytics value={config.analytics} parentId={analyticsParent} onChange={analytics => edit({ analytics })} />
-              {/* Under the dialog's own h2, among its h3 sections. */}
-              {details && id && <><ProductActivityReport id={id} level={3} /><JourneyReport id={id} level={3} /></>}
-              {details && entry && adminSettings()?.dev === true && (
-                <Disclosure variant="inline" title={__('Developer tools', 'wconvert')}>
-                  <Suspense fallback={<RowsSkeleton rows={3} status={__('Loading developer tools…', 'wconvert')} />}>
-                    <PayloadMeter template={entry} />
-                    <DevExport entry={entry} onChange={(next) => edit({ template: next })} />
-                  </Suspense>
-                </Disclosure>
-              )}
-            </CampaignSummary>
-          </AdminDialogBody>
-          <AdminDialogFooter back={<Button type="button" variant="outline" onClick={() => setDetails(false)}>{__('Done', 'wconvert')}</Button>}>
-            <Button variant="outline" asChild><a href={reportHref({ optinId: id })}>{__('View report', 'wconvert')}</a></Button>
-          </AdminDialogFooter>
-        </AdminDialogContent>
-      </AdminDialog>
+      <BuilderDetailsDialog
+        open={details}
+        onOpenChange={setDetails}
+        changingGoal={changingGoal}
+        onStartChangeGoal={() => { setDetails(false); setChangingGoal(true); }}
+        detailsTriggerRef={detailsTrigger}
+        id={id}
+        name={name}
+        config={config}
+        gallery={gallery}
+        template={template}
+        templateId={templateId}
+        entry={entry}
+        campaignStatus={campaignStatus}
+        goal={goal}
+        goalEntry={goalEntry}
+        entryOfGoal={entryOfGoal}
+        goals={goals}
+        canChangeGoal={canChangeGoal}
+        dirty={dirty}
+        unpublishedChanges={unpublishedChanges}
+        publishedAt={publishedAt}
+        suspended={suspended}
+        analyticsParent={analyticsParent}
+        detailResults={detailResults}
+        displayAxes={displayAxes}
+        inlineSummary={inlineSummary}
+        bound={bound}
+        destinations={destinations}
+        onEdit={edit}
+      />
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
@@ -1348,131 +1287,4 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     </CaptureRequest.Provider>
     </CountsNothing.Provider>
   );
-}
-
-function HistoryControls({
-  history,
-}: {
-  readonly history: {
-    readonly labels: { undo: string; redo: string };
-    readonly canUndo: boolean;
-    readonly canRedo: boolean;
-    readonly undo: () => void;
-    readonly redo: () => void;
-  };
-}) {
-  const label = history.labels;
-
-  return (
-    <span className="wconvert-history">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        title={label.undo}
-        disabled={!history.canUndo}
-        onClick={history.undo}
-      >
-        <Undo2 aria-hidden="true" className="rtl:-scale-x-100" />
-        <span className="sr-only">{label.undo}</span>
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        title={label.redo}
-        disabled={!history.canRedo}
-        onClick={history.redo}
-      >
-        <Redo2 aria-hidden="true" className="rtl:-scale-x-100" />
-        <span className="sr-only">{label.redo}</span>
-      </Button>
-    </span>
-  );
-}
-
-const EVERY_INSTALL_HAS = 'popup';
-
-function asConfigPatch(patch: Partial<DisplayRulesValue>): Record<string, unknown> {
-  if (patch.schedule === undefined) {
-    return patch as Record<string, unknown>;
-  }
-
-  const { schedule, ...rest } = patch;
-
-  return { ...rest, starts_at: schedule.starts_at, ends_at: schedule.ends_at };
-}
-
-function displayTypeOf(config: Config, templates: readonly TemplateIndexEntry[] | undefined): string {
-  const declared = config.display_type;
-  const templateId = config.template_id;
-  const chosen = typeof templateId === 'string'
-    ? templates?.find((entry) => entry.id === templateId)
-    : undefined;
-
-  return typeof declared === 'string' ? declared : (chosen?.display_type ?? EVERY_INSTALL_HAS);
-}
-
-function chosenName(
-  templateId: string | undefined,
-  templates: readonly TemplateIndexEntry[] | undefined,
-): string {
-  if (templateId === undefined) {
-    return __('Custom template', 'wconvert');
-  }
-
-  // Never the stored ID on screen (ADR 0131): a design no longer installed is named as such.
-  return templates?.find((each) => each.id === templateId)?.name ?? __('Removed template', 'wconvert');
-}
-
-function entryFor(
-  template: Template,
-  templateId: string | undefined,
-  templates: readonly TemplateIndexEntry[],
-): TemplateEntry {
-  const source = templates.find((each) => each.id === templateId);
-
-  return {
-    id: templateId ?? 'optin',
-    name: source?.name ?? templateId ?? '',
-    display_type: source?.display_type ?? EVERY_INSTALL_HAS,
-    // Carried so the dev-only export writes the library entry a design would
-    // ACTUALLY ship as: `tier` is one of the entry's five keys now, and an
-    // export missing it is an entry that reads as free by default rather than
-    // by decision (`entry.ts`).
-    tier: source?.tier,
-    tree: template.tree,
-    tokens: template.tokens,
-  };
-}
-
-/** A tab's mark for something that blocks publishing; the words are its description. */
-/**
- * The import/export dialog while its code downloads: the dialog it will be,
- * titled, with its body as a region skeleton — so the click opens the dialog
- * at once, and Escape still closes it.
- */
-function TransferSkeleton({ action, name, onClose }: { action: 'import' | 'export'; name: string; onClose: () => void }) {
-  const title = action === 'export' ? name || __('Export as template', 'wconvert') : __('Import template', 'wconvert');
-  return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <AdminDialogContent size={action === 'export' ? 'lg' : 'sm'} className="wconvert-transfer-dialog">
-      <AdminDialogHeader title={<bdi>{title}</bdi>} />
-      <PickerDialogBody className="wconvert-transfer"><RegionSkeleton label={title} lines={4} /></PickerDialogBody>
-    </AdminDialogContent>
-  </Dialog>;
-}
-
-function AttentionDot() {
-  return <span className="wconvert-tab-attention" aria-hidden="true" />;
-}
-
-/**
- * A design the library withdrew (ADR 0156). The campaign keeps its copy —
- * nothing is ever removed from a site remotely — so this only says so, and why.
- */
-function withdrawnNote(reason: string | undefined): string | null {
-  if (reason === undefined) return null;
-  if (reason === 'rights') return __('Template withdrawn over image or content rights. Your copy stays. Choose another.', 'wconvert');
-  if (reason === 'broken') return __('Template withdrawn because of a problem. Your copy stays. Choose another.', 'wconvert');
-  return __('Template withdrawn from the WConvert library. Your copy stays and keeps working.', 'wconvert');
 }

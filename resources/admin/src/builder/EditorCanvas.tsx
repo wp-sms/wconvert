@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { memo, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { MousePointer2, X } from 'lucide-react';
 import { OptionStrip } from '../shell/OptionStrip';
@@ -31,7 +31,7 @@ export function DeviceControls({
   );
 }
 
-export function EditorCanvas({
+export const EditorCanvas = memo(function EditorCanvas({
   template,
   step,
   width,
@@ -65,11 +65,16 @@ export function EditorCanvas({
   const [zoom, setZoom] = useState<'fit' | 'actual'>('fit');
   const [scale, setScale] = useState(1);
   const [message, setMessage] = useState('');
-  const shown = Math.min(step, Math.max(template.tree.steps.length - 1, 0));
+  // Keep typing responsive while Shadow DOM preview remounts catch up.
+  const deferredTemplate = useDeferredValue(template);
+  const shown = Math.min(step, Math.max(deferredTemplate.tree.steps.length - 1, 0));
+  const stageSource = useMemo(() => ({ live: { template: deferredTemplate } }), [deferredTemplate]);
+  const stagePlacement = useMemo(() => resolvedPlacement(displayType, placement), [displayType, placement]);
+  const closeStyle = useMemo(() => closeLook(deferredTemplate.tokens), [deferredTemplate.tokens]);
   return (
     <section className="wconvert-canvas" data-width={width} aria-label={__('Design canvas', 'wconvert')}>
       <div className="wconvert-canvas__bar">
-        {screen?.label ? <span>{screen.label}</span> : hint ? <span className="wconvert-canvas__hint-line"><MousePointer2 aria-hidden="true" />{hint}</span> : <span>{template.tree.steps[shown]?.name}</span>}
+        {screen?.label ? <span>{screen.label}</span> : hint ? <span className="wconvert-canvas__hint-line"><MousePointer2 aria-hidden="true" />{hint}</span> : <span>{deferredTemplate.tree.steps[shown]?.name}</span>}
         {tools}
         <div className="wconvert-canvas__view wconvert-toolbar">
           {view}
@@ -93,8 +98,8 @@ export function EditorCanvas({
           device={width === 'narrow' ? 'mobile' : 'desktop'}
           zoom={zoom}
           step={shown}
-          placement={resolvedPlacement(displayType, placement)}
-          source={{ live: { template } }}
+          placement={stagePlacement}
+          source={stageSource}
           selected={selected}
           onSelect={onSelect}
           inFlow={screen?.inFlow}
@@ -106,7 +111,7 @@ export function EditorCanvas({
               className="wconvert-canvas__close"
               // Drawn in the design's own close colours and shape (ADR 0159),
               // so a change in the Look's Close button section shows here.
-              style={closeLook(template.tokens)}
+              style={closeStyle}
               aria-label={__('Close preview', 'wconvert')}
               onClick={() => setMessage(__('Visitors can always close this campaign.', 'wconvert'))}
             >
@@ -127,7 +132,7 @@ export function EditorCanvas({
       </div>
     </section>
   );
-}
+});
 
 /** The design's own close colours and shape, resolved as the renderer draws them. */
 function closeLook(tokens: Template['tokens']) {

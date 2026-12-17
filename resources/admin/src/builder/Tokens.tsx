@@ -2,7 +2,7 @@ import { firstFamily } from '@renderer/fonts';
 import { GOOGLE_FONTS, withGoogleFont } from './googleFonts';
 import { FontNotice } from './FontNotice';
 import type { GoogleFont } from '@renderer/types';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useDirection } from '../hooks/useDirection';
 import { __, sprintf } from '@wordpress/i18n';
 import { TryAgain } from '../shell/Region';
@@ -1306,27 +1306,29 @@ function Contrast({ template, labels, onChange }: { template: Template; labels: 
   // implies ({@see resolvedToken}).
   const value = (name: string) => resolvedToken(template.tokens, name);
 
-  const types = nodesOf(template.tree).map((block) => block.type);
-  const read = READABLE_PAIRS.filter(([fg, bg]) => drawsPair(pairKey(fg, bg), types)).map(([fg, bg, floor]) => ({
-    key: pairKey(fg, bg),
-    fg,
-    bg,
-    // A shape is SEEN rather than read, so the × says so (WCAG 1.4.11).
-    seen: floor !== undefined && floor < AA_NORMAL,
-    verdict: verdictOf(value, [fg, bg, floor]),
-    named: sprintf(
-      /* translators: 1: the text color's name, e.g. “Lighter text”. 2: the surface's, e.g. “Background”. */
-      __('%1$s on %2$s', 'wconvert'),
-      nameOf(labels.tokens, fg),
-      nameOf(labels.tokens, bg),
-    ),
-  }));
-
-  /*
-    A clean design says nothing: a readable pair is a fact nobody acts on, so
-    the check announces itself only by appearing when something is wrong.
-  */
-  const wrong = read.filter((pair) => pair.verdict.readable !== true);
+  const wrong = useMemo(() => {
+    const resolve = (name: string) => resolvedToken(template.tokens, name);
+    const types = nodesOf(template.tree).map((block) => block.type);
+    const read = READABLE_PAIRS.filter(([fg, bg]) => drawsPair(pairKey(fg, bg), types)).map(([fg, bg, floor]) => ({
+      key: pairKey(fg, bg),
+      fg,
+      bg,
+      // A shape is SEEN rather than read, so the × says so (WCAG 1.4.11).
+      seen: floor !== undefined && floor < AA_NORMAL,
+      verdict: verdictOf(resolve, [fg, bg, floor]),
+      named: sprintf(
+        /* translators: 1: the text color's name, e.g. “Lighter text”. 2: the surface's, e.g. “Background”. */
+        __('%1$s on %2$s', 'wconvert'),
+        nameOf(labels.tokens, fg),
+        nameOf(labels.tokens, bg),
+      ),
+    }));
+    /*
+      A clean design says nothing: a readable pair is a fact nobody acts on, so
+      the check announces itself only by appearing when something is wrong.
+    */
+    return read.filter((pair) => pair.verdict.readable !== true);
+  }, [template.tree, template.tokens, labels.tokens]);
 
   if (wrong.length === 0) {
     return null;
