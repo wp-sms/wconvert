@@ -455,4 +455,30 @@ describe('form-converted template with bound destinations or A/B sibling (#478)'
     expect(screen.queryByText(/destinations would get no submissions/i)).toBeNull();
     expect(screen.queryByText(/variants convert on a form submission/i)).toBeNull();
   });
+
+  it('allows applying a form design stripped for Show a message (zero-action goal)', async () => {
+    const { GOALS } = await import('./support/goals');
+    const messageGoal = GOALS.find((item) => item.id === 'show_message')!;
+    render(
+      <TemplateDesignDetail
+        entry={ENTRY}
+        template={TEMPLATE}
+        labels={LABELS}
+        current={false}
+        fit={{
+          act: 'click',
+          bound: false,
+          sibling: null,
+          outcome: messageGoal.outcome,
+          capture: { goal: 'show_message', goals: GOALS, config: {} },
+        }}
+        busy={false}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    const apply = screen.getByRole('button', { name: /Use without form/i });
+    expect(apply).toHaveAttribute('aria-disabled', 'false');
+    expect(screen.queryByText(/Nothing on this template counts as a conversion/i)).toBeNull();
+  });
 });

@@ -1,4 +1,4 @@
-import { memo, Suspense, type ReactNode } from 'react';
+import { memo, Suspense, useEffect, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -142,6 +142,34 @@ export function TransferSkeleton({ action, name, onClose }: { action: 'import' |
   );
 }
 
+function DialogLoadingOverlay({ title, onClose }: { title: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay"
+    >
+      <div className="wconvert-dialog w-full max-w-md rounded-lg border bg-card p-6 shadow-lg">
+        <RegionSkeleton label={title} lines={3} />
+        <div className="mt-4 flex justify-end">
+          <Button type="button" variant="outline" onClick={onClose}>{__('Cancel', 'wconvert')}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DialogChunk({
   open,
   title,
@@ -155,13 +183,7 @@ export function DialogChunk({
   fallback?: ReactNode;
   children: ReactNode;
 }) {
-  const loading = fallback ?? (open ? (
-    <div role="status" aria-busy="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
-      <div className="wconvert-dialog w-full max-w-md rounded-lg border bg-card p-6 shadow-lg">
-        <RegionSkeleton label={title} lines={3} />
-      </div>
-    </div>
-  ) : null);
+  const loading = fallback ?? (open ? <DialogLoadingOverlay title={title} onClose={onClose} /> : null);
   const failed = open ? (
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
       <AdminDialogContent size="sm">
