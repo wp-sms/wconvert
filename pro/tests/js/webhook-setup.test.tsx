@@ -102,6 +102,36 @@ describe('each tool stores the same webhook', () => {
       credentials: { url: 'https://flows.example/webhook/abc', headers: [{ name: 'X-N8N-Auth', value: 'v-1' }] } }));
   });
 
+  it('n8n: shows header validation errors on Header Auth name and refuses saving', async () => {
+    draw();
+    await pick('n8n');
+    await userEvent.type(screen.getByLabelText('Webhook URL'), 'https://flows.example/webhook/abc');
+    await userEvent.type(screen.getByLabelText(/Header Auth name/), 'content-type');
+    await userEvent.type(screen.getByLabelText('Header Auth value'), 'v-1');
+    expect(screen.getByText('WConvert sets this header itself.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Check and save account' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('Make: refuses saving more than five headers in total when API key is added after five extra rows', async () => {
+    draw();
+    await pick('Make');
+    await userEvent.type(screen.getByLabelText('Webhook URL'), 'https://hook.eu1.make.com/abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Other headers' }));
+    for (let index = 0; index < 5; index += 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
+      const names = screen.getAllByRole('textbox', { name: 'Header name' });
+      const values = screen.getAllByLabelText('Header value');
+      await userEvent.type(names[index], `X-Extra-${index}`);
+      await userEvent.type(values[index], `val-${index}`);
+    }
+    await userEvent.type(screen.getByLabelText(/API key/), 'make-key-1');
+    const save = screen.getByRole('button', { name: 'Check and save account' });
+    expect(save).toHaveAttribute('aria-disabled', 'true');
+    expect(save).toHaveAccessibleDescription('Keep at most 5 headers in total.');
+    await userEvent.click(save);
+    expect(api.saveConnection).not.toHaveBeenCalled();
+  });
+
   it('your own code: any headers, a guide to verifying, and the type’s name', async () => {
     draw();
     await pick('Your own code');

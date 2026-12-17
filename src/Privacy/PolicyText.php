@@ -60,7 +60,7 @@ final class PolicyText
             '<h3>' . __('Information we collect', 'wconvert') . '</h3>',
             '<p>' . __('When you submit a WConvert form, we collect the information shown in that form. Depending on the form, this may include your name, email address, phone number, selections and messages. We also record which campaign received the submission and the date and time it was submitted.', 'wconvert') . '</p>',
             '<p>' . __('If a form asks for your consent, we save the exact consent statement shown when you submitted it. Each completed signup is saved immediately. An optional email or SMS signup has its own consent statement and acceptance time; skipping it does not undo an earlier signup.', 'wconvert') . '</p>',
-            '<p>' . __('We do not add the page address, IP address or browser details to the saved form submission.', 'wconvert') . '</p>',
+            '<p>' . __('We also record the page path and any UTM campaign parameters where the form was submitted. We do not add your IP address or browser details to the saved form submission.', 'wconvert') . '</p>',
             '<h3>' . __('Browser storage and campaign statistics', 'wconvert') . '</h3>',
             '<p>' . sprintf(
                 $browser['stores_ab_assignment']
@@ -199,6 +199,10 @@ final class PolicyText
             'phone' => __('phone number', 'wconvert'),
             'name' => __('name', 'wconvert'),
             'interest' => __('interest answer', 'wconvert'),
+            'message' => __('message', 'wconvert'),
+            'question_answers' => __('form and quiz answers', 'wconvert'),
+            'page_url' => __('page address and UTM parameters', 'wconvert'),
+            'consent' => __('consent record', 'wconvert'),
             default => $field,
         };
     }

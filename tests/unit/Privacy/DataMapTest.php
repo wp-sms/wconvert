@@ -136,6 +136,26 @@ final class DataMapTest extends TestCase
         $this->assertSame('wcv1', $summary['browser']['key']);
     }
 
+    public function testForwardsWholeSubmissionDestinationsDiscloseAllForwardedFields(): void
+    {
+        $options = new FakeOptionStore();
+        $destinations = new DestinationStore($options);
+        $types = new DestinationRegistry(new FakeProPresence(), new FakeSitePresence());
+        $type = new \WConvert\Destination\AdminNotification\AdminNotificationDestinationType(
+            new \WConvert\Destination\AdminNotification\WpNotificationMailer(),
+            $options
+        );
+        $types->register($type);
+        $destinations->save(null, $type->id(), 'Team inbox', null, ['recipients' => 'team@example.com']);
+
+        $summary = (new DataMap(new RetentionPeriod($options), $destinations, $types))->summary();
+
+        $this->assertSame(
+            ['email', 'phone', 'name', 'interest', 'message', 'question_answers', 'page_url', 'consent'],
+            $summary['destinations'][0]['fields']
+        );
+    }
+
     /** The weekly summary is listed while it is on, with who receives it (ADR 0176). */
     public function testTheWeeklySummaryIsListedWhileItIsOn(): void
     {

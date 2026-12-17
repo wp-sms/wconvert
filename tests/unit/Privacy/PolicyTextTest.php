@@ -152,12 +152,12 @@ final class PolicyTextTest extends TestCase
         $this->assertStringContainsString('does not store product or contact details', $text);
     }
 
-    public function testItDoesNotClaimThatTheSubmissionStoresItsPageAddress(): void
+    public function testItDisclosesPagePathAndUtmParametersWithoutIpOrBrowserDetails(): void
     {
         $text = $this->policy->content();
 
-        $this->assertStringContainsString('do not add the page address', $text);
-        $this->assertStringNotContainsString('page it came from', $text);
+        $this->assertStringContainsString('page path and any UTM campaign parameters', $text);
+        $this->assertStringContainsString('do not add your IP address or browser details', $text);
     }
 
     public function testItExplainsThatCopiesOutsideWConvertNeedSeparateHandling(): void
@@ -190,6 +190,23 @@ final class PolicyTextTest extends TestCase
         $this->assertStringContainsString('Fake', $text);
         $this->assertStringContainsString('email address, name, interest answer', $text);
         $this->assertStringNotContainsString('Internal launch list', $text);
+    }
+
+    public function testItDisclosesWholeSubmissionFieldsForForwardingDestinations(): void
+    {
+        $type = new \WConvert\Destination\AdminNotification\AdminNotificationDestinationType(
+            new \WConvert\Destination\AdminNotification\WpNotificationMailer(),
+            new FakeOptionStore()
+        );
+        $this->types->register($type);
+        $this->destinations->save(null, $type->id(), 'Team inbox', null, ['recipients' => 'team@example.com']);
+
+        $text = $this->policy->content();
+
+        $this->assertStringContainsString('message', $text);
+        $this->assertStringContainsString('form and quiz answers', $text);
+        $this->assertStringContainsString('page address and UTM parameters', $text);
+        $this->assertStringContainsString('consent record', $text);
     }
 
     public function testItRegistersItsSuggestionUnderThePluginsName(): void

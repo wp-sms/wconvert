@@ -230,13 +230,16 @@ final class MailPoetDestinationType implements DestinationType
             return PushResult::retryable(__('No MailPoet list is configured on this Destination.', 'wconvert'));
         }
 
+        // Enquiries may be stored as Contacts but must not enter a marketing list.
+        $targetLists = $subject->purpose === 'email_marketing' ? $lists : [];
+
         try {
             $subscriber = $this->subscribers->find($email);
 
             return PushResult::success(
                 $subscriber === null
-                    ? $this->create($subject->values, $email, $lists, $subject->mapped)
-                    : $this->join($subscriber, $lists)
+                    ? $this->create($subject->values, $email, $targetLists, $subject->mapped)
+                    : $this->join($subscriber, $targetLists)
             );
         } catch (\Throwable $failure) {
             return PushResult::retryable($failure->getMessage());

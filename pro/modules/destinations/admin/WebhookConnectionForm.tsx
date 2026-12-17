@@ -9,6 +9,7 @@ import { Field } from '@/shell/Field';
 import { GuideLink } from '@/shell/GuideLink';
 import { messageOf } from '@/shell/loadable';
 import { refusable } from '@/lib/refusable';
+import { formatCount } from '@/lib/format';
 import { regenerateConnection, saveConnection, type HeaderPair } from '@/destinations/api';
 import type { ConnectionFormProps } from '@/destinations/connectionSetup';
 import { HeadersEditor, headerProblem, headersToSend, storedHeaders } from '@/destinations/HeadersEditor';
@@ -115,6 +116,8 @@ export function WebhookConnectionForm({ type, account, title, meta, back, onSave
   const own = editing ? [] : toolHeaders(receiver, { makeKey, authName, authValue });
   const headers = [...own, ...headersToSend(extra)];
   const listed = [...own, ...extra];
+  const ownProblem = own.length > 0 ? headerProblem(own[0], listed, headersField, []) : null;
+  const tooManyHeaders = headers.length > max;
   const headerRefused = listed.some((pair) => headerProblem(pair, listed, headersField, editing ? stored.map((known) => known.name) : []) !== null);
   const urlMissing = !editing && url.trim() === '';
   const authMissing = receiver === 'n8n' && !editing && authName.trim() !== '' && authValue.trim() === '';
@@ -122,7 +125,8 @@ export function WebhookConnectionForm({ type, account, title, meta, back, onSave
     : urlMissing ? __('Add the webhook URL first.', 'wconvert-pro')
       // Before the headers: an n8n name with no value is also a header with no value.
       : authMissing ? __('Enter the value n8n expects.', 'wconvert-pro')
-        : headerRefused ? __('Fix the headers above first.', 'wconvert-pro') : null;
+        : tooManyHeaders ? sprintf(/* translators: %s: most headers allowed. */ __('Keep at most %s headers in total.', 'wconvert-pro'), formatCount(max))
+          : headerRefused ? __('Fix the headers above first.', 'wconvert-pro') : null;
   const warnPlain = insecure(url) && (headers.length > 0 || (editing && stored.length > 0));
 
   const save = () => {
@@ -206,26 +210,40 @@ export function WebhookConnectionForm({ type, account, title, meta, back, onSave
           htmlFor={field('make-key')} hintId={field('make-key-hint')}
           hint={<>{sprintf(/* translators: %s: a header name, x-make-apikey. */ __('Sent as the %s header.', 'wconvert-pro'), MAKE_KEY_HEADER)}{' '}
             {!otherHeaders && <OtherHeaders onOpen={() => setOtherHeaders(true)} />}</>}>
-          <Input id={field('make-key')} type="password" autoComplete="off" dir="ltr" value={makeKey} aria-describedby={field('make-key-hint')}
+          <Input id={field('make-key')} type="password" autoComplete="off" dir="ltr" value={makeKey}
+            aria-invalid={ownProblem !== null ? true : undefined}
+            aria-describedby={[field('make-key-hint'), ownProblem !== null ? field('make-problem') : ''].filter(Boolean).join(' ')}
             placeholder={__('Paste the key from the webhook’s settings', 'wconvert-pro')} onChange={(event) => setMakeKey(event.target.value)} />
+          {ownProblem !== null && <p id={field('make-problem')} className="wconvert-webhook-problem">{ownProblem}</p>}
         </Field>}
 
         {!editing && receiver === 'n8n' && <div className="wconvert-webhook-pair">
           <Field label={__('Header Auth name (optional)', 'wconvert-pro')} htmlFor={field('auth-name')}>
             <Input id={field('auth-name')} dir="ltr" autoComplete="off" spellCheck={false} value={authName} placeholder="X-N8N-Auth"
+              aria-invalid={ownProblem !== null && !authMissing ? true : undefined}
+              aria-describedby={ownProblem !== null && !authMissing ? field('auth-problem') : undefined}
               onChange={(event) => setAuthName(event.target.value)} />
           </Field>
           <Field label={__('Header Auth value', 'wconvert-pro')} htmlFor={field('auth-value')}>
             <Input id={field('auth-value')} type="password" dir="ltr" autoComplete="off" value={authValue} disabled={authName.trim() === ''}
+              aria-invalid={authMissing ? true : undefined}
+              aria-describedby={authMissing ? field('auth-problem') : undefined}
               onChange={(event) => setAuthValue(event.target.value)} />
           </Field>
-          {authMissing && <p className="wconvert-webhook-problem">{__('Enter the value n8n expects.', 'wconvert-pro')}</p>}
+          {(authMissing || ownProblem !== null) && <p id={field('auth-problem')} className="wconvert-webhook-problem">
+            {authMissing ? __('Enter the value n8n expects.', 'wconvert-pro') : ownProblem}
+          </p>}
         </div>}
 
         {(editing || receiver === 'code' || otherHeaders)
-          ? <HeadersEditor field={{ ...headersField, max: max - own.length }} value={extra} onChange={setExtra}
-            stored={editing ? stored.map((pair) => pair.name) : []}
-            label={!editing && receiver !== 'code' ? __('Other headers', 'wconvert-pro') : undefined} />
+          ? <>
+            <HeadersEditor field={{ ...headersField, max: Math.max(0, max - own.length) }} value={extra} onChange={setExtra}
+              stored={editing ? stored.map((pair) => pair.name) : []}
+              label={!editing && receiver !== 'code' ? __('Other headers', 'wconvert-pro') : undefined} />
+            {tooManyHeaders && <p className="wconvert-webhook-problem">
+              {sprintf(/* translators: %s: most headers allowed. */ __('Keep at most %s headers in total.', 'wconvert-pro'), formatCount(max))}
+            </p>}
+          </>
           : receiver !== 'make' && <div><OtherHeaders onOpen={() => setOtherHeaders(true)} /></div>}
 
         {editing && revealed === null && <div className="wconvert-webhook-secret">

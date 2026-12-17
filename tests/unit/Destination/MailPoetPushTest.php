@@ -21,9 +21,9 @@ final class MailPoetPushTest extends TestCase
     /**
      * @param array<string, string> $fields
      */
-    private function subject(?string $email, array $fields = []): PushSubject
+    private function subject(?string $email, array $fields = [], string $purpose = 'email_marketing'): PushSubject
     {
-        return PushSubject::of(new Lead('01LEAD', '01OPTIN', $email, null, $fields, '2026-08-25 10:00:00'));
+        return PushSubject::of(new Lead('01LEAD', '01OPTIN', $email, null, $fields, '2026-08-25 10:00:00', ['purpose' => $purpose]));
     }
 
     /**
@@ -336,6 +336,23 @@ final class MailPoetPushTest extends TestCase
         self::assertTrue($type->requirements()->acceptsCapture(['email' => 'new@example.com']));
         self::assertFalse($type->requirements()->acceptsCapture(['phone' => '+447700900000']));
         self::assertSame(['email', 'name'], $type->requirements()->fields);
+    }
+
+    public function testEnquiryDoesNotSubscribeNewOrExistingContactsToMarketingLists(): void
+    {
+        $subscribers = new FakeMailPoetSubscribers();
+        $type = new MailPoetDestinationType($subscribers);
+
+        $created = $type->push($this->subject('enquiry@example.com', ['name' => 'Enquirer'], 'request'), $this->context(['3', '4']));
+        self::assertSame(PushOutcome::Success, $created->outcome);
+        self::assertSame([], $subscribers->added[0]['lists']);
+        self::assertSame([], $subscribers->memberships[$created->providerRef]);
+
+        $subscribers->seed('existing', ['email' => 'existing@example.com', 'status' => 'unsubscribed'], ['3' => 'unsubscribed']);
+        $existing = $type->push($this->subject('existing@example.com', [], 'request'), $this->context(['3', '4']));
+        self::assertSame(PushOutcome::Success, $existing->outcome);
+        self::assertSame([], $subscribers->joined);
+        self::assertSame(['3' => 'unsubscribed'], $subscribers->memberships['existing']);
     }
 
 }

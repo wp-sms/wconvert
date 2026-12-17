@@ -129,8 +129,8 @@ final class LeadQuery
     public static function searchClause(bool $sqlite): string
     {
         return $sqlite
-            ? ' AND (LOWER(email) LIKE LOWER(%s) OR phone LIKE %s OR LOWER(JSON_EXTRACT(fields, \'$.answers.name\')) LIKE LOWER(%s) OR LOWER(JSON_EXTRACT(fields, \'$.answers.message\')) LIKE LOWER(%s))'
-            : ' AND (LOWER(email) LIKE LOWER(%s) OR phone LIKE %s OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(fields, \'$.answers.name\'))) LIKE LOWER(%s) OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(fields, \'$.answers.message\'))) LIKE LOWER(%s))';
+            ? ' AND (LOWER(email) LIKE LOWER(%s) ESCAPE \'!\' OR phone LIKE %s ESCAPE \'!\' OR LOWER(JSON_EXTRACT(fields, \'$.answers.name\')) LIKE LOWER(%s) ESCAPE \'!\' OR LOWER(JSON_EXTRACT(fields, \'$.answers.message\')) LIKE LOWER(%s) ESCAPE \'!\' OR EXISTS (SELECT 1 FROM json_each(fields, \'$.capture.submissions\') WHERE LOWER(JSON_EXTRACT(value, \'$.values.name\')) LIKE LOWER(%s) ESCAPE \'!\' OR LOWER(JSON_EXTRACT(value, \'$.values.message\')) LIKE LOWER(%s) ESCAPE \'!\'))'
+            : ' AND (LOWER(email) LIKE LOWER(%s) ESCAPE \'!\' OR phone LIKE %s ESCAPE \'!\' OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(fields, \'$.answers.name\'))) LIKE LOWER(%s) ESCAPE \'!\' OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(fields, \'$.answers.message\'))) LIKE LOWER(%s) ESCAPE \'!\' OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(JSON_EXTRACT(fields, \'$.capture.submissions.*.values.name\'), \'$[0]\'))) LIKE LOWER(%s) ESCAPE \'!\' OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(JSON_EXTRACT(fields, \'$.capture.submissions.*.values.message\'), \'$[0]\'))) LIKE LOWER(%s) ESCAPE \'!\')';
     }
 
     /** The SQLite Database Integration (Playground, some hosts) declares itself here. */
@@ -173,10 +173,11 @@ final class LeadQuery
         $params = [];
         if ($this->search !== null) {
             // Literal substring search is explicit, never run on each keystroke.
-            // JSON values (not keys or consent text) are searched as captured.
+            // JSON values (not keys or consent text) are searched as captured,
+            // across both compact `capture.submissions.*.values` and legacy `answers`.
             $sql .= self::searchClause(self::onSqlite());
-            $term = '%' . addcslashes($this->search, '_%\\') . '%';
-            $params = [$term, $term, $term, $term];
+            $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->search) . '%';
+            $params = [$term, $term, $term, $term, $term, $term];
         }
         if ($this->purpose !== null) {
             if ($purposeOptins === null) throw new \LogicException('Resolve the submission purpose before reading.');

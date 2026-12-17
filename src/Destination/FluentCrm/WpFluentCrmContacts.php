@@ -66,16 +66,35 @@ final class WpFluentCrmContacts implements FluentCrmContacts
             throw new \RuntimeException('FluentCRM contacts API is unavailable.');
         }
 
-        $contact = $this->call($api, 'createOrUpdate', [$data]);
-        if (!is_object($contact)) {
-            throw new \RuntimeException('FluentCRM did not return a contact record.');
-        }
+        $email = is_string($data['email'] ?? null) ? trim($data['email']) : '';
+        $lock = $email !== '' ? $this->acquireLock($email) : null;
 
-        if ($sendDoubleOptIn && method_exists($contact, 'sendDoubleOptinEmail')) {
-            $this->call($contact, 'sendDoubleOptinEmail', []);
-        }
+        try {
+            // Re-check inside the lock so a concurrent push never calls createOrUpdate()
+            // on an already-created contact and never revives an unsubscribed status (ADR 0022).
+            if ($email !== '' && is_object($this->call($api, 'getContact', [$email]))) {
+                throw new ContactExists('FluentCRM contact already exists.');
+            }
 
-        return $this->idOf($contact);
+            $contact = $this->call($api, 'createOrUpdate', [$data, false]);
+            if (!is_object($contact)) {
+                throw new \RuntimeException('FluentCRM did not return a contact record.');
+            }
+
+            if (
+                $sendDoubleOptIn
+                && method_exists($contact, 'sendDoubleOptinEmail')
+                && (!isset($contact->wasRecentlyCreated) || $contact->wasRecentlyCreated !== false)
+            ) {
+                $this->call($contact, 'sendDoubleOptinEmail', []);
+            }
+
+            return $this->idOf($contact);
+        } finally {
+            if ($lock !== null) {
+                $this->releaseLock($lock);
+            }
+        }
     }
 
     /**
@@ -157,5 +176,32 @@ final class WpFluentCrmContacts implements FluentCrmContacts
         $id = $contact->id ?? null;
 
         return is_int($id) || is_string($id) ? (string) $id : '';
+    }
+
+    /**
+     * Per-email MySQL advisory lock serializing concurrent WConvert creates.
+     * Skipped on SQLite or when `$wpdb` is unavailable (e.g. unit tests).
+     */
+    private function acquireLock(string $email): ?string
+    {
+        if (defined('DB_ENGINE') && DB_ENGINE === 'sqlite') {
+            return null;
+        }
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if (!$wpdb instanceof \wpdb) {
+            return null;
+        }
+        $name = 'wconvert_fcrm_' . md5(strtolower($email));
+        $acquired = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', $name, 2)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- advisory lock on concurrent contact creation.
+
+        return (string) $acquired === '1' ? $name : null;
+    }
+
+    private function releaseLock(string $name): void
+    {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if ($wpdb instanceof \wpdb) {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $name)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- releases the advisory lock acquired above.
+        }
     }
 }

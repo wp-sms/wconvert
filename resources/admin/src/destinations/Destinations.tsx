@@ -1224,7 +1224,7 @@ function SubmissionDialog({ leadId, onClose, returnFocus }: { leadId: string | n
     if (leadId === null) return;
     let active = true;
     setState(LOADING);
-    void Promise.all([readLog({ leadId }), listOptins()])
+    void Promise.all([readLog({ leadId }), listOptins(true)])
       .then(([log, optins]) => {
         if (active) setState(ready({ lead: log.leads[0] ?? null, names: new Map(optins.flatMap((optin) => [optin, ...optin.arms]).map((optin) => [optin.id, campaignName(optin)])) }));
       })

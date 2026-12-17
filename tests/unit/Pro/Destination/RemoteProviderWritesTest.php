@@ -513,5 +513,58 @@ namespace WConvert\Tests\Unit\Pro\Destination {
             self::assertStringEndsWith('/contacts/' . rawurlencode('+12025550199') . '?identifierType=sms_id', $this->calls[1][0]);
             self::assertSame(['listIds' => [42]], $this->sent(1));
         }
+
+        public function testBrevoEmailUpdateStripsSmsIdentifier(): void
+        {
+            $type = new BrevoDestinationType();
+            $subject = PushSubject::test(['email' => 'victim@example.com', 'phone' => '+15550009999', 'name' => 'Attacker'], ['SERVICE' => 'Repairs']);
+            $this->reply([[400, ['code' => 'duplicate_parameter']], [204, []]]);
+            self::assertSame(PushOutcome::Success, $type->push($subject, new PushContext(null,
+                ['lists' => ['42'], 'existing_contact' => 'update'], ['api_key' => 'secret']))->outcome);
+            self::assertSame('PUT', $this->calls[1][1]['method']);
+            self::assertSame([
+                'listIds' => [42],
+                'attributes' => ['FIRSTNAME' => 'Attacker', 'SERVICE' => 'Repairs'],
+            ], $this->sent(1));
+        }
+
+        public function testMailchimpAndMailtrapSkipPhoneOnlySubmissionsWithoutFailing(): void
+        {
+            $phoneOnly = PushSubject::test(['phone' => '+12025550123']);
+            $this->reply([]);
+            $mc = (new MailchimpDestinationType())->push($phoneOnly, new PushContext(null, ['audiences' => ['list-1']], ['api_key' => 'secret-us1']));
+            self::assertSame(PushOutcome::Skipped, $mc->outcome);
+            self::assertFalse($mc->isFailure());
+
+            $mt = $this->mailtrap($phoneOnly);
+            self::assertSame(PushOutcome::Skipped, $mt->outcome);
+            self::assertFalse($mt->isFailure());
+            self::assertSame([], $this->calls);
+        }
+
+        public function testMailchimpAndBrevoMappingFieldsFilterInvalidIdentifiers(): void
+        {
+            $mailchimp = new MailchimpDestinationType();
+            $this->reply([[200, ['merge_fields' => [
+                ['type' => 'text', 'tag' => 'SERVICE', 'name' => 'Service'],
+                ['type' => 'text', 'tag' => 'TOO_LONG_TAG', 'name' => 'Too long'],
+                ['type' => 'text', 'tag' => 'lower', 'name' => 'Lower'],
+                ['type' => 'text', 'tag' => 'BAD-TAG', 'name' => 'Dash'],
+                ['type' => 'text', 'tag' => 'FNAME', 'name' => 'First Name'],
+            ], 'total_items' => 5]]]);
+            self::assertSame([['value' => 'SERVICE', 'label' => 'Service']],
+                $mailchimp->mappingFields(['api_key' => 'secret-us1'], ['audiences' => ['list-1']]));
+
+            $brevo = new BrevoDestinationType();
+            $this->reply([[200, ['attributes' => [
+                ['category' => 'normal', 'type' => 'text', 'name' => 'SERVICE_2'],
+                ['category' => 'normal', 'type' => 'text', 'name' => 'lower_attr'],
+                ['category' => 'normal', 'type' => 'text', 'name' => 'BAD-ATTR'],
+                ['category' => 'normal', 'type' => 'text', 'name' => str_repeat('A', 33)],
+                ['category' => 'normal', 'type' => 'text', 'name' => 'SMS'],
+            ]]]]);
+            self::assertSame([['value' => 'SERVICE_2', 'label' => 'SERVICE_2']],
+                $brevo->mappingFields(['api_key' => 'secret'], []));
+        }
     }
 }

@@ -86,7 +86,7 @@ final class BrevoDestinationType implements DestinationType
         foreach ($body['attributes'] ?? [] as $attribute) {
             if (!is_array($attribute) || ($attribute['category'] ?? '') !== 'normal' || ($attribute['type'] ?? '') !== 'text') continue;
             $name = $attribute['name'] ?? null;
-            if (!is_string($name) || in_array($name, ['FIRSTNAME', 'LASTNAME', 'EMAIL', 'SMS'], true)) continue;
+            if (!is_string($name) || preg_match('/^[A-Z][A-Z0-9_]{0,31}$/D', $name) !== 1 || in_array($name, ['FIRSTNAME', 'LASTNAME', 'EMAIL', 'SMS'], true)) continue;
             $options[] = ['value' => $name, 'label' => $name];
         }
         return $options;
@@ -130,7 +130,8 @@ final class BrevoDestinationType implements DestinationType
                 }
                 if (($context->settings['existing_contact'] ?? 'keep') === 'update') {
                     $change = $marketing ? ['listIds' => [$listId]] : [];
-                    if ($attributes !== []) $change['attributes'] = $attributes;
+                    $updateAttrs = array_diff_key($attributes, ['SMS' => true]);
+                    if ($updateAttrs !== []) $change['attributes'] = $updateAttrs;
                     if ($change === []) return PushResult::success();
                     [$updated] = $this->request($context->credentials, 'PUT', '/contacts/' . rawurlencode($email), $change);
                     return $updated >= 200 && $updated < 300 ? PushResult::success() : $this->failure($updated);

@@ -105,18 +105,33 @@ export function DestinationSettingsForm({
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [loadingSchema, setLoadingSchema] = useState(false);
   const [refreshSchema, setRefreshSchema] = useState(0);
+  const loadedContext = useRef<{ type: DestinationType; connection: string | null; destination: Destination | undefined } | null>(null);
   useEffect(() => {
     if (!type.needs_connection || selectedConnection === null) {
       setSchema(type.settings_schema);
       return;
     }
     let active = true;
+    const isRefresh = loadedContext.current !== null
+      && loadedContext.current.type === type
+      && loadedContext.current.connection === selectedConnection
+      && loadedContext.current.destination === destination;
     setLoadingSchema(true);
     setMetadataError(null);
     void readSelectedSchema(type.id, selectedConnection, refreshSchema > 0).then((result) => {
       if (!active) return;
       setSchema(result.settings_schema);
-      setDraft(toDraft(result.settings_schema, destination?.settings ?? {}));
+      loadedContext.current = { type, connection: selectedConnection, destination };
+      setDraft((current) => {
+        const seeded = toDraft(result.settings_schema, destination?.settings ?? {});
+        if (!isRefresh) return seeded;
+        // Refreshing choices preserves unsaved edits while seeding any newly appeared keys.
+        const preserved: Record<string, string> = { ...seeded };
+        for (const key of Object.keys(result.settings_schema)) {
+          if (key in current) preserved[key] = current[key];
+        }
+        return preserved;
+      });
     }).catch(() => {
       if (active) setMetadataError(__('Could not load this account’s choices. Check the connection and try again.', 'wconvert'));
     }).finally(() => { if (active) setLoadingSchema(false); });

@@ -40,7 +40,7 @@ final class ResourceSendGuard
     public function prune(): void
     {
         $rows = $this->db->results(Connection::TABLE_OPTIONS,
-            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 500', 'wconvert\_mail\_%');
+            'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s ESCAPE \'!\' ORDER BY option_id ASC LIMIT 500', 'wconvert!_mail!_%');
         $now = time();
         $removed = 0;
         foreach ($rows as $row) {
