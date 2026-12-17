@@ -46,7 +46,7 @@ export function audienceMatches(audience: Audience, read: ReadRule): Answer {
 export function openingMatches(opening: Opening, read: ReadRule, elapsedSeconds: number): Answer {
   if (opening.mode === 'immediate') return true;
   if (opening.mode === 'automatic' && elapsedSeconds < (opening.minimum_seconds ?? 0)) return false;
-  return groupMatches({ match: opening.mode === 'click' ? 'any' : opening.match, rules: opening.rules }, read);
+  return combine(opening.rules, opening.mode === 'click' ? 'any' : opening.match, read);
 }
 export const audienceRules = (plan: DisplayPlan): readonly Rule[] => plan.audience.mode === 'everyone'
   ? [] : plan.audience.groups.flatMap(group => group.rules);
