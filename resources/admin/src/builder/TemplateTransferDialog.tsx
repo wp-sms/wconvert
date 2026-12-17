@@ -78,10 +78,20 @@ export default function TemplateTransferDialog({ action, design, config, optin, 
   };
   const prepare = async (id: string, nextMode = mode, resetLinks = false) => {
     setPreview(null); setReviewed(false);
+    const nextCommitted: Record<string, string> = {};
     const replacements: Record<string, string> = {};
     if (!resetLinks) {
-      Object.entries(committedLinks.current).forEach(([source, value]) => { replacements[source] = links[value] ?? value; });
-      Object.entries(links).forEach(([source, value]) => { if (!Object.values(committedLinks.current).includes(source)) replacements[source] = value; });
+      Object.entries(committedLinks.current).forEach(([source, value]) => {
+        const updated = links[value] ?? value;
+        nextCommitted[source] = updated;
+        if (updated !== source) replacements[source] = updated;
+      });
+      Object.entries(links).forEach(([source, value]) => {
+        if (!(source in nextCommitted) && !Object.values(committedLinks.current).includes(source)) {
+          nextCommitted[source] = value;
+          if (value !== source) replacements[source] = value;
+        }
+      });
     }
     const next = await prepareImport(id, optin, config, nextMode, replacements);
     const loaded: Record<string, string> = {};
@@ -98,7 +108,11 @@ export default function TemplateTransferDialog({ action, design, config, optin, 
     if (!alive.current) { Object.values(loaded).forEach(URL.revokeObjectURL); return; }
     Object.entries(urls.current).forEach(([id, url]) => { if (!(id in loaded)) URL.revokeObjectURL(url); });
     urls.current = loaded; setImages(loaded);
-    committedLinks.current = replacements;
+    if (resetLinks) {
+      committedLinks.current = Object.fromEntries(next.links.map(link => [link.url, link.url]));
+    } else {
+      committedLinks.current = nextCommitted;
+    }
     setLinksEdited(Object.keys(replacements).length > 0);
     setPreview(next); setLinks({}); setStep(0); setResult(0);
   };

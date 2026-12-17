@@ -29,19 +29,49 @@ const children = (node: TemplateNode): readonly TemplateNode[] => {
 /** Visits every visible node on the screens up to and including the one a save point submits from. */
 function walkSubmission(template: Template, submissionId: string, visit: (node: TemplateNode) => void): void {
   const submission = template.tree.submissions.find((item) => item.id === submissionId);
-  const boundary = template.tree.steps.findIndex((step) => submission?.fields.some((id) => {
-    const contains = (node: TemplateNode): boolean => {
-      if ('id' in node && node.id === id) return true;
-      return children(node).some(contains);
-    };
-    return contains(step.content);
+  const contains = (node: TemplateNode, match: (candidate: TemplateNode) => boolean): boolean => {
+    if (match(node)) return true;
+    return children(node).some((child) => contains(child, match));
+  };
+  let boundary = template.tree.steps.findIndex((step) => contains(step.content, (node) => {
+    const button = node as { type?: string; action?: string; submission?: string; hidden?: boolean };
+    return button.type === 'button' && button.action === 'submit' && button.submission === submissionId && !button.hidden;
   }));
+  if (boundary < 0 && submission) {
+    template.tree.steps.forEach((step, index) => {
+      if (submission.fields.some((id) => contains(step.content, (node) => 'id' in node && node.id === id))) boundary = index;
+    });
+  }
+  if (boundary < 0) return;
+
   const walk = (node: TemplateNode) => {
     if ((node as { hidden?: boolean }).hidden) return;
     visit(node);
     children(node).forEach(walk);
   };
-  template.tree.steps.slice(0, boundary < 0 ? 0 : boundary + 1).forEach((step) => walk(step.content));
+
+  const graph = template.tree.graph;
+  if (graph && Array.isArray(graph.edges)) {
+    const submitStepId = template.tree.steps[boundary]?.id;
+    if (!submitStepId) return;
+    const eligible = new Set<string>([submitStepId]);
+    const queue = [submitStepId];
+    while (queue.length > 0) {
+      const current = queue.pop()!;
+      for (const edge of graph.edges) {
+        if (edge.to === current && !eligible.has(edge.from)) {
+          eligible.add(edge.from);
+          queue.push(edge.from);
+        }
+      }
+    }
+    template.tree.steps.forEach((step) => {
+      if (eligible.has(step.id)) walk(step.content);
+    });
+    return;
+  }
+
+  template.tree.steps.slice(0, boundary + 1).forEach((step) => walk(step.content));
 }
 
 type Visited = { type: string; id?: string; label?: string; name?: string; answer_type?: string; options?: readonly { value: string; label: string }[] };

@@ -24,4 +24,14 @@ final class CommerceSupport
         }
         return false;
     }
+    /** Whether this design requires WooCommerce to configure or serve its products.
+     * @param array<string, mixed> $tree */
+    public static function requiresStore(array $tree): bool
+    {
+        if (self::used($tree) || self::quizAdditions($tree)) return true;
+        foreach ($tree['steps'] ?? [] as $step) {
+            if (($step['products_required'] ?? false) === true) return true;
+        }
+        return false;
+    }
 }

@@ -1,4 +1,5 @@
 import { pageLabel } from '@renderer/page-labels';
+import { safeHref } from '@renderer/render';
 import { requestCapture, type Reply } from '@loader/capture-request';
 import { protectionField } from '@loader/protection';
 import { answerReview } from '@renderer/answer-review';
@@ -118,8 +119,9 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       if (body) body.textContent = result?.body ?? '';
       if (link) {
         link.textContent = result?.link_label ?? '';
-        if (result?.href) { link.href = result.href; link.hidden = false; }
-        else { link.removeAttribute('href'); link.hidden = true; }
+        const href = safeHref(result?.href);
+        if (href) { link.href = href; link.rel = 'noopener'; link.hidden = false; }
+        else { link.removeAttribute('href'); link.removeAttribute('rel'); link.hidden = true; }
       }
       const products = root?.querySelector<HTMLElement>('[data-result-products]');
       if (products) stopProducts = resultProducts.show(products, result, resultClick, entry.id, tree!.steps[index].id, productScope);
@@ -185,6 +187,9 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     for (const button of root.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       if (button.dataset.action === 'submit' && accepted.has(button.dataset.submission!)) {
         button.dataset.action = 'next'; button.textContent = pageLabel(17, 'Continue');
+      }
+      if (button.dataset.action === 'skip' && accepted.has(button.dataset.submission!)) {
+        button.hidden = true; button.disabled = true;
       }
     }
     if (tree!.steps[step].kind === 'result') {
@@ -258,10 +263,15 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
           if (field) {
             const target = field === 'consent' ? nodes.get(submission.consents[0])
               : nodes.get(field) ?? [...nodes.values()].find(({ node }) => 'name' in node && node.name === field);
-            if (target && target.screen !== step) show(target.screen);
+            if (target && target.screen !== step) {
+              const back = visited.lastIndexOf(target.screen);
+              if (back >= 0) visited.length = back + 1;
+              else visited.push(target.screen);
+              show(target.screen);
+            }
           }
-          if (mounted.root) refuse(mounted.root, reply?.message || pageLabel(16, 'Submission not confirmed. Please try again.'), field ?? null);
-          if (field && nodes.get(field)?.node.type === 'question') mounted.root?.querySelector<HTMLElement>(`[data-question-id="${field}"]`)?.focus();
+          const isQuestion = !!field && nodes.get(field)?.node.type === 'question';
+          if (mounted.root) refuse(mounted.root, reply?.message || pageLabel(16, 'Submission not confirmed. Please try again.'), isQuestion ? `wcq-${field}` : field ?? null);
           options.onRefused?.(field || reply?.code?.startsWith('wconvert_verification_') ? 'correctable' : 'unconfirmed');
         }
       })();

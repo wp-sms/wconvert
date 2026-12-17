@@ -119,7 +119,8 @@ final class GraphCaptureContract
                     $source = is_string($ref) ? ($nodes[$ref] ?? null) : null;
                     if ($source === null || isset($owned[$ref]) || ($source['node']['type'] ?? null) !== $type
                         || isset($screens[$source['screen']]['when'])
-                        || self::bypasses($graph, $entry, $source['screen'], [$submitScreen])) { return 'references'; }
+                        || self::bypasses($graph, $entry, $source['screen'], [$submitScreen])
+                        || ($index > 0 && ($source['screen'] === $primaryScreen || self::bypasses($graph, $entry, $primaryScreen, [$source['screen']])))) { return 'references'; }
                     $owned[$ref] = true;
                     if ($type === 'field' && in_array($source['node']['name'] ?? null, ['email', 'phone'], true)
                         && ($source['node']['required'] ?? false)) $identifier = true;
@@ -139,7 +140,7 @@ final class GraphCaptureContract
                 && JourneyGraph::reaches($graph, $primaryScreen, $source['screen'])) { return 'capture_paths'; }
         }
         foreach ($resources as $screenId) {
-            if ($primaryScreen === null || self::bypasses($graph, $entry, $primaryScreen, [$screenId])) { return 'followup'; }
+            if ($primaryScreen === null || $screenId === $primaryScreen || self::bypasses($graph, $entry, $primaryScreen, [$screenId])) { return 'followup'; }
         }
         if (array_diff(array_keys($submitButtons), array_keys($seenSubmissions)) !== []
             || array_diff(array_keys($skipButtons), array_keys($seenSubmissions)) !== []) { return 'references'; }

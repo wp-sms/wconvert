@@ -614,9 +614,18 @@ final class OptinRepository
         }
 
         $arms = [$parent->id];
+        $retired = [];
 
-        foreach ($this->armsByParent()[$parentId] ?? [] as $arm) {
-            $arms[] = (string) ($arm['id'] ?? '');
+        foreach ($this->armsByParent(true)[$parentId] ?? [] as $arm) {
+            $armId = (string) ($arm['id'] ?? '');
+            if ($armId === '') {
+                continue;
+            }
+            if (($arm['deleted_at'] ?? null) !== null) {
+                $retired[] = $armId;
+            } else {
+                $arms[] = $armId;
+            }
         }
 
         // A test needs two arms and a winner has to be one of them. Both are
@@ -646,6 +655,17 @@ final class OptinRepository
                     'published_config' => $live === null ? null : wp_json_encode($live)],
                 ['id' => $winnerId]
             );
+
+            // Re-parent previously retired arms from earlier test rounds onto
+            // the new winner so countArms() never reuses an arm letter and
+            // historical embed anchors stay attached to the promoted campaign.
+            foreach ($retired as $retiredId) {
+                $this->db->update(
+                    Connection::TABLE_OPTINS,
+                    ['parent_id' => $winnerId],
+                    ['id' => $retiredId]
+                );
+            }
         }
 
         $now = current_time('mysql');
@@ -1185,8 +1205,19 @@ final class OptinRepository
         // it returns the zone as an object and honours both halves of
         // WordPress's setting — a named zone with its own DST history, or a
         // bare UTC offset for a site that never picked one.
+        $retiredAnchors = [];
+        if ($rows !== []) {
+            foreach ($this->db->results(Connection::TABLE_OPTINS, 'SELECT id, parent_id, deleted_at FROM %i WHERE parent_id IS NOT NULL AND deleted_at IS NOT NULL ORDER BY id ASC') as $row) {
+                $p = (string) ($row['parent_id'] ?? '');
+                $id = (string) ($row['id'] ?? '');
+                if ($p !== '' && $id !== '' && ($row['deleted_at'] ?? null) !== null) {
+                    $retiredAnchors[$p][] = $id;
+                }
+            }
+        }
+
         return $this->publishedSet->replaceWith(
-            PublishedProjection::build($rows, $this->vocabulary, wp_timezone())
+            PublishedProjection::build($rows, $this->vocabulary, wp_timezone(), $retiredAnchors)
         );
     }
 }

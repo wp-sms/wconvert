@@ -409,3 +409,76 @@ describe('a quiz replaced under Keep my words (#372)', () => {
     expect(screen.queryByText(NOTE)).toBeNull();
   });
 });
+
+describe('form-converted template with bound destinations or A/B sibling (#478)', () => {
+  it('allows applying a click-only design converted to email capture when destinations are bound or an A/B sibling submits', async () => {
+    const { GOALS } = await import('./support/goals');
+    const emailGoal = GOALS.find((item) => item.id === 'grow_email_list')!;
+    const clickEntry: TemplateIndexEntry = {
+      ...ENTRY,
+      id: 'offer-card',
+      name: 'Offer card',
+      facets: { ...ENTRY.facets, act: 'click', captures: [] },
+    };
+    const clickTemplate: Template = {
+      tokens: {},
+      tree: treeFixture({
+        steps: [{
+          type: 'stack',
+          children: [
+            { type: 'heading', role: 'headline', text: 'Special offer' },
+            { type: 'button', action: 'link', href: 'https://example.com', label: 'Shop now' },
+          ],
+        }],
+      }),
+    };
+    render(
+      <TemplateDesignDetail
+        entry={clickEntry}
+        template={clickTemplate}
+        labels={LABELS}
+        current={false}
+        fit={{
+          act: 'submit',
+          bound: true,
+          sibling: 'submit',
+          outcome: emailGoal.outcome,
+          capture: { goal: 'grow_email_list', goals: GOALS, config: {} },
+        }}
+        busy={false}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    const apply = screen.getByRole('button', { name: /Use with email form/i });
+    expect(apply).toHaveAttribute('aria-disabled', 'false');
+    expect(screen.queryByText(/destinations would get no submissions/i)).toBeNull();
+    expect(screen.queryByText(/variants convert on a form submission/i)).toBeNull();
+  });
+
+  it('allows applying a form design stripped for Show a message (zero-action goal)', async () => {
+    const { GOALS } = await import('./support/goals');
+    const messageGoal = GOALS.find((item) => item.id === 'show_message')!;
+    render(
+      <TemplateDesignDetail
+        entry={ENTRY}
+        template={TEMPLATE}
+        labels={LABELS}
+        current={false}
+        fit={{
+          act: 'click',
+          bound: false,
+          sibling: null,
+          outcome: messageGoal.outcome,
+          capture: { goal: 'show_message', goals: GOALS, config: {} },
+        }}
+        busy={false}
+        onChoose={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    const apply = screen.getByRole('button', { name: /Use without form/i });
+    expect(apply).toHaveAttribute('aria-disabled', 'false');
+    expect(screen.queryByText(/Nothing on this template counts as a conversion/i)).toBeNull();
+  });
+});

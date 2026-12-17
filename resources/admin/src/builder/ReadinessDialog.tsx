@@ -1,7 +1,8 @@
-import { Suspense, lazy, useId, useRef, useState } from 'react';
+import { lazy, useId, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, TriangleAlert } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { DialogChunk } from './builderHelpers';
 import type { OptinState } from '../optins/api';
 import { formatCount } from '../lib/format';
 import type { Loadable } from '../shell/loadable';
@@ -127,7 +128,7 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
         )}
       </Button>
       {mounted && (
-        <Suspense fallback={null}>
+        <DialogChunk open={open} title={__('Review & publish', 'wconvert')} onClose={() => { setOpen(false); trigger.current?.focus(); }}>
           <ReadinessReviewDialog
             {...props}
             open={open}
@@ -137,7 +138,7 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
             triggerRef={trigger}
             afterCloseRef={afterClose}
           />
-        </Suspense>
+        </DialogChunk>
       )}
     </>
   );

@@ -24,9 +24,18 @@ export interface ContentLockDeps {
 
 export const lockConfigured = (entry: LockEntry) => entry.content_lock?.mode === 'hide';
 export const lockFamily = (entry: LockEntry) => entry.campaign ?? entry.anchor ?? entry.id;
-const firstMatch = (attribute: string, id: string) => [...document.querySelectorAll<HTMLElement>(`[${attribute}]`)].find(node => node.getAttribute(attribute) === id);
+const anchorIds = (entry: LockEntry) => [entry.anchor ?? entry.id, ...(entry.anchors ?? [])];
+const familyIds = (entry: LockEntry) => [lockFamily(entry), ...(entry.anchors ?? [])];
+const firstMatch = (attribute: string, ids: readonly string[]) => {
+  const nodes = [...document.querySelectorAll<HTMLElement>(`[${attribute}]`)];
+  for (const id of ids) {
+    const hit = nodes.find(node => node.getAttribute(attribute) === id);
+    if (hit) return hit;
+  }
+  return undefined;
+};
 export function lockRegion(entry: LockEntry): HTMLElement | undefined {
-  return firstMatch(REGION, lockFamily(entry));
+  return firstMatch(REGION, familyIds(entry));
 }
 
 export function lockAvailableWith(entry: LockEntry, input: Decision, deps: Pick<ContentLockDeps, 'isWithinWindow' | 'audienceAnswer'>): boolean {
@@ -76,13 +85,14 @@ export function connectContentLockCore(base: PresentationSession, entries: reado
       if (active && (!lockAvailableWith(active.entry, input, deps) || !active.region.isConnected || !active.mounted.root?.isConnected)) {
         active.mounted.close(); open('fallback');
       }
-      if (active && store.has(lockFamily(active.entry))) { active.mounted.close(); open('remembered'); }
+      const unlocked = (entry: LockEntry) => familyIds(entry).some(id => store.has(id));
+      if (active && unlocked(active.entry)) { active.mounted.close(); open('remembered'); }
       const verdict = (base.decide ?? deps.decide)(input);
       if (!initialized) {
         initialized = true;
         for (const entry of configured) {
           const region = lockRegion(entry);
-          if (store.has(lockFamily(entry))) {
+          if (unlocked(entry)) {
             if (region) region.dataset.wconvertLockState = 'remembered';
             skipped.add(entry.id);
           } else if (!verdict.show.some(candidate => candidate.id === entry.id)) {
@@ -105,7 +115,7 @@ export function connectContentLockCore(base: PresentationSession, entries: reado
     show(entry: LockEntry, controls) {
       if (!lockConfigured(entry)) return base.show(entry, controls);
       const region = lockRegion(entry);
-      const anchor = firstMatch('data-wconvert-optin', entry.anchor ?? entry.id);
+      const anchor = firstMatch('data-wconvert-optin', anchorIds(entry));
       if (!anchor || !entry.template) return false;
       const content = region?.querySelector<HTMLElement>(`:scope > [${CONTENT}]`);
       const ownAnchor = region?.querySelector<HTMLElement>(':scope > [data-wconvert-optin]');

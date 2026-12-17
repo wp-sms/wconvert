@@ -168,16 +168,35 @@ final class PublishedProjection
     public const ANCHOR = 'anchor';
 
     /**
+     * Retired campaign/arm IDs whose existing embeds should continue mounting
+     * this inline or content-lock Optin after a child variant wins an A/B test.
+     */
+    public const ANCHOR_ALIASES = 'anchors';
+
+    /**
      * @param iterable<array<string, mixed>> $rows
+     * @param array<string, list<string>> $retiredAnchors
      * @return list<array<string, mixed>>
      */
-    public static function build(iterable $rows, RuleVocabulary $vocabulary, \DateTimeZone $siteZone): array
+    public static function build(iterable $rows, RuleVocabulary $vocabulary, \DateTimeZone $siteZone, array $retiredAnchors = []): array
     {
         // Materialised because the arms below are a fact about the SET rather
         // than about a row, so this walk happens twice and a generator would
         // be spent by the first one.
         $rows = array_values(is_array($rows) ? $rows : iterator_to_array($rows, false));
         $arms = self::armsIn($rows);
+        foreach ($rows as $row) {
+            $parent = (string) ($row['parent_id'] ?? '');
+            $id = (string) ($row['id'] ?? '');
+            if ($parent !== '' && $id !== '' && ($row['deleted_at'] ?? null) !== null) {
+                $retiredAnchors[$parent][] = $id;
+            }
+        }
+        foreach ($retiredAnchors as $parent => $ids) {
+            $ids = array_values(array_unique(array_filter($ids, static fn (string $id): bool => $id !== '')));
+            sort($ids);
+            $retiredAnchors[$parent] = $ids;
+        }
         $preferences = [];
         foreach ($rows as $row) {
             $live = json_decode((string) ($row['published_config'] ?? ''), true);
@@ -186,7 +205,7 @@ final class PublishedProjection
         $set = [];
 
         foreach ($rows as $row) {
-            $entry = self::project($row, $vocabulary, $siteZone, $arms);
+            $entry = self::project($row, $vocabulary, $siteZone, $arms, $retiredAnchors);
 
             if ($entry !== null) {
                 $family = (string) (($row['parent_id'] ?? '') ?: $row['id']);
@@ -344,13 +363,15 @@ final class PublishedProjection
     /**
      * @param array<string, mixed> $row
      * @param array<string, array{0: string, 1: int, 2: int}> $arms
+     * @param array<string, list<string>> $retiredAnchors
      * @return array<string, mixed>|null
      */
     private static function project(
         array $row,
         RuleVocabulary $vocabulary,
         \DateTimeZone $siteZone,
-        array $arms
+        array $arms,
+        array $retiredAnchors = []
     ): ?array {
         if (self::isExcluded($row)) {
             return null;
@@ -425,18 +446,34 @@ final class PublishedProjection
         // to `config` reaches nobody until somebody writes down why it
         // renders. A derived key has no `config` entry to copy and would make
         // that list mean two things.
-        $arm = $arms[(string) ($row['id'] ?? '')] ?? null;
+        $id = (string) ($row['id'] ?? '');
+        $parent = (string) ($row['parent_id'] ?? '');
+        $isInline = DisplayType::of($published['display_type'] ?? null) === DisplayType::Inline;
+        $isLock = isset($payload['content_lock']);
+        $arm = $arms[$id] ?? null;
 
         if ($arm !== null) {
             $payload[self::ARM] = $arm;
             $payload['campaign'] = $arm[0];
+        }
 
-            // Only a child, and only where it renders in place. The parent's
-            // anchor IS its own id, so writing this for it would be the same
-            // value under a second name; an overlay never looks for an anchor
-            // at all ({@see self::ANCHOR}).
-            if ($arm[0] !== (string) ($row['id'] ?? '') && DisplayType::of($published['display_type'] ?? null) === DisplayType::Inline) {
-                $payload[self::ANCHOR] = $arm[0];
+        // Only a child, and only where it renders in place. Emitted even when
+        // the parent is paused/unpublished so a solo published child variant
+        // continues to mount at the parent's embedded anchor (#460).
+        if ($parent !== '' && ($isInline || $isLock)) {
+            $payload['campaign'] = $parent;
+            $payload[self::ANCHOR] = $parent;
+        }
+
+        if ($isInline || $isLock) {
+            $family = $parent !== '' ? $parent : $id;
+            $primary = $payload[self::ANCHOR] ?? $id;
+            $aliases = array_values(array_filter(
+                $retiredAnchors[$family] ?? [],
+                static fn (string $alias): bool => $alias !== '' && $alias !== $id && $alias !== $primary
+            ));
+            if ($aliases !== []) {
+                $payload[self::ANCHOR_ALIASES] = $aliases;
             }
         }
 

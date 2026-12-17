@@ -10,6 +10,7 @@ import { useAdvanced } from './advanced';
 import { nodesOf } from './structure/tree';
 import { TokenField, groupName } from './Tokens';
 import {
+  paintOf,
   scopeChainOf,
   sourceOfToken,
   withScopeBag,
@@ -138,6 +139,7 @@ export function ScopeStyle({
                       }
                       standard={token.fallback}
                       design=""
+                      paint={(shown) => paintOf(template.tokens, shown)}
                       value={own[token.name] ?? ''}
                       open={openToken === token.name}
                       onOpenChange={(open) => onOpenToken(open ? token.name : null)}

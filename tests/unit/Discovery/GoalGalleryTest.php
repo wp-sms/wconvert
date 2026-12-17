@@ -173,4 +173,21 @@ final class GoalGalleryTest extends TestCase
         self::assertContains('reading-recommendation', array_column($gallery['setups'], 'id'));
         self::assertNotContains('reading-recommendation', array_column($gallery['online'], 'id'), 'One card per setup: the bundled one is drawn live');
     }
+
+    public function testWooCommerceDependentQuizPlaybooksAreUnavailableWithoutWooCommerce(): void
+    {
+        $vocabulary = \WConvert\Template\TemplateVocabulary::fromManifest(WCONVERT_DIR);
+        $rules = \WConvert\Rules\RuleVocabulary::fromManifest(WCONVERT_DIR);
+        $templates = \WConvert\Template\TemplateLibrary::from($vocabulary, new \WConvert\Pro\Template\ProTemplates(WCONVERT_DIR . 'pro'));
+        $playbooks = \WConvert\Playbook\PlaybookLibrary::fromEntries((new \WConvert\Pro\Template\ProPlaybooks(WCONVERT_DIR . 'pro'))->entries(), $templates, $vocabulary, $rules);
+        $playbook = $playbooks->find('coffee-taste-finder');
+        self::assertNotNull($playbook);
+
+        $pro = new \WConvert\Tests\Unit\Support\FakeProPresence(\WConvert\Support\Tier::Pro);
+        $withoutStore = new SetupIndex($templates, $pro, new \WConvert\Tests\Unit\Support\FakeSitePresence([]));
+        $withStore = new SetupIndex($templates, $pro, new \WConvert\Tests\Unit\Support\FakeSitePresence([\WConvert\Support\SiteDependency::WooCommerce]));
+
+        self::assertSame('unavailable', $withoutStore->entry($playbook)['availability']);
+        self::assertSame('ready', $withStore->entry($playbook)['availability']);
+    }
 }

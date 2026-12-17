@@ -104,13 +104,12 @@ function siteClock(zone: string | null): ((now: Date) => number | null) | null {
 
 function boundsOf(between: unknown): [number, number] | null {
   const parts = String(between ?? '').split('-');
-  if (parts.length !== 2) return null;
-  const from = minutesIn(parts[0]);
-  const to = minutesIn(parts[1]);
+  const from = parts.length === 2 ? minutesIn(parts[0]) : null;
+  const to = from !== null ? minutesIn(parts[1]) : null;
   return from !== null && to !== null && from !== to ? [from, to] : null;
 }
 
-export function inside(between: string, at: number): boolean {
+export function inside(between: unknown, at: number): boolean {
   const bounds = boundsOf(between);
   return bounds !== null && (bounds[0] < bounds[1] ? at >= bounds[0] && at < bounds[1] : at >= bounds[0] || at < bounds[1]);
 }
@@ -160,7 +159,7 @@ export const timeOfDay: LoaderModule = {
       // paid for by threading an instant through every module's interface.
       holds: (rule) => {
         const at = clock?.(new Date());
-        return at != null && inside(String(rule.between ?? ''), at);
+        return at != null && inside(rule.between, at);
       },
       known: (rule) => clock !== null && boundsOf(rule.between) !== null,
       stop: () => clearInterval(tick),

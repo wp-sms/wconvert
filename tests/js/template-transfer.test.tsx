@@ -174,3 +174,52 @@ it('returns to file selection when a replacement file is refused instead of retr
   expect(screen.queryByRole('button', { name: 'Retry preview' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Apply to draft' })).not.toBeInTheDocument();
 });
+
+it('tracks every original source URL when two links merge and are edited again (#502)', async () => {
+  const user = userEvent.setup();
+  vi.mocked(transfer.prepareImport)
+    .mockResolvedValueOnce({
+      digest: 'd1',
+      patch: { template: fixture, display_type: 'popup' },
+      assets: [],
+      notes: [],
+      links: [{ url: 'https://a.example', uses: 1 }, { url: 'https://b.example', uses: 1 }],
+    })
+    .mockResolvedValueOnce({
+      digest: 'd2',
+      patch: { template: fixture, display_type: 'popup' },
+      assets: [],
+      notes: [],
+      links: [{ url: 'https://b.example', uses: 2 }],
+    })
+    .mockResolvedValueOnce({
+      digest: 'd3',
+      patch: { template: fixture, display_type: 'popup' },
+      assets: [],
+      notes: [],
+      links: [{ url: 'https://c.example', uses: 2 }],
+    });
+
+  render(<TemplateTransferDialog action="import" design={{ ...fixture, name: 'Current', display_type: 'popup' }} config={config} optin="campaign" onClose={vi.fn()} onApply={vi.fn()} />);
+  await user.upload(await screen.findByLabelText('Choose a WConvert template file'), file());
+
+  // Round 1: merge https://a.example into https://b.example
+  const linkA = await screen.findByLabelText('Link: https://a.example');
+  await user.clear(linkA);
+  await user.type(linkA, 'https://b.example');
+  await user.click(screen.getByRole('button', { name: 'Update preview' }));
+
+  // Round 2: edit merged https://b.example (2 places) -> https://c.example
+  const merged = await screen.findByLabelText('Link: https://b.example');
+  await user.clear(merged);
+  await user.type(merged, 'https://c.example');
+  await user.click(screen.getByRole('button', { name: 'Update preview' }));
+
+  expect(transfer.prepareImport).toHaveBeenLastCalledWith(
+    'session',
+    'campaign',
+    config,
+    'file',
+    { 'https://a.example': 'https://c.example', 'https://b.example': 'https://c.example' },
+  );
+});

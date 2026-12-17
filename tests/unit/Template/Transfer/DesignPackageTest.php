@@ -230,4 +230,18 @@ final class DesignPackageTest extends TestCase
             self::assertSame([], $read['assets']);
         } finally { unlink($path); }
     }
+
+    public function testShowMessageZeroActDesignExportsAndImportsCleanly(): void
+    {
+        $design = json_decode((string) file_get_contents(WCONVERT_DIR . '/resources/templates/library/reading-slip.json'), true);
+        $design['tree'] = \WConvert\Goal\Goal::ShowMessage->outcome()->fitted($design['tree']);
+        $package = new DesignPackage(PackValidator::shipping());
+        $path = tempnam(sys_get_temp_dir(), 'wc-msg-');
+        try {
+            $package->write($path, $design, fn (string $url) => null);
+            $read = $package->read($path);
+            self::assertSame([], \WConvert\Template\ConvertingAct::offeredIn($read['design']['tree']));
+            self::assertCount(1, $read['design']['tree']['steps']);
+        } finally { unlink($path); }
+    }
 }

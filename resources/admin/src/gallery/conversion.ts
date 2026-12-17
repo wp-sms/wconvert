@@ -103,7 +103,7 @@ export function refusalFor(entry: TemplateIndexEntry, fit: Fit): string | null {
 
   const offered = entry.facets.act;
 
-  if (offered === null) {
+  if (offered === null && fit.outcome?.action !== 'none') {
     return __('Nothing on this template counts as a conversion.', 'wconvert');
   }
 

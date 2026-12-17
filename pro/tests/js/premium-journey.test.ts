@@ -399,3 +399,81 @@ it('keeps one product scope across quiz navigation and cleans up every result vi
     journey.mounted.close(); expect(stop).toHaveBeenCalledTimes(2);
   } finally { renderer.mockRestore(); }
 });
+
+it('sanitizes unsafe quiz result hrefs and sets rel=noopener on safe links (#468)', () => {
+  const base = finder as Template;
+  const template: Template = {
+    ...base,
+    tree: {
+      ...base.tree,
+      steps: base.tree.steps.map(step => step.kind !== 'result' ? step : {
+        ...step,
+        results: (step.results ?? []).map((item, idx) => idx === 0
+          ? { ...item, href: 'javascript:alert(1)', link_label: 'Bad link' }
+          : { ...item, href: 'https://example.com/safe', link_label: 'Safe link' }),
+      }),
+    },
+  };
+
+  const journey = setup(template);
+  journey.choose('garden'); journey.act('next'); journey.choose('sun'); journey.act('next');
+  const link = journey.root().querySelector<HTMLAnchorElement>('[data-result-link]')!;
+  expect(link.hidden).toBe(true);
+  expect(link.getAttribute('href')).toBeNull();
+
+  // Navigate to another result with a safe https href
+  journey.act('back'); journey.act('back');
+  journey.choose('balcony'); journey.act('next');
+  const safeLink = journey.root().querySelector<HTMLAnchorElement>('[data-result-link]')!;
+  expect(safeLink.hidden).toBe(false);
+  expect(safeLink.getAttribute('href')).toBe('https://example.com/safe');
+  expect(safeLink.rel).toBe('noopener');
+  journey.mounted.close();
+});
+
+it('truncates visited on 422 jump-back, hides skip on accepted optional signup, and attaches question error ARIA (#496)', async () => {
+  // 1) Question 422 refusal on Screen 0 (n1) jumps back from Screen 2, attaches .wc-error inside .wc-question with ARIA,
+  //    and truncates visited so re-advancing does not duplicate Screen 1 in Review answers.
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ grant: 'g1' }) })
+    .mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ code: 'wconvert_invalid_question', message: 'Answer is too long.', data: { field: 'n1' } }) });
+  vi.stubGlobal('fetch', fetcher);
+  const template = { tokens: {}, tree: { ...enquiryGraph, steps: enquiryGraph.steps.map(screen => screen.id === 'contact' ? { ...screen, review_answers: true } : screen) } } as unknown as Template;
+  const journey = setup(template);
+  journey.choose('garden'); journey.act('next');
+  journey.choose('small'); journey.act('next');
+  journey.root().querySelector<HTMLInputElement>('[name="email"]')!.value = 'visitor@example.com';
+  journey.act('submit');
+  await vi.waitFor(() => expect(journey.root().querySelector('.wc-error')?.textContent).toBe('Answer is too long.'));
+  const questionEl = journey.root().querySelector('.wc-question')!;
+  expect(questionEl.querySelector('.wc-error')?.textContent).toBe('Answer is too long.');
+  const input = journey.root().querySelector<HTMLInputElement>('[data-question-id="n1"]')!;
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(input.getAttribute('aria-describedby')).toContain('wc-capture-error');
+
+  // After jumping back to screen 0, re-advancing must not duplicate Screen 1 in Review answers.
+  journey.act('next'); journey.act('next');
+  const review = journey.root().querySelector('.wc-answer-review')?.textContent ?? '';
+  expect(review.match(/Garden size\?/g)?.length).toBe(1);
+  journey.mounted.close();
+
+  // 2) Accepted optional signup hides & disables Skip when returning via Back.
+  const guideFetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ grant: 'g2' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'lead-1' }) });
+  vi.stubGlobal('fetch', guideFetch);
+  const optional = setup(guide as Template);
+  optional.choose('grow'); optional.act('next'); optional.act('next');
+  optional.root().querySelector<HTMLInputElement>('[name="email"]')!.value = 'reader@example.com';
+  const consent = optional.root().querySelector<HTMLInputElement>('[name="consent"]');
+  if (consent) consent.checked = true;
+  optional.act('submit');
+  await vi.waitFor(() => expect(guideFetch).toHaveBeenCalledTimes(2));
+  optional.act('back');
+  const skip = optional.root().querySelector<HTMLButtonElement>('button[data-action="skip"]');
+  if (skip) {
+    expect(skip.hidden).toBe(true);
+    expect(skip.disabled).toBe(true);
+  }
+  optional.mounted.close();
+});

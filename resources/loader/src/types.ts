@@ -155,6 +155,7 @@ export interface PayloadEntry {
    * ({@link ../../../src/Optin/PublishedProjection.php}).
    */
   readonly anchor?: string;
+  readonly anchors?: readonly string[];
 }
 
 /**

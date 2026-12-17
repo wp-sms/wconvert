@@ -55,7 +55,7 @@ export function createTemplatePresenter(bind: typeof captureInto): Presenter { r
     // inline test would meet nothing at all, silently — so the server says
     // where an entry renders when it is not its own id, and this reads it
     // ({@link ../../../src/Optin/PublishedProjection.php}).
-    const anchor = isOverlay(entry) ? null : anchorFor(entry.anchor ?? entry.id);
+    const anchor = isOverlay(entry) ? null : anchorFor(entry);
 
     const mounted = scheduledMount(mount, {
       ...campaignLifecycle(entry),
@@ -119,13 +119,12 @@ export function captureInto(mounted: Mounted, entry: PayloadEntry, controls: Opt
   bindJourney(mounted, entry, { onLeadAccepted: () => notifyCampaign(entry, 'capture'), onCaptured: () => controls.convert(), onDismiss: () => controls.dismiss() });
 }
 
-function anchorFor(id: string): Element | null {
-  try {
-    return document.querySelector(`[${INLINE_ANCHOR_ATTRIBUTE}="${id}"]`);
-  } catch {
-    // A corrupted id can be a selector that will not parse. That is one Optin
-    // not rendered, never a throw on a page WConvert was asked to leave alone
-    // (ADR 0004).
-    return null;
+function anchorFor(entry: PayloadEntry): Element | null {
+  for (const id of [entry.anchor ?? entry.id, ...entry.anchors ?? []]) {
+    try {
+      const found = document.querySelector(`[${INLINE_ANCHOR_ATTRIBUTE}="${id}"]`);
+      if (found) return found;
+    } catch { /* malformed id */ }
   }
+  return null;
 }

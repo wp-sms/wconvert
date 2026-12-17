@@ -30,6 +30,27 @@ final class NextYear
         return $day === null ? null : $day . ' ' . $parts[2];
     }
 
+    /**
+     * Shift a schedule pair together, keeping an exclusive 00:00 Feb 29 end
+     * (end of Feb 28) — or any Feb 29 end that would collide with the shifted
+     * start — on 1 March of the following year (#501).
+     *
+     * @return array{starts_at: ?string, ends_at: ?string}
+     */
+    public static function schedule(?string $startsAt, ?string $endsAt): array
+    {
+        $start = self::wall($startsAt);
+        $end = self::wall($endsAt);
+        if (
+            $endsAt !== null
+            && preg_match('/^(\d{4})-02-29 (\d{2}:\d{2})$/D', $endsAt, $parts)
+            && ($parts[2] === '00:00' || ($start !== null && $end !== null && $end <= $start))
+        ) {
+            $end = sprintf('%04d-03-01 %s', (int) $parts[1] + 1, $parts[2]);
+        }
+        return ['starts_at' => $start, 'ends_at' => $end];
+    }
+
     /** `Y-m-d`, a year later, or null when it is not one. */
     public static function day(string $day): ?string
     {

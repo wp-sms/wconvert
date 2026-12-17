@@ -137,7 +137,9 @@ export function TemplateDesignDetail({
   const [step, setStep] = useState(0);
   const [resultId, setResultId] = useState('');
   const id = useId();
-  const refused = refusalFor(entry, fit);
+  // Facts about the design as it will be applied, converted or not (#478).
+  const described = converted ? asConverted(entry, fit, design) : entry;
+  const refused = refusalFor(described, fit);
   const changed = refused === null && !current && !converted ? actChangeOf(entry, fit) : null;
   const shown = Math.min(step, Math.max(0, (template?.tree.steps.length ?? 1) - 1));
   const relativeWidth = template?.tokens.width?.includes('%') === true;
@@ -176,8 +178,6 @@ export function TemplateDesignDetail({
   const losesMappings = template !== undefined && !isCurrent && dropsFieldMappings(fieldMappings, template.tree);
   // Keep carries words by Slot Role; a quiz's questions are the design's own (ADR 0171).
   const replacesQuestions = asksQuestions && mode === 'keep' && !isCurrent && asksQuestionsIn(sample);
-  // Facts about the design as it will be applied, converted or not.
-  const described = converted ? asConverted(entry, fit, design) : entry;
   const fieldNames = fieldNamesOf(described, labels);
   const facts: Fact[] = [
     { icon: ClipboardList, label: __('Collects', 'wconvert'), text: fieldNames.length > 0 ? fieldNames.join(', ') : __('No form fields', 'wconvert') },

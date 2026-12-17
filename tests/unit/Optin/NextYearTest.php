@@ -44,4 +44,20 @@ final class NextYearTest extends TestCase
         self::assertSame('BF popup', NextYear::name('BF popup', 2026, null));
         self::assertSame('Sale 120260 2027', NextYear::name('Sale 120260', 2026), 'a year inside a longer number is not the year');
     }
+
+    public function testLeapYearFeb28ExclusiveEndShiftsToMarchFirst(): void
+    {
+        self::assertSame(
+            ['starts_at' => '2029-02-28 00:00', 'ends_at' => '2029-03-01 00:00'],
+            NextYear::schedule('2028-02-28 00:00', '2028-02-29 00:00')
+        );
+        self::assertSame(
+            ['starts_at' => '2029-02-28 14:00', 'ends_at' => '2029-03-01 10:00'],
+            NextYear::schedule('2028-02-28 14:00', '2028-02-29 10:00')
+        );
+        self::assertSame(
+            ['starts_at' => '2029-02-20 00:00', 'ends_at' => '2029-02-28 23:59'],
+            NextYear::schedule('2028-02-20 00:00', '2028-02-29 23:59')
+        );
+    }
 }

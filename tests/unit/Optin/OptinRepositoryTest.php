@@ -847,4 +847,52 @@ final class OptinRepositoryTest extends TestCase
 
         $this->assertSame([$variant?->id], array_column($this->publishedSet->all(), 'id'));
     }
+
+    public function testMultiRoundChildWinnerReparentsEarlierRetiredArmsWithoutReusingLetters(): void
+    {
+        $a = $this->anOptin();
+        $b = $this->repository->createVariant($a->id);
+        $this->assertNotNull($b);
+        $this->repository->publish($a->id);
+        $this->repository->publish($b->id);
+        $this->assertTrue($this->repository->declareWinner($a->id, $a->id));
+
+        $c = $this->repository->createVariant($a->id);
+        $this->assertNotNull($c);
+        $this->assertSame('Spring sale (C)', $c->name);
+        $this->repository->publish($c->id);
+        $this->assertTrue($this->repository->declareWinner($a->id, $c->id));
+
+        // Previously retired B must follow the new winner C, not stay orphaned under A.
+        $this->assertSame($c->id, $this->repository->find($b->id)?->parentId);
+        $this->assertSame($c->id, $this->repository->find($a->id)?->parentId);
+
+        $d = $this->repository->createVariant($c->id);
+        $this->assertNotNull($d);
+        $this->assertSame('Spring sale (D)', $d->name);
+    }
+
+    public function testInlineWinnerAndSoloChildPreserveParentEmbedAnchor(): void
+    {
+        $parent = $this->anOptin(['display_type' => 'inline']);
+        $variant = $this->repository->createVariant($parent->id);
+        $this->assertNotNull($variant);
+        $this->repository->publish($parent->id);
+        $this->repository->publish($variant->id);
+
+        // Case 2: unpublishing the parent leaves the solo child anchored at the parent id.
+        $this->repository->unpublish($parent->id);
+        $solo = $this->publishedSet->all();
+        $this->assertCount(1, $solo);
+        $this->assertSame($variant->id, $solo[0]['id']);
+        $this->assertSame($parent->id, $solo[0]['payload']['anchor'] ?? null);
+
+        // Case 1: declaring the child winner preserves the retired parent id in anchor_aliases.
+        $this->repository->publish($parent->id);
+        $this->assertTrue($this->repository->declareWinner($parent->id, $variant->id));
+        $promoted = $this->publishedSet->all();
+        $this->assertCount(1, $promoted);
+        $this->assertSame($variant->id, $promoted[0]['id']);
+        $this->assertSame([$parent->id], $promoted[0]['payload']['anchors'] ?? null);
+    }
 }
