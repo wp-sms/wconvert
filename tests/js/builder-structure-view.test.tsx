@@ -1250,7 +1250,7 @@ describe('the verdict', () => {
       the advisory warning without turning a colour choice into a publish block.
     */
     await userEvent.click(await screen.findByRole('button', { name: 'Review & publish' }));
-    expect(screen.getByRole('heading', { name: '1 thing to review' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '1 thing to review' }, { timeout: 5000 })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
 
     await userEvent.click(screen.getByRole('tab', { name: 'Display rules' }));

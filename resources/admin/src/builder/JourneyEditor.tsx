@@ -23,8 +23,8 @@ import { JourneyScreenCard } from './JourneyScreenCard';
 import { JourneyArrivalSummary } from './JourneyArrivalSummary';
 import { FlowMapBoundary } from './FlowMapBoundary';
 import { FlowSkeleton } from './flow/FlowSkeleton';
+import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { journeyAuthoring, NO_AUTHORING, type JourneyAuthoringUI, type JourneyEditorContext, type QuestionReviewContext } from '../journeyAuthoring';
-import { JourneyTest } from './JourneyTest';
 import { JourneyScreenContent } from './JourneyScreenContent';
 import type { TemplateLabels } from '../templates/api';
 import { JourneyConsentSettings } from './JourneyConsentSettings';
@@ -50,6 +50,8 @@ import { formatCount } from '../lib/format';
 const EMPTY_TOKENS: Tokens = {};
 const NO_ISSUES: readonly CampaignIssue[] = [];
 const JourneyMap = lazy(() => import('./JourneyMap').then(module => ({ default: module.JourneyMap })));
+export const loadJourneyTest = () => import('./JourneyTest');
+const JourneyTest = lazy(() => loadJourneyTest().then(module => ({ default: module.JourneyTest })));
 
 /** Whether a screen holds any of the main form: its fields, consent or button. */
 function holdsMainForm(tree: TemplateTree, index: number): boolean {
@@ -741,10 +743,14 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
             <TabsTrigger value="journey" className="flex-none px-3">{__('Try the form', 'wconvert')}</TabsTrigger>
             <TabsTrigger value="visit" className="flex-none px-3">{__('Who sees it', 'wconvert')}</TabsTrigger>
           </TabsList>}
-          {/* Kept mounted, so a run survives a look at Who sees it. */}
+          {/* Kept mounted while open, so a run survives a look at Who sees it. */}
           <TabsContent value="journey" forceMount className="wconvert-journey-test-dialog__body data-[state=inactive]:hidden">
-            <JourneyTest onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
-              onEdit={(index, focus) => { returnToTestTrigger.current = false; select(index); leaveTest(); setOpen(true); if (focus === 'condition') setReferenceRequest({ screenId: tree.steps[index].id, section: 'content', serial: --referenceSerial.current }); }} />
+            {testOpen && (
+              <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading preview…', 'wconvert')} />}>
+                <JourneyTest onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
+                  onEdit={(index, focus) => { returnToTestTrigger.current = false; select(index); leaveTest(); setOpen(true); if (focus === 'condition') setReferenceRequest({ screenId: tree.steps[index].id, section: 'content', serial: --referenceSerial.current }); }} />
+              </Suspense>
+            )}
           </TabsContent>
           {whoSeesIt && <TabsContent value="visit" className="wconvert-preview-tabs__visit wconvert-sample-dialog">{whoSeesIt(closeTest)}</TabsContent>}
         </Tabs>

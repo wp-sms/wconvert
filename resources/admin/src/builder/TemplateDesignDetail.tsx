@@ -18,7 +18,8 @@ import { CaptureChangeView } from './CaptureChangeDialog';
 import { whatNeedsOfferAmount } from './structure/problems';
 import { dropsFieldMappings } from './destinations';
 import { actWords } from '../optins/campaignFacts';
-import { walkNodes } from './structure/journey';
+import { asksQuestionsIn } from './structure/journey';
+export { asksQuestionsIn };
 import type { PreparedTemplate, TemplateIndexEntry, TemplateLabelsWithFacets } from '../templates/api';
 import type { Template } from '@renderer/types';
 import { NativeSelect } from '../components/ui/native-select';
@@ -60,10 +61,6 @@ export interface TemplateDesignDetailProps {
   readonly explaining?: boolean;
   readonly onExplain?: (explaining: boolean) => void;
 }
-
-/** Whether a design asks quiz questions anywhere. */
-export const asksQuestionsIn = (template: Template | undefined): boolean =>
-  template?.tree.steps.some(step => walkNodes(step.content).some(node => node.type === 'question')) ?? false;
 
 /** The fields a design collects, in the merchant's words. */
 export function fieldNamesOf(entry: TemplateIndexEntry, labels: TemplateLabelsWithFacets): string[] {
