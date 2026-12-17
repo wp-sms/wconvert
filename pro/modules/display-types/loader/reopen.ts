@@ -62,12 +62,14 @@ export function showReopen(entry: Recoverable, controls: OptinControls, recovery
     if (completed) { removed = true; hide(); }
     else { recovery?.minimized(); once('dismiss'); remind(); if (returnFocus) button.focus(); }
   };
+  const lifecycle = campaignLifecycle(entry);
   const mounted = scheduledMount(entry.display_type === 'slide_in' ? mountPopover : mount, {
-    ...campaignLifecycle(entry),
+    ...lifecycle,
     displayType: entry.display_type, placement: entry.placement, template: entry.template, endsAt: entry.ends_at,
     googleFonts: googleFontsAllowed(),
     onDismiss: dismiss,
     onClosed: () => {
+      lifecycle.onClosed();
       if (!expanded) return;
       expanded = false;
       if (completed) { removed = true; hide(); }

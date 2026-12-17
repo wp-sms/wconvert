@@ -144,15 +144,28 @@ final class Prefill
                 $loggedIn = $targeting['logged_in'];
                 unset($targeting['logged_in']);
                 if (is_bool($loggedIn)) {
-                    $config['display_rules']['audience']['groups'][] = [
-                        'id' => 'playbook_logged_in',
-                        'match' => 'all',
-                        'rules' => [[
-                            'id' => 'playbook_logged_in_1',
-                            'type' => 'logged_in',
-                            'value' => $loggedIn,
-                        ]],
-                    ];
+                    $groups = $config['display_rules']['audience']['groups'] ?? [];
+                    if ($groups === []) {
+                        $groups = [[
+                            'id' => 'playbook_logged_in',
+                            'match' => 'all',
+                            'rules' => [[
+                                'id' => 'playbook_logged_in_1',
+                                'type' => 'logged_in',
+                                'value' => $loggedIn,
+                            ]],
+                        ]];
+                    } else {
+                        foreach ($groups as $index => &$group) {
+                            $group['rules'][] = [
+                                'id' => 'playbook_logged_in_' . ($index + 1),
+                                'type' => 'logged_in',
+                                'value' => $loggedIn,
+                            ];
+                        }
+                        unset($group);
+                    }
+                    $config['display_rules']['audience'] = ['mode' => 'groups', 'groups' => $groups];
                 }
             }
             $config['targeting'] = $targeting;

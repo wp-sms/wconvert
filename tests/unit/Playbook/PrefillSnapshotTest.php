@@ -324,4 +324,38 @@ final class PrefillSnapshotTest extends TestCase
         $this->assertArrayNotHasKey('template_id', $draft['config']);
         $this->assertSame(\WConvert\Rules\DisplayPlan::immediate(), $draft['config']['display_rules']);
     }
+
+    public function testLegacyTargetingLoggedInConvertsToValidAudiencePlanWithoutExistingConditions(): void
+    {
+        $vocabulary = RuleVocabulary::fromManifest(self::PLUGIN_DIR);
+        $draft = $this->prefillFrom(self::entry(['targeting' => ['logged_in' => false]]))->fromPlaybook('welcome-discount');
+
+        $this->assertIsArray($draft);
+        $plan = $draft['config']['display_rules'];
+        $this->assertSame('groups', $plan['audience']['mode']);
+        $this->assertCount(1, $plan['audience']['groups']);
+        $this->assertSame('all', $plan['audience']['groups'][0]['match']);
+        $this->assertSame('logged_in', $plan['audience']['groups'][0]['rules'][0]['type']);
+        $this->assertFalse($plan['audience']['groups'][0]['rules'][0]['value']);
+        $this->assertSame([], $draft['config']['targeting']);
+        $this->assertSame([], \WConvert\Rules\DisplayPlan::issues($plan, $vocabulary));
+    }
+
+    public function testLegacyTargetingLoggedInConjoinsWithExistingAudienceConditions(): void
+    {
+        $vocabulary = RuleVocabulary::fromManifest(self::PLUGIN_DIR);
+        $draft = $this->prefillFrom(self::entry([
+            'targeting' => ['logged_in' => false],
+            'rules' => [['type' => 'page_load'], ['type' => 'device', 'in' => ['desktop']]],
+        ]))->fromPlaybook('welcome-discount');
+
+        $this->assertIsArray($draft);
+        $plan = $draft['config']['display_rules'];
+        $this->assertSame('groups', $plan['audience']['mode']);
+        $this->assertCount(1, $plan['audience']['groups'], 'logged_in must be ANDed into the existing group, not ORed as a separate group');
+        $this->assertSame('all', $plan['audience']['groups'][0]['match']);
+        $types = array_column($plan['audience']['groups'][0]['rules'], 'type');
+        $this->assertSame(['device', 'logged_in'], $types);
+        $this->assertSame([], \WConvert\Rules\DisplayPlan::issues($plan, $vocabulary));
+    }
 }
