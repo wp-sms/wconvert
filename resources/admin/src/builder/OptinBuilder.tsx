@@ -2,8 +2,8 @@ import { CampaignPreviewDeadline } from './PreviewDeadline';
 import { useCompactEditor } from '../hooks/useCompactEditor';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { BlockInspector } from './BlockInspector';
-import { JourneyEditor } from './JourneyEditor';
-import { referencedJourney, submissionScreen } from './structure/journey';
+import { JourneyEditor, loadJourneyTest } from './JourneyEditor';
+import { asksQuestionsIn, referencedJourney, submissionScreen } from './structure/journey';
 import { isResultFirst } from '../../../loader/src/journey-mode';
 import type { JourneyRepair } from './structure/journeyReadiness';
 import { contentLockDesignCompatible } from '../inlinePlacement';
@@ -23,7 +23,6 @@ import { EmptyState } from '../shell/EmptyState';
 import { PageAction } from '../shell/PageActions';
 import { PageError, Region, RegionBody, RegionErrorState } from '../shell/Region';
 import { LOADING, failed, messageOf, read, ready, type Loadable } from '../shell/loadable';
-import { asksQuestionsIn } from './TemplateDesignDetail';
 import { useTemplateTrees } from './useTemplateTrees';
 import { CaptureModeChoice } from './CaptureModeChoice';
 import { ReadinessDialog } from './ReadinessDialog';
@@ -33,7 +32,6 @@ import { campaignIssues, followIssue, type IssueRoutes } from './readiness/campa
 import { type CampaignResults } from '../optins/CampaignSummary';
 import { CountsNothing } from './countsNothing';
 import { CaptureRequest, CaptureSwitch, type CaptureChoice } from './CaptureSwitch';
-import { CaptureChangeDialog } from './CaptureChangeDialog';
 import { captureState, captureSwitch, convertCapture, type CaptureTarget, type Conversion } from './structure/captureConversion';
 import { fieldMappingsKept, hintIn, primaryMappings, type FieldMappings } from './destinations';
 import { planFrom } from './rules/plan';
@@ -53,7 +51,6 @@ import { convertingActOf } from './structure/guards';
 import type { ConvertingAct } from './structure/catalogue';
 import { listGoals, type GoalEntry } from '../goals/api';
 import { countsNothing } from '../goals/countsNothing';
-import { ChangeGoalDialog } from './ChangeGoalDialog';
 import { slotsOf, type Path } from './panel';
 import { validDraftInterestOptions } from './InterestOptions';
 import {
@@ -91,7 +88,6 @@ import {
 } from './builderHelpers';
 import { useBuilderKeyboard } from './useBuilderKeyboard';
 import { BuilderHeader } from './BuilderHeader';
-import { BuilderDetailsDialog } from './BuilderDetailsDialog';
 
 export interface OptinBuilderProps {
   readonly id: string;
@@ -114,6 +110,12 @@ const loadDesignSettings = () => import('./DesignSettings');
 const DesignSettings = lazy(() => loadDesignSettings().then((module) => ({ default: module.DesignSettings })));
 const loadTemplatePickerDialog = () => import('./TemplatePickerDialog');
 const TemplatePickerDialog = lazy(() => loadTemplatePickerDialog().then((module) => ({ default: module.TemplatePickerDialog })));
+const loadBuilderDetailsDialog = () => import('./BuilderDetailsDialog');
+const BuilderDetailsDialog = lazy(() => loadBuilderDetailsDialog().then((module) => ({ default: module.BuilderDetailsDialog })));
+const loadChangeGoalDialog = () => import('./ChangeGoalDialog');
+const ChangeGoalDialog = lazy(() => loadChangeGoalDialog().then((module) => ({ default: module.ChangeGoalDialog })));
+const loadCaptureChangeDialog = () => import('./CaptureChangeDialog');
+const CaptureChangeDialog = lazy(() => loadCaptureChangeDialog().then((module) => ({ default: module.CaptureChangeDialog })));
 
 type TabId = 'edit' | 'rules' | 'destinations';
 
@@ -227,6 +229,10 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [goals, setGoals] = useState<Loadable<GoalEntry[]>>(LOADING);
 
   const [changingGoal, setChangingGoal] = useState(false);
+  const [changingGoalMounted, setChangingGoalMounted] = useState(false);
+  useEffect(() => {
+    if (changingGoal) setChangingGoalMounted(true);
+  }, [changingGoal]);
   // Campaign actions (⋯). Change goal opens from Campaign details, reached through it, so focus returns here (ADR 0136).
   const campaignActions = useRef<HTMLButtonElement>(null);
 
@@ -744,6 +750,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     void loadDestinationsEditor().catch(() => undefined);
     void loadSubmissionSettings().catch(() => undefined);
   }, []);
+  const preloadPreview = useCallback(() => { void loadJourneyTest().catch(() => undefined); }, []);
+  const preloadDetails = useCallback(() => { void loadBuilderDetailsDialog().catch(() => undefined); }, []);
   const handleNameChange = useCallback((value: string) => {
     coalescing.current = 'name';
     setName(value);
@@ -1033,6 +1041,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         onSave={handleSave}
         onPreloadRules={preloadRules}
         onPreloadDestinations={preloadDestinations}
+        onPreloadPreview={preloadPreview}
+        onPreloadDetails={preloadDetails}
         onImport={() => setTransfer({ action: 'import', config, name })}
         onExport={() => setTransfer({ action: 'export', config, name })}
         onOpenDetails={handleOpenDetails}
@@ -1145,37 +1155,39 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
           </div>
         </TabsContent>
       </div>
-      <BuilderDetailsDialog
-        open={details}
-        onOpenChange={setDetails}
-        changingGoal={changingGoal}
-        onStartChangeGoal={() => { setDetails(false); setChangingGoal(true); }}
-        detailsTriggerRef={detailsTrigger}
-        id={id}
-        name={name}
-        config={config}
-        gallery={gallery}
-        template={template}
-        templateId={templateId}
-        entry={entry}
-        campaignStatus={campaignStatus}
-        goal={goal}
-        goalEntry={goalEntry}
-        entryOfGoal={entryOfGoal}
-        goals={goals}
-        canChangeGoal={canChangeGoal}
-        dirty={dirty}
-        unpublishedChanges={unpublishedChanges}
-        publishedAt={publishedAt}
-        suspended={suspended}
-        analyticsParent={analyticsParent}
-        detailResults={detailResults}
-        displayAxes={displayAxes}
-        inlineSummary={inlineSummary}
-        bound={bound}
-        destinations={destinations}
-        onEdit={edit}
-      />
+      {detailsLoaded && <Suspense fallback={null}>
+        <BuilderDetailsDialog
+          open={details}
+          onOpenChange={setDetails}
+          changingGoal={changingGoal}
+          onStartChangeGoal={() => { setDetails(false); setChangingGoal(true); }}
+          detailsTriggerRef={detailsTrigger}
+          id={id}
+          name={name}
+          config={config}
+          gallery={gallery}
+          template={template}
+          templateId={templateId}
+          entry={entry}
+          campaignStatus={campaignStatus}
+          goal={goal}
+          goalEntry={goalEntry}
+          entryOfGoal={entryOfGoal}
+          goals={goals}
+          canChangeGoal={canChangeGoal}
+          dirty={dirty}
+          unpublishedChanges={unpublishedChanges}
+          publishedAt={publishedAt}
+          suspended={suspended}
+          analyticsParent={analyticsParent}
+          detailResults={detailResults}
+          displayAxes={displayAxes}
+          inlineSummary={inlineSummary}
+          bound={bound}
+          destinations={destinations}
+          onEdit={edit}
+        />
+      </Suspense>}
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
@@ -1250,39 +1262,43 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       </Suspense>}
 
 
-      <ChangeGoalDialog
-        open={changingGoal}
-        returnFocusTo={campaignActions}
-        // Radix restores focus to its own trigger and this dialog has none, so
-        // `returnFocusTo` names the control that puts the caret back (ADR 0136).
-        onOpenChange={setChangingGoal}
-        goals={goals}
-        current={goal ?? ''}
-        duplicate={!canChangeGoal}
-        onRetry={() => loadGoals(true)}
-        // Both paths resolve or reject into the dialog, which stays open and
-        // shows a refusal beside its button rather than on the page behind it.
-        onChange={(picked) => {
-          setBusy(true);
-          setError(null);
-          if (canChangeGoal) return persistDraft(config ?? {}, picked).finally(() => setBusy(false));
-          return createOptin(sprintf(/* translators: %s: the campaign's name, e.g. “Spring sale”. */ __('%s — copy', 'wconvert'), name), picked, copiedConfig(config ?? {}))
-            .then((created) => {
-              onEditingStateChange?.({ dirty: false, busy: false });
-              if (onCreated) onCreated(created.id);
-              else window.location.hash = editorHref(created.id);
-            })
-            .catch((cause: unknown) => {
-              throw new Error(sprintf(/* translators: %s: the error the server gave, e.g. “Sorry, you are not allowed to do that.” */ __('Copy not confirmed. Check the campaigns list before trying again. %s', 'wconvert'), messageOf(cause)));
-            })
-            .finally(() => setBusy(false));
-        }}
-      />
+      {changingGoalMounted && <Suspense fallback={null}>
+        <ChangeGoalDialog
+          open={changingGoal}
+          returnFocusTo={campaignActions}
+          // Radix restores focus to its own trigger and this dialog has none, so
+          // `returnFocusTo` names the control that puts the caret back (ADR 0136).
+          onOpenChange={setChangingGoal}
+          goals={goals}
+          current={goal ?? ''}
+          duplicate={!canChangeGoal}
+          onRetry={() => loadGoals(true)}
+          // Both paths resolve or reject into the dialog, which stays open and
+          // shows a refusal beside its button rather than on the page behind it.
+          onChange={(picked) => {
+            setBusy(true);
+            setError(null);
+            if (canChangeGoal) return persistDraft(config ?? {}, picked).finally(() => setBusy(false));
+            return createOptin(sprintf(/* translators: %s: the campaign's name, e.g. “Spring sale”. */ __('%s — copy', 'wconvert'), name), picked, copiedConfig(config ?? {}))
+              .then((created) => {
+                onEditingStateChange?.({ dirty: false, busy: false });
+                if (onCreated) onCreated(created.id);
+                else window.location.hash = editorHref(created.id);
+              })
+              .catch((cause: unknown) => {
+                throw new Error(sprintf(/* translators: %s: the error the server gave, e.g. “Sorry, you are not allowed to do that.” */ __('Copy not confirmed. Check the campaigns list before trying again. %s', 'wconvert'), messageOf(cause)));
+              })
+              .finally(() => setBusy(false));
+          }}
+        />
+      </Suspense>}
     </Tabs>
-      {template && captureTarget && <CaptureChangeDialog open onOpenChange={next => { if (!next) setCapturing(null); }}
-        before={template} displayType={displayTypeOf(config, templates)} target={captureTarget} convert={convert} mode={canChangeGoal ? 'apply' : 'copy'} hadForm={hadForm}
-        copyName={copyName}
-        onConfirm={canChangeGoal ? applyCapture : copyCapture} returnFocusTo={captureRow} />}
+      {template && captureTarget && <Suspense fallback={null}>
+        <CaptureChangeDialog open onOpenChange={next => { if (!next) setCapturing(null); }}
+          before={template} displayType={displayTypeOf(config, templates)} target={captureTarget} convert={convert} mode={canChangeGoal ? 'apply' : 'copy'} hadForm={hadForm}
+          copyName={copyName}
+          onConfirm={canChangeGoal ? applyCapture : copyCapture} returnFocusTo={captureRow} />
+      </Suspense>}
     </CampaignPreviewDeadline>
     </CaptureRequest.Provider>
     </CountsNothing.Provider>

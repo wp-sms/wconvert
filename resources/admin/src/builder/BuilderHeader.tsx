@@ -46,6 +46,8 @@ export interface BuilderHeaderProps {
   readonly onSave: () => void;
   readonly onPreloadRules: () => void;
   readonly onPreloadDestinations: () => void;
+  readonly onPreloadPreview?: () => void;
+  readonly onPreloadDetails?: () => void;
   readonly onImport: () => void;
   readonly onExport: () => void;
   readonly onOpenDetails: () => void;
@@ -81,6 +83,8 @@ export function BuilderHeader({
   onSave,
   onPreloadRules,
   onPreloadDestinations,
+  onPreloadPreview,
+  onPreloadDetails,
   onImport,
   onExport,
   onOpenDetails,
@@ -153,7 +157,7 @@ export function BuilderHeader({
       <div className="wconvert-workspace__actions">
         {!small && <HistoryControls history={history} />}
         {/* One Preview, no menu (ADR 0138): its two tabs are inside the dialog. */}
-        <Button variant="outline" ref={previewButtonRef} size={small ? 'icon-sm' : 'default'} aria-label={__('Preview', 'wconvert')} disabled={!hasEntry || busy} onClick={onPreview}>
+        <Button variant="outline" ref={previewButtonRef} size={small ? 'icon-sm' : 'default'} aria-label={__('Preview', 'wconvert')} disabled={!hasEntry || busy} onPointerEnter={onPreloadPreview} onFocus={onPreloadPreview} onClick={onPreview}>
           <Eye aria-hidden="true" />
           {!small && __('Preview', 'wconvert')}
         </Button>
@@ -165,7 +169,7 @@ export function BuilderHeader({
         {readiness}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button ref={campaignActionsRef} variant="ghost" size="icon-sm" disabled={busy} aria-label={__('Campaign actions', 'wconvert')}>
+            <Button ref={campaignActionsRef} variant="ghost" size="icon-sm" disabled={busy} aria-label={__('Campaign actions', 'wconvert')} onPointerEnter={onPreloadDetails} onFocus={onPreloadDetails}>
               <MoreHorizontal aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>

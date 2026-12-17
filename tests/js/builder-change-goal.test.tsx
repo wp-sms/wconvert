@@ -225,7 +225,8 @@ it('copies current edits to another Goal while leaving a published original unto
   await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), ' revised');
   await userEvent.click(screen.getByRole('button', { name: 'Campaign actions' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Duplicate for another goal' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Duplicate for another goal' }, { timeout: 5000 }));
+  await screen.findByText('Promote a sale or offer', {}, { timeout: 5000 });
   await userEvent.click(within(cardFor('Promote a sale or offer')).getByRole('button', { name: /^Use this goal/ }));
   expect(screen.getByText(/Results start at zero/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Create copied draft' }));
@@ -238,7 +239,8 @@ it('copies current edits to another Goal while leaving a published original unto
 const changeGoal = async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Campaign actions' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
-  await userEvent.click(await screen.findByRole('button', { name: 'Change goal' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Change goal' }, { timeout: 5000 }));
+  await screen.findByRole('dialog', {}, { timeout: 5000 });
 };
 
 // =============================================================================
@@ -282,7 +284,7 @@ describe('the goal in Optin details', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Campaign actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 });
     await waitFor(() => expect(dialog).toHaveAccessibleDescription('Grow my email list'));
     expect(await within(dialog).findByText('Conversions')).toBeInTheDocument();
   });
@@ -301,6 +303,8 @@ describe('the goal in Optin details', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
 
 
+
+    await screen.findByRole('dialog', {}, { timeout: 5000 });
 
     const line = document.querySelector('.min-h-\\[1lh\\]');
 
@@ -321,8 +325,9 @@ describe('the goal in Optin details', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Campaign actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
 
-    expect(await within(screen.getByRole('dialog')).findByText('Goal unavailable')).toBeInTheDocument();
-    expect(within(screen.getByRole('dialog')).queryByText('grow_email_list')).toBeNull();
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 });
+    expect(await within(dialog).findByText('Goal unavailable')).toBeInTheDocument();
+    expect(within(dialog).queryByText('grow_email_list')).toBeNull();
   });
 
   /**
@@ -337,7 +342,7 @@ describe('the goal in Optin details', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Campaign actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
 
-    await within(screen.getByRole('dialog')).findByText('Conversions');
+    await within(await screen.findByRole('dialog', {}, { timeout: 5000 })).findByText('Conversions');
 
     expect(screen.queryByRole('button', { name: 'Change goal' })).toBeNull();
   });
@@ -514,8 +519,9 @@ describe('a goal that collects contacts, over a design that asks for nothing', (
     open();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Review & publish' }));
+    const publish = await screen.findByRole('button', { name: 'Publish campaign' }, { timeout: 5000 });
     expect(screen.queryByText(/will never collect any/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Publish campaign' })).not.toHaveAttribute('aria-disabled');
+    expect(publish).not.toHaveAttribute('aria-disabled');
   });
 });
 

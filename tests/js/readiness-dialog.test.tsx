@@ -63,6 +63,7 @@ async function open(overrides: Partial<ReviewProps> = {}) {
   const supplied = props(overrides);
   const view = render(<Review {...supplied} />);
   await userEvent.click(screen.getByRole('button', { name: 'Review & publish' }));
+  await screen.findByRole('dialog', {}, { timeout: 5000 });
   return { ...view, supplied };
 }
 
@@ -410,7 +411,7 @@ describe('review actions return to the place that can resolve them', () => {
     const onPreview = vi.fn(() => { screen.getByRole('button', { name: 'Preview canvas' }).focus(); });
     render(<><button>Preview canvas</button><Review {...props({ onPreview })} /></>);
     await userEvent.click(screen.getByRole('button', { name: 'Review & publish' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Preview' }, { timeout: 5000 }));
     expect(onPreview).toHaveBeenCalledOnce();
     expect(screen.queryByRole('dialog')).toBeNull();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Preview canvas' })).toHaveFocus());
