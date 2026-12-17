@@ -149,23 +149,10 @@ export function useBlockDrag({
         },
       }),
     /*
-     * **`drop` is an Effect Event and must NOT be a dependency.** That is the
-     * whole point of it: React guarantees a stable identity and always-fresh
-     * reads, so the monitor is registered once and never torn down mid-drag.
-     *
-     * The rule below is `eslint-plugin-react-hooks` **5.1**, which predates
-     * `useEffectEvent` reaching stable in React 19.2 and therefore sees only a
-     * function it cannot account for. Adding `drop` to the array would silence
-     * it and be wrong twice over — React documents effect events as never
-     * belonging in a dependency list, and the version of this rule that
-     * understands them reports exactly that.
-     *
-     * The fix is the toolchain, not the code: ESLint 10 and its plugin set are
-     * a pull request of their own, deliberately kept off this one. This is
-     * narrowed to the single line rather than configured away, so the day that
-     * upgrade lands the exception is one grep from being deleted.
+     * **`drop` is an Effect Event and must NOT be a dependency.** React
+     * guarantees a stable identity and always-fresh reads, so the monitor is
+     * registered once and never torn down mid-drag.
      */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

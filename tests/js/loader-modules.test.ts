@@ -32,11 +32,10 @@ function ask(id: string, rule: Rule, changed: () => void = () => {}): boolean {
 }
 
 const viewport = (width: number): void => {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query) =>
-      ({
-        matches: query === '(max-width: 767px)' ? width <= 767 : width <= 1023,
-      }) as MediaQueryList,
+  vi.stubGlobal('matchMedia', (query: string) =>
+    ({
+      matches: query === '(max-width: 767px)' ? width <= 767 : width <= 1023,
+    }) as MediaQueryList,
   );
 };
 
@@ -48,6 +47,7 @@ const document_ = (scrollHeight: number, innerHeight: number, scrollY: number): 
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('page_load', () => {

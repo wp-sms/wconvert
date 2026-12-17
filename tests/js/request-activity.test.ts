@@ -15,7 +15,7 @@ const fake = vi.hoisted(() => {
   const apiFetch = Object.assign((options: Options) => run(0, options), {
     use: vi.fn((middleware: (options: Options, next: Next) => Promise<unknown>) => { middlewares.push(middleware); }),
   });
-  return { apiFetch, handler };
+  return { apiFetch, handler, middlewares };
 });
 vi.mock('@wordpress/api-fetch', () => ({ default: fake.apiFetch }));
 const { cachedRead, installRequestActivity, resetRequestActivity, sharedRead, track, whenQuiet } = await import('../../resources/admin/src/lib/requestActivity');
@@ -236,5 +236,5 @@ it('installs its middleware once', () => {
   sharedRead(readOptins);
   void whenQuiet();
 
-  expect(fake.apiFetch.use).toHaveBeenCalledTimes(1);
+  expect(fake.middlewares).toHaveLength(1);
 });

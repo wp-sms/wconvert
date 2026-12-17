@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
-import { GETTEXT_SAFE_TERSER } from './vite.admin-config.mjs';
+import { GETTEXT_SAFE_TERSER, preserveTranslatorComments } from './vite.admin-config.mjs';
 
 const root = import.meta.dirname;
 
@@ -52,6 +52,7 @@ const WORDPRESS_GLOBALS = {
  * already sent them the whole block editor.
  */
 export default defineConfig({
+  plugins: [preserveTranslatorComments()],
   // There is no static asset directory to copy; without this Vite treats the
   // plugin's public/ build root as one and warns that it overlaps outDir.
   publicDir: false,
@@ -109,9 +110,14 @@ export default defineConfig({
       fileName: () => 'inline-optin.js',
       cssFileName: 'inline-optin',
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: Object.keys(WORDPRESS_GLOBALS),
-      output: { globals: WORDPRESS_GLOBALS },
+      output: {
+        globals: WORDPRESS_GLOBALS,
+        // Keep promoted `@preserve` translator comments through Rolldown so
+        // Terser's `format.comments: /translators:/i` receives them.
+        comments: { legal: true, annotation: true, jsdoc: false },
+      },
       /*
        * **A name WordPress does not put on the global is a build failure, not
        * a warning.** `resources/blocks/inline-optin/src/wordpress.d.ts` spells

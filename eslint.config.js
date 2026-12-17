@@ -3,12 +3,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import globals from 'globals';
-import { fixupPluginRules } from '@eslint/compat';
-import wordpressPlugin from '@wordpress/eslint-plugin';
-
-// 23 is the last line without a Vite 7 peer; its translator-comments rule
-// still calls `context.getCommentsBefore()`, which ESLint 9 removed.
-const wordpress = fixupPluginRules(wordpressPlugin);
+import wordpress from '@wordpress/eslint-plugin';
 
 /*
  * WordPress's own i18n rules, with the text domain decided by DIRECTORY.
