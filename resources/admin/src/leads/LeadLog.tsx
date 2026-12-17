@@ -454,7 +454,13 @@ function HistoryFilters({ query, optins, onApply }: { query: LeadQuery; optins: 
     const term = next.search.trim();
     // A pasted submission ID still finds its row, though no screen shows one.
     const id = /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(term) ? term.toUpperCase() : undefined;
-    const identifier = !id && (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(term) || /^(\+|00)[\d\s()-]+$/.test(term)) ? term : undefined;
+    const isExactPhone = (value: string): boolean => {
+      if (!/^(\+|00)[\d\s().-]+$/.test(value)) return false;
+      const digits = value.replace(/[\s().-]+/g, '').replace(/^00/, '+');
+      return /^\+[1-9]\d{1,14}$/.test(digits);
+    };
+    const isExactEmail = (value: string): boolean => /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value);
+    const identifier = !id && (isExactEmail(term) || isExactPhone(term)) ? term : undefined;
     const built: LeadQuery = { order: query.order, optinId: next.optinId || undefined, purpose: query.purpose, identifier,
       search: term && !id && !identifier ? term : undefined, leadId: id, from: window.from || undefined, to: window.to || undefined };
     if (queryKeyOf(built) !== queryKeyOf(query)) onApply(built);

@@ -40,7 +40,11 @@ export function resetChecklistForTests(): void {
   hiddenThisLoad = false;
 }
 
-export function useChecklist(rows: readonly OptinSummary[] | null, goals: readonly GoalEntry[] | null): ChecklistView {
+export function useChecklist(
+  rows: readonly OptinSummary[] | null,
+  goals: readonly GoalEntry[] | null,
+  goalsFailed = false,
+): ChecklistView {
   const [hidden, setHidden] = useState(() => hiddenThisLoad || adminSettings()?.checklistHidden === true);
   const [milestones, setMilestones] = useState<Milestones | null | 'failed'>(null);
   const wroteAllSet = useRef(false);
@@ -56,9 +60,9 @@ export function useChecklist(rows: readonly OptinSummary[] | null, goals: readon
     return () => { active = false; };
   }, [hidden, rows]);
 
-  const checklist = hidden || rows === null || milestones === null || milestones === 'failed'
+  const checklist = hidden || rows === null || goals === null || milestones === null || milestones === 'failed'
     ? null
-    : checklistOf(rows, milestones, (goal) => goals?.find((entry) => entry.id === goal)?.outcome.action === 'none');
+    : checklistOf(rows, milestones, (goal) => goals.find((entry) => entry.id === goal)?.outcome.action === 'none');
 
   useEffect(() => {
     if (checklist?.allSet && !wroteAllSet.current) {
@@ -67,8 +71,12 @@ export function useChecklist(rows: readonly OptinSummary[] | null, goals: readon
     }
   }, [checklist?.allSet]);
 
+  useEffect(() => () => {
+    if (wroteAllSet.current) hiddenThisLoad = true;
+  }, []);
+
   if (hidden) return { status: 'hidden' };
-  if (milestones === 'failed') return { status: 'failed' };
+  if (milestones === 'failed' || (goals === null && goalsFailed)) return { status: 'failed' };
   if (checklist === null) return { status: 'pending' };
 
   return {

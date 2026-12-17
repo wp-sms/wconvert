@@ -915,6 +915,19 @@ describe('the report period (ADR 0132)', () => {
     expect(screen.getByRole('link', { name: /^Submissions/ }).querySelector('.wa-change')).toBeNull();
   });
 
+  it('disables the comparison checkbox when custom dates cover only today (#504)', async () => {
+    const customToday = { ...payload(), from: '2026-09-14', to: '2026-09-14', days: 1, custom: true, complete_days: false, previous: undefined, insights: [] };
+    api.readReport.mockResolvedValue(customToday);
+    const onChange = vi.fn();
+    render(<Dashboard query={{ from: '2026-09-14', to: '2026-09-14' }} onQueryChange={onChange} />);
+    const trigger = await screen.findByRole('button', { name: /Sep 14, 2026 so far/ });
+    await userEvent.click(trigger);
+    const compare = screen.getByRole('checkbox', { name: /^Compare with the previous period/ });
+    expect(compare).toHaveAttribute('aria-disabled', 'true');
+    expect(compare).not.toBeChecked();
+    expect(compare).toHaveAccessibleDescription('Today is still in progress.');
+  });
+
   it('turns each choice into the window a link names, and custom dates into from and to', async () => {
     const onChange = vi.fn();
     render(<Dashboard query={{ goal: 'grow_email_list' }} onQueryChange={onChange} />);

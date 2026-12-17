@@ -595,7 +595,7 @@ export function OptinList({
   useEffect(() => onEmptyChange?.(known ? empty : null), [known, empty, onEmptyChange]);
   // The getting-started card (ADR 0176). On an empty site it replaces the
   // bare empty state.
-  const checklist = useChecklist(list.status === 'ready' ? list.data : null, goalEntries);
+  const checklist = useChecklist(list.status === 'ready' ? list.data : null, goalEntries, labelsError !== null);
   const card = checklist.status === 'shown'
     ? <GettingStarted checklist={checklist.checklist} onCreate={onCreate} onEdit={onEdit} onHide={checklist.hide} />
     : null;

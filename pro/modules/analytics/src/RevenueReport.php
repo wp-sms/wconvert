@@ -39,9 +39,8 @@ final class RevenueReport
                 'type' => 'shop_order',
                 'status' => $statuses,
                 'date_paid' => $datePaid,
-                'meta_query' => [
-                    ['key' => Attribution::META, 'compare' => 'EXISTS'],
-                ],
+                'meta_key' => Attribution::META,
+                'meta_compare' => 'EXISTS',
                 'limit' => 100,
                 'page' => $page,
                 'orderby' => 'ID',

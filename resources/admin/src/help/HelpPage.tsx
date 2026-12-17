@@ -30,7 +30,7 @@ function topics(paid: boolean): readonly Topic[] {
     { id: 'leads', icon: Users, title: __('Leads and privacy', 'wconvert'), text: __('Find, export and manage the information visitors submit.', 'wconvert') },
     { id: 'spam-protection', icon: ShieldCheck, title: __('Spam protection', 'wconvert'), text: __('Understand built-in checks, filter emails and investigate blocked requests.', 'wconvert') },
     { id: 'analytics', icon: ChartColumn, title: __('Analytics and testing', 'wconvert'), text: __('Read campaign results and compare report periods.', 'wconvert') },
-    { id: 'woocommerce', icon: ShoppingCart, title: __('WooCommerce', 'wconvert'), text: paid ? __('Recommend products, target baskets and understand product activity.', 'wconvert') : __('Target baskets and understand product activity.', 'wconvert') },
+    { id: 'woocommerce', icon: ShoppingCart, title: __('WooCommerce', 'wconvert'), text: paid ? __('Recommend products, target baskets and understand product activity.', 'wconvert') : __('Show campaigns on your store’s pages.', 'wconvert') },
   ];
 }
 

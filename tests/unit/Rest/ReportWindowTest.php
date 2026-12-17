@@ -84,7 +84,7 @@ final class ReportWindowTest extends TestCase
             'yesterday' => [['days' => 1, 'complete' => true], false],
             'last 7 days' => [['days' => 7], false],
             'this month' => [['month' => $month], false],
-            'custom today' => [['from' => StatDay::today(), 'to' => StatDay::today()], false],
+            'custom today' => [['from' => StatDay::today(), 'to' => StatDay::today()], true],
         ];
         foreach ($cases as $name => [$params, $today]) {
             $request = self::request($params);

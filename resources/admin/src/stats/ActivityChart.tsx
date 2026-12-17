@@ -75,6 +75,7 @@ export function ActivityChart({
   previous,
   partialDay,
   today,
+  countsNothing = false,
 }: {
   label: string;
   numbers: Numbers;
@@ -83,8 +84,11 @@ export function ActivityChart({
   partialDay?: string;
   /** The site's day, which decides the current year: a date in it needs no year. */
   today?: string;
+  /** True for goals that convert on nothing (Show a message): plot impressions and hide Rate. */
+  countsNothing?: boolean;
 }) {
   const [metric, setMetric] = useState<Metric>('results');
+  const activeMetric: Metric = countsNothing && metric === 'rate' ? 'results' : metric;
   const [plot, width] = usePlotWidth();
   const [pickedDay, setPickedDay] = useState<number | null>(null);
   const direction = useDirection();
@@ -104,9 +108,9 @@ export function ActivityChart({
       .map(([day, shown]) => ({
         day,
         value:
-          metric === 'shown'
+          activeMetric === 'shown' || (countsNothing && activeMetric === 'results')
             ? shown
-            : metric === 'results'
+            : activeMetric === 'results'
               ? (n.conversion_by_day[day] ?? 0)
               : shown
                 ? (n.conversion_by_day[day] ?? 0) / shown
@@ -119,13 +123,13 @@ export function ActivityChart({
     ...[...current, ...prior].map((d) => d.value ?? 0),
   );
   const peak =
-    metric === 'rate'
+    activeMetric === 'rate'
       ? Math.max(0.01, Math.ceil(maximum * 100) / 100)
       : Math.max(2, Math.ceil(maximum / 2) * 2);
   const metricName =
-    metric === 'results' ? label : metric === 'shown' ? __('Shown', 'wconvert') : __('Rate', 'wconvert');
+    activeMetric === 'results' ? label : activeMetric === 'shown' ? __('Shown', 'wconvert') : __('Rate', 'wconvert');
   const format = (n: number | null) =>
-    n === null ? '—' : metric === 'rate' ? formatRate(n) : formatCount(n);
+    n === null ? '—' : activeMetric === 'rate' ? formatRate(n) : formatCount(n);
   const x = (index: number, count: number) => (index / Math.max(1, count - 1)) * width;
   const y = (value: number) => 160 - (value / peak) * 140;
   const path = (days: typeof current, count = days.length) =>
@@ -174,16 +178,18 @@ export function ActivityChart({
     <div className="wa-trend">
       <div className="wa-trend-heading">
         <h2>{__('Performance over time', 'wconvert')}</h2>
-        <OptionStrip
-          label={__('Chart metric', 'wconvert')}
-          value={metric}
-          options={[
-            { value: 'results', label },
-            { value: 'rate', label: __('Rate', 'wconvert') },
-            { value: 'shown', label: __('Shown', 'wconvert') },
-          ]}
-          onChange={(value) => setMetric(value as Metric)}
-        />
+        {!countsNothing && (
+          <OptionStrip
+            label={__('Chart metric', 'wconvert')}
+            value={activeMetric}
+            options={[
+              { value: 'results', label },
+              { value: 'rate', label: __('Rate', 'wconvert') },
+              { value: 'shown', label: __('Shown', 'wconvert') },
+            ]}
+            onChange={(value) => setMetric(value as Metric)}
+          />
+        )}
       </div>
       <div className="wa-chart-legend">
         <span>{__('Selected period', 'wconvert')}</span>

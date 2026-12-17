@@ -1,4 +1,5 @@
 import { __, _x } from '@wordpress/i18n';
+import { countsNothing } from '../goals/countsNothing';
 import { formatDay, formatRange } from '../lib/format';
 import type { GoalReport, Numbers, OptinReport, DashboardPayload } from './api';
 
@@ -23,11 +24,11 @@ export function families(
       for (let index = 0; index < arms.length; index++) {
         arms.push(...(children.get(arms[index].id) ?? []));
       }
-      return { root, arms, numbers: addNumbers(arms) };
+      return { root, arms, numbers: addNumbers(arms, countsNothing(card)) };
     });
 }
 
-export function addNumbers(rows: Numbers[]): Numbers {
+export function addNumbers(rows: Numbers[], noRate = false): Numbers {
   const total = (
     key: 'headline' | 'conversions' | 'impressions' | 'dismissals',
   ) => rows.reduce((sum, row) => sum + row[key], 0);
@@ -48,7 +49,7 @@ export function addNumbers(rows: Numbers[]): Numbers {
     items_added: rows.reduce((sum, row) => sum + (row.items_added ?? 0), 0),
     impressions,
     dismissals: total('dismissals'),
-    conversion_rate: impressions ? conversions / impressions : null,
+    conversion_rate: noRate || !impressions ? null : conversions / impressions,
     deliveries: rows.some((row) => row.deliveries !== null)
       ? rows.reduce((sum, row) => sum + (row.deliveries ?? 0), 0)
       : null,
@@ -100,7 +101,8 @@ export function reportCSV(
       __('Previous items added to basket', 'wconvert'),
     ],
   ];
-  for (const card of cards)
+  for (const card of cards) {
+    const message = countsNothing(card);
     for (const optin of card.optins) {
       if (optinId && optin.id !== optinId) continue;
       const prior = payload.previous?.goals
@@ -113,15 +115,15 @@ export function reportCSV(
         card.label,
         optin.status,
         card.result_label,
-        optin.conversions,
+        message ? optin.impressions : optin.conversions,
         optin.impressions,
-        optin.conversion_rate === null ? '' : String(optin.conversion_rate),
+        message || optin.conversion_rate === null ? '' : String(optin.conversion_rate),
         optin.deliveries ?? '',
         payload.from,
         payload.to,
-        prior?.conversions ?? '',
+        prior ? (message ? prior.impressions : prior.conversions) : '',
         prior?.impressions ?? '',
-        prior?.conversion_rate ?? '',
+        message || !prior || prior.conversion_rate === null ? '' : String(prior.conversion_rate),
         prior?.deliveries ?? '',
         payload.previous?.from ?? '',
         payload.previous?.to ?? '',
@@ -129,5 +131,6 @@ export function reportCSV(
         card.action === 'add_to_cart' ? prior?.items_added ?? '' : '',
       ]);
     }
+  }
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
