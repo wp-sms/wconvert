@@ -18,7 +18,7 @@ const fake = vi.hoisted(() => {
   return { apiFetch, handler };
 });
 vi.mock('@wordpress/api-fetch', () => ({ default: fake.apiFetch }));
-const { installRequestActivity, resetRequestActivity, sharedRead, track, whenQuiet } = await import('../../resources/admin/src/lib/requestActivity');
+const { cachedRead, installRequestActivity, resetRequestActivity, sharedRead, track, whenQuiet } = await import('../../resources/admin/src/lib/requestActivity');
 
 function deferred<T = unknown>() {
   let resolve!: (value: T) => void;
@@ -211,6 +211,22 @@ describe('sharedRead', () => {
     await read.recent();
 
     expect(fake.handler).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('cachedRead', () => {
+  it('reuses a cached vocabulary across calls until a write invalidates it or fresh() is asked', async () => {
+    const read = cachedRead(() => fake.apiFetch({ path: '/wconvert/v1/goals' }));
+    await read();
+    await read();
+    expect(fake.handler).toHaveBeenCalledTimes(1);
+
+    await read.fresh();
+    expect(fake.handler).toHaveBeenCalledTimes(2);
+
+    await fake.apiFetch({ path: '/wconvert/v1/optins', method: 'POST' });
+    await read();
+    expect(fake.handler).toHaveBeenCalledTimes(4);
   });
 });
 

@@ -5,8 +5,11 @@ import { GoalScreen, OptinBuilder } from '../../resources/admin/src/builder/lazy
 import { LeadsSection } from '../../resources/admin/src/sections';
 import { CampaignThumbnail } from '../../resources/admin/src/optins/designChunks';
 
-// The deferred chunk is missing from the install: its import rejects (#363).
+// The deferred chunks are missing from the install: their imports reject (#363).
 vi.mock('../../resources/admin/src/builder/deferred', () => {
+  throw new Error('Failed to fetch dynamically imported module');
+});
+vi.mock('../../resources/admin/src/builder/deferredCreate', () => {
   throw new Error('Failed to fetch dynamically imported module');
 });
 // A design thumbnail's chunk, gone the same way.

@@ -23,6 +23,8 @@ const NAMESPACE = '/wconvert/v1/';
 const SETTLE_MS = 150;
 /** How old a shared read may be and still serve a side widget. */
 export const RECENT_MS = 30_000;
+/** How long static site vocabularies (goals, rules, template index) stay cached between writes. */
+export const STATIC_CACHE_MS = 5 * 60_000;
 
 let inFlight = 0;
 let lastSettled = 0;
@@ -191,9 +193,30 @@ export function sharedRead<T>(read: () => Promise<T>): SharedRead<T> {
   });
 }
 
+export interface CachedRead<T> {
+  /** Return the cached result while fresh, coalesce concurrent reads, or fetch. */
+  (): Promise<T>;
+  /** Always start a fresh read (e.g. explicit Retry or post-refresh reload). */
+  fresh(): Promise<T>;
+}
+
+/**
+ * Cache a semi-static read (site vocabularies: goals, display rules, template
+ * index) across screens until `maxMs` elapses or any WConvert write runs.
+ */
+export function cachedRead<T>(read: () => Promise<T>, maxMs = STATIC_CACHE_MS): CachedRead<T> {
+  const shared = sharedRead(read);
+  const get = (): Promise<T> => shared.recent(maxMs);
+  return Object.assign(get, { fresh: () => shared() });
+}
+
 /** For tests: forget every shared read and what is in flight. */
 export function resetRequestActivity() {
   forgetAll();
   inFlight = 0;
   lastSettled = 0;
 }
+
+// Registered on a global symbol so test setup can reset caches after each test
+// without statically importing this module before a test mocks `@wordpress/api-fetch`.
+(globalThis as Record<symbol, (() => void) | undefined>)[Symbol.for('wconvert.resetRequestActivity')] = resetRequestActivity;

@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
 import { installPopoverShim } from './support/popover';
+
+afterEach(() => {
+  (globalThis as Record<symbol, (() => void) | undefined>)[Symbol.for('wconvert.resetRequestActivity')]?.();
+});
 
 /**
  * jsdom 26 ships `<dialog>` with an `open` property and nothing else — no

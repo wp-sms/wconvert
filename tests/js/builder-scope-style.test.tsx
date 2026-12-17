@@ -254,7 +254,7 @@ describe('the Style half of the inspector', () => {
     await style(/Button label/);
     // The design's own tokens are the Look's, one row away in the Edit tree (ADR 0134).
     await userEvent.click(screen.getByRole('button', { name: /^Look/ }));
-    expect(screen.getByRole('button', { name: /Choose a color for Background/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Choose a color for Background/ })).toBeInTheDocument();
   });
 
   /**

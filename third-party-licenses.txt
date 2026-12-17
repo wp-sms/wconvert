@@ -21,7 +21,7 @@ installed by `npm ci` from package-lock.json in the plugin's repository.
 * react-colorful: MIT
 * tailwind-merge: MIT
 * clsx: MIT
-* Tailwind CSS and tw-animate-css (generated CSS): MIT
+* Tailwind CSS (generated CSS): MIT
 * lite-phone-input: MIT; its notice ships in resources/phone/
 * Lucide icons (lucide-react): ISC
 * class-variance-authority: Apache-2.0

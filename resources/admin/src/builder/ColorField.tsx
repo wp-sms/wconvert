@@ -1,8 +1,11 @@
-import { createContext, useContext, useId, type CSSProperties } from 'react';
+import { Suspense, createContext, lazy, useContext, useId, type CSSProperties } from 'react';
 import { useDirection } from '../hooks/useDirection';
 import { __, sprintf } from '@wordpress/i18n';
-import { RgbaStringColorPicker } from 'react-colorful';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
+
+const RgbaStringColorPicker = lazy(() =>
+  import('react-colorful').then((module) => ({ default: module.RgbaStringColorPicker })),
+);
 import { StyleValueInput } from './StyleValueInput';
 import { colorName } from './colorName';
 import { cssOnlyNote, useAdvanced } from './advanced';
@@ -122,7 +125,11 @@ export function ColorField({
             <input type="radio" className="sr-only" name={choice} checked={clear} onChange={() => onChange('transparent')} />
             {__('None', 'wconvert')}
           </label>}
-          {pickerColor !== null ? <RgbaStringColorPicker color={pickerColor} onChange={onChange} />
+          {pickerColor !== null ? (
+            <Suspense fallback={<div className="react-colorful" aria-hidden="true" />}>
+              <RgbaStringColorPicker color={pickerColor} onChange={onChange} />
+            </Suspense>
+          )
             : <p>{advanced ? __('Use a hex or RGB color to get the picker.', 'wconvert') : cssOnlyNote()}</p>}
 
           {/*

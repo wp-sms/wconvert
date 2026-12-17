@@ -1,4 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
+import { cachedRead } from '../lib/requestActivity';
 import type { Template } from '@renderer/types';
 import type { Availability } from '../goals/availability';
 import type { OptinState } from '../optins/api';
@@ -271,7 +272,7 @@ export const FREQUENCY_FIELDS = [
   'stopAfterConversion',
 ] as const;
 
-export const getRules = () => apiFetch<RuleVocabulary>({ path: '/wconvert/v1/rules' });
+export const getRules = cachedRead(() => apiFetch<RuleVocabulary>({ path: '/wconvert/v1/rules' }));
 
 /**
  * One Optin, whole — the working draft the builder edits.

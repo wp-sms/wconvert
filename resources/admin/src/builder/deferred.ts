@@ -38,4 +38,3 @@ import { adminSettings } from '../settings';
 providePageLabels(adminSettings()?.pageLabels);
 
 export { OptinBuilder } from './OptinBuilder';
-export { GoalScreen } from '../goals/GoalScreen';

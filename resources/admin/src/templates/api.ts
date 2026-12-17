@@ -1,4 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
+import { cachedRead } from '../lib/requestActivity';
 import type { Template } from '@renderer/types';
 import type { Availability } from '../goals/availability';
 import type { ConvertingAct } from '../builder/structure/catalogue';
@@ -291,7 +292,7 @@ export interface TemplateIndex {
   } | null;
 }
 
-export const listTemplates = () => apiFetch<TemplateIndex>({ path: '/wconvert/v1/templates' });
+export const listTemplates = cachedRead(() => apiFetch<TemplateIndex>({ path: '/wconvert/v1/templates' }));
 
 /**
  * The designs behind a handful of cards — the ones on screen.
