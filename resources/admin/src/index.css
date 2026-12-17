@@ -23,9 +23,8 @@
  */
 @import 'tailwindcss' important;
 
-/* Vendored animation utilities remain available, but Harbor's shared policy
- * below disables runtime motion, including portaled layers (ADR 0097). */
-@import 'tw-animate-css';
+/* Harbor's shared policy below disables runtime motion, including portaled
+ * layers (ADR 0097), so tw-animate-css is not imported. */
 @import './panel.css';
 @import './stats/analytics-frame.css';
 /* DM Sans is already declared via BundledFonts::printAdminFaces() (dm-sans.woff2 variable font). */

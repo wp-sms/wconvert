@@ -287,7 +287,7 @@ describe('the builder shell', () => {
     expect(within(design).queryByRole('button', { name: 'Use manual placement' })).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: 'Display rules' }));
     const rules = screen.getByRole('tabpanel', { name: 'Display rules' });
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Display rules' })).getByRole('button', { name: /^Where does it show\?/ }));
+    await userEvent.click(within(await screen.findByRole('navigation', { name: 'Display rules' })).getByRole('button', { name: /^Where does it show\?/ }));
     expect(within(rules).getByRole('heading', { name: 'Placement' })).toBeVisible();
     await userEvent.click(within(rules).getByRole('button', { name: 'Use manual placement' }));
     await userEvent.click(screen.getByRole('tab', { name: 'Edit' }));
@@ -722,9 +722,11 @@ describe('the builder shell', () => {
     });
 
     await open();
+    expect(stats.readDashboard).not.toHaveBeenCalled();
     await userEvent.click(await screen.findByRole('button', { name: 'Campaign actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Campaign details' }));
 
+    expect(stats.readDashboard).toHaveBeenCalledTimes(1);
     expect((await screen.findAllByText('Email submissions')).length).toBeGreaterThan(0);
     expect(screen.getByText('1,000')).toBeInTheDocument();
     expect(screen.getByText('4.2%')).toBeInTheDocument();

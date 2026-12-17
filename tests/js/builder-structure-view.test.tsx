@@ -1235,7 +1235,7 @@ describe('the verdict', () => {
   it('is readable from every tab, including the ones that cannot cause it', async () => {
     await designLook();
     await userEvent.click(screen.getByRole('tab', { name: 'Destinations' }));
-    await userEvent.click(screen.getByRole('radio', { name: /Keep in WConvert only/ }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Keep in WConvert only/ }));
     await userEvent.click(screen.getByRole('tab', { name: 'Edit' }));
 
     // The stub names no tokens, so `nameOf` falls back to the raw key — which
@@ -1897,7 +1897,7 @@ describe('a countdown’s inspector', () => {
     expect(deadline).toHaveValue('2099-11-27T09:00');
     fireEvent.change(deadline, { target: { value: '2099-10-31T23:30' } });
     await userEvent.click(screen.getByRole('button', { name: 'Change the end date' }));
-    expect(screen.getByLabelText('Stop showing it on')).toHaveValue('2099-10-31T23:30');
+    expect(await screen.findByLabelText('Stop showing it on')).toHaveValue('2099-10-31T23:30');
     await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(builder.saveOptin.mock.calls.at(-1)?.[2].ends_at).toBe('2099-10-31 23:30');
     expect(JSON.stringify(savedTree())).not.toContain('2099-10-31');
@@ -1912,7 +1912,7 @@ describe('a countdown’s inspector', () => {
     fireEvent.change(screen.getByLabelText('Countdown date and time'), { target: { value: '' } });
     expect(screen.getByText('Without an end date the clock is empty on the page.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Set an end date' }));
-    expect(screen.getByLabelText('Stop showing it on')).toHaveValue('');
+    expect(await screen.findByLabelText('Stop showing it on')).toHaveValue('');
     await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(builder.saveOptin.mock.calls.at(-1)?.[2].ends_at).toBeUndefined();
   });

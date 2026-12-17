@@ -47,6 +47,9 @@ final class ViteHelper
 
     private const CHUNK = 'chunk-*.js';
 
+    /** Build-time manifest listing only JS files that contain gettext calls. */
+    private const I18N_MANIFEST = 'i18n-chunks.json';
+
     /**
      * @param AdminNotices $notices where a broken build is reported, since
      *                              `admin_notices` is emptied on this screen.
@@ -245,16 +248,70 @@ final class ViteHelper
         string $textDomain,
         string $languagesDir
     ): void {
-        foreach ($patterns as $pattern) {
-            $files = glob($distDir . $pattern);
+        $files = self::i18nFilesFromManifest($distDir, $patterns);
 
-            foreach (is_array($files) ? $files : [] as $file) {
-                $fileHandle = $handle . '-' . $textDomain . '-' . basename($file, '.js');
-                // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- registered for its path only and never printed; see above.
-                wp_register_script($fileHandle, $distUrl . basename($file), [], null, true);
-                self::inlineTranslations($handle, $textDomain, $languagesDir, $fileHandle);
+        if ($files === null) {
+            $files = [];
+
+            foreach ($patterns as $pattern) {
+                $matched = glob($distDir . $pattern);
+
+                foreach (is_array($matched) ? $matched : [] as $file) {
+                    $files[] = basename($file);
+                }
             }
         }
+
+        foreach ($files as $file) {
+            $fileHandle = $handle . '-' . $textDomain . '-' . basename($file, '.js');
+            // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- registered for its path only and never printed; see above.
+            wp_register_script($fileHandle, $distUrl . $file, [], null, true);
+            self::inlineTranslations($handle, $textDomain, $languagesDir, $fileHandle);
+        }
+    }
+
+    /**
+     * Read the build-time i18n manifest when present, returning basenames for
+     * the requested patterns, or null to fall back to `glob()`.
+     *
+     * @param list<string> $patterns
+     * @return list<string>|null
+     */
+    private static function i18nFilesFromManifest(string $distDir, array $patterns): ?array
+    {
+        $path = $distDir . self::I18N_MANIFEST;
+
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $raw = file_get_contents($path);
+
+        if (!is_string($raw) || $raw === '') {
+            return null;
+        }
+
+        $decoded = json_decode($raw, true);
+
+        if (!is_array($decoded)) {
+            return null;
+        }
+
+        $files = [];
+
+        if (in_array(self::ENTRY, $patterns, true) && isset($decoded['entry']) && is_string($decoded['entry']) && $decoded['entry'] !== '') {
+            $files[] = basename($decoded['entry']);
+        }
+
+        if (in_array(self::CHUNK, $patterns, true) && isset($decoded['chunks']) && is_array($decoded['chunks'])) {
+            foreach ($decoded['chunks'] as $chunk) {
+                if (is_string($chunk) && $chunk !== '') {
+                    $files[] = basename($chunk);
+                }
+            }
+        }
+
+        return $files;
     }
 
     /**

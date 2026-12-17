@@ -93,4 +93,39 @@ final class ViteHelperTest extends TestCase
 
         $this->assertSame([], self::inlined());
     }
+
+    public function testManifestSkipsChunksWithNoTranslatableStrings(): void
+    {
+        $tree = sys_get_temp_dir() . '/wconvert-vite-manifest-' . uniqid('', true) . '/';
+        mkdir($tree . 'public/admin', 0777, true);
+        file_put_contents($tree . 'public/admin/main-1111aaaa.js', 'export const a = 1;');
+        file_put_contents($tree . 'public/admin/chunk-2222bbbb.js', 'export const b = 2;');
+        file_put_contents($tree . 'public/admin/chunk-3333cccc.js', 'export const c = 3;');
+        file_put_contents(
+            $tree . 'public/admin/i18n-chunks.json',
+            (string) json_encode(['entry' => 'main-1111aaaa.js', 'chunks' => ['chunk-2222bbbb.js']])
+        );
+
+        try {
+            $GLOBALS['wconvertTestScriptCatalogues'][self::HANDLE . '-wconvert-chunk-2222bbbb|wconvert'] =
+                self::catalogue('Save draft', 'Entwurf speichern');
+            $GLOBALS['wconvertTestScriptCatalogues'][self::HANDLE . '-wconvert-chunk-3333cccc|wconvert'] =
+                self::catalogue('Icon only', 'Should not load');
+
+            ViteHelper::inlineAdminTranslations(self::HANDLE, $tree, self::FREE_URL);
+
+            $registered = array_keys($GLOBALS['wconvertTestScripts']['registered']);
+            $this->assertContains(self::HANDLE . '-wconvert-main-1111aaaa', $registered);
+            $this->assertContains(self::HANDLE . '-wconvert-chunk-2222bbbb', $registered);
+            $this->assertNotContains(self::HANDLE . '-wconvert-chunk-3333cccc', $registered);
+
+            $inlined = implode("\n", self::inlined());
+            $this->assertStringContainsString('Entwurf speichern', $inlined);
+            $this->assertStringNotContainsString('Should not load', $inlined);
+        } finally {
+            array_map('unlink', glob($tree . 'public/admin/*') ?: []);
+            rmdir($tree . 'public/admin');
+            rmdir($tree);
+        }
+    }
 }

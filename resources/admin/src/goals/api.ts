@@ -1,5 +1,6 @@
 import type { DisplayPlan } from '@loader/display-rules';
 import apiFetch from '@wordpress/api-fetch';
+import { cachedRead } from '../lib/requestActivity';
 import type { Template } from '@renderer/types';
 import type { Availability } from './availability';
 import type { OutcomeContract } from './outcome';
@@ -97,7 +98,7 @@ export interface Draft {
   config: Record<string, unknown>;
 }
 
-export const listGoals = () => apiFetch<GoalEntry[]>({ path: '/wconvert/v1/goals' });
+export const listGoals = cachedRead(() => apiFetch<GoalEntry[]>({ path: '/wconvert/v1/goals' }));
 
 /** A setup the hosted library has for this Goal and this site does not, as `/playbooks` sends it (ADR 0171). */
 export interface OnlineSetup {

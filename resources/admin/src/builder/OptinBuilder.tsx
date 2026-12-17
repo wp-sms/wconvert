@@ -4,7 +4,6 @@ import { CampaignOccasion } from '../occasions/CampaignOccasion';
 import { useCompactEditor } from '../hooks/useCompactEditor';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../components/ui/dropdown-menu';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
-import { SubmissionSettings } from './SubmissionSettings';
 import { BlockInspector } from './BlockInspector';
 import { JourneyEditor } from './JourneyEditor';
 import { ProductActivityReport } from '../stats/ProductActivityReport';
@@ -42,10 +41,8 @@ import { EmptyState } from '../shell/EmptyState';
 import { PageAction } from '../shell/PageActions';
 import { PageError, Region, RegionBody, RegionErrorState } from '../shell/Region';
 import { LOADING, failed, messageOf, read, ready, type Loadable } from '../shell/loadable';
-import { TemplatePickerDialog } from './TemplatePickerDialog';
 import { asksQuestionsIn } from './TemplateDesignDetail';
 import { useTemplateTrees } from './useTemplateTrees';
-import { DestinationsEditor } from './DestinationsEditor';
 import { CaptureModeChoice } from './CaptureModeChoice';
 import { ReadinessDialog } from './ReadinessDialog';
 import { notePublished, sitePublishedBefore } from './firstPublish';
@@ -62,12 +59,8 @@ import { destinationsSaid } from './destinations';
 import { capturedFields } from '../destinations/requirements';
 import { fieldMappingsKept, hintIn, primaryMappings, type FieldMappings } from './destinations';
 import { planFrom } from './rules/plan';
-import { summarise, summaryOf } from './rules/summaries';
-import { DisplayRules, type DisplayRulesValue } from './rules/DisplayRules';
-import { DevExport } from './DevExport';
-import { PayloadMeter } from './PayloadMeter';
+import { summarise, summaryOf, type DisplayRulesValue } from './rules/summaries';
 import { ScopeStyle } from './ScopeStyle';
-import { DesignSettings } from './DesignSettings';
 import { InlinePlacementSettings, inlinePlacementLabel, ContentLockPreview } from '../inlinePlacement';
 import { inlinePlacementControls, type ContentLockPreviewState } from '../inlinePlacementSlots';
 import { ReopenPreview, reopenControls } from '../reopenControls';
@@ -129,6 +122,18 @@ export interface OptinBuilderProps {
 
 const TemplateTransferDialog = lazy(() => import('./TemplateTransferDialog'));
 const SampleVisit = lazy(() => import('./rules/SampleVisit'));
+const loadDisplayRules = () => import('./rules/DisplayRules');
+const DisplayRules = lazy(() => loadDisplayRules().then((module) => ({ default: module.DisplayRules })));
+const loadDestinationsEditor = () => import('./DestinationsEditor');
+const DestinationsEditor = lazy(() => loadDestinationsEditor().then((module) => ({ default: module.DestinationsEditor })));
+const loadSubmissionSettings = () => import('./SubmissionSettings');
+const SubmissionSettings = lazy(() => loadSubmissionSettings().then((module) => ({ default: module.SubmissionSettings })));
+const loadDesignSettings = () => import('./DesignSettings');
+const DesignSettings = lazy(() => loadDesignSettings().then((module) => ({ default: module.DesignSettings })));
+const loadTemplatePickerDialog = () => import('./TemplatePickerDialog');
+const TemplatePickerDialog = lazy(() => loadTemplatePickerDialog().then((module) => ({ default: module.TemplatePickerDialog })));
+const DevExport = lazy(() => import('./DevExport').then((module) => ({ default: module.DevExport })));
+const PayloadMeter = lazy(() => import('./PayloadMeter').then((module) => ({ default: module.PayloadMeter })));
 
 type Config = Record<string, unknown>;
 
@@ -169,8 +174,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [gallery, setGallery] = useState<TemplateIndex | null>(null);
 
   const [browsing, setBrowsing] = useState(false);
+  const [pickerMounted, setPickerMounted] = useState(false);
   const browse = useRef<HTMLButtonElement>(null);
   const restoreBrowseFocus = useRef(false);
+  useEffect(() => {
+    if (browsing) setPickerMounted(true);
+  }, [browsing]);
 
   const [fatal, setFatal] = useState<string | null>(null);
   // Bumped by Try again after a failed first read, so every read runs again.
@@ -194,7 +203,11 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     }
   }, [browsing, busy]);
   const [details, setDetails] = useState(false);
+  const [detailsLoaded, setDetailsLoaded] = useState(false);
   const detailsTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (details) setDetailsLoaded(true);
+  }, [details]);
   useEditingFrame();
   const [tab, setTab] = useState<TabId>(initialTab ?? 'edit');
   const [journeyVisited, setJourneyVisited] = useState(true);
@@ -386,13 +399,13 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       .catch((cause: unknown) => setFatal(messageOf(cause)));
   }, [attempt]);
 
-  const loadGoals = useCallback(() => {
+  const loadGoals = useCallback((fresh = false) => {
     setGoals(LOADING);
-    listGoals()
+    (fresh && typeof listGoals.fresh === 'function' ? listGoals.fresh() : listGoals())
       .then((entries) => setGoals(ready(entries)))
       .catch((cause: unknown) => setGoals(failed(cause)));
   }, []);
-  useEffect(loadGoals, [loadGoals]);
+  useEffect(() => { loadGoals(); }, [loadGoals]);
 
   const destinationRequest = useRef(0);
   const refreshDestinations = useCallback(() => {
@@ -465,7 +478,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   }, [template]);
 
   useEffect(() => {
-    if (publishedAt === null || goal === null) {
+    if (!detailsLoaded || publishedAt === null || goal === null) {
       return;
     }
 
@@ -475,7 +488,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       // Not left LOADING, and not swallowed into "no numbers": a failed read is
       // drawn in Campaign details with a way to try again (§13).
       .catch((cause: unknown) => setStats(failed(cause)));
-  }, [id, goal, publishedAt, statsRead]);
+  }, [detailsLoaded, id, goal, publishedAt, statsRead]);
 
   useEffect(() => {
     if (!dirty) {
@@ -853,7 +866,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     onGoToRules: (section) => { setTab('rules'); setRevealSection({ id: section }); },
     onGoTo: goTo,
     onGoToSchedule: goToSchedule,
-    onRetryGoal: loadGoals,
+    onRetryGoal: () => loadGoals(true),
   };
 
   // Every design that saves a lead asks where it goes, whatever the goal (ADR 0133).
@@ -1030,8 +1043,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         >
           {/* A tab holding something that blocks publishing carries a dot, described rather than renamed. */}
           <TabsTrigger value="edit" aria-describedby={blockedTabs.has('edit') ? attentionId : undefined}>{__('Edit', 'wconvert')}{blockedTabs.has('edit') && <AttentionDot />}</TabsTrigger>
-          <TabsTrigger value="rules" aria-describedby={blockedTabs.has('rules') ? attentionId : undefined}>{__('Display rules', 'wconvert')}{blockedTabs.has('rules') && <AttentionDot />}</TabsTrigger>
-          <TabsTrigger ref={destinationsTab} value="destinations" aria-describedby={blockedTabs.has('destinations') ? attentionId : undefined}>{__('Destinations', 'wconvert')}{blockedTabs.has('destinations') && <AttentionDot />}</TabsTrigger>
+          <TabsTrigger value="rules" onPointerEnter={() => { void loadDisplayRules().catch(() => undefined); }} onFocus={() => { void loadDisplayRules().catch(() => undefined); }} aria-describedby={blockedTabs.has('rules') ? attentionId : undefined}>{__('Display rules', 'wconvert')}{blockedTabs.has('rules') && <AttentionDot />}</TabsTrigger>
+          <TabsTrigger ref={destinationsTab} value="destinations" onPointerEnter={() => { void loadDestinationsEditor().catch(() => undefined); void loadSubmissionSettings().catch(() => undefined); }} onFocus={() => { void loadDestinationsEditor().catch(() => undefined); void loadSubmissionSettings().catch(() => undefined); }} aria-describedby={blockedTabs.has('destinations') ? attentionId : undefined}>{__('Destinations', 'wconvert')}{blockedTabs.has('destinations') && <AttentionDot />}</TabsTrigger>
           <span id={attentionId} hidden>{__('Needs fixing before publishing', 'wconvert')}</span>
         </TabsList>
         <div className="wconvert-workspace__actions">
@@ -1106,7 +1119,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
             formSwitch={formSwitch}
             announce={captureSaid}
             look={{ open: lookOpen, onOpen: openLook, colors: lookColors(entry), summary: lookSummary(displayTypeOf(config, templates), chosenName(templateId, templates)) }}
-            lookPanel={<DesignSettings
+            lookPanel={lookOpen || showingReopen || lockRow ? <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading style controls…', 'wconvert')} />}><DesignSettings
                             pictureStep={shownStep}
                             pictureWidth={width === 'narrow' ? 'narrow' : 'tokens'}
                             browseRef={browse}
@@ -1126,7 +1139,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
                             onPlacementChange={(placement) => edit({ placement })}
                             pageSummary={displayTypeOf(config, templates) === 'inline' ? inlineSummary : undefined}
                             onEditPlacement={goToInlinePlacement}
-                          />}
+                          /></Suspense> : undefined}
             elements={<ScreenElements template={entry} labels={gallery.labels} act={act} step={shownStep} selected={selection?.path ?? null}
               onSelect={chooseFromTree} onChange={(next, coalesce) => edit({ template: next }, coalesce)}
               onUndo={history.canUndo && !busy ? history.undo : undefined} draft={config} focus={focusRow} announcement={swapSaid} />}
@@ -1157,12 +1170,16 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         </TabsContent>
         <TabsContent value="rules" className="wconvert-workspace__secondary">
           <div className="wconvert-workspace__settings">
-            {displayEditor()}
+            <Suspense fallback={<RegionSkeleton label={__('Display rules', 'wconvert')} lines={6} />}>
+              {displayEditor()}
+            </Suspense>
           </div>
         </TabsContent>
         <TabsContent value="destinations" className="wconvert-workspace__secondary">
           <div className="wconvert-workspace__settings">
-            {destinationEditor}
+            <Suspense fallback={<RegionSkeleton label={__('Destinations', 'wconvert')} lines={4} />}>
+              {destinationEditor}
+            </Suspense>
           </div>
         </TabsContent>
       </div>
@@ -1205,10 +1222,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               <CampaignAnalytics value={config.analytics} parentId={analyticsParent} onChange={analytics => edit({ analytics })} />
               {/* Under the dialog's own h2, among its h3 sections. */}
               {details && id && <><ProductActivityReport id={id} level={3} /><JourneyReport id={id} level={3} /></>}
-              {entry && adminSettings()?.dev === true && (
+              {details && entry && adminSettings()?.dev === true && (
                 <Disclosure variant="inline" title={__('Developer tools', 'wconvert')}>
-                  <PayloadMeter template={entry} />
-                  <DevExport entry={entry} onChange={(next) => edit({ template: next })} />
+                  <Suspense fallback={<RowsSkeleton rows={3} status={__('Loading developer tools…', 'wconvert')} />}>
+                    <PayloadMeter template={entry} />
+                    <DevExport entry={entry} onChange={(next) => edit({ template: next })} />
+                  </Suspense>
                 </Disclosure>
               )}
             </CampaignSummary>
@@ -1243,51 +1262,53 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
           }} />
       </Suspense>}
 
-      <TemplatePickerDialog fieldMappings={config.integration_mappings} asksQuestions={asksQuestionsIn(template)}
-        open={browsing}
-        onOpenChange={setBrowsing}
-        onClosed={() => browse.current?.focus()}
-        onLibraryChanged={catalogConfigured() ? async () => { setGallery(await listTemplates()); } : undefined}
-        index={gallery}
-        trees={trees}
-        displayType={displayTypeOf(config, templates)}
-        chosen={templateId}
-        hasCurrentDesign={template !== undefined}
-        contentLock={config.content_lock != null}
-        fit={pickerFit}
-        goalLabel={entryOfGoal?.label}
-        busy={busy}
-        onNear={want}
-        failed={failedTrees}
-        onRetry={retryTree}
-        onPrepare={prepareDesign}
-        onChoose={(picked, prepared) => {
-          if (prepared === undefined) return;
-          restoreBrowseFocus.current = true;
-          const chosenDesign = gallery.templates.find((design) => design.id === picked);
-          if (!chosenDesign) return;
-          const changes: Config = {
-            template: prepared,
-            template_id: picked,
-            display_type: chosenDesign.display_type,
-          };
+      {pickerMounted && <Suspense fallback={null}>
+        <TemplatePickerDialog fieldMappings={config.integration_mappings} asksQuestions={asksQuestionsIn(template)}
+          open={browsing}
+          onOpenChange={setBrowsing}
+          onClosed={() => browse.current?.focus()}
+          onLibraryChanged={catalogConfigured() ? async () => { setGallery(await (typeof listTemplates.fresh === 'function' ? listTemplates.fresh() : listTemplates())); } : undefined}
+          index={gallery}
+          trees={trees}
+          displayType={displayTypeOf(config, templates)}
+          chosen={templateId}
+          hasCurrentDesign={template !== undefined}
+          contentLock={config.content_lock != null}
+          fit={pickerFit}
+          goalLabel={entryOfGoal?.label}
+          busy={busy}
+          onNear={want}
+          failed={failedTrees}
+          onRetry={retryTree}
+          onPrepare={prepareDesign}
+          onChoose={(picked, prepared) => {
+            if (prepared === undefined) return;
+            restoreBrowseFocus.current = true;
+            const chosenDesign = gallery.templates.find((design) => design.id === picked);
+            if (!chosenDesign) return;
+            const changes: Config = {
+              template: prepared,
+              template_id: picked,
+              display_type: chosenDesign.display_type,
+            };
 
-          if (displayTypeOf(config, templates) !== chosenDesign.display_type) {
-            changes.placement = null;
-            changes.inline_placement = null;
-            changes.content_lock = null;
-            if (!['popup', 'slide_in'].includes(chosenDesign.display_type)) changes.teaser = null;
-          }
+            if (displayTypeOf(config, templates) !== chosenDesign.display_type) {
+              changes.placement = null;
+              changes.inline_placement = null;
+              changes.content_lock = null;
+              if (!['popup', 'slide_in'].includes(chosenDesign.display_type)) changes.teaser = null;
+            }
 
-          if (config.content_lock != null && !contentLockDesignCompatible(chosenDesign.display_type, prepared)) changes.content_lock = null;
-          // A design taken without its form has no leads to send (ADR 0163).
-          if (captureState(prepared.tree) === 'none') { changes.destinations = []; changes.capture_mode = undefined; }
-          edit(changes);
-          setSelection(null);
-          setStep(0);
-          setBrowsing(false);
-        }}
-      />
+            if (config.content_lock != null && !contentLockDesignCompatible(chosenDesign.display_type, prepared)) changes.content_lock = null;
+            // A design taken without its form has no leads to send (ADR 0163).
+            if (captureState(prepared.tree) === 'none') { changes.destinations = []; changes.capture_mode = undefined; }
+            edit(changes);
+            setSelection(null);
+            setStep(0);
+            setBrowsing(false);
+          }}
+        />
+      </Suspense>}
 
 
       <ChangeGoalDialog
@@ -1299,7 +1320,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         goals={goals}
         current={goal ?? ''}
         duplicate={!canChangeGoal}
-        onRetry={loadGoals}
+        onRetry={() => loadGoals(true)}
         // Both paths resolve or reject into the dialog, which stays open and
         // shows a refusal beside its button rather than on the page behind it.
         onChange={(picked) => {

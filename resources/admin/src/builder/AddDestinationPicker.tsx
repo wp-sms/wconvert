@@ -1,4 +1,4 @@
-import { useId, useState, type RefObject } from 'react';
+import { useId, useRef, useState, type RefObject } from 'react';
 import { PickerSearch } from '../discovery/PickerSearch';
 import { __ } from '@wordpress/i18n';
 import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
@@ -39,6 +39,7 @@ export function AddDestinationPicker({
 }) {
   const id = useId();
   const [query, setQuery] = useState('');
+  const handingOff = useRef(false);
   const needle = query.trim().toLocaleLowerCase();
   const typeOf = (destination: Destination) => types.find((type) => type.id === destination.type);
   const matches = (...words: (string | null | undefined)[]) => needle === '' || words.some((word) => word?.toLocaleLowerCase().includes(needle));
@@ -48,7 +49,7 @@ export function AddDestinationPicker({
   return (
     <AdminDialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <AdminDialogContent size="md"
-        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusTo.current?.focus(); }}>
+        onCloseAutoFocus={(event) => { event.preventDefault(); if (!handingOff.current) returnFocusTo.current?.focus(); }}>
         <AdminDialogHeader title={__('Add a destination', 'wconvert')} meta={description}>
           <div className="mt-2"><PickerSearch label={__('Search destinations', 'wconvert')} value={query} onChange={setQuery} /></div>
         </AdminDialogHeader>
@@ -84,7 +85,7 @@ export function AddDestinationPicker({
         {onCreate && <section className="flex flex-col gap-2" aria-labelledby={`${id}-new`}>
           <h3 id={`${id}-new`} className="wconvert-picker-label">{__('Set up a new one', 'wconvert')}</h3>
           {providers.length === 0 && needle !== '' ? <p className="m-0 text-note text-muted-foreground">{__('No providers match.', 'wconvert')}</p>
-            : <ProviderTiles types={providers} rule={rule} suggested={suggested} onChoose={(type) => onCreate(type)} />}
+            : <ProviderTiles types={providers} rule={rule} suggested={suggested} onChoose={(type) => { handingOff.current = true; onCreate(type); }} />}
         </section>}
         </AdminDialogBody>
         <AdminDialogFooter back={<Button type="button" variant="outline" onClick={onClose}>{__('Cancel', 'wconvert')}</Button>} />

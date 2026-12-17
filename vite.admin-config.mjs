@@ -184,18 +184,58 @@ export const GETTEXT_SAFE_TERSER = {
  * assets load with the page, a dynamically imported chunk does not — so a
  * second boundary added later reports itself without this being edited.
  */
+const GETTEXT_CALL = /\b(?:__|_x|_n|_nx)\s*\(/;
+
+/**
+ * Emit `i18n-chunks.json` naming only the JS files that contain gettext calls.
+ *
+ * `ViteHelper::inlineCatalogues()` reads this manifest so PHP only registers
+ * and calls `load_script_textdomain()` for chunks that actually carry
+ * translatable strings, instead of probing disk for icon/vendor chunks that
+ * have none. Falls back to `glob()` when the manifest is absent.
+ */
+function i18nChunksManifest() {
+  return {
+    name: 'wconvert:i18n-chunks-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      let entry = null;
+      const chunks = [];
+
+      for (const item of Object.values(bundle)) {
+        if (item.type !== 'chunk' || !GETTEXT_CALL.test(item.code)) {
+          continue;
+        }
+        if (item.isEntry) {
+          entry = item.fileName;
+        } else {
+          chunks.push(item.fileName);
+        }
+      }
+
+      chunks.sort();
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'i18n-chunks.json',
+        source: `${JSON.stringify({ entry, chunks }, null, 2)}\n`,
+      });
+    },
+  };
+}
+
 function reportBundleSize() {
   return {
     name: 'wconvert:report-bundle-size',
     apply: 'build',
     writeBundle(_options, bundle) {
       const rows = Object.values(bundle)
+        .filter((chunk) => chunk.fileName !== 'i18n-chunks.json')
         .map((chunk) => ({
           name: chunk.fileName,
-          // An entry chunk and every emitted asset are enqueued by PHP and
-          // arrive with the screen; anything else is here because something
-          // `import()`ed it.
-          eager: chunk.type === 'asset' || chunk.isEntry === true,
+          // Entry JS and entry CSS (`main.css`) arrive with every screen;
+          // lazy JS chunks and their split CSS sheets arrive on demand.
+          eager: chunk.isEntry === true || chunk.fileName === 'main.css',
           gzipped: gzipSync(chunk.type === 'chunk' ? chunk.code : chunk.source, { level: 9 }).length,
         }))
         .sort((a, b) => b.gzipped - a.gzipped);
@@ -263,7 +303,7 @@ function reportBundleSize() {
  */
 export function adminConfig({ entry, outDir }) {
   return defineConfig({
-    plugins: [react(), tailwindcss(), wordpressGlobals(), reportBundleSize(), {
+    plugins: [react(), tailwindcss(), wordpressGlobals(), i18nChunksManifest(), reportBundleSize(), {
       name: 'wconvert:font-license',
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'fonts/OFL-DM-Sans.txt',
@@ -296,17 +336,13 @@ export function adminConfig({ entry, outDir }) {
     build: {
         outDir: resolve(import.meta.dirname, outDir),
       emptyOutDir: true,
-      // One stylesheet, loaded with the page. Splitting it would put the
-      // builder's rules behind the chunk and repaint the screen on open, and
-      // Tailwind emits one sheet for the whole tree anyway.
-      cssCodeSplit: false,
-      // **No `<link rel="modulepreload">`, because nothing here writes the HTML.**
-      // The preload helper exists to warm a chunk's dependencies from a document
-      // Vite generated; this bundle is enqueued by WordPress into a page Vite
-      // never sees, so the helper would ship a polyfill for a tag that is never
-      // emitted. The one chunk is fetched by a native `import()` when it is
-      // wanted, which is the whole point of the boundary.
-      modulePreload: false,
+      // Split CSS per lazy chunk so heavy builder/analytics stylesheets only
+      // download when their section opens, while `main.css` stays eager.
+      cssCodeSplit: true,
+      // Keep Vite's dynamic-import CSS/chunk preload helper (so lazy chunks
+      // wait for their split CSS before mounting), without shipping the
+      // unnecessary `<link rel="modulepreload">` polyfill.
+      modulePreload: { polyfill: false },
       // Terser, with the gettext names kept — see GETTEXT_SAFE_TERSER.
       minify: 'terser',
       terserOptions: GETTEXT_SAFE_TERSER,
@@ -321,6 +357,9 @@ export function adminConfig({ entry, outDir }) {
           input: resolve(import.meta.dirname, entry),
         output: {
           format: 'es',
+          // Consolidate tiny shared chunks (single Lucide icons, small helpers)
+          // without pulling larger lazy modules into `main-*.js`.
+          experimentalMinChunkSize: 3_000,
           // ====================================================================
           // BOTH FILES ARE HASHED, AND THE ENTRY CARRIES NO `?ver` QUERY.
           // ====================================================================
@@ -345,8 +384,14 @@ export function adminConfig({ entry, outDir }) {
           entryFileNames: 'main-[hash].js',
           chunkFileNames: 'chunk-[hash].js',
           // Each font weight needs a stable, cache-safe identity across builds.
-          assetFileNames: (asset) => /\.(ttf|woff2?)$/.test(asset.names[0] ?? '')
-            ? 'fonts/[name]-[hash][extname]' : /\.css$/.test(asset.names[0] ?? '') ? 'main.css' : 'assets/[name]-[hash][extname]',
+          // The entry stylesheet stays `main.css` for `ViteHelper`; split chunk
+          // stylesheets are hashed under `assets/` and loaded by Vite on demand.
+          assetFileNames: (asset) => {
+            const name = asset.names[0] ?? '';
+            if (/\.(ttf|woff2?)$/.test(name)) return 'fonts/[name]-[hash][extname]';
+            if (name === 'main.css') return 'main.css';
+            return 'assets/[name]-[hash][extname]';
+          },
         },
         // **A name the shim does not export is a build failure, not a warning.**
         // `wordpressGlobals()` spells @wordpress/i18n's surface by hand, so the
