@@ -1,7 +1,7 @@
 import { usePreviewDeadline } from './PreviewDeadline';
 import { getThemeTokens } from './api';
 import { firstFamily, loadFontFaces, usedGoogleFonts } from '@renderer/fonts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { mount } from '@renderer/mount';
 import { phoneSiteCountry } from '../phoneSiteCountry';
@@ -182,10 +182,32 @@ export interface PreviewProps {
   readonly width?: number;
 }
 
-export function Preview({ template, displayType = 'inline', step = 0, selected = null, onSelect, interactive = false, onAdvance, result, width }: PreviewProps) {
+let cachedPhoneLabels: Record<string, string> | undefined;
+
+function phoneLabels(): Record<string, string> {
+  return (cachedPhoneLabels ??= {
+    fallback: __('Include + and the country code, for example +1 202 555 0123.', 'wconvert'),
+    select: __('Select country', 'wconvert'),
+    /* translators: 1: a country's name, 2: its calling code without the plus sign, for example 44. */
+    trigger: __('Select country: %1$s (+%2$s)', 'wconvert'),
+    closeSelector: __('Close country selector', 'wconvert'),
+    close: __('Close', 'wconvert'),
+    search: __('Search…', 'wconvert'),
+    searchCountries: __('Search countries', 'wconvert'),
+    countries: __('Countries', 'wconvert'),
+    // The same string LoaderEnqueue hands the phone bundle on the site.
+    results: /* translators: %s: how many countries match the search. */ __('Results: %s', 'wconvert'),
+    too_short: __('Enter a longer phone number.', 'wconvert'),
+    too_long: __('This phone number is too long.', 'wconvert'),
+    invalid_length: __('Check the phone number length.', 'wconvert'),
+    invalid_country: __('Choose a supported country or check the country code.', 'wconvert'),
+  });
+}
+
+export const Preview = memo(function Preview({ template, displayType = 'inline', step = 0, selected = null, onSelect, interactive = false, onAdvance, result, width }: PreviewProps) {
   const { deadline } = usePreviewDeadline();
   // A copy or color edit should not repeat the site-font lookup.
-  const fontRequest = JSON.stringify(usedGoogleFonts(template));
+  const fontRequest = useMemo(() => JSON.stringify(usedGoogleFonts(template)), [template]);
   const fontPreview = onSelect !== undefined;
   const [fontsFailed, setFontsFailed] = useState(false);
   const [fontsAttempt, setFontsAttempt] = useState(0);
@@ -277,23 +299,7 @@ export function Preview({ template, displayType = 'inline', step = 0, selected =
   );
 
   useEffect(() => {
-    (window as Window & { __wcPhoneLabels?: Record<string, string> }).__wcPhoneLabels = {
-      fallback: __('Include + and the country code, for example +1 202 555 0123.', 'wconvert'),
-      select: __('Select country', 'wconvert'),
-      /* translators: 1: a country's name, 2: its calling code without the plus sign, for example 44. */
-      trigger: __('Select country: %1$s (+%2$s)', 'wconvert'),
-      closeSelector: __('Close country selector', 'wconvert'),
-      close: __('Close', 'wconvert'),
-      search: __('Search…', 'wconvert'),
-      searchCountries: __('Search countries', 'wconvert'),
-      countries: __('Countries', 'wconvert'),
-      // The same string LoaderEnqueue hands the phone bundle on the site.
-      results: /* translators: %s: how many countries match the search. */ __('Results: %s', 'wconvert'),
-      too_short: __('Enter a longer phone number.', 'wconvert'),
-      too_long: __('This phone number is too long.', 'wconvert'),
-      invalid_length: __('Check the phone number length.', 'wconvert'),
-      invalid_country: __('Choose a supported country or check the country code.', 'wconvert'),
-    };
+    (window as Window & { __wcPhoneLabels?: Record<string, string> }).__wcPhoneLabels = phoneLabels();
     (window as Window & { __wcPhone?: (root: HTMLElement) => void }).__wcPhone =
       root => {
         if (!root.querySelector('input[name="phone"]')) return;
@@ -554,4 +560,4 @@ export function Preview({ template, displayType = 'inline', step = 0, selected =
       />
     </div>
   );
-}
+});

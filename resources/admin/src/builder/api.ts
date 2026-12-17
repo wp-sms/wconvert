@@ -364,10 +364,11 @@ export interface SiteFont {
   readonly stack: string;
 }
 
-export const getThemeTokens = () =>
+export const getThemeTokens = cachedRead(() =>
   apiFetch<{ tokens: Record<string, string>; fonts?: readonly SiteFont[]; font_library_url?: string | null; bundled_fonts?: readonly string[]; google_fonts_enabled?: boolean }>({
     path: '/wconvert/v1/theme',
-  });
+  }),
+);
 
 /** The Optin's own copy of its design, as the builder holds it. */
 export type { Template };

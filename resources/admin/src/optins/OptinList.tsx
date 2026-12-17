@@ -223,34 +223,44 @@ export function OptinList({
       ),
     [report],
   );
-  const all = list.status === 'ready' ? list.data : [];
+  const all = useMemo(() => (list.status === 'ready' ? list.data : []), [list]);
   // A filter naming an occasion deleted since filters nothing.
   const chosen = occasion !== undefined && (occasions === null || occasions.some((item) => item.id === occasion)) ? occasion : undefined;
-  const rows = chosen === undefined ? all : all.filter((c) => c.occasion === chosen);
+  const rows = useMemo(
+    () => (chosen === undefined ? all : all.filter((c) => c.occasion === chosen)),
+    [all, chosen],
+  );
   const family = (c: OptinSummary) => [c, ...c.arms];
   // A pasted ID still finds its campaign, though no screen shows one (ADR 0131).
   const needle = query.trim().toLocaleLowerCase();
-  const matches = (c: OptinSummary) =>
-    (filter === 'all' || family(c).some((r) => statusOf(r) === filter)) &&
-    family(c).some(
-      (r) =>
-        `${r.name} ${labels?.[r.goal] ?? ''}`.toLocaleLowerCase().includes(needle) ||
-        r.id.toLocaleLowerCase() === needle,
-    );
-  // A family ranks by its own row's results; variants stay under it.
-  const resultOf = (c: OptinSummary) => numbers[c.id]?.count ?? -1;
-  const visible = rows
-    .filter(matches)
-    .sort((a, b) =>
-      sort === 'name'
-        ? a.name.localeCompare(b.name)
-        : sort === 'results'
-          ? resultOf(b) - resultOf(a) || b.id.localeCompare(a.id)
-          : b.id.localeCompare(a.id),
-    );
+  const visible = useMemo(() => {
+    const matches = (c: OptinSummary) => {
+      const members = [c, ...c.arms];
+      return (filter === 'all' || members.some((r) => statusOf(r) === filter))
+        && members.some(
+          (r) =>
+            `${r.name} ${labels?.[r.goal] ?? ''}`.toLocaleLowerCase().includes(needle)
+            || r.id.toLocaleLowerCase() === needle,
+        );
+    };
+    // A family ranks by its own row's results; variants stay under it.
+    const resultOf = (c: OptinSummary) => numbers[c.id]?.count ?? -1;
+    return rows
+      .filter(matches)
+      .sort((a, b) =>
+        sort === 'name'
+          ? a.name.localeCompare(b.name)
+          : sort === 'results'
+            ? resultOf(b) - resultOf(a) || b.id.localeCompare(a.id)
+            : b.id.localeCompare(a.id),
+      );
+  }, [rows, filter, labels, needle, numbers, sort]);
   const lastPage = Math.max(0, Math.ceil(visible.length / PAGE_SIZE) - 1),
     currentPage = Math.min(page, lastPage);
-  const shown = visible.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const shown = useMemo(
+    () => visible.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE),
+    [visible, currentPage],
+  );
   // A selection means "these, on this view": changing the view clears it.
   useEffect(() => setTicked(new Set()), [filter, query, currentPage, sort, chosen]);
   const tickedRows = shown.filter((c) => ticked.has(c.id));
