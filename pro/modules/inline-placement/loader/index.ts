@@ -27,19 +27,18 @@ export function selectAutomatic(ready: readonly PayloadEntry[]): readonly Payloa
 }
 
 /** Reuse Free's presenter; only Pro can turn an automatic placeholder into an anchor. */
-export function showAutomatic(entry: PayloadEntry, controls: OptinControls, base: Presenter): void {
+export function showAutomatic(entry: PayloadEntry, controls: OptinControls, base: Presenter): void | boolean {
   if (!configured(entry) || manual(entry)) {
     // A build without A/B assignment can receive multiple family arms. A
     // manual arm must not consume an anchor promoted for an automatic arm.
-    if (entry.display_type === 'inline' && !manual(entry)) return;
-    base.show(entry, controls);
-    return;
+    if (entry.display_type === 'inline' && !manual(entry)) return false;
+    return base.show(entry, controls);
   }
   const target = candidate(entry);
-  if (!target) return;
+  if (!target) return false;
   target.setAttribute(ANCHOR, entry.anchor ?? entry.id);
   try {
-    base.show(entry, controls);
+    return base.show(entry, controls);
   } finally {
     if (target.childElementCount > 0) {
       target.hidden = false;

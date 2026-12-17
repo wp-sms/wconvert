@@ -301,7 +301,7 @@ final class Schedule
         }
 
         $wallTime = str_replace('T', ' ', substr(trim($value), 0, 16));
-        $moment = \DateTimeImmutable::createFromFormat('!' . self::FORMAT, $wallTime);
+        $moment = \DateTimeImmutable::createFromFormat('!' . self::FORMAT, $wallTime, new \DateTimeZone('UTC'));
 
         return $moment !== false && $moment->format(self::FORMAT) === $wallTime ? $wallTime : null;
     }

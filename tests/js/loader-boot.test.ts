@@ -113,6 +113,18 @@ describe('boot', () => {
    * the listener attached for the life of the page on every page with no
    * Optins on it.
    */
+  it('waits for DOMContentLoaded when the payload is already in head while document is loading', () => {
+    const presenter = recordingPresenter();
+    inlinePayload([showsAtOnce('a')]);
+    pretendDocumentIsStillParsing();
+
+    boot(loader, presenter);
+
+    expect(presenter.shown).toEqual([]);
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(presenter.shown).toEqual(['a']);
+  });
+
   it('does not wait for DOMContentLoaded once the document has finished parsing', () => {
     const listen = vi.spyOn(document, 'addEventListener');
 

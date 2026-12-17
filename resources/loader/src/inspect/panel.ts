@@ -117,9 +117,40 @@ export function createPanel(labels: Labels, endpoint: string | null = null, rech
     }
   });
 
+  let lastSignature = '';
+  const openRows = new Set<string>();
+
   return {
     render(funnel: Funnel, waitingForLoader = false): void {
-      body.replaceChildren(arrivalOf(funnel, labels, endpoint, connection, checkConnection, waitingForLoader, recheckLoader), ...rowsOf(funnel, labels));
+      const signature = JSON.stringify([funnel, waitingForLoader, connection]);
+      if (signature === lastSignature) return;
+      lastSignature = signature;
+
+      for (const node of body.querySelectorAll<HTMLDetailsElement>('details[data-optin-id]')) {
+        const id = node.dataset.optinId;
+        if (!id) continue;
+        if (node.open) openRows.add(id);
+        else openRows.delete(id);
+      }
+
+      const active = root.activeElement;
+      const focusedSummaryId = active instanceof HTMLElement && active.tagName === 'SUMMARY'
+        ? active.closest<HTMLDetailsElement>('details[data-optin-id]')?.dataset.optinId ?? null
+        : null;
+
+      body.replaceChildren(
+        arrivalOf(funnel, labels, endpoint, connection, checkConnection, waitingForLoader, recheckLoader),
+        ...rowsOf(funnel, labels, openRows),
+      );
+
+      if (focusedSummaryId !== null) {
+        for (const node of body.querySelectorAll<HTMLDetailsElement>('details[data-optin-id]')) {
+          if (node.dataset.optinId === focusedSummaryId) {
+            node.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+            break;
+          }
+        }
+      }
     },
     destroy(): void {
       host.remove();
@@ -227,16 +258,18 @@ function arrivalOf(funnel: Funnel, labels: Labels, endpoint: string | null, conn
   return section;
 }
 
-function rowsOf(funnel: Funnel, labels: Labels): HTMLElement[] {
+function rowsOf(funnel: Funnel, labels: Labels, openRows: ReadonlySet<string>): HTMLElement[] {
   if (funnel.rows.length === 0) {
     return [note(text(labels, 'nothing'))];
   }
 
-  return funnel.rows.map((row) => rowOf(row, labels));
+  return funnel.rows.map((row) => rowOf(row, labels, openRows.has(row.optin.id)));
 }
 
-function rowOf(row: Row, labels: Labels): HTMLElement {
-  const details = el('details', 'row');
+function rowOf(row: Row, labels: Labels, open: boolean): HTMLElement {
+  const details = el('details', 'row') as HTMLDetailsElement;
+  details.dataset.optinId = row.optin.id;
+  details.open = open;
   const summary = el('summary', 'summary');
   const name = el('strong', 'name');
 

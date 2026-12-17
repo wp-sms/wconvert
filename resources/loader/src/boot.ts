@@ -52,46 +52,25 @@ const notifyStatus = (status: string): void => {
 
 export function boot(loader: Loader, presenter: Presenter, narrow?: PayloadNarrowing): void {
   notifyStatus('entered');
-  if (payloadWasInTheDom(loader, presenter, narrow)) {
+  if (document.readyState !== 'loading') {
+    payloadWasInTheDom(loader, presenter, narrow);
     return;
   }
-
-  // Only worth waiting if the document is still being parsed. Past that, an
-  // absent element is absent, not late.
-  if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => void payloadWasInTheDom(loader, presenter, narrow),
-      { once: true },
-    );
-  }
+  document.addEventListener(
+    'DOMContentLoaded',
+    () => void payloadWasInTheDom(loader, presenter, narrow),
+    { once: true },
+  );
 }
 
-/**
- * Read the payload and, if there is one, start.
- *
- * Named for what it ANSWERS rather than for what it does, because the answer is
- * the only thing the caller acts on — and "did it work" would be the wrong
- * question: a payload with nothing in it is found, handled and shows nothing.
- */
 function payloadWasInTheDom(
   loader: Loader,
   presenter: Presenter,
   narrow?: PayloadNarrowing,
-): boolean {
+): void {
   const read = readPayload();
-
-  if (read === null) {
-    return false;
-  }
-
+  if (read === null) return;
   const entries = narrow === undefined ? read : narrow(read);
-
-  if (entries.length > 0) {
-    start({ loader, entries, presenter });
-  }
-
+  if (entries.length > 0) start({ loader, entries, presenter });
   notifyStatus('completed');
-
-  return true;
 }

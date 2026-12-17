@@ -31,23 +31,36 @@ final class CartRules
      */
     public static function matches(array $rule, ?array $cart, ?array $existing = null): bool
     {
-        if ($cart === null) return false;
+        return self::evaluate($rule, $cart, $existing) === true;
+    }
+
+    /**
+     * Tri-state evaluation: `null` means unsettled/unanswerable (e.g., unknown cart,
+     * currency/decimals drift, or deleted referenced IDs) so negated rules fail shut (ADR 0139).
+     *
+     * @param array<string, mixed> $rule
+     * @param array{quantity: int, total: float, amount: int, currency: string, decimals: int, products: list<int>, categories: list<int>, ancestors: list<int>}|null $cart
+     * @param list<int>|null $existing
+     */
+    public static function evaluate(array $rule, ?array $cart, ?array $existing = null): ?bool
+    {
+        if ($cart === null) return null;
         $type = $rule['type'] ?? '';
         if ($type === 'cart_has_items') return $cart['quantity'] > 0;
         if ($type === 'cart_value_min') return $cart['quantity'] > 0 && (is_int($rule['amount'] ?? null) || is_float($rule['amount'] ?? null)) && is_finite((float) $rule['amount']) && $cart['total'] >= $rule['amount'];
-        if (!self::valid($rule)) return false;
+        if (!self::valid($rule)) return null;
         if (in_array($type, ['cart_products', 'cart_categories'], true)) {
-            if ($existing === null || array_diff($rule['ids'], $existing) !== []) return false;
+            if ($existing === null || array_diff($rule['ids'], $existing) !== []) return null;
             $found = $type === 'cart_products' ? $cart['products'] : (($rule['descendants'] ?? false) ? $cart['ancestors'] : $cart['categories']);
             $count = count(array_intersect($rule['ids'], $found));
-            return match ($rule['operator']) { 'any' => $count > 0, 'all' => $count === count($rule['ids']), 'none' => $count === 0, default => false };
+            return match ($rule['operator']) { 'any' => $count > 0, 'all' => $count === count($rule['ids']), 'none' => $count === 0, default => null };
         }
         $range = $rule['range'];
         $value = $cart['quantity'];
         $factor = 1;
         if ($type === 'cart_amount') {
-            if ($cart['quantity'] < 1 || $cart['currency'] !== $range['currency'] || $cart['decimals'] !== $range['decimals']) return false;
-            $value = $cart['amount'];
+            if ($cart['currency'] !== $range['currency'] || $cart['decimals'] !== $range['decimals']) return null;
+            $value = $cart['quantity'] < 1 ? 0 : $cart['amount'];
             $factor = 10 ** $cart['decimals'];
         }
         $min = (int) round($range['min'] * $factor);
@@ -55,7 +68,7 @@ final class CartRules
             'min' => $value >= $min,
             'max' => $value <= $min,
             'between' => $value >= $min && $value <= (int) round($range['max'] * $factor),
-            default => false,
+            default => null,
         };
     }
 }

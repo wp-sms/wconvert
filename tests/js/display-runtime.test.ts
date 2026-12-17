@@ -53,4 +53,38 @@ describe('integrated display timing', () => {
     const counts = sessionCounts(); for (let index = 0; index < 130; index++) counts.increment(String(index));
     expect(Object.keys(counts.read())).toHaveLength(128); expect(counts.read()['0']).toBeUndefined(); expect(counts.read()['129']).toBe(1);
   });
+  it('time_of_day reports known=false when timezone is missing so negated rules fail shut', async () => {
+    const { timeOfDay } = await import('@loader/modules/time-of-day');
+    document.body.innerHTML = '';
+    const evaluator = timeOfDay.create(() => {});
+    expect(evaluator.known?.({ type: 'time_of_day', between: '09:00-17:00' })).toBe(false);
+    expect(evaluator.holds({ type: 'time_of_day', between: '09:00-17:00' })).toBe(false);
+    evaluator.stop?.();
+  });
+  it('inactivity reschedules shorter threshold after activity when a longer timer was armed', async () => {
+    vi.useFakeTimers();
+    try {
+      const { inactivity } = await import('@loader/modules/inactivity');
+      let now = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const changed = vi.fn();
+      const evaluator = inactivity.create(changed);
+      const shortRule = { type: 'inactivity', seconds: 5 };
+      const longRule = { type: 'inactivity', seconds: 60 };
+      expect(evaluator.holds(shortRule)).toBe(false);
+      expect(evaluator.holds(longRule)).toBe(false);
+      now = 5000;
+      vi.advanceTimersByTime(5000);
+      expect(changed).toHaveBeenCalledTimes(1);
+      now = 6000;
+      window.dispatchEvent(new Event('scroll'));
+      now = 11000;
+      vi.advanceTimersByTime(5000);
+      expect(changed).toHaveBeenCalledTimes(2);
+      expect(evaluator.holds(shortRule)).toBe(true);
+      evaluator.stop?.();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

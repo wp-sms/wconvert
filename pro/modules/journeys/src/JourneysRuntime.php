@@ -51,7 +51,7 @@ final class JourneysRuntime
             WCONVERT_PRO_URL . self::DIST,
             [],
             BuiltAsset::version($path),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
     }
 

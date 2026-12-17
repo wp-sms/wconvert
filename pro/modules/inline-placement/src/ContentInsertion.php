@@ -95,6 +95,13 @@ final class ContentInsertion
             if (in_array($tag, ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'], true)) {
                 continue;
             }
+            // Foreign elements (SVG/MathML) honor XML self-closing syntax (`<path ... />`).
+            if (
+                preg_match('/\/\s*>$/', $match[0]) === 1
+                && ($tag === 'svg' || $tag === 'math' || in_array('svg', $stack, true) || in_array('math', $stack, true))
+            ) {
+                continue;
+            }
             if ($tag === 'p' && $stack === []) {
                 $paragraphText = '';
             }

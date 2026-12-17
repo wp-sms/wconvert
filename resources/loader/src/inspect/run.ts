@@ -51,7 +51,6 @@ import type { ServerReport } from './report';
  * bundle BEFORE the loader for the same reason, so the snapshot is taken
  * before the loader's own `boot()` can write to it.
  */
-const SESSION_AT_START = sessionCounts().read();
 const AT_THE_START: VisitorState = loadState(persistentStore(STATE_KEY));
 
 const INSPECTOR_ELEMENT_ID = 'wconvert-inspector';
@@ -81,6 +80,9 @@ export function runInspector(loader: Loader, narrow?: PayloadNarrowing, presenta
   }
 
   const read = readPayload() ?? [];
+  // Read after `#wconvert-payload` is in the DOM so the storage key carries the
+  // capture endpoint scope even when an optimiser moves the inspector to `<head>`.
+  const sessionAtStart = sessionCounts().read();
   const entries = narrow === undefined ? read : narrow(read);
   const reached = new Set(entries.map((entry) => entry.id));
   // Read off the page the loader read it off, so the panel explains the
@@ -125,7 +127,7 @@ export function runInspector(loader: Loader, narrow?: PayloadNarrowing, presenta
       siteFrequency,
       day: dayOf(instant),
       now: instant,
-      sessionCounts: SESSION_AT_START,
+      sessionCounts: sessionAtStart,
       elapsedSeconds: performance.now() / 1000,
       visible: !document.hidden,
       shown: new Set(),

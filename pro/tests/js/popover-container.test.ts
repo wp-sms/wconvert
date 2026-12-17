@@ -752,4 +752,25 @@ describe('a top bar page reservation', () => {
     expect(document.querySelector('[data-wconvert-top-bar-reservation]')).toBeNull();
     expect(document.documentElement.style.getPropertyValue('--wconvert-top-bar-offset')).toBe('');
   });
+
+  it('closes cleanly without throwing when showPopover failed and removed the popover attribute', () => {
+    const onClosed = vi.fn();
+    const showSpy = vi.fn(() => { throw new DOMException('Not supported', 'NotSupportedError'); });
+    const hideSpy = vi.fn(function (this: HTMLElement) {
+      if (!this.hasAttribute('popover')) throw new DOMException('Not a popover', 'NotSupportedError');
+    });
+    const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    proto.showPopover = showSpy;
+    proto.hidePopover = hideSpy;
+    try {
+      const mounted = mountPopover({ displayType: 'floating_bar', template: TEMPLATE, onClosed });
+      mounted.show();
+      expect(() => mounted.close()).not.toThrow();
+      expect(onClosed).toHaveBeenCalledOnce();
+      expect(document.querySelector('[data-wconvert-popover]')).toBeNull();
+    } finally {
+      delete proto.showPopover;
+      delete proto.hidePopover;
+    }
+  });
 });

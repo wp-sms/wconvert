@@ -33,14 +33,14 @@ export { whenInViewport };
 export const INLINE_ANCHOR_ATTRIBUTE = 'data-wconvert-optin';
 
 export function createTemplatePresenter(bind: typeof captureInto): Presenter { return {
-  show(entry: PayloadEntry, controls: OptinControls): void {
+  show(entry: PayloadEntry, controls: OptinControls): void | boolean {
     const template = entry.template;
 
     // An Optin whose snapshot is missing or malformed has nothing to draw. It
     // reports no Impression, so its allowance is unspent and it is shown again
     // on the next page view rather than silently consumed here.
-    if (template === undefined || template === null) {
-      return;
+    if (template == null) {
+      return false;
     }
 
     // `inline` is the one Display Type that needs somewhere on the page to go.
@@ -74,7 +74,7 @@ export function createTemplatePresenter(bind: typeof captureInto): Presenter { r
     });
 
     if (!mounted.mounted) {
-      return;
+      return false;
     }
 
     mounted.show();

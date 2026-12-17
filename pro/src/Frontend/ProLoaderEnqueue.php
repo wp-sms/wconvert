@@ -128,7 +128,7 @@ final class ProLoaderEnqueue
             $this->pluginUrl . self::DIST,
             apply_filters('wconvert_pro_loader_dependencies', wp_script_is(LoaderEnqueue::PHONE_HANDLE, 'enqueued') ? [LoaderEnqueue::PHONE_HANDLE] : []),
             BuiltAsset::version($dist),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
     }
 

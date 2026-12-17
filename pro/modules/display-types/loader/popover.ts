@@ -482,7 +482,13 @@ export function mountPopover(options: MountOptions): Mounted {
       }
 
       cancelClose();
-      element.hidePopover?.();
+      if (element.hasAttribute('popover')) {
+        try {
+          element.hidePopover?.();
+        } catch {
+          // Ignore if popover state was already dismissed or degraded to fixed.
+        }
+      }
       element.remove();
       options.onClosed?.();
     };

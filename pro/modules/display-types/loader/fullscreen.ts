@@ -21,6 +21,7 @@ export function mountFullscreen(options: MountOptions): Mounted {
       'inline-size': '100%', 'max-inline-size': 'none',
       'block-size': '100dvh', 'max-block-size': '100%',
       margin: '0', overflow: 'auto', 'overscroll-behavior': 'contain',
+      '--wc-bg': options.template.tokens.bg || '#fff',
       background: 'var(--wc-bg,#fff)',
     },
     prepare(root) {
