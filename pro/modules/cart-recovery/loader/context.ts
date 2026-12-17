@@ -18,6 +18,11 @@ export function cartMatch(key: unknown): boolean {
   if (typeof key !== 'string' || state !== 'ready') return false;
   return snapshots[key.split(':')[0]]?.rules[key] === true;
 }
+export function cartKnown(key: unknown): boolean {
+  if (typeof key !== 'string' || state !== 'ready') return false;
+  const snap = snapshots[key.split(':')[0]];
+  return snap !== undefined && Object.prototype.hasOwnProperty.call(snap.rules, key);
+}
 export function cartCards(id: string): ProductCard[] { return state === 'ready' ? snapshots[id]?.cards ?? [] : []; }
 
 /** One read per batch; invalidation cancels old responses before notifying evaluators. */

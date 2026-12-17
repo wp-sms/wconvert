@@ -322,3 +322,55 @@ it('uses server-translated reminder names and confirmation text as plain text', 
   expect(view.confirmation).toBe('ارسال شد — مشاهده جزئیات');
   expect(view.button.children).toHaveLength(0);
 });
+
+it('in-form close button minimizes to the reminder and frees the overlay slot', () => {
+  const ui = shadowAccess();
+  const withClose: PayloadEntry = {
+    ...campaign,
+    template: {
+      ...campaign.template!,
+      tree: {
+        ...campaign.template!.tree,
+        steps: [
+          {
+            ...campaign.template!.tree.steps[0],
+            content: {
+              type: 'stack',
+              children: [
+                { type: 'heading', text: 'Get 10% off' },
+                { type: 'field', name: 'email' },
+                { type: 'button', label: 'Submit', action: 'submit' },
+                { type: 'button', label: 'No thanks', action: 'close' },
+              ],
+            },
+          },
+          campaign.template!.tree.steps[1],
+        ],
+      },
+    },
+  };
+  stop = start(optionsFor([withClose]));
+  expect(document.querySelector('dialog')!.open).toBe(true);
+  ui.button('No thanks').click();
+  expect(document.querySelector('dialog')!.open).toBe(false);
+  expect(document.querySelector('[data-wconvert-reopen]')).not.toBeNull();
+});
+
+it('click-triggered campaign with mobile.visible=false still reopens on explicit mobile clicks', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  document.body.innerHTML = '<button class="open-offer">Open</button>';
+  const clickCampaign: PayloadEntry = displayEntry({
+    ...campaign,
+    triggers: [{ type: 'click_element', selector: '.open-offer' }],
+    teaser: { label: 'Offer', mobile: { visible: false } },
+  });
+  stop = start({ ...optionsFor([clickCampaign]), loader: createLoader([...FREE_MODULES, clickElement]) });
+  const trigger = document.querySelector<HTMLButtonElement>('.open-offer')!;
+  trigger.click();
+  expect(document.querySelector('dialog')!.open).toBe(true);
+  document.querySelector('dialog')!.close();
+  expect(document.querySelector('dialog')!.open).toBe(false);
+  expect(document.querySelector('[data-wconvert-reopen]')).toBeNull();
+  trigger.click();
+  expect(document.querySelector('dialog')!.open).toBe(true);
+});

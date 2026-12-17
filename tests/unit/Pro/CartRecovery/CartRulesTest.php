@@ -32,4 +32,14 @@ final class CartRulesTest extends TestCase
         self::assertFalse(CartRules::valid(['type' => 'cart_quantity', 'range' => ['operator' => 'min', 'min' => 1.5]]));
         self::assertTrue(CartRules::matches(['type' => 'cart_quantity', 'range' => ['operator' => 'max', 'min' => 2]], $this->cart()));
     }
+
+    public function test_empty_cart_evaluates_zero_amount_and_currency_drift_is_unknown(): void {
+        $empty = ['quantity' => 0, 'total' => 0.0, 'amount' => 0, 'currency' => 'USD', 'decimals' => 2, 'products' => [], 'categories' => [], 'ancestors' => []];
+        $maxRule = ['type' => 'cart_amount', 'range' => ['operator' => 'max', 'min' => 50, 'currency' => 'USD', 'decimals' => 2]];
+        self::assertTrue(CartRules::evaluate($maxRule, $empty));
+        $minRule = ['type' => 'cart_amount', 'range' => ['operator' => 'min', 'min' => 50, 'currency' => 'USD', 'decimals' => 2]];
+        self::assertFalse(CartRules::evaluate($minRule, $empty));
+        $wrongCurrency = ['type' => 'cart_amount', 'range' => ['operator' => 'max', 'min' => 50, 'currency' => 'EUR', 'decimals' => 2]];
+        self::assertNull(CartRules::evaluate($wrongCurrency, $this->cart()));
+    }
 }

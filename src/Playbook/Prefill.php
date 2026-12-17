@@ -139,7 +139,23 @@ final class Prefill
         if ($playbook->displayType !== 'inline') $config['frequency'] = ['maxPerSession' => 1, 'stopAfterDismiss' => false];
 
         if ($playbook->targeting !== []) {
-            $config['targeting'] = $playbook->targeting;
+            $targeting = $playbook->targeting;
+            if (array_key_exists('logged_in', $targeting)) {
+                $loggedIn = $targeting['logged_in'];
+                unset($targeting['logged_in']);
+                if (is_bool($loggedIn)) {
+                    $config['display_rules']['audience']['groups'][] = [
+                        'id' => 'playbook_logged_in',
+                        'match' => 'all',
+                        'rules' => [[
+                            'id' => 'playbook_logged_in_1',
+                            'type' => 'logged_in',
+                            'value' => $loggedIn,
+                        ]],
+                    ];
+                }
+            }
+            $config['targeting'] = $targeting;
         }
 
         // The hint travels; no Destination is bound. It names Destination

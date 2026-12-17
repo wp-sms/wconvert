@@ -98,7 +98,7 @@ final class TargetingExplainer
             'admits' => $admits,
             // Null exactly when it was admitted, so a caller never has to hold
             // a reason beside a positive verdict — the pair that cannot occur.
-            'reason' => $admits ? null : self::reason($loggedIn, $roles, $include, $exclude),
+            'reason' => $admits ? null : self::reason($loggedIn, $roles, $include, $exclude, $targeting->selected),
             'logged_in' => $loggedIn,
             'roles' => $roles,
             'include' => $include,
@@ -122,7 +122,7 @@ final class TargetingExplainer
      * @param list<array{type: string, value: string, matches: bool}> $include
      * @param list<array{type: string, value: string, matches: bool}> $exclude
      */
-    private static function reason(?array $loggedIn, ?array $roles, array $include, array $exclude): ?string
+    private static function reason(?array $loggedIn, ?array $roles, array $include, array $exclude, bool $selected = false): ?string
     {
         if ($loggedIn !== null && !$loggedIn['holds']) {
             return self::WRONG_VISITOR;
@@ -142,9 +142,9 @@ final class TargetingExplainer
             }
         }
 
-        // An empty include list is "everywhere", never "nowhere" — the only
-        // reading under which an exclude-only Optin means anything.
-        return $include === [] ? null : self::NOT_INCLUDED;
+        // Selected mode with an empty include list admits nothing; otherwise
+        // an empty include list is "everywhere" so an exclude-only Optin works.
+        return $include === [] && !$selected ? null : self::NOT_INCLUDED;
     }
 
     /**

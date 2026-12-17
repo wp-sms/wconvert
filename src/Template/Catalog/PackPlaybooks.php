@@ -44,11 +44,10 @@ final class PackPlaybooks
             $this->rules($entry['rules'] ?? null, $manifest['triggers'] + $manifest['conditions'], $pack['requires']['capabilities']);
             $targeting = $entry['targeting'] ?? [];
             PackValidator::check(is_array($targeting), __('This template has invalid targeting.', 'wconvert'));
-            PackValidator::keys($targeting, ['include', 'exclude', 'logged_in']);
+            PackValidator::keys($targeting, ['include', 'exclude']);
             foreach (['include', 'exclude'] as $axis) {
                 if (array_key_exists($axis, $targeting)) $this->rules($targeting[$axis], array_filter($manifest['targeting'], static fn (array $rule): bool => $rule['kind'] === 'page'), $pack['requires']['capabilities']);
             }
-            if (array_key_exists('logged_in', $targeting)) PackValidator::check(is_bool($targeting['logged_in']), __('This template has invalid audience settings.', 'wconvert'));
             $hint = $entry['destination_hint'] ?? [];
             PackValidator::check(is_array($hint), __('This template has invalid destination hints.', 'wconvert'));
             PackValidator::keys($hint, ['types', 'fields']);

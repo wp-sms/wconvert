@@ -96,7 +96,7 @@ final class ProInspectorEnqueue
             $this->pluginUrl . self::DIST,
             [],
             BuiltAsset::version($dist),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
     }
 }

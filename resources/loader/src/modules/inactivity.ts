@@ -15,7 +15,7 @@ export const inactivity: LoaderModule = {
       const next = Math.min(...[...thresholds].filter(ms => ms > elapsed()));
       if (Number.isFinite(next)) timer = setTimeout(() => { timer = undefined; changed(); schedule(); }, Math.max(1, next - elapsed()));
     };
-    const reset = () => { since = performance.now(); if (document.hidden || timer === undefined) schedule(); };
+    const reset = () => { since = performance.now(); schedule(); };
     const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'click', 'scroll'];
     for (const name of events) window.addEventListener(name, reset, { passive: true, capture: true });
     document.addEventListener('visibilitychange', reset, true);

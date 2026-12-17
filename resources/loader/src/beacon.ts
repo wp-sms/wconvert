@@ -52,11 +52,8 @@ export interface Beacon {
 }
 
 /** A beacon that does nothing, for a page carrying nowhere to post. */
-const SILENT: Beacon = {
-  report: () => undefined,
-  flush: () => undefined,
-  stop: () => undefined,
-};
+const noop = () => undefined;
+const SILENT: Beacon = { report: noop, flush: noop, stop: noop };
 
 export function createBeacon(endpoint: string | null): Beacon {
   if (endpoint === null) {
@@ -152,7 +149,7 @@ export function createBeacon(endpoint: string | null): Beacon {
   document.addEventListener('prerenderingchange', flush, { once: true });
 
   function onHidden(): void {
-    if (document.visibilityState === 'hidden') flush();
+    if (document.hidden) flush();
   }
 
   return {

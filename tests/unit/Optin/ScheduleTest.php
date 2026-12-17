@@ -238,4 +238,16 @@ final class ScheduleTest extends TestCase
 
         $this->assertSame(['starts_at' => strtotime('2026-11-27T03:30:00+00:00') * 1000], $window);
     }
+
+    public function testWallTimeParsingIgnoresAmbientPhpTimezoneDstGaps(): void
+    {
+        $previous = date_default_timezone_get();
+        date_default_timezone_set('America/New_York');
+        try {
+            $parsed = Schedule::fromArray(['starts_at' => '2026-03-08 02:30']);
+            $this->assertSame(['starts_at' => '2026-03-08 02:30'], $parsed->toArray());
+        } finally {
+            date_default_timezone_set($previous);
+        }
+    }
 }

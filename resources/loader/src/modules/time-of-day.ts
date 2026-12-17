@@ -49,16 +49,9 @@ const MINUTES_IN_A_DAY = 1440;
 /** One `HH:MM` as minutes since midnight, or **null where it is not one**. */
 export function minutesIn(clock: string): number | null {
   const read = /^(\d\d):(\d\d)$/.exec(clock);
-
-  if (read === null) {
-    return null;
-  }
-
-  const hours = Number(read[1]);
-  const minutes = Number(read[2]);
-
-  // The regex admits `25:99`, which is two numbers rather than a time. A
-  // window built from one would be a rule that quietly held at the wrong hour.
+  if (!read) return null;
+  const hours = +read[1];
+  const minutes = +read[2];
   return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
 }
 
@@ -82,18 +75,8 @@ export function minutesIn(clock: string): number | null {
  * it the way a fail-shut rule loses things: silently, showing nothing.
  *
  */
-function siteClock(zone: string | null): (now: Date) => number | null {
-  // ==========================================================================
-  // NO ZONE IS NOT "THE VISITOR'S ZONE", AND `Intl` WOULD MAKE IT ONE.
-  // ==========================================================================
-  // `timeZone: undefined` means the BROWSER's own zone, so falling through to
-  // the formatter here would answer a merchant's opening hours against each
-  // visitor's clock — the one wrong answer that looks right, and the whole
-  // thing this rule exists not to do. A page carrying no zone cannot be
-  // answered at all, so it answers no.
-  if (zone === null) {
-    return () => null;
-  }
+function siteClock(zone: string | null): ((now: Date) => number | null) | null {
+  if (zone === null) return null;
 
   const fixed = zone[0] === '+' || zone[0] === '-' ? minutesIn(zone.slice(1)) : null;
 
@@ -101,23 +84,12 @@ function siteClock(zone: string | null): (now: Date) => number | null {
     const offset = fixed * (zone[0] === '-' ? -1 : 1);
 
     return (now) =>
-      // Twice, because `%` keeps the sign of its left operand and an offset
-      // can put the site's clock on the day before.
       ((now.getUTCHours() * 60 + now.getUTCMinutes() + offset) % MINUTES_IN_A_DAY + MINUTES_IN_A_DAY) %
       MINUTES_IN_A_DAY;
   }
 
   try {
-    // Built ONCE, here, and not on every evaluation. `holds` runs inside a
-    // scroll handler and a 250ms poll, and constructing an `Intl` formatter is
-    // far more expensive than the DOM lookup this module already hoisted out
-    // of it — a hoist that would be pointless with an allocation left under
-    // it. The formatter depends only on the zone, which cannot change while a
-    // page is open.
     const clock = new Intl.DateTimeFormat('en-GB', {
-      // `hourCycle: 'h23'` rather than `hour12: false`, which some engines
-      // answer with `24:00` at midnight — an hour `minutesIn` reads as no time
-      // at all.
       timeZone: zone,
       hourCycle: 'h23',
       hour: '2-digit',
@@ -126,40 +98,21 @@ function siteClock(zone: string | null): (now: Date) => number | null {
 
     return (now) => minutesIn(clock.format(now));
   } catch {
-    // A zone this browser does not recognise. Same answer as no zone at all,
-    // for the reason above.
-    return () => null;
+    return null;
   }
 }
 
-/**
- * Is `at` inside `between`?
- *
- * **Half-open, and it wraps.** `09:00-17:00` is live AT nine and over AT five,
- * the same reading `schedule.ts` takes of a window and for its reason: two
- * adjacent windows must not both be live for a minute.
- *
- * An end SMALLER than its start is a window across midnight — *only
- * overnight*, which is a thing merchants mean — so the test flips rather than
- * failing. An end EQUAL to its start is a window no minute is inside, which is
- * what {@see \WConvert\Optin\Schedule::isImpossible()} decides about the same
- * shape one scope up.
- */
+function boundsOf(between: unknown): [number, number] | null {
+  const parts = String(between ?? '').split('-');
+  if (parts.length !== 2) return null;
+  const from = minutesIn(parts[0]);
+  const to = minutesIn(parts[1]);
+  return from !== null && to !== null && from !== to ? [from, to] : null;
+}
+
 export function inside(between: string, at: number): boolean {
-  const window = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(between);
-
-  if (window === null) {
-    return false;
-  }
-
-  const from = minutesIn(window[1]);
-  const to = minutesIn(window[2]);
-
-  if (from === null || to === null || from === to) {
-    return false;
-  }
-
-  return from < to ? at >= from && at < to : at >= from || at < to;
+  const bounds = boundsOf(between);
+  return bounds !== null && (bounds[0] < bounds[1] ? at >= bounds[0] && at < bounds[1] : at >= bounds[0] || at < bounds[1]);
 }
 
 /**
@@ -206,10 +159,10 @@ export const timeOfDay: LoaderModule = {
       // campaign runs, against what time it is — so it is booked rather than
       // paid for by threading an instant through every module's interface.
       holds: (rule) => {
-        const at = clock(new Date());
-
-        return at !== null && inside(String(rule.between ?? ''), at);
+        const at = clock?.(new Date());
+        return at != null && inside(String(rule.between ?? ''), at);
       },
+      known: (rule) => clock !== null && boundsOf(rule.between) !== null,
       stop: () => clearInterval(tick),
     };
   },

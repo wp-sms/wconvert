@@ -71,6 +71,15 @@ final class ContentInsertionTest extends TestCase
             ['position' => 'after_paragraph', 'paragraph' => 10, 'fallback' => 'after_content']));
     }
 
+    public function test_paragraph_insertion_handles_self_closing_svg_tags(): void
+    {
+        $html = '<p>One</p><div class="wp-block-social-links"><svg width="24" height="24"><path d="M0 0h24v24H0z" /><circle cx="12" cy="12" r="5"/></svg></div><p>Two</p><p>Three</p>';
+        self::assertSame(
+            str_replace('<p>Three', 'ANCHOR<p>Three', $html),
+            ContentInsertion::insert($html, 'ANCHOR', ['position' => 'after_paragraph', 'paragraph' => 2])
+        );
+    }
+
     public function test_block_theme_product_block_inserts_once_and_skips_query_loops(): void
     {
         $campaignId = '01J00000000000000000000009';

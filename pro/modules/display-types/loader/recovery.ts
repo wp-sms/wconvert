@@ -60,7 +60,7 @@ export function connectRecovery(base: Presenter, entries: readonly Recoverable[]
     },
     watch: () => { const entry = current ?? active(); return entry?.display_rules ? [...audienceRules(entry.display_rules), ...(entry.required_rules ?? [])] : []; },
     show(entry, controls) {
-      if (current?.id === entry.id && view && entry.display_rules?.opening.mode === 'click') return view.open();
+      if (current?.id === entry.id && view && entry.display_rules?.opening.mode === 'click') return view.open(true);
       if (!supportsRecovery(entry)) {
         let presented = false;
         try {
@@ -77,9 +77,10 @@ export function connectRecovery(base: Presenter, entries: readonly Recoverable[]
       }
       const wasRestoring = restoring;
       let recovering = wasRestoring;
+      const hasInput = entry.template?.tree.steps.some(step => step.kind === 'input') ?? false;
       const result = showReopen(entry, controls, {
         restoring: wasRestoring,
-        allowed: (continuing = false) => { changed(); return (continuing || !recovering || store.active?.[0] === entry.id) && !store.stopped(entry) && recoveryAllowed(continuing ? { ...entry, ends_at: undefined } : entry, latest); },
+        allowed: (continuing = false) => { changed(); return (continuing || !recovering || store.active?.[0] === entry.id) && !store.stopped(entry) && recoveryAllowed(continuing && hasInput ? { ...entry, ends_at: undefined } : entry, latest); },
         minimized: () => { recovering = true; store.remember(entry); },
         stopped: () => { store.stop(entry); changed(); },
         opened: () => { if (!wasRestoring) store.clear(); },

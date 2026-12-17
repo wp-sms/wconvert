@@ -71,7 +71,7 @@ final class ContentLockCampaigns
             WCONVERT_PRO_URL . self::RUNTIME_DIST,
             [],
             BuiltAsset::version($path),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
     }
 

@@ -131,11 +131,33 @@ final class InspectorEnqueue
      */
     public static function hooks(\Closure $inspector): void
     {
+        // Headers are still unsent on template_redirect and no longer are by
+        // wp_enqueue_scripts, which runs inside wp_head (compare DraftPreview).
+        add_action('template_redirect', [self::class, 'neverCache']);
         add_action('wp_enqueue_scripts', static function () use ($inspector): void {
             if (self::asked()) {
                 $inspector()->enqueue();
             }
         }, self::PRIORITY);
+    }
+
+    /**
+     * Mark an administrator's inspection response uncacheable before headers are sent.
+     */
+    public static function neverCache(): void
+    {
+        if (!self::asked()) {
+            return;
+        }
+
+        if (!headers_sent()) {
+            nocache_headers();
+        }
+
+        if (!defined('DONOTCACHEPAGE')) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the page caches' shared convention; it has to be this name to be read.
+            define('DONOTCACHEPAGE', true);
+        }
     }
 
     public function enqueue(): void
@@ -144,25 +166,8 @@ final class InspectorEnqueue
             return;
         }
 
-        // ====================================================================
-        // TELL EVERY CACHE TO LEAVE THIS ALONE — AND KNOW WHY IT MAY BE TOO
-        // LATE.
-        // ====================================================================
-        // This runs during PHP, and a full-page cache that already holds a
-        // file for this URL answers BEFORE PHP runs at all. In practice the
-        // `wordpress_logged_in` cookie bypasses full-page cache in every
-        // mainstream plugin — which is why the admin bar works on the front
-        // end — so this is the belt on a request that had to reach PHP to get
-        // here. Where a host caches for signed-in visitors too, the symptom is
-        // no panel AND no admin bar, and
-        // {@see InspectorLabels::all()}'s `cache_warning` is where that is
-        // said, on the screen that offers the link.
-        nocache_headers();
-
-        if (!defined('DONOTCACHEPAGE')) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the page caches' shared convention; it has to be this name to be read.
-            define('DONOTCACHEPAGE', true);
-        }
+        // Belt to template_redirect's braces (also covers direct enqueue() calls in tests).
+        self::neverCache();
 
         $dist = WCONVERT_DIR . self::DIST;
 
@@ -175,7 +180,7 @@ final class InspectorEnqueue
             WCONVERT_URL . self::DIST,
             [],
             BuiltAsset::version($dist),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
 
         $set = $this->publishedSet->all();

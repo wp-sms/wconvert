@@ -120,6 +120,6 @@ final class Hooks
         add_action('wp_head', static function () use ($config): void {
             echo '<script type="application/json" id="wconvert-analytics-config">' . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }, 6);
-        wp_enqueue_script(self::HANDLE, WCONVERT_PRO_URL . 'public/analytics/analytics.js', [], BuiltAsset::version($path), true);
+        wp_enqueue_script(self::HANDLE, WCONVERT_PRO_URL . 'public/analytics/analytics.js', [], BuiltAsset::version($path), ['in_footer' => true, 'strategy' => 'defer']);
     }
 }

@@ -45,7 +45,7 @@ final class RequestContextFactory
 
         foreach ($publishedSet as $optin) {
             $withTerms = $withTerms || $optin->targeting->usesType(TargetingType::Term);
-            $withRoles = $withRoles || array_filter(\WConvert\Rules\DisplayPlan::rules($optin->payload['display_rules'] ?? []), static fn ($rule) => $rule['type'] === 'role') !== [];
+            $withRoles = $withRoles || $optin->targeting->roles !== null || array_filter(\WConvert\Rules\DisplayPlan::rules($optin->payload['display_rules'] ?? []), static fn ($rule) => $rule['type'] === 'role') !== [];
 
             // Nothing further to learn. The set is walked on every uncached
             // page load, so it stops as soon as both answers are in.
@@ -77,7 +77,7 @@ final class RequestContextFactory
             path: self::path(),
             isSingular: $isSingular,
             postId: $postId > 0 ? $postId : null,
-            postType: $isSingular ? (get_post_type() ?: null) : null,
+            postType: $isSingular ? (get_post_type($postId) ?: null) : null,
             archivePostType: self::archivePostType(),
             termIds: $withTerms ? self::termIds($isSingular, $postId) : [],
             isLoggedIn: is_user_logged_in(),
@@ -106,7 +106,7 @@ final class RequestContextFactory
         $home = (string) (wp_parse_url(home_url(), PHP_URL_PATH) ?: '');
         $home = rtrim($home, '/');
 
-        if ($home !== '' && str_starts_with($path, $home)) {
+        if ($home !== '' && ($path === $home || str_starts_with($path, $home . '/'))) {
             $path = substr($path, strlen($home));
         }
 

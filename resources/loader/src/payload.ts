@@ -164,9 +164,7 @@ export function siteTimezone(): string | null {
  * the next reader has to correct for.
  */
 function attributeAt(attribute: string): string | null {
-  const endpoint = document.getElementById(PAYLOAD_ELEMENT_ID)?.getAttribute(attribute) ?? '';
-
-  return endpoint === '' ? null : endpoint;
+  return document.getElementById(PAYLOAD_ELEMENT_ID)?.getAttribute(attribute) || null;
 }
 
 export function readPayload(): readonly PayloadEntry[] | null {
@@ -185,8 +183,8 @@ export function readPayload(): readonly PayloadEntry[] | null {
     return Array.isArray(parsed)
       ? (parsed.filter(
           (entry: unknown) =>
-            typeof entry === 'object' && entry !== null && typeof (entry as PayloadEntry).id === 'string',
-        ) as PayloadEntry[])
+            isRecord(entry) && typeof entry.id === 'string',
+        ) as unknown as PayloadEntry[])
       : [];
   } catch {
     // A payload that will not parse is a payload this page cannot act on. It

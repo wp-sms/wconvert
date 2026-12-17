@@ -83,11 +83,9 @@ export const proPresenter: Presenter = {
   connect: ({ entries, changed }) => observePresentation(connectLock(connectRecovery(proPresenter, entries, changed), entries, changed)),
   select: selectAutomatic,
   isResultFirst: (tree) => (window as Window & { __wcvJourneysResultFirst?: (tree: TemplateTree | null | undefined) => boolean }).__wcvJourneysResultFirst?.(tree) ?? false,
-  show(entry: PayloadEntry, controls: OptinControls): void {
+  show(entry: PayloadEntry, controls: OptinControls): void | boolean {
     if (entry.display_type !== 'floating_bar' && entry.display_type !== 'slide_in' && entry.display_type !== 'fullscreen') {
-      showAutomatic(entry, controls, createTemplatePresenter(capture));
-
-      return;
+      return showAutomatic(entry, controls, createTemplatePresenter(capture));
     }
 
     const template = entry.template;
@@ -97,7 +95,7 @@ export const proPresenter: Presenter = {
     // on the next page view rather than silently consumed here — free's answer
     // for a popup, and there is no reason for a bar to have a different one.
     if (template === undefined || template === null) {
-      return;
+      return false;
     }
 
     const mounted = scheduledMount(entry.display_type === 'fullscreen' ? mountFullscreen : mountPopover, {
@@ -117,18 +115,19 @@ export const proPresenter: Presenter = {
     });
 
     if (!mounted.mounted) {
-      return;
+      return false;
     }
 
     try {
       mounted.show();
     } catch {
       mounted.close();
-      return;
+      return false;
     }
 
     capture(mounted, entry, controls);
 
     controls.impression();
+    return true;
   },
 };

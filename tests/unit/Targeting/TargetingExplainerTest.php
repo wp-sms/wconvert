@@ -261,4 +261,13 @@ final class TargetingExplainerTest extends TestCase
 
         $this->assertSame(384, $checked);
     }
+
+    public function testSelectedModeWithEmptyIncludeReportsNotIncludedReason(): void
+    {
+        $targeting = Targeting::fromArray(['mode' => 'selected', 'include' => [], 'exclude' => []]);
+        $report = TargetingExplainer::explain($targeting, self::context());
+
+        $this->assertFalse($report['admits']);
+        $this->assertSame(TargetingExplainer::NOT_INCLUDED, $report['reason']);
+    }
 }

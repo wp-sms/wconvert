@@ -142,3 +142,10 @@ it('carries the design close colours to the control it moves outside the root (A
   expect(close.style.getPropertyValue('--wc-close-border')).toBe('#6b7280');
   expect(close.style.color).toBe('');
 });
+
+it('propagates --wc-bg onto the dialog element for dark fullscreen surfaces', () => {
+  const dark = { ...template, tokens: { ...template.tokens, bg: '#0f172a' } } as Template;
+  const shown = mountFullscreen({ template: dark });
+  shown.show();
+  expect(dialog().style.getPropertyValue('--wc-bg')).toBe('#0f172a');
+});

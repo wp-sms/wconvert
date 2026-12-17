@@ -250,10 +250,14 @@ final class CommerceContext
             if (!hash_equals(self::revision($payload), $requested[$id]) || $this->degradation->suspendedIn($payload) !== null || !self::needed($payload)) continue;
             $rules = [];
             foreach (DisplayPlan::rules($payload['display_rules'] ?? []) as $rule) {
-                if (str_starts_with($rule['type'], 'cart_')) $rules[$id . ':' . $rule['id']] = CartRules::matches($rule, $cart, isset($rule['ids']) ? $this->existing($rule) : null);
+                if (!str_starts_with($rule['type'], 'cart_')) continue;
+                $evaluated = CartRules::evaluate($rule, $cart, isset($rule['ids']) ? $this->existing($rule) : null);
+                if (is_bool($evaluated)) $rules[$id . ':' . $rule['id']] = $evaluated;
             }
             foreach ($payload['required_rules'] ?? [] as $i => $rule) {
-                if (str_starts_with($rule['type'], 'cart_')) $rules[$id . ':required-' . $i] = CartRules::matches($rule, $cart);
+                if (!str_starts_with($rule['type'], 'cart_')) continue;
+                $evaluated = CartRules::evaluate($rule, $cart);
+                if (is_bool($evaluated)) $rules[$id . ':required-' . $i] = $evaluated;
             }
             $node = self::products($payload);
             $cards = $node !== null ? $this->recommendations($node, $cart, $viewedProduct)['cards'] : [];

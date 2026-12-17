@@ -512,4 +512,23 @@ describe('the panel', () => {
     const root = document.getElementById('wconvert-inspector-panel')?.shadowRoot as ShadowRoot;
     expect(root.textContent).not.toContain('Loader not observed yet.');
   });
+
+  it('preserves open details rows across identical and updated renders', () => {
+    const server: ServerReport = { request: {}, optins: [{ id: 'A', name: 'Offer', published: true, suspended: null, targeting: null, schedule: null }], labels: LABELS };
+    const panel = createPanel(LABELS);
+    const first = funnel(server, { entries: [entry()], siteCapped: false }, new Set(['A']), ARRIVAL);
+    panel.render(first, true);
+    const root = document.getElementById('wconvert-inspector-panel')?.shadowRoot as ShadowRoot;
+    const details = root.querySelector<HTMLDetailsElement>('details')!;
+    details.open = true;
+
+    // Identical re-render keeps the exact node open.
+    panel.render(first, true);
+    expect(root.querySelector<HTMLDetailsElement>('details')).toBe(details);
+    expect(root.querySelector<HTMLDetailsElement>('details')?.open).toBe(true);
+
+    // State change re-renders while preserving open state.
+    panel.render(first, false);
+    expect(root.querySelector<HTMLDetailsElement>('details')?.open).toBe(true);
+  });
 });

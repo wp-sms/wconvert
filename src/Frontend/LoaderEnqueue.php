@@ -170,7 +170,7 @@ final class LoaderEnqueue
 
         $phoneDist = WCONVERT_DIR . 'public/phone/phone.js';
         if (is_file($phoneDist) && self::hasPhoneField($entries)) {
-            wp_enqueue_script(self::PHONE_HANDLE, WCONVERT_URL . 'public/phone/phone.js', [], BuiltAsset::version($phoneDist), true);
+            wp_enqueue_script(self::PHONE_HANDLE, WCONVERT_URL . 'public/phone/phone.js', [], BuiltAsset::version($phoneDist), ['in_footer' => true, 'strategy' => 'defer']);
             wp_add_inline_script(self::PHONE_HANDLE, 'window.__wcPhoneLabels=' . wp_json_encode([
                 'fallback' => __('Include + and the country code, for example +1 202 555 0123.', 'wconvert'),
                 'select' => __('Select country', 'wconvert'),
@@ -198,7 +198,7 @@ final class LoaderEnqueue
             WCONVERT_URL . self::DIST,
             wp_script_is(self::PHONE_HANDLE, 'enqueued') ? [self::PHONE_HANDLE] : [],
             BuiltAsset::version($dist),
-            true
+            ['in_footer' => true, 'strategy' => 'defer']
         );
 
         // Priority 5 on `wp_head`: after `wp_enqueue_scripts` (which core runs

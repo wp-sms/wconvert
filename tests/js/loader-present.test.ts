@@ -76,7 +76,7 @@ describe('an Optin with nothing to draw', () => {
   it('shows nothing and spends no allowance', () => {
     const seen = controls();
 
-    templatePresenter.show(entry({ template: undefined }), seen);
+    expect(templatePresenter.show(entry({ template: undefined }), seen)).toBe(false);
 
     // A presenter that never reports the Impression has not spent the Optin's
     // allowance, so it shows again on the next page view — the safe direction:
