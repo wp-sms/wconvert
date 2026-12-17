@@ -15,7 +15,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "paths": {
       "@loader/*": ["./resources/loader/src/*"],
       "@renderer/*": ["./resources/renderer/src/*"],

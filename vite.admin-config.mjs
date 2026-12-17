@@ -158,6 +158,44 @@ export const GETTEXT_SAFE_TERSER = {
 };
 
 /**
+ * Preserve `/* translators: ... *\/` and `// translators: ...` comments through
+ * Rolldown/Oxc and Terser.
+ *
+ * Rolldown strips ordinary comments before Terser runs:
+ * - Directly before a call (`__`, `_n`, `_x`, `_nx`, `sprintf`), `@__PURE__`
+ *   anchors the comment to the CallExpression (even after ternary `?`), and
+ *   Terser strips `@__PURE__` while keeping `/* translators: ... *\/`.
+ * - Elsewhere (e.g. above an object property like `frame: __(...)`), `@preserve`
+ *   keeps it as a legal comment, and `generateBundle` strips `@preserve ` back out.
+ */
+export function preserveTranslatorComments() {
+  return {
+    name: 'wconvert:preserve-translator-comments',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\.[cm]?[jt]sx?$/.test(id) || !/translators:/i.test(code)) {
+        return null;
+      }
+
+      const normalized = code.replace(/\/\/(\s*translators:[^\r\n]*)/gi, '/*$1 */');
+      const annotated = normalized.replace(
+        /\/\*(\s*translators:[\s\S]*?)\*\/(\s*(?:(?:__|_x|_n|_nx|sprintf)\s*\()?)/gi,
+        (_match, body, after) => (after.trim().length > 0 ? `/* @__PURE__${body}*/${after}` : `/* @preserve${body}*/${after}`),
+      );
+
+      return { code: annotated, map: null };
+    },
+    generateBundle(_options, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'chunk' && item.code.includes('@preserve')) {
+          item.code = item.code.replace(/\/\*\s*@preserve\s+(?=translators:)/gi, '/* ');
+        }
+      }
+    },
+  };
+}
+
+/**
  * Print what each half of the admin costs, every build (ADR 0038).
  *
  * **It reports and does not gate**, which is the whole decision. The loader's
@@ -303,13 +341,21 @@ function reportBundleSize() {
  */
 export function adminConfig({ entry, outDir }) {
   return defineConfig({
-    plugins: [react(), tailwindcss(), wordpressGlobals(), i18nChunksManifest(), reportBundleSize(), {
-      name: 'wconvert:font-license',
-      generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'fonts/OFL-DM-Sans.txt',
-          source: readFileSync(new URL('./resources/admin/src/assets/fonts/OFL-DM-Sans.txt', import.meta.url), 'utf8') });
+    plugins: [
+      preserveTranslatorComments(),
+      react(),
+      tailwindcss(),
+      wordpressGlobals(),
+      i18nChunksManifest(),
+      reportBundleSize(),
+      {
+        name: 'wconvert:font-license',
+        generateBundle() {
+          this.emitFile({ type: 'asset', fileName: 'fonts/OFL-DM-Sans.txt',
+            source: readFileSync(new URL('./resources/admin/src/assets/fonts/OFL-DM-Sans.txt', import.meta.url), 'utf8') });
+        },
       },
-    }],
+    ],
     resolve: {
       alias: {
         // The same renderer the loader imports. Gallery cards and previews
@@ -346,7 +392,7 @@ export function adminConfig({ entry, outDir }) {
       // Terser, with the gettext names kept — see GETTEXT_SAFE_TERSER.
       minify: 'terser',
       terserOptions: GETTEXT_SAFE_TERSER,
-      rollupOptions: {
+      rolldownOptions: {
         // **An application entry, NOT `build.lib`.** Lib mode is for a package
         // somebody else bundles, and it carries a rule that is wrong here: Vite
         // deliberately skips whitespace minification for an ES lib build, since
@@ -357,9 +403,9 @@ export function adminConfig({ entry, outDir }) {
           input: resolve(import.meta.dirname, entry),
         output: {
           format: 'es',
-          // Consolidate tiny shared chunks (single Lucide icons, small helpers)
-          // without pulling larger lazy modules into `main-*.js`.
-          experimentalMinChunkSize: 3_000,
+          // Keep promoted `@preserve` translator comments through Rolldown so
+          // Terser's `format.comments: /translators:/i` receives them.
+          comments: { legal: true, annotation: true, jsdoc: false },
           // ====================================================================
           // BOTH FILES ARE HASHED, AND THE ENTRY CARRIES NO `?ver` QUERY.
           // ====================================================================
