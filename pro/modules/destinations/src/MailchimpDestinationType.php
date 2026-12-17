@@ -107,7 +107,7 @@ final class MailchimpDestinationType implements DestinationType
             $fields = $body['merge_fields'] ?? [];
             foreach ($fields as $field) {
                 if (!is_array($field) || ($field['type'] ?? '') !== 'text' || !is_string($field['tag'] ?? null)) continue;
-                if (in_array($field['tag'], ['FNAME', 'LNAME', 'EMAIL'], true)) continue;
+                if (preg_match('/^[A-Z][A-Z0-9_]{0,9}$/D', $field['tag']) !== 1 || in_array($field['tag'], ['FNAME', 'LNAME', 'EMAIL'], true)) continue;
                 $options[] = ['value' => $field['tag'], 'label' => (string) ($field['name'] ?? $field['tag'])];
             }
             if (count($fields) < 100 || (isset($body['total_items']) && $offset + count($fields) >= (int) $body['total_items'])) break;
@@ -118,6 +118,9 @@ final class MailchimpDestinationType implements DestinationType
 
     public function push(PushSubject $subject, PushContext $context): PushResult
     {
+        if (!$this->requirements()->acceptsCapture($subject->values)) {
+            return PushResult::skipped('Mailchimp needs an email address, and this lead has none.');
+        }
         $email = $subject->values[CanonicalFields::EMAIL] ?? '';
         if (!is_email($email)) return PushResult::terminal(__('This submission has no valid email address.', 'wconvert-pro'));
         $audiences = DestinationRequirements::ids($context->settings['audiences'] ?? null);

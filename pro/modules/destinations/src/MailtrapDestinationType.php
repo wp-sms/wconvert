@@ -102,6 +102,9 @@ final class MailtrapDestinationType implements DestinationType
 
     public function push(PushSubject $subject, PushContext $context): PushResult
     {
+        if (!$this->requirements()->acceptsCapture($subject->values)) {
+            return PushResult::skipped('Mailtrap needs an email address, and this lead has none.');
+        }
         $email = $subject->values[CanonicalFields::EMAIL] ?? '';
         if (!is_email($email)) return PushResult::terminal(__('This submission has no valid email address.', 'wconvert-pro'));
         $lists = DestinationRequirements::ids($context->settings['lists'] ?? null);

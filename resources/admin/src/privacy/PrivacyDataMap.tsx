@@ -22,6 +22,9 @@ const fieldNames = (): Readonly<Record<string, string>> => ({
   phone: __('Phone number', 'wconvert'),
   name: __('Name', 'wconvert'),
   interest: __('Interest answer', 'wconvert'),
+  message: __('Message', 'wconvert'),
+  question_answers: __('Form and quiz answers', 'wconvert'),
+  page_url: __('Page address and UTM parameters', 'wconvert'),
   consent: __('Consent', 'wconvert'),
   'mapped form/quiz answers': __('Mapped form and quiz answers', 'wconvert'),
 });
@@ -72,7 +75,7 @@ function storedRows(data: DataMap): Stored[] {
   const rows: (Stored | null)[] = [
     {
       key: 'submissions',
-      what: __('Form submissions: answers, consent text, the campaign, the time, and any name, email or phone entered', 'wconvert'),
+      what: __('Form submissions: answers, consent text, the campaign, the page address and UTM parameters, the time, and any name, email or phone entered', 'wconvert'),
       where: here,
       why: __('So you can see, export and send your leads', 'wconvert'),
       kept: data.retention_days === null
@@ -332,7 +335,7 @@ export function PrivacyDataMap() {
         </Description>
         <Disclosure variant="inline" title={__('More detail', 'wconvert')}>
           <ul className="m-0 grid list-disc gap-2 ps-5 text-note text-muted-foreground">
-            <li>{__('Submissions don’t include the page address, IP address or browser details.', 'wconvert')}</li>
+            <li>{__('Submissions include the page address and any UTM parameters, but never IP address or browser details.', 'wconvert')}</li>
             <li>
               {sprintf(
                 /* translators: %s: how long the fallback cookie lasts, e.g. “365 days”. */

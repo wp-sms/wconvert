@@ -151,6 +151,9 @@ final class LeadExporter
             // its own, because it is evidence rather than a captured value.
             // **Nothing is emitted where it is absent** — see the class
             // docblock: absent is "no wording to show", never "not given".
+            if (in_array($name, ['consent_text', 'email_consent_text', 'sms_consent_text'], true) && trim($value) === '') {
+                continue;
+            }
             $label = match ($name) {
                 'consent_text' => __('Consent', 'wconvert'),
                 'email_consent_text' => __('Email consent', 'wconvert'),
@@ -166,6 +169,19 @@ final class LeadExporter
             $values = is_array($answer['labels'] ?? null) && $answer['labels'] !== [] ? $answer['labels'] : ($answer['values'] ?? []);
             if (is_string($answer['question'] ?? null) && is_array($values)) {
                 $pairs[] = ['name' => $answer['question'], 'value' => implode(', ', array_filter($values, 'is_string'))];
+            }
+        }
+
+        $source = is_array($lead->capture['source'] ?? null) ? $lead->capture['source'] : null;
+        if ($source !== null) {
+            if (is_string($source['page_url'] ?? null) && $source['page_url'] !== '') {
+                $pairs[] = ['name' => __('Page address', 'wconvert'), 'value' => $source['page_url']];
+            }
+            $utm = is_array($source['utm'] ?? null) ? $source['utm'] : [];
+            foreach (['source', 'medium', 'campaign', 'term', 'content'] as $key) {
+                if (is_string($utm[$key] ?? null) && $utm[$key] !== '') {
+                    $pairs[] = ['name' => 'utm_' . $key, 'value' => $utm[$key]];
+                }
             }
         }
 

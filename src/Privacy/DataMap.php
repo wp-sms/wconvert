@@ -139,6 +139,10 @@ final class DataMap
                 $requirements = $type->requirements();
                 $fields = $requirements->fields;
 
+                if ($type instanceof \WConvert\Destination\ForwardsWholeSubmission) {
+                    $fields = array_merge($fields, ['message', 'question_answers', 'page_url', 'consent']);
+                }
+
                 foreach ($requirements->mappedFields as $field => $mapping) {
                     if (DestinationRequirements::text($destination->settings[$mapping['setting']] ?? null) !== '') {
                         $fields[] = $field;

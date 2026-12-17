@@ -75,7 +75,13 @@ final class LeadExport
             foreach (['optin_id', 'identifier', 'search', 'purpose', 'lead_id', 'from', 'to', 'snapshot', 'group_identifier'] as $key) {
                 // Nonce verified by check_admin_referer() above. A non-string
                 // stays a non-string, so LeadQuery still refuses it as invalid.
-                if (isset($_POST[$key])) $input[$key] = is_string($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : [];
+                // `search` is kept verbatim (matching POST /leads/query) so
+                // `sanitize_text_field()` never strips `%xx` or `<...>` and widens the export.
+                if (isset($_POST[$key])) {
+                    $input[$key] = is_string($_POST[$key])
+                        ? ($key === 'search' ? trim(wp_unslash($_POST[$key])) : sanitize_text_field(wp_unslash($_POST[$key])))
+                        : [];
+                }
             }
             $query = LeadQuery::fromInput($input);
         } catch (InvalidArgumentException $invalid) {

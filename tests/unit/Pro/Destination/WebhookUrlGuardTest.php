@@ -31,7 +31,8 @@ final class WebhookUrlGuardTest extends TestCase
     {
         $guard = self::guard(['localhost' => ['127.0.0.1'], 'intranet.example' => ['10.0.0.8'], 'mixed.example' => ['93.184.216.34', '192.168.1.10']]);
         foreach (['http://localhost:5678/', 'http://127.0.0.1/', 'http://10.1.2.3/', 'http://192.168.0.5:8080/', 'http://[::1]/', 'http://169.254.169.254/latest/',
-            'http://[::ffff:127.0.0.1]/', 'http://100.64.0.1/', 'http://198.18.0.1/', 'http://[64:ff9b::7f00:1]/', 'http://[64:ff9b::a00:1]/',
+            'http://[::ffff:127.0.0.1]/', 'http://100.64.0.1/', 'http://192.0.0.1/', 'http://198.18.0.1/', 'http://[64:ff9b::7f00:1]/', 'http://[64:ff9b::a00:1]/',
+            'http://[64:ff9b:1::1]/', 'http://[ff02::1]/', 'http://[2002:7f00:0001::]/', 'http://[100::1]/',
             'https://intranet.example/', 'https://mixed.example/'] as $url) {
             self::assertSame(WebhookUrlGuard::PRIVATE, $guard->refusal($url), $url);
         }

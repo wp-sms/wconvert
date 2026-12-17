@@ -115,6 +115,40 @@ final class FluentCrmPushTest extends TestCase
         self::assertSame(['email' => 'ada@example.com', 'lists' => [1], 'tags' => [5]], $state->attached[0]);
     }
 
+    public function testConcurrentCreateCollisionFallsBackToAttachWithoutMutatingStatus(): void
+    {
+        $state = new class () implements FluentCrmContacts {
+            /** @var list<array{email: string, lists: list<int>, tags: list<int>}> */
+            public array $attached = [];
+
+            public function lists(): array { return []; }
+            public function tags(): array { return []; }
+            public function find(string $email): ?string { return null; }
+            public function create(array $data, bool $sendDoubleOptIn = false): string
+            {
+                throw new \WConvert\Destination\FluentCrm\ContactExists('Already created by concurrent push.');
+            }
+            public function attach(string $email, array $listIds, array $tagIds): string
+            {
+                $this->attached[] = ['email' => $email, 'lists' => $listIds, 'tags' => $tagIds];
+                return '202';
+            }
+        };
+
+        $type = new FluentCrmDestinationType($state);
+        $result = $type->push(
+            PushSubject::test(['email' => 'race@example.com']),
+            new PushContext('Welcome', [
+                FluentCrmDestinationType::LISTS => ['2'],
+                FluentCrmDestinationType::TAGS => ['9'],
+            ])
+        );
+
+        self::assertSame(PushOutcome::Success, $result->outcome);
+        self::assertSame('202', $result->providerRef);
+        self::assertSame([['email' => 'race@example.com', 'lists' => [2], 'tags' => [9]]], $state->attached);
+    }
+
     public function testSkipsLeadsWithoutEmailAndRetriesMissingList(): void
     {
         $empty = new class () implements FluentCrmContacts {

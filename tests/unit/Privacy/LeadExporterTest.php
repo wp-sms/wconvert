@@ -195,6 +195,47 @@ final class LeadExporterTest extends TestCase
         $this->assertTrue($export['done']);
     }
 
+    public function testItExportsStoredSourcePageAndUtmsAndSkipsBlankConsent(): void
+    {
+        $this->db->answers = [
+            [[
+                'id' => '01J0000000ZZZZZZZZZZZZZZZZ',
+                'optin_id' => '01HZZZZZZZZZZZZZZZZZZZZZZZ',
+                'email' => 'sarah@example.com',
+                'phone' => null,
+                'fields' => (string) json_encode([
+                    'answers' => ['consent_text' => '', 'name' => 'Sarah'],
+                    'capture' => [
+                        'source' => [
+                            'page_url' => '/pricing',
+                            'utm' => [
+                                'source' => 'newsletter',
+                                'campaign' => 'spring',
+                            ],
+                        ],
+                        'submissions' => [
+                            'primary' => [
+                                'values' => ['name' => 'Sarah', 'consent_text' => ''],
+                                'submitted_at' => '2026-08-01 09:30:00',
+                            ],
+                        ],
+                    ],
+                ]),
+                'created_at' => '2026-08-01 09:30:00',
+            ]],
+            [['id' => '01HZZZZZZZZZZZZZZZZZZZZZZZ', 'name' => 'Newsletter footer']],
+        ];
+
+        /** @var array{data: list<array{data: list<array{name: string, value: string}>}>, done: bool} $export */
+        $export = $this->exporter->export('sarah@example.com');
+        $item = $export['data'][0]['data'];
+
+        $this->assertNull(self::valueOf($item, 'Consent'));
+        $this->assertSame('/pricing', self::valueOf($item, 'Page address'));
+        $this->assertSame('newsletter', self::valueOf($item, 'utm_source'));
+        $this->assertSame('spring', self::valueOf($item, 'utm_campaign'));
+    }
+
     public function testItRegistersExactlyOneExporter(): void
     {
         $built = 0;

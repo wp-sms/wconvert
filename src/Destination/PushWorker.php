@@ -148,7 +148,8 @@ final class PushWorker
             $result = PushResult::retryable(__('The destination stopped unexpectedly. The result may be uncertain.', 'wconvert'));
         }
 
-        $this->record($job, $lead->optinId, $destination, $result, $subject->values, $credentials,
+        $personal = array_merge($subject->values, array_filter($subject->mapped, 'is_string'));
+        $this->record($job, $lead->optinId, $destination, $result, $personal, $credentials,
             $type instanceof DeclaresRetrySchedule ? $type->retryDelays() : null);
     }
 

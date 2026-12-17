@@ -77,7 +77,9 @@ final class Lead
             if ($purpose !== 'request') {
                 $prefix = $purpose === 'email_marketing' ? 'email' : 'sms';
                 $answers[$prefix . '_accepted_at'] = is_string($snapshot['accepted_at'] ?? null) ? $snapshot['accepted_at'] : '';
-                $answers[$prefix . '_consent_text'] = $values['consent_text'] ?? '';
+                if (($values['consent_text'] ?? '') !== '') {
+                    $answers[$prefix . '_consent_text'] = $values['consent_text'];
+                }
             }
         }
         return $answers;

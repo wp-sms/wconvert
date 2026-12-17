@@ -180,7 +180,11 @@ final class FluentCrmDestinationType implements DestinationType
                 $data['tags'] = $tags;
             }
 
-            $id = $this->contacts->create($data, $marketing && $status === 'pending');
+            try {
+                $id = $this->contacts->create($data, $marketing && $status === 'pending');
+            } catch (ContactExists) {
+                $id = $this->contacts->attach($email, $marketing ? $lists : [], $tags);
+            }
 
             return PushResult::success($id !== '' ? $id : null);
         } catch (\Throwable $failure) {

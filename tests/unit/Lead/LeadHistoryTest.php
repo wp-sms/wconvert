@@ -55,11 +55,11 @@ final class LeadHistoryTest extends TestCase
 
     public function testTextSearchIsLiteralAndSharedByCountPageAndExport(): void
     {
-        $query = LeadQuery::fromInput(['search' => '  20%_off  ', 'snapshot' => self::SNAPSHOT]);
+        $query = LeadQuery::fromInput(['search' => '  20%_!off  ', 'snapshot' => self::SNAPSHOT]);
         $filter = $query->constraints();
-        $this->assertSame('20%_off', $query->search);
-        $this->assertStringContainsString('LIKE %s', $filter['sql']);
-        $this->assertSame('%20\\%\\_off%', $filter['params'][0]);
+        $this->assertSame('20%_!off', $query->search);
+        $this->assertStringContainsString("LIKE %s ESCAPE '!'", $filter['sql']);
+        $this->assertSame('%20!%!_!!off%', $filter['params'][0]);
         $db = new FakeConnection();
         $db->answers = [[], [], []];
         $repo = new LeadRepository($db);
@@ -70,16 +70,28 @@ final class LeadHistoryTest extends TestCase
 
     /**
      * SQLite has no JSON_UNQUOTE; MySQL needs it, or a quote or a line break
-     * in an answer is never found. One clause per engine, and every read uses it.
+     * in an answer is never found. Both engines search legacy answers and
+     * compact capture.submissions.*.values using portable ESCAPE '!'.
      */
     public function testTheSearchIsSpelledForTheEngineItRunsOn(): void
     {
-        self::assertStringNotContainsString('JSON_UNQUOTE', LeadQuery::searchClause(true));
-        self::assertSame(2, substr_count(LeadQuery::searchClause(false), 'JSON_UNQUOTE(JSON_EXTRACT('));
-        self::assertStringNotContainsString('->>', LeadQuery::searchClause(false));
+        $sqlite = LeadQuery::searchClause(true);
+        $mysql = LeadQuery::searchClause(false);
+
+        self::assertStringNotContainsString('JSON_UNQUOTE', $sqlite);
+        self::assertStringContainsString("json_each(fields, '$.capture.submissions')", $sqlite);
+        self::assertStringContainsString("ESCAPE '!'", $sqlite);
+        self::assertSame(6, substr_count($sqlite, '%s'));
+
+        self::assertSame(4, substr_count($mysql, 'JSON_UNQUOTE(JSON_EXTRACT('));
+        self::assertStringContainsString('$.capture.submissions.*.values.name', $mysql);
+        self::assertStringContainsString('$.capture.submissions.*.values.message', $mysql);
+        self::assertStringContainsString("ESCAPE '!'", $mysql);
+        self::assertSame(6, substr_count($mysql, '%s'));
+        self::assertStringNotContainsString('->>', $mysql);
 
         $query = LeadQuery::fromInput(['search' => 'Sarah', 'snapshot' => self::SNAPSHOT]);
-        self::assertStringContainsString(LeadQuery::searchClause(false), $query->constraints()['sql']);
+        self::assertStringContainsString($mysql, $query->constraints()['sql']);
     }
 
     public function testPurposeViewsUseAllMatchingCampaignIdsOnceForCountPageAndExport(): void
