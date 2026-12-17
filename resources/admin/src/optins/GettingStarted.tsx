@@ -40,7 +40,11 @@ export function resetChecklistForTests(): void {
   hiddenThisLoad = false;
 }
 
-export function useChecklist(rows: readonly OptinSummary[] | null, goals: readonly GoalEntry[] | null): ChecklistView {
+export function useChecklist(
+  rows: readonly OptinSummary[] | null,
+  goals: readonly GoalEntry[] | null,
+  goalsFailed = false,
+): ChecklistView {
   const [hidden, setHidden] = useState(() => hiddenThisLoad || adminSettings()?.checklistHidden === true);
   const [milestones, setMilestones] = useState<Milestones | null | 'failed'>(null);
   const wroteAllSet = useRef(false);
@@ -72,7 +76,7 @@ export function useChecklist(rows: readonly OptinSummary[] | null, goals: readon
   }, []);
 
   if (hidden) return { status: 'hidden' };
-  if (milestones === 'failed') return { status: 'failed' };
+  if (milestones === 'failed' || (goals === null && goalsFailed)) return { status: 'failed' };
   if (checklist === null) return { status: 'pending' };
 
   return {

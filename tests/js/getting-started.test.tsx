@@ -167,6 +167,16 @@ describe('the card', () => {
     expect(screen.getByText('pending')).toBeInTheDocument();
   });
 
+  it('steps aside when goal loading fails instead of staying pending forever', () => {
+    function FailedGoals() {
+      const view = useChecklist([], null, true);
+      return <p>{view.status}</p>;
+    }
+    api.readMilestones.mockResolvedValue(NONE);
+    render(<FailedGoals />);
+    expect(screen.getByText('failed')).toBeInTheDocument();
+  });
+
   it('never shows to a user who hid it, and does not even ask for milestones', () => {
     window.wconvertAdmin = { checklistHidden: true } as typeof window.wconvertAdmin;
     render(<Harness rows={[]} />);

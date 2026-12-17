@@ -163,14 +163,19 @@ final class DashboardRouteTest extends TestCase
         self::assertSame(StatDay::today(), $report['today']);
     }
 
-    /** A custom range ending today is live, like Today itself, and is still compared. */
+    /** A multi-day custom range ending today is live and compared; single-day Today has no comparison (ADR 0177). */
     public function testCustomDatesEndingTodayAreNotCompleteDays(): void
     {
         $today = StatDay::today();
-        $report = self::report(['from' => $today, 'to' => $today]);
+        $yesterday = (new \DateTimeImmutable($today, new \DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');
 
-        self::assertFalse($report['complete_days']);
-        self::assertArrayHasKey('previous', $report);
+        $multiDay = self::report(['from' => $yesterday, 'to' => $today]);
+        self::assertFalse($multiDay['complete_days']);
+        self::assertArrayHasKey('previous', $multiDay);
+
+        $singleDay = self::report(['from' => $today, 'to' => $today]);
+        self::assertFalse($singleDay['complete_days']);
+        self::assertArrayNotHasKey('previous', $singleDay);
     }
 
     public function testCustomDatesCannotEndAfterTheServersToday(): void
