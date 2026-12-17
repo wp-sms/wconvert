@@ -217,7 +217,8 @@ function DashboardContent({
   const today = payload?.today ?? siteToday();
   const showingAccepted = payload !== null && refreshError !== null && !updating;
   const pickerValue = rangeOf(showingAccepted ? periodOf(payload) : windowOf(selection), today, payload);
-  const pickerLive = pickerValue.preset === 'today';
+  const pickerLive = pickerValue.preset === 'today'
+    || (pickerValue.preset === 'custom' && pickerValue.from === today && pickerValue.to === today);
   const summary =
     !payload || updating
       ? null
