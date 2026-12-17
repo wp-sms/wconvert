@@ -10,7 +10,7 @@ import { DOCS_URL, GUIDES, docsSearchUrl, docsUrl } from '../shell/docs';
 import { markSubmenuCurrent } from '../shell/menuHighlight';
 import { tierName, tierProductName } from '../goals/availability';
 import { settingsHref } from '../nav';
-import { adminSettings } from '../settings';
+import { adminSettings, canAdminister } from '../settings';
 import { interpolate } from '../lib/interpolate';
 import './help.css';
 
@@ -143,7 +143,7 @@ export function HelpPage() {
         </div>
         <div className="wconvert-help-agents__links">
           <a href={docsUrl(GUIDES.aiAgents, undefined, 'help')} target="_blank" rel="noreferrer">{__('How to connect one', 'wconvert')}<ArrowUpRight aria-hidden="true" className="rtl:-scale-x-100" /><NewTab /></a>
-          <a href={settingsHref('connections')}>{__('Settings → AI agents', 'wconvert')}</a>
+          {canAdminister() && <a href={settingsHref('connections')}>{__('Settings → AI agents', 'wconvert')}</a>}
         </div>
       </section>
 
@@ -152,19 +152,21 @@ export function HelpPage() {
         <div>
           <h2 id="wconvert-help-stuck">{__('Still stuck?', 'wconvert')}</h2>
           <p>{__('Tell us what you expected and what happened instead.', 'wconvert')}</p>
-          <p className="wconvert-help-support__tip">
-            <Info aria-hidden="true" />
-            <span>
-              {interpolate(
-                /* translators: 1: a link to Tools → Site Health → Info, 2: the label of WordPress's own button there. */
-                __('To save a round trip, attach your site info: %1$s, then %2$s.', 'wconvert'),
-                [
-                  <a key="info" href="site-health.php?tab=debug">{__('Tools → Site Health → Info', 'wconvert')}</a>,
-                  <b key="copy">{__('Copy site info to clipboard', 'wconvert')}</b>,
-                ],
-              )}
-            </span>
-          </p>
+          {canAdminister() && (
+            <p className="wconvert-help-support__tip">
+              <Info aria-hidden="true" />
+              <span>
+                {interpolate(
+                  /* translators: 1: a link to Tools → Site Health → Info, 2: the label of WordPress's own button there. */
+                  __('To save a round trip, attach your site info: %1$s, then %2$s.', 'wconvert'),
+                  [
+                    <a key="info" href="site-health.php?tab=debug">{__('Tools → Site Health → Info', 'wconvert')}</a>,
+                    <b key="copy">{__('Copy site info to clipboard', 'wconvert')}</b>,
+                  ],
+                )}
+              </span>
+            </p>
+          )}
         </div>
         {/* The screen's one primary is its search; this is for when that did not help. */}
         <Button asChild variant="outline">

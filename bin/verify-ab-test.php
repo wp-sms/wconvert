@@ -233,8 +233,8 @@ $columns = array_map(
 );
 
 $verify->check(
-    'and the counters are the four columns they always were',
-    ['optin_id', 'stat_date', 'kind', 'count'],
+    'and the counters carry no variant_id column',
+    ['optin_id', 'stat_date', 'kind', 'scope', 'count'],
     array_values(array_filter($columns))
 );
 

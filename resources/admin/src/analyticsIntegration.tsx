@@ -9,6 +9,7 @@ import { isFreeInstall, tierName, tierProductName } from './goals/availability';
 import { __, sprintf } from '@wordpress/i18n';
 import type { SettingsEditing } from './settings-page/useSettingsEditing';
 import { settingsHref } from './nav';
+import { canAdminister } from './settings';
 export interface CampaignAnalyticsProps { value: unknown; parentId?: string | null; onChange(value: unknown): void; }
 export const analyticsIntegration: {
   settings?: ComponentType<{ onEditingStateChange?: SettingsEditing }>;
@@ -42,5 +43,5 @@ export function CampaignAnalytics(props: CampaignAnalyticsProps) {
   return <div className="wconvert-details-section"><h3>{__('Optional analytics', 'wconvert')}</h3>{Component
     ? <Suspense fallback={<CampaignAnalyticsSkeleton variant={Boolean(props.parentId)} />}><Component {...props} /></Suspense>
     : <><Badge variant="secondary"><Lock aria-hidden="true" />{tierName('pro')}</Badge><p>{sprintf(/* translators: %s: the product that includes it, e.g. “WConvert Pro”. */ __('Managed analytics integrations require %s. Saved preferences remain inactive.', 'wconvert'), tierProductName('pro'))}</p></>}
-    <a href={settingsHref('integrations')}>{__('Analytics integration settings', 'wconvert')}</a></div>;
+    {canAdminister() && <a href={settingsHref('integrations')}>{__('Analytics integration settings', 'wconvert')}</a>}</div>;
 }

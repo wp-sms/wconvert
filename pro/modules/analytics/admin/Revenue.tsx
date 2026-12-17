@@ -22,6 +22,7 @@ import { periodOf, periodParams, type PeriodQuery } from '@/stats/api';
 import { GUIDES } from '@/shell/docs';
 import { proDocsUrl } from '../../../resources/admin/src/docs';
 import { formatCount, formatDay, formatMoney, formatRange, formatWhen, labelOf } from '@/lib/format';
+import { canAdminister } from '@/settings';
 interface Report {
   available: boolean; consent_ready: boolean; wp_consent_detected?: boolean; site_matches: boolean;
   settings: { enabled: boolean; since: string | null; consent?: 'wp' | 'site' };
@@ -136,9 +137,10 @@ export default function Revenue({ period, optinId, campaignNames = {}, onSummary
   const consentPolicy: 'wp' | 'site' = report?.settings.consent === 'site' ? 'site' : 'wp';
   const firstSetup = report && !report.settings.since;
   const status = !enabled ? __('Tracking is off', 'wconvert-pro') : !report.consent_ready ? __('Needs consent setup', 'wconvert-pro') : __('Tracking is on', 'wconvert-pro');
+  const isAdmin = canAdminister();
   // Turning tracking off is confirmed; turning it on is the setup step itself.
-  const trackingControl = report && !optinId ? <Button ref={toggle} variant={firstSetup ? 'default' : 'outline'} disabled={busy} onClick={() => enabled ? setConfirmOff(true) : void change({ enabled: true })}>{busy ? __('Saving…', 'wconvert-pro') : enabled ? __('Turn off tracking', 'wconvert-pro') : __('Turn on tracking', 'wconvert-pro')}</Button> : null;
-  const consentControl = report && !optinId ? <div className="grid gap-1.5">
+  const trackingControl = isAdmin && report && !optinId ? <Button ref={toggle} variant={firstSetup ? 'default' : 'outline'} disabled={busy} onClick={() => enabled ? setConfirmOff(true) : void change({ enabled: true })}>{busy ? __('Saving…', 'wconvert-pro') : enabled ? __('Turn off tracking', 'wconvert-pro') : __('Turn on tracking', 'wconvert-pro')}</Button> : null;
+  const consentControl = isAdmin && report && !optinId ? <div className="grid gap-1.5">
     <OptionStrip
       label={__('Consent handling', 'wconvert-pro')}
       value={consentPolicy}
@@ -168,7 +170,7 @@ export default function Revenue({ period, optinId, campaignNames = {}, onSummary
           </ol>
           {consentControl}
         </div>
-        </RegionBody><RegionFooter><div className="wa-report-actions">{trackingControl}{optinId && <Button asChild variant="outline"><a href={reportHref()}>{__('Open sales setup', 'wconvert-pro')}</a></Button>}<GuideLink href={proDocsUrl(GUIDES.campaignSales)}>{__('Setup guide', 'wconvert-pro')}</GuideLink></div>
+        </RegionBody><RegionFooter><div className="wa-report-actions">{trackingControl}{isAdmin && optinId && <Button asChild variant="outline"><a href={reportHref()}>{__('Open sales setup', 'wconvert-pro')}</a></Button>}<GuideLink href={proDocsUrl(GUIDES.campaignSales)}>{__('Setup guide', 'wconvert-pro')}</GuideLink></div>
       </RegionFooter></> : <>
         <RegionBody>
           <div className="wa-report-meta"><span>{report.from && report.to ? formatRange(report.from, report.to) : __('Report not loaded', 'wconvert-pro')}</span><span>{__('By order paid date', 'wconvert-pro')}</span>{updating && <span role="status">{__('Updating… Previous dates shown.', 'wconvert-pro')}</span>}</div>
@@ -195,7 +197,7 @@ export default function Revenue({ period, optinId, campaignNames = {}, onSummary
           </DataTable>
         </ReportDisclosure>}
         <ReportDisclosure title={__('Tracking & setup', 'wconvert-pro')}>
-          <div className="wa-report-setting"><SlidersHorizontal aria-hidden="true" className="size-5" /><div><strong>{status}</strong><p className="wa-muted">{__('Turning tracking off keeps existing order links.', 'wconvert-pro')}</p></div><div className="wconvert-toolbar">{trackingControl}{optinId && <a href={reportHref()}>{__('Manage tracking', 'wconvert-pro')}</a>}</div></div>
+          <div className="wa-report-setting"><SlidersHorizontal aria-hidden="true" className="size-5" /><div><strong>{status}</strong><p className="wa-muted">{__('Turning tracking off keeps existing order links.', 'wconvert-pro')}</p></div><div className="wconvert-toolbar">{trackingControl}{isAdmin && optinId && <a href={reportHref()}>{__('Manage tracking', 'wconvert-pro')}</a>}</div></div>
           {consentControl}
           <p className="wa-muted">{sprintf(/* translators: %s: the date and time tracking was first turned on, e.g. “Oct 9, 2026, 2:22 PM”. */ __('First turned on %s', 'wconvert-pro'), formatWhen(report.settings.since, 'detail'))}</p>
           <GuideLink href={proDocsUrl(GUIDES.campaignSales)}>{__('Setup guide', 'wconvert-pro')}</GuideLink>

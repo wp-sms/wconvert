@@ -33,7 +33,9 @@ final class BootGuard
      */
     private static function installedCore(): ?string
     {
-        return defined('WCONVERT_VERSION') ? (string) WCONVERT_VERSION : null;
+        return defined('WCONVERT_VERSION') && class_exists(\WConvert\Bootstrap::class)
+            ? (string) WCONVERT_VERSION
+            : null;
     }
 
     /**

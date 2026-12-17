@@ -53,10 +53,10 @@ if (version_compare(PHP_VERSION, '8.1', '<')) {
     return;
 }
 
-require_once __DIR__ . '/src/constants.php';
-
 // The ZIP carries packages/autoload.php (wp-scoper's, or the PSR-4 template's) and
 // no vendor/autoload.php; a source checkout has only Composer's.
+// Check the autoloader BEFORE loading src/constants.php so Pro's BootGuard never sees
+// WCONVERT_VERSION defined while WConvert\Bootstrap is unautoloadable.
 $wconvertAutoloader = __DIR__ . '/packages/autoload.php';
 
 if (!is_file($wconvertAutoloader)) {
@@ -76,6 +76,7 @@ if (!is_file($wconvertAutoloader)) {
     return;
 }
 
+require_once __DIR__ . '/src/constants.php';
 require_once $wconvertAutoloader;
 
 /*

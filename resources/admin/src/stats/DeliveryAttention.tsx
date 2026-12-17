@@ -11,6 +11,7 @@ import { RegionSkeleton } from '../shell/RegionSkeleton';
 import { Reread } from '../shell/skeletonDelay';
 import { Button } from '../components/ui/button';
 import { formatCount, formatWhen } from '../lib/format';
+import { canAdminister } from '../settings';
 import { wallKey } from '../lib/wallTime';
 /** Current operational evidence stays separate from historical performance windows. */
 export function DeliveryAttention() {
@@ -38,7 +39,7 @@ export function DeliveryAttention() {
   const affected = data.destinations.filter(d => d.health.consecutive_failures > 0 || d.health.skipped_captures > 0 || d.availability !== 'ready' || data.failures.some(f => f.destination === d.id));
   return <Region tone="attention" className="wa-report"><RegionHeader tone="attention" title={__('Sending needs attention', 'wconvert')} icon={<Send />} />
     <RegionBody className="wa-report-setting"><div><strong>{sprintf(/* translators: %s: how many destinations need review. */ _n('%s destination needs review', '%s destinations need review', issueCount(data), 'wconvert'), formatCount(issueCount(data)))}</strong><p className="wa-muted">{__('Current status, not limited to the report dates.', 'wconvert')}</p></div>
-      <div className="wconvert-toolbar"><Button variant="outline" asChild><a href={sendingIssuesHref()}>{__('Review sending issues', 'wconvert')}</a></Button></div>
+      {canAdminister() && <div className="wconvert-toolbar"><Button variant="outline" asChild><a href={sendingIssuesHref()}>{__('Review sending issues', 'wconvert')}</a></Button></div>}
     </RegionBody>
     <ReportDisclosure title={__('Affected destinations', 'wconvert')}>
       <DataTable label={__('Destinations needing review', 'wconvert')}><DataTableHead><DataTableColumn>{__('Destination', 'wconvert')}</DataTableColumn><DataTableColumn>{__('Last recorded issue', 'wconvert')}</DataTableColumn></DataTableHead><DataTableBody>{affected.map(d => <DataTableRow key={d.id}><DataTableCell label={__('Destination', 'wconvert')} heading><bdi>{d.label || __('Unnamed destination', 'wconvert')}</bdi></DataTableCell><DataTableCell label={__('Last recorded issue', 'wconvert')}>{lastIssue(d.id) ?? __('Setup needs review', 'wconvert')}</DataTableCell></DataTableRow>)}</DataTableBody></DataTable>
