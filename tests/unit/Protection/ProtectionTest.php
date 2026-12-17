@@ -137,5 +137,7 @@ final class ProtectionTest extends TestCase
         foreach (['*.example.com', 'https://example.com', str_repeat('a', 64) . '.com'] as $domain) {
             self::assertInstanceOf(WP_Error::class, $settings->save(['provider' => 'none', 'rules' => ['blocked_domains' => $domain]]));
         }
+        // Punycode IDN TLDs must be accepted in blocked_domains (#504).
+        self::assertNull($settings->save(['provider' => 'none', 'rules' => ['blocked_domains' => 'example.xn--p1ai']]));
     }
 }

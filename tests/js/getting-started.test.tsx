@@ -140,6 +140,33 @@ describe('the card', () => {
     expect(screen.getByRole('heading', { name: 'You’re all set' })).toBeInTheDocument();
   });
 
+  it('prefers a published campaign over an unrelated draft, hides on SPA return, and waits for goals (#481)', async () => {
+    api.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: '2026-10-31', first_conversion: '2026-11-01' });
+    const rows = [
+      row('01A', { name: 'Welcome discount', published_at: '2026-10-31 09:00:00' }),
+      row('01B', { name: 'Unpublished draft', published_at: null }),
+    ];
+    const first = render(<Harness rows={rows} />);
+    expect(await screen.findByText('Welcome discount is live with its first lead. This checklist won’t show again.')).toBeInTheDocument();
+    await waitFor(() => expect(api.hideChecklist).toHaveBeenCalledOnce());
+    first.unmount();
+
+    // Returning to Campaigns within the same SPA session must not re-show "You're all set" or re-POST hide.
+    render(<Harness rows={rows} />);
+    expect(screen.getByText('hidden')).toBeInTheDocument();
+    expect(api.hideChecklist).toHaveBeenCalledOnce();
+  });
+
+  it('waits for goals to load before evaluating countsNothing (#481)', () => {
+    function PendingGoals() {
+      const view = useChecklist([row('01A', { goal: 'show_message' })], null);
+      return <p>{view.status}</p>;
+    }
+    api.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: '2026-11-01', first_conversion: null });
+    render(<PendingGoals />);
+    expect(screen.getByText('pending')).toBeInTheDocument();
+  });
+
   it('never shows to a user who hid it, and does not even ask for milestones', () => {
     window.wconvertAdmin = { checklistHidden: true } as typeof window.wconvertAdmin;
     render(<Harness rows={[]} />);

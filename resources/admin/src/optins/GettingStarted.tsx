@@ -56,9 +56,9 @@ export function useChecklist(rows: readonly OptinSummary[] | null, goals: readon
     return () => { active = false; };
   }, [hidden, rows]);
 
-  const checklist = hidden || rows === null || milestones === null || milestones === 'failed'
+  const checklist = hidden || rows === null || goals === null || milestones === null || milestones === 'failed'
     ? null
-    : checklistOf(rows, milestones, (goal) => goals?.find((entry) => entry.id === goal)?.outcome.action === 'none');
+    : checklistOf(rows, milestones, (goal) => goals.find((entry) => entry.id === goal)?.outcome.action === 'none');
 
   useEffect(() => {
     if (checklist?.allSet && !wroteAllSet.current) {
@@ -66,6 +66,10 @@ export function useChecklist(rows: readonly OptinSummary[] | null, goals: readon
       void hideChecklist().catch(() => undefined);
     }
   }, [checklist?.allSet]);
+
+  useEffect(() => () => {
+    if (wroteAllSet.current) hiddenThisLoad = true;
+  }, []);
 
   if (hidden) return { status: 'hidden' };
   if (milestones === 'failed') return { status: 'failed' };

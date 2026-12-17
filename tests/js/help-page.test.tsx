@@ -122,8 +122,8 @@ it('keeps Pro features out of a free install’s searches and topics', () => {
   window.wconvertAdmin = { exportUrl: '', installedTier: 'free' };
   const { unmount } = render(<HelpPage />);
   expect(screen.queryByRole('link', { name: /^Exit intent/ })).toBeNull();
-  expect(screen.queryByText(/Recommend products|quiz answers/)).toBeNull();
-  expect(screen.getByText('Target baskets and understand product activity.')).toBeInTheDocument();
+  expect(screen.queryByText(/Recommend products|quiz answers|Target baskets|product activity/)).toBeNull();
+  expect(screen.getByText('Show campaigns on your store’s pages.')).toBeInTheDocument();
   unmount();
 
   window.wconvertAdmin = { exportUrl: '', installedTier: 'pro', tiers: { pro: { name: 'Pro', product_name: 'WConvert Pro' } } };

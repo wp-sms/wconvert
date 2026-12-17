@@ -45,7 +45,7 @@ final class SpamFilters
             if (count($lines) > 100) { return self::invalid(); }
             foreach ($lines as $line) {
                 if ($key === 'blocked_domains') {
-                    if (strlen($line) > 253 || preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $line) !== 1) { return self::invalid(); }
+                    if (strlen($line) > 253 || preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9](?:[a-z0-9-]{0,57}[a-z0-9])?)$/D', $line) !== 1) { return self::invalid(); }
                 } elseif (!filter_var($line, FILTER_VALIDATE_EMAIL)) { return self::invalid(); }
             }
             if ($lines !== []) { $rules[$key] = $lines; }

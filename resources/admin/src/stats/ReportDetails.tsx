@@ -313,6 +313,7 @@ export function GoalDetail({
           previous={prior}
           partialDay={payload.complete_days === false ? payload.today : undefined}
           today={payload.today}
+          countsNothing={countsNothing(card)}
         />
         {!optin && <Reconciliation card={card} />}
       </div>
@@ -390,6 +391,7 @@ export function GoalDetail({
   );
 }
 function Reconciliation({ card }: { card: GoalReport }) {
+  const message = countsNothing(card);
   return (
     <div className="wa-reconciliation">
       {(['published', 'paused', 'historical'] as const).map((status) => {
@@ -397,7 +399,7 @@ function Reconciliation({ card }: { card: GoalReport }) {
         return (
           rows.length > 0 && (
             <span key={status}>
-              <b>{formatCount(rows.reduce((n, o) => n + o.conversions, 0))}</b>{' '}
+              <b>{formatCount(rows.reduce((n, o) => n + (message ? o.impressions : o.conversions), 0))}</b>{' '}
               {status === 'published'
                 ? __('from published campaigns', 'wconvert')
                 : status === 'paused'

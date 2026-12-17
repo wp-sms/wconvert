@@ -185,7 +185,9 @@ function DashboardContent({
   const accepted: ReportQuery = payload
     ? { ...withoutWindow(selection), ...periodOf(payload) }
     : selection;
-  const live = payload ? periodOf(payload).today === true : selection.today === true;
+  const live = payload
+    ? periodOf(payload).today === true || (payload.complete_days === false && payload.days === 1 && !payload.month)
+    : selection.today === true;
   const compare = selection.compare !== false && !live;
   // Nothing earlier anywhere is one note, not a "New this period" on every card.
   const comparable = payload?.previous?.impact.some((item) => item.count > 0) ?? false;

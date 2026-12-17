@@ -77,7 +77,7 @@ final class ReportWindow
     {
         $month = $request->get_param('month');
 
-        return !self::custom($request) && !(is_string($month) && $month !== '')
+        return !(is_string($month) && $month !== '')
             && $range->days() === 1 && !self::complete($request, $range);
     }
 

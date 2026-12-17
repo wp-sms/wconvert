@@ -74,7 +74,7 @@ export function checklistOf(rows: readonly OptinSummary[], milestones: Milestone
     allSet: done === order.length,
     result,
     draft: draft ? { id: draft.id, name: draft.name } : null,
-    campaign: (draft ?? newest(existing))?.name ?? null,
+    campaign: (newest(published) ?? draft ?? newest(existing))?.name ?? null,
     publishedOn: milestones.first_publish,
     resultOn,
   };
