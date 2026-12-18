@@ -46,15 +46,11 @@ jobs:
     timeout-minutes: 15
     environment: template-service
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/npm-install
         with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: tools/template-server/package-lock.json
-
-      - run: npm ci
+          directory: tools/template-server
 
       - name: Type-check and test
         run: npm run check && npm test

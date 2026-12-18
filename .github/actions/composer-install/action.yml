@@ -1,0 +1,37 @@
+name: Composer install (cached)
+description: >-
+  Caches Composer's download directory and installs root (and optionally pro/)
+  dependencies. Uses `composer dist` when mode is `dist`.
+inputs:
+  mode:
+    description: "'dev' runs composer install; 'dist' runs composer dist (--no-dev)"
+    default: dev
+  pro:
+    description: Whether to also run composer install in pro/
+    default: 'false'
+  php-key:
+    description: PHP version segment for the cache key
+    default: '8.1'
+runs:
+  using: composite
+  steps:
+    - id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v5
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-php${{ inputs.php-key }}-composer-${{ hashFiles('composer.lock', 'pro/composer.lock') }}
+        restore-keys: ${{ runner.os }}-php${{ inputs.php-key }}-composer-
+    - name: Install root Composer dependencies
+      shell: bash
+      run: |
+        if [ "${{ inputs.mode }}" = "dist" ]; then
+          composer dist --no-progress
+        else
+          composer install --no-interaction --no-progress
+        fi
+    - name: Install Pro Composer dependencies
+      if: inputs.pro == 'true'
+      shell: bash
+      run: composer install --working-dir=pro --no-interaction --no-progress

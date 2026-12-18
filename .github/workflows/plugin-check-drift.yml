@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -57,19 +57,14 @@ jobs:
           coverage: none
           tools: composer
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-
-      - run: npm ci
+      - uses: ./.github/actions/npm-install
 
       - run: npm run build
 
       # Not for the ZIP — the stage runs its own install and never copies this
       # vendor/. bin/build.sh checks the design library before it stages, and
       # that check loads the plugin's classes through the root autoloader.
-      - run: composer install --no-interaction --no-progress
+      - uses: ./.github/actions/composer-install
 
       - name: Stage the free tree
         run: bash bin/build.sh free

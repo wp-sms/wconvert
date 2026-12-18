@@ -309,25 +309,32 @@ check has an opt-out, the opt-out is what runs on the day it matters.
 *Added 2026-11-01, when a full pull-request run went from 18 jobs to 11. This is where the reasoning
 that used to fill `ci.yml`'s comments lives; the workflows now point here.*
 
+*Amended 2026-12-18 (CI speed overhaul): PR CI now targets ~2 minutes (and ~15 s for docs-only PRs). The source contract (`bin/verify-source-contract.sh`) still runs unconditionally inside `changes` on every PR; the parallel `npm run build` + bundle/POT contracts gate on the `build` filter (code, manifests, build/workflow configs) rather than running on pure docs diffs; `js` drops blanket `src/**` so backend-only PHP edits skip `tsc`, ESLint and Vitest (while keeping the 6 PHP files read by JS parity tests); Vitest shards across 3 runners and PHPStan runs in its own cached job in parallel with MySQL. Playwright visual suites moved out of default PR runs into `.github/workflows/visual-tests.yml` (6 balanced legs, opt-in via the `run-visual` PR label, nightly on `main`, and blocking on every free/Pro release in parallel with ZIP packaging, reusing `frontend-tests`'s `visual-build` artifact).*
+
 ```
-changes            path filters (bin/preflight.mjs reads the same block)
-├─ PHP tests       PHPUnit 8.1 | 8.4 · MySQL verifiers + PHPStan      php filter
-├─ Frontend        build + contracts ALWAYS · Vitest/tsc/ESLint · visual ×3   js filter
-├─ Template service                                                   service filter
+changes            source contract ALWAYS (~1 s) + path filters (bin/preflight.mjs reads the same block)
+├─ PHP tests       PHPUnit 8.1 | 8.4 · PHPStan (cached) · MySQL verifiers   php filter
+├─ Frontend        parallel build + contracts (build filter) · tsc/ESLint/conversions · Vitest ×3 (js filter)
+├─ Template service                                                         service filter
 └─ Required checks always; skipped passes, cancelled does not
+
+visual-tests.yml   6 balanced Playwright legs — PR label `run-visual`, nightly on main, blocking on release
 ```
 
 - **One build carries every output-level assert.** `frontend-tests.yml`'s `build`
   job runs the source contract first (source text only, before any install), then
-  `npm run build` once, then the loader contract and byte budgets, the admin
-  contract and POT coverage on that output, and uploads it for the visual legs.
-  Every Vite config has its own `outDir`, so asserting on the full build is the
-  same as asserting on the subset builds — measured byte-identical.
-- **`ci.yml` calls `frontend-tests.yml` unconditionally**, with
-  `tests: <js filter>`. The build job ignores `tests`, so the fail-closed contracts
-  run on every pull request whatever the diff; `tests` gates only Vitest and the
-  visual suites. The release workflows call it with the default (`true`), so a
-  release now runs the loader contract too.
+  `npm run build` once (all 15 disjoint Vite configs in parallel via
+  `bin/build-assets.mjs`), then the loader contract and byte budgets, the admin
+  contract and POT coverage on that output. When `upload_build: true` (releases),
+  it uploads `visual-build` once for both the visual legs and ZIP packaging so
+  nothing builds the bundles twice.
+- **Source contract is unconditional; `frontend-tests.yml` gates on `build || js`.**
+  *(Amended 2026-12-18: previously `ci.yml` called `frontend-tests.yml`
+  unconditionally, running 90 s of builds on docs-only PRs. Now `changes` runs
+  `bin/verify-source-contract.sh` unconditionally (~1 s) and `frontend-tests.yml`
+  runs whenever code, manifests, or build/workflow files change. Release
+  workflows still call `frontend-tests.yml` unconditionally with `tests: true`
+  and `upload_build: true`.)*
 - **Filters live at job level, never workflow level.** A workflow skipped by a
   workflow-level `paths:` filter reports no status at all, so a required check
   waits forever on a pull request that misses those paths
@@ -336,20 +343,25 @@ changes            path filters (bin/preflight.mjs reads the same block)
   Require `CI / Required checks` and nothing else.
 - **No `push` trigger.** A pull request is tested against the result of merging it;
   running the suites again on `main` re-proves what it proved.
-- **A draft skips the visual suites**, most of a run's minutes. Marking it ready is
-  a trigger of its own, and GitHub will not merge a draft, so the run that gates a
-  merge is always a full one.
+- **Playwright visual suites run in `visual-tests.yml`, off default PRs.**
+  *(Amended 2026-12-18: previously drafts skipped visual and ready PRs waited
+  7+ minutes for 3 visual legs. Visual suites now run in 6 balanced legs
+  (~3.5 min wall-clock) when a PR carries the `run-visual` label, nightly on
+  `main`, and as a blocking gate in parallel with ZIP build + Plugin Check on
+  every free and Pro release.)*
 - **Visual legs run in the Playwright container.** `playwright install --with-deps`
   apt-installs ~26 MB of fonts from a mirror that throttled to ~40 kB/s in most
   runs, turning a 20-second suite into 6–11 minutes. The image carries the browsers
   and fonts; its tag is read from the lockfile, so it cannot drift.
-- **Small checks ride in jobs that already paid for setup.** tsc and ESLint share the
-  Vitest job; PHPStan shares the MySQL job's PHP 8.2 and install. Each later step
-  runs even when an earlier check failed, so one push reports all of them.
-- **`node_modules` is cached whole** on the bare runner, keyed on the lockfile and
-  exact Node version (`.github/actions/npm-install`); `npm ci` runs only on a miss.
-  The container legs skip the cache: its version differs there, so it never hit,
-  and the save cost ~30 s a leg against an 8–15 s install.
+- **Parallelism over serial setup sharing.** *(Amended 2026-12-18: PHPStan now
+  runs in its own job with `/tmp/phpstan` cached instead of waiting behind MySQL
+  container boot; `tsc`, ESLint and converted-design verification run in parallel
+  with 3 PHP-free Vitest shards.)*
+- **`node_modules` and Composer downloads are cached** via shared composite
+  actions (`.github/actions/npm-install`, `.github/actions/composer-install`,
+  `.github/actions/setup-wp-cli`) across PR, release and drift workflows. The
+  Playwright container legs still pass `cache: 'false'` to `npm-install` because
+  the container's Node version differs from the bare runner's.
 
 ## Consequences
 

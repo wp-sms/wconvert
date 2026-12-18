@@ -19,7 +19,8 @@
 //
 // --visual IS OPT-IN. The suites take minutes, and popup and fullscreen fail
 // locally with `spawn /bin/sh ENOENT` because of the space in "Local Sites" —
-// a path problem, not a code one. CI runs them from a path without a space.
+// a path problem, not a code one. CI runs them in visual-tests.yml (opt-in via
+// the `run-visual` PR label, nightly on main, and on every release).
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -78,16 +79,19 @@ const hit = Object.fromEntries(Object.entries(filters).map(([name, globs]) => {
 
 const dump = join(mkdtempSync(join(tmpdir(), 'wconvert-preflight-')), 'conversions.json');
 const npm = (...argv) => ['npm', ...argv];
+const runBuild = hit.build || hit.js || args.has('--visual');
 
 const steps = [
   ['Source contract', ['composer', 'verify:source']],
-  // One build, then every assert that reads its output — as CI's build job.
+  // One parallel build, then every assert that reads its output — as CI's build job.
   // POT coverage needs wp-cli on the PATH; without it the check exits 2 and
   // says so rather than passing.
-  ['Build', npm('run', 'build')],
-  ['Loader contract', npm('run', 'assert:loader')],
-  ['Admin contract', npm('run', 'assert:admin')],
-  ['POT coverage', npm('run', 'check:pot')],
+  ...(runBuild ? [
+    ['Build', npm('run', 'build')],
+    ['Loader contract', npm('run', 'assert:loader')],
+    ['Admin contract', npm('run', 'assert:admin')],
+    ['POT coverage', npm('run', 'check:pot')],
+  ] : []),
   ...(hit.php ? [
     ['PHPUnit', ['composer', 'test']],
     ['PHPStan', ['composer', 'phpstan']],
@@ -107,7 +111,7 @@ const steps = [
     ['Worker check', npm('run', 'check'), {}, 'tools/template-server'],
     ['Worker tests', npm('test'), {}, 'tools/template-server'],
   ] : []),
-  ...(hit.js && args.has('--visual') ? [
+  ...(args.has('--visual') ? [
     ...['test:visual', 'test:visual:inline', 'test:visual:reopen', 'test:visual:content-lock', 'test:visual:popup', 'test:visual:events', 'test:visual:analytics', 'test:visual:fullscreen']
       .map(script => [`Visual: ${script.replace(/^test:visual:?/, '') || 'admin'}`, npm('run', script)]),
   ] : []),

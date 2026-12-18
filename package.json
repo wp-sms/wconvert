@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite build -c vite.config.admin.mjs --watch",
-    "build": "npm run build:free && npm run build:pro",
-    "build:free": "npm run build:admin && npm run build:block && npm run build:loader && npm run build:phone && npm run build:protection && npm run build:inspector",
-    "build:pro": "npm run build:admin:pro && npm run build:block:pro && npm run build:loader:pro && npm run build:inspector:pro && npm run build:analytics && npm run build:commerce && npm run build:content-lock && npm run build:journeys && npm run build:revenue",
+    "build": "node bin/build-assets.mjs all",
+    "build:free": "node bin/build-assets.mjs free",
+    "build:pro": "node bin/build-assets.mjs pro",
     "build:protection": "vite build -c vite.config.protection.mjs",
     "build:phone": "vite build -c vite.config.phone.mjs",
     "build:admin": "vite build -c vite.config.admin.mjs",

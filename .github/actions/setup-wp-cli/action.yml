@@ -1,0 +1,24 @@
+name: Setup WP-CLI (pinned)
+description: >-
+  Installs WP-CLI 2.12.0 directly from GitHub Releases with SHA-512 verification.
+  Pinned across php-tests, frontend-tests and release-pro so i18n make-pot and
+  make-json --no-purge stay deterministic (wp-cli 3.0.1 rejects --no-purge) and
+  never depend on setup-php's wp-cli download mirror.
+inputs:
+  version:
+    description: WP-CLI release version to install
+    default: '2.12.0'
+runs:
+  using: composite
+  steps:
+    - name: Install WP-CLI ${{ inputs.version }}
+      shell: bash
+      env:
+        WP_CLI_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        base="https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}"
+        curl -fsSL --retry 3 -o wp-cli.phar "${base}/wp-cli-${WP_CLI_VERSION}.phar"
+        echo "$(curl -fsSL --retry 3 "${base}/wp-cli-${WP_CLI_VERSION}.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
+        sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
+        rm wp-cli.phar
