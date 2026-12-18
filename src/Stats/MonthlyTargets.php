@@ -22,7 +22,11 @@ final class MonthlyTargets
     {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @phpstan-impure
+     *
+     * @return array<string, mixed>
+     */
     public function read(string $today): array
     {
         $month = substr($today, 0, 7);

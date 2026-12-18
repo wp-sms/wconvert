@@ -57,8 +57,9 @@ final class InterestMappingTest extends TestCase
         $preview = $this->controller->draftPreview($request);
         self::assertInstanceOf(\WP_REST_Response::class, $preview);
         self::assertSame(['email' => 'owner@example.com', 'mapped' => ['running' => true]], $preview->get_data());
-        self::assertSame([], $this->type->pushed);
+        self::assertCount(0, $this->type->pushed);
         self::assertInstanceOf(\WP_REST_Response::class, $this->controller->draftTest($request));
+        self::assertCount(1, $this->type->pushed);
         self::assertSame(['running' => true], $this->type->pushed[0]->mapped);
         self::assertTrue($this->type->pushed[0]->isTest);
         self::assertSame([], $this->db->rows);

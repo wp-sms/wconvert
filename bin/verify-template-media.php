@@ -31,7 +31,7 @@ $create = static function (array $template) use ($controller) {
 };
 $first = $create($entry);
 if ($first instanceof WP_Error) throw new RuntimeException($first->get_error_message());
-$check($first instanceof WP_REST_Response && $first->get_status() === 201, 'Campaign creation succeeds');
+$check($first->get_status() === 201, 'Campaign creation succeeds');
 $config = $first->get_data()['config'];
 $background = $config['template']['tree']['steps'][0]['content']['tokens']['bg-image'];
 preg_match('/url\("(.*?)"\)/', $background, $match);
@@ -40,7 +40,7 @@ $check($id > 0 && get_post_type($id) === 'attachment', 'Campaign background is v
 $after = $count();
 $second = $create($entry);
 if ($second instanceof WP_Error) throw new RuntimeException($second->get_error_message());
-$check($second instanceof WP_REST_Response && $count() === $after, 'Second campaign reuses artwork without duplicate media');
+$check($count() === $after, 'Second campaign reuses artwork without duplicate media');
 $check($second->get_data()['config']['template']['tree']['steps'][0]['content']['tokens']['bg-image'] === $background, 'Reused artwork has the same URL');
 
 // The same verified image store used by online gallery preview/install.

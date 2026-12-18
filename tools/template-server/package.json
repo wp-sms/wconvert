@@ -23,10 +23,10 @@
     "preview:gallery": "npm run build && node scripts/preview-gallery.mjs"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "3.1152.0",
-    "miniflare": "5.20261006.1-alpha",
-    "typescript": "7.0.2",
-    "wrangler": "4.149.0"
+    "@aws-sdk/client-s3": "3.1193.0",
+    "miniflare": "5.20261216.0",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=22"

@@ -219,6 +219,8 @@ $GLOBALS['wconvertTestUserRoles'] = [];
 if (!class_exists('WP_User')) {
     class WP_User
     {
+        public int $ID = 0;
+
         public string $user_email = '';
 
         /**
@@ -507,19 +509,35 @@ if (!class_exists('WP_Admin_Bar')) {
 
 if (!function_exists('add_query_arg')) {
     /**
-     * One key, one value, one URL — which is the whole of what WConvert uses.
+     * Supports both WordPress call forms: `add_query_arg($key, $value, $url)`
+     * and `add_query_arg([$key => $value, ...], $url)`.
      *
      * WordPress's own signature is variadic and can read the CURRENT request
      * when called with fewer arguments; nothing here does that, and a stub
      * that pretended to would be modelling a behaviour no caller relies on.
      *
+     * @param string|array<string, mixed> $key
      * @param mixed $value
      */
-    function add_query_arg(string $key, $value, string $url): string
+    function add_query_arg(string|array $key, $value = '', ?string $url = null): string
     {
-        $separator = str_contains($url, '?') ? '&' : '?';
+        if (is_array($key)) {
+            $target = (string) $value;
+            foreach ($key as $param => $val) {
+                if ($val === false) {
+                    continue;
+                }
+                $separator = str_contains($target, '?') ? '&' : '?';
+                $target .= $separator . rawurlencode((string) $param) . '=' . rawurlencode((string) $val);
+            }
 
-        return $url . $separator . rawurlencode($key) . '=' . rawurlencode((string) $value);
+            return $target;
+        }
+
+        $target = (string) $url;
+        $separator = str_contains($target, '?') ? '&' : '?';
+
+        return $target . $separator . rawurlencode($key) . '=' . rawurlencode((string) $value);
     }
 }
 

@@ -44,10 +44,13 @@ final class Interests
             $answered++;
         }
         usort($choices, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
-        foreach ($questions as &$question) {
-            usort($question['choices'], static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
+        $sortedQuestions = [];
+        foreach ($questions as $question) {
+            $questionChoices = array_values($question['choices']);
+            usort($questionChoices, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
+            $question['choices'] = $questionChoices;
+            $sortedQuestions[] = $question;
         }
-        unset($question);
-        return ['answered' => $answered, 'choices' => $choices, 'questions' => array_values($questions)];
+        return ['answered' => $answered, 'choices' => $choices, 'questions' => $sortedQuestions];
     }
 }
