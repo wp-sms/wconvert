@@ -25,6 +25,7 @@ final class JourneyCapture
      */
     public function accept(string $optinId, string $contract, array $grant, array $tree, string $submissionId, Submission $submitted, array $setting): array
     {
+        /** @var array{id: string, submission: string, first: bool, replay: bool} $result */
         $result = $this->db->transaction(function () use ($optinId, $contract, $grant, $tree, $submissionId, $submitted, $setting): array {
             $key = $grant['receipt'];
             $this->db->upsert(Connection::TABLE_OPTIONS,
@@ -47,7 +48,7 @@ final class JourneyCapture
             $primary = ($tree['submissions'][0]['id'] ?? '') === $submissionId;
             if (isset($accepted[$submissionId])) {
                 if (!hash_equals($accepted[$submissionId]['request_hash'], $hash)) { throw new CaptureConflict('fixed'); }
-                return ['id' => $leadId, 'submission' => $submissionId, 'first' => $primary, 'replay' => true];
+                return ['id' => (string) $leadId, 'submission' => $submissionId, 'first' => $primary, 'replay' => true];
             }
             if (($stored === null && !$primary) || ($stored !== null && $primary) || count($accepted) >= 2) { throw new CaptureConflict('order'); }
             $currentQuestions = [];

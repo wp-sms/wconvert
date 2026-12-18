@@ -164,6 +164,8 @@ final class AdminMenu
      * there is no flash on any scheme. A fixed colour could not do that:
      * WordPress 7 made `modern` (`#f3f1f1`) the default, 6.9's `fresh` is
      * `#a7aaad`, and other schemes differ again.
+     *
+     * @phpstan-impure
      */
     public static function menuIcon(): string
     {

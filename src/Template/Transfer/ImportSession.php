@@ -47,6 +47,8 @@ final class ImportSession
     }
 
     /**
+     * @phpstan-impure
+     *
      * @template T
      *
      * @param callable(array<string, mixed>&, string, callable(): void): T $run

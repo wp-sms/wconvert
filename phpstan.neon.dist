@@ -35,4 +35,6 @@ parameters:
     bootstrapFiles:
         - phpstan-bootstrap.php
         - pro/phpstan-bootstrap.php
+    dynamicConstantNames:
+        - DB_HOST
     treatPhpDocTypesAsCertain: false

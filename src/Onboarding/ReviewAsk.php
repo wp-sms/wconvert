@@ -103,6 +103,8 @@ final class ReviewAsk
      *
      * A transient, not a table or column: no schema changes (ADR 0191).
      *
+     * @phpstan-impure
+     *
      * @param callable(): ?string $scan
      */
     public static function firstConversion(callable $scan): ?string
