@@ -100,8 +100,9 @@ change. There is no branch protection enforcing this; the discipline is the
 enforcement. Merge once `CI / Required checks` is green, and require only that
 check — never an individual row, which may legitimately be skipped.
 
-Run `npm run preflight` before pushing; open PRs as drafts while iterating. A
-draft skips the visual suites, and marking it ready starts the full run.
+Run `npm run preflight` before pushing. PR CI runs the fast suite (~2 min);
+add the `run-visual` label to a PR to run the Playwright visual contracts
+(`visual-tests.yml`), which also run nightly on `main` and on every release.
 
 **Releases are two tags, not one.** `free-vX.Y.Z` and `pro-vX.Y.Z` carry
 independent version numbers and drive `release-free.yml` and `release-pro.yml`

@@ -1,109 +1,87 @@
 name: Frontend tests
 
-# The build every frontend check reads, then the tests on it.
+# Fast frontend build, contracts, typecheck, lint and sharded Vitest.
 #
-#   [build]   source contract, `npm run build` once, then the loader, admin and
-#             POT asserts on its output. Always runs, whatever `tests` says.
-#   [test]    Vitest (+ converted designs, ADR 0163), tsc, ESLint.
-#   [visual]  Playwright on Playground, three legs sharing [build]'s artifact.
+#   [build]   source contract, parallel `npm run build`, then the loader, admin
+#             and POT asserts on its output. Optionally uploads `visual-build`
+#             for callers (release workflows) that reuse the built assets.
+#   [check]   tsc, ESLint (--max-warnings=0), and converted-design verification.
+#   [vitest]  Vitest sharded across 3 runners (no PHP/Composer overhead).
 #
-# `tests: false` runs only [build]; ci.yml passes it when the js filter
-# misses. A draft skips [visual]. Legs run in the Playwright container because
-# --with-deps fetches fonts from a throttled apt mirror. Why: ADR 0029, "The
-# pull-request workflow". No triggers of its own beyond a manual dispatch.
+# Playwright visual suites live in visual-tests.yml so PRs stay under ~2 minutes.
+# Why: ADR 0029, "The pull-request workflow".
 
 on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'Run Vitest and the visual suites, not only the build and its contracts'
+        description: 'Run TypeScript, ESLint and Vitest, not only the build and its contracts'
         type: boolean
         default: true
+      upload_build:
+        description: 'Upload built bundles as the visual-build artifact'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tests:
         type: boolean
         default: true
+      upload_build:
+        type: boolean
+        default: false
+    outputs:
+      playwright:
+        description: 'Playwright version read from package-lock.json / @playwright/test'
+        value: ${{ jobs.build.outputs.playwright }}
 
 permissions:
   contents: read
 
 jobs:
-  # Vitest covers free's tree and Pro's; Pro's loader tests live under pro/ so
-  # no test importing a Pro module lands in resources/, a source-contract scan
-  # root. The same run dumps every converted design for the PHP verifier (ADR
-  # 0163). tsc and ESLint (--max-warnings=0, no backlog) ride along.
-  test:
-    name: 'Vitest, TypeScript and ESLint'
-    if: inputs.tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      # The verifier boots the unit suite's bootstrap, which loads Pro's autoloader.
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          coverage: none
-      - run: |
-          composer install --no-progress
-          composer install --working-dir=pro --no-progress
-      - id: install
-        uses: ./.github/actions/npm-install
-      - run: npm run typecheck
-      - run: npm run lint
-      # Runs even when tsc or ESLint failed, so one push reports all three.
-      - id: vitest
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: WCONVERT_DUMP_CONVERSIONS="$RUNNER_TEMP/conversions.json" npm test
-      - name: Converted designs
-        if: ${{ !cancelled() && steps.vitest.outcome == 'success' }}
-        run: php bin/verify-converted-designs.php "$RUNNER_TEMP/conversions.json"
-
-  # The one build (ADR 0029). Always runs: its contracts are fail-closed.
+  # The one build (ADR 0029). Runs all 15 Vite bundles in parallel, asserts
+  # loader/admin/POT contracts, and optionally uploads the artifact for release
+  # ZIP + visual jobs so nothing builds the bundles twice.
   build:
     name: 'Build + contracts'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       playwright: ${{ steps.playwright.outputs.version }}
-      visual: ${{ steps.visual.outputs.run }}
     steps:
-      - uses: actions/checkout@v4
-      # wp-cli makes the POTs check:pot compares; pinned to 2.12.0 (matching
-      # php-tests.yml) so make-pot's stricter extraction rules and pot-coverage
-      # self-check stay deterministic across local and CI runs.
+      - uses: actions/checkout@v6
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
           coverage: none
-      - name: Install WP-CLI
-        run: |
-          set -euo pipefail
-          base=https://github.com/wp-cli/wp-cli/releases/download/v2.12.0
-          curl -fsSL --retry 3 -o wp-cli.phar "$base/wp-cli-2.12.0.phar"
-          echo "$(curl -fsSL --retry 3 "$base/wp-cli-2.12.0.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
-          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
-          rm wp-cli.phar
+
+      # wp-cli makes the POTs check:pot compares; missing is red, never a skip.
+      - uses: ./.github/actions/setup-wp-cli
+
       # ADR 0029 check a: source text only, so before any install.
       - name: Source contract (free carries no Pro)
         run: bash bin/verify-source-contract.sh
-      - run: composer dist --no-progress
-      # pro/packages/ (ADR 0143): Playground fatals without it; wp-scoper,
-      # which writes it, is a dev dependency.
-      - run: composer install --working-dir=pro --no-progress
+
+      # Only needed when uploading vendor/ + pro/packages/ for Playground/visual
+      # runs; PR builds without upload_build skip Composer completely.
+      - if: inputs.upload_build
+        uses: ./.github/actions/composer-install
+        with:
+          mode: dist
+          pro: 'true'
+
       - uses: ./.github/actions/npm-install
-      # The container tag for [visual], from the lockfile's @playwright/test.
+
+      # The container tag for visual-tests.yml, from the lockfile's @playwright/test.
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
       - id: build
         run: npm run build
-      # Uploaded before the asserts, so a failing contract still lets [visual]
-      # report. A draft skips [visual]; a manual dispatch always runs it.
-      - id: visual
-        run: echo "run=${{ inputs.tests && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}" >> "$GITHUB_OUTPUT"
-      - if: steps.visual.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+
+      - if: inputs.upload_build
+        uses: actions/upload-artifact@v7
         with:
           name: visual-build
           path: |
@@ -113,64 +91,70 @@ jobs:
             pro/packages/
             vendor/
           retention-days: 1
+
       - name: Loader contract (budgets + no premium in free)
         run: npm run assert:loader
+
       # Each assert runs even when the one before it failed.
       - name: Admin contract (no Pro admin code, no "upgrade")
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run assert:admin
+
       - name: POT coverage (every string extracted)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run check:pot
 
-  visual:
-    name: 'Visual contracts: ${{ matrix.leg }}'
-    needs: build
-    if: ${{ !cancelled() && needs.build.outputs.visual == 'true' }}
+  # TypeScript, ESLint (--max-warnings=0, no backlog) and the PHP-verified
+  # design conversion dump (ADR 0163) run in parallel with the Vitest shards.
+  check:
+    name: 'TypeScript, ESLint & conversions'
+    if: inputs.tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    container:
-      image: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright }}-noble
-      # The runner's own uid, so the workspace checkout stays writable.
-      options: --user 1001
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # bin/verify-converted-designs.php boots tests/bootstrap.php, which loads
+      # both root and Pro autoloaders.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - uses: ./.github/actions/composer-install
+        with:
+          pro: 'true'
+
+      - id: install
+        uses: ./.github/actions/npm-install
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      # Runs even when tsc failed, so one push reports all checks.
+      - name: ESLint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Converted designs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          WCONVERT_DUMP_CONVERSIONS="$RUNNER_TEMP/conversions.json" npx vitest run tests/js/capture-conversion-designs.test.ts
+          php bin/verify-converted-designs.php "$RUNNER_TEMP/conversions.json"
+
+  # Vitest covers free's tree and Pro's, sharded across 3 runners with zero
+  # PHP/Composer setup so PR feedback stays around ~1.5 minutes.
+  vitest:
+    name: 'Vitest (${{ matrix.shard }}/3)'
+    if: inputs.tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
-      # Every suite reports; any failed leg still fails Required checks.
       fail-fast: false
       matrix:
-        # Packed by measured suite time (run 41282659564): admin 305 s,
-        # a 256 s, b 282 s. Re-balance from the "took" lines in each log.
-        include:
-          - { leg: admin, scripts: 'test:visual' }
-          - { leg: storefront-a, scripts: 'test:visual:reopen test:visual:content-lock' }
-          - { leg: storefront-b, scripts: 'test:visual:inline test:visual:popup test:visual:analytics test:visual:fullscreen test:visual:events' }
+        shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      # No PHP here: vendor/ comes from [build], PHP runs inside Playground.
+      - uses: actions/checkout@v6
       - uses: ./.github/actions/npm-install
-        with:
-          cache: 'false'
-      - uses: actions/download-artifact@v4
-        with:
-          name: visual-build
-      - name: Run the suites
-        shell: bash
-        env:
-          SCRIPTS: ${{ matrix.scripts }}
-        run: |
-          failed=()
-          for script in $SCRIPTS; do
-            echo "── npm run $script"
-            started=$SECONDS
-            npm run "$script" || failed+=("$script")
-            echo "── $script took $((SECONDS - started)) s"
-          done
-          if [ ${#failed[@]} -gt 0 ]; then
-            echo "::error::Failed: ${failed[*]}"
-            exit 1
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: admin-visual-checks-${{ matrix.leg }}
-          path: tools/visual-tests/out/
-          retention-days: 14
+      - name: Vitest shard ${{ matrix.shard }}/3
+        run: npx vitest run --shard=${{ matrix.shard }}/3

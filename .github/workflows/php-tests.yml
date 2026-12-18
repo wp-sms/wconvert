@@ -1,11 +1,12 @@
 name: PHP tests
 
-# PHPUnit across the supported PHP range, plus MySQL checks and PHPStan.
+# PHPUnit across the supported PHP range, plus PHPStan (cached) and MySQL checks.
 #
 #   [test]      Floor and ceiling on a pull request, every version otherwise.
 #               This matrix is the ONLY list of supported versions.
-#   [database]  bin/verify-*.php against real MySQL, then PHPStan (its
-#               phpVersion pin in phpstan.neon.dist is the source of truth).
+#   [phpstan]   Static analysis with incremental cache (phpVersion pinned in
+#               phpstan.neon.dist), running in parallel with MySQL.
+#   [database]  bin/verify-*.php against real MySQL 8.4 + WordPress 6.9.
 #
 # No triggers of its own beyond a manual dispatch; ci.yml calls it behind the
 # php filter.
@@ -27,7 +28,7 @@ jobs:
       matrix:
         php: ${{ github.event_name == 'pull_request' && fromJSON('["8.1","8.4"]') || fromJSON('["8.1","8.2","8.3","8.4"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
@@ -36,34 +37,51 @@ jobs:
           extensions: mbstring, dom, xml
           coverage: none
 
-      - name: Get Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Composer downloads
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php${{ matrix.php }}-composer-${{ hashFiles('composer.lock', 'pro/composer.lock') }}
-          restore-keys: ${{ runner.os }}-php${{ matrix.php }}-composer-
-
       # composer.lock is resolved at the floor declared in composer.json, so it
-      # installs cleanly on every matrix row with no platform overrides.
-      - name: Install dependencies
-        run: composer install --no-interaction --no-progress
-
-      # Pro's own manifest: the scoped licence SDK (ADR 0143). The suite loads
-      # Pro's autoloader, which requires pro/packages/autoload.php.
-      - name: Install Pro dependencies
-        run: composer install --working-dir=pro --no-interaction --no-progress
+      # installs cleanly on every matrix row with no platform overrides. Pro's
+      # scoped licence SDK (ADR 0143) is installed alongside for the autoloader.
+      - uses: ./.github/actions/composer-install
+        with:
+          pro: 'true'
+          php-key: ${{ matrix.php }}
 
       # composer, not vendor/bin/phpunit: the script carries --testdox, so the
       # log names each test.
       - name: PHPUnit
         run: composer test
 
+  phpstan:
+    name: 'PHPStan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, xml
+          coverage: none
+
+      - uses: ./.github/actions/composer-install
+        with:
+          pro: 'true'
+          php-key: '8.2'
+
+      - name: Cache PHPStan result cache
+        uses: actions/cache@v5
+        with:
+          path: /tmp/phpstan
+          key: phpstan-${{ runner.os }}-php8.2-${{ hashFiles('phpstan.neon.dist', 'phpstan-bootstrap.php', 'pro/phpstan-bootstrap.php', 'composer.lock', 'pro/composer.lock') }}-${{ github.sha }}
+          restore-keys: |
+            phpstan-${{ runner.os }}-php8.2-${{ hashFiles('phpstan.neon.dist', 'phpstan-bootstrap.php', 'pro/phpstan-bootstrap.php', 'composer.lock', 'pro/composer.lock') }}-
+
+      - name: PHPStan
+        run: composer phpstan
+
   database:
-    name: 'Database + PHPStan · WordPress 6.9 / PHP 8.2 / MySQL 8.4'
+    name: 'Database · WordPress 6.9 / PHP 8.2 / MySQL 8.4'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -80,7 +98,7 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup PHP 8.2
         uses: shivammathur/setup-php@v2
@@ -90,35 +108,13 @@ jobs:
           tools: composer
           coverage: none
 
-      # setup-php's wp-cli tool failed three runs in a row on hosted runners
-      # ("Could not setup wp-cli"), token or not; a pinned release with its
-      # published checksum does not depend on it.
-      - name: Install WP-CLI
-        run: |
-          set -euo pipefail
-          base=https://github.com/wp-cli/wp-cli/releases/download/v2.12.0
-          curl -fsSL --retry 3 -o wp-cli.phar "$base/wp-cli-2.12.0.phar"
-          echo "$(curl -fsSL --retry 3 "$base/wp-cli-2.12.0.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
-          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
-          rm wp-cli.phar
-          wp --info
+      - uses: ./.github/actions/setup-wp-cli
+      - run: wp --info
 
-      - name: Get Composer cache directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Composer downloads
-        uses: actions/cache@v4
+      - uses: ./.github/actions/composer-install
         with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php8.2-composer-${{ hashFiles('composer.lock', 'pro/composer.lock') }}
-          restore-keys: ${{ runner.os }}-php8.2-composer-
-
-      - name: Install plugin dependencies
-        id: deps
-        run: |
-          composer install --no-interaction --no-progress
-          composer install --working-dir=pro --no-interaction --no-progress
+          pro: 'true'
+          php-key: '8.2'
 
       - name: Install disposable WordPress
         env:
@@ -172,9 +168,3 @@ jobs:
           WCONVERT_VERIFY_BOOTSTRAP="$WP_PATH/wp-load.php" php "$GITHUB_WORKSPACE/bin/verify-capture-journeys.php"
           wp eval-file "$GITHUB_WORKSPACE/bin/verify-template-media.php" --use-include --path="$WP_PATH"
           wp eval-file "$GITHUB_WORKSPACE/bin/verify-claims.php" --use-include --path="$WP_PATH"
-
-      # PHPStan shares this job's PHP 8.2 and install; phpstan.neon.dist pins
-      # phpVersion to the floor. Runs even when the MySQL checks failed.
-      - name: PHPStan
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: composer phpstan

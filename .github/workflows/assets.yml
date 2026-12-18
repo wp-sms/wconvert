@@ -44,7 +44,7 @@ jobs:
       name: wordpress-org
       url: https://wordpress.org/plugins/wconvert/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: The readme's Stable tag is already released
         id: released

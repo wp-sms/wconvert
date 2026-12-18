@@ -4,32 +4,16 @@ name: Release Pro
 # The PRO plugin. Driven by a `pro-v*` tag and nothing else.
 #
 #   guard ─────────── five conditions, and Pro is the only run with a fifth
-#     ├── php-tests ── the same file the PR gate uses
-#     ├── frontend-tests ─ likewise
-#     │     └── build ─── the Pro ZIP, gated by the SAME artifact contract
-#     │     └── publish_nexus ── OFF
-#     └── summary ───── always runs, says what shipped and what did not
+#     ├── php-tests ── the same file the PR gate uses (all 4 PHP versions)
+#     └── frontend-tests ─ build + contracts + unit tests (uploads visual-build)
+#           ├── visual-tests ── 6 balanced Playwright legs (~3.5 min)
+#           └── build ─── Pro ZIP (reuses visual-build + caches), artifact contract
+#     └── publish_nexus ── gated on ALL of the above succeeding
+#           └── summary ───── always runs, says what shipped and what did not
 #
-# TWO RELEASE WORKFLOWS, ONE GATE (ADR 0030). Read release-free.yml's header for
-# why there are two; what matters here is the two ways this file differs from
-# it, and both are load-bearing:
-#
-#   - ONLY THE FREE RUN STAGES FOR WP.ORG. Pro is not distributed there, has no
-#     readme.txt and no Stable tag, and is not subject to Plugin Check. There
-#     is no wp.org publish job below. Pro's distribution is Nexus, the
-#     licensing store, behind its own switch.
-#
-#   - ONLY THE PRO RUN EVALUATES CONDITION 5. WCONVERT_MIN_CORE is the one
-#     statement Pro makes about free, and it is checked against the highest
-#     free version ACTUALLY PUBLISHED rather than the one in this tree.
-#
-# The artifact contract is the same script, invoked the same way, with no flag
-# telling it which plugin it is looking at — the staged tree says (see
-# bin/plugin-identity.php).
-#
-# ONE TRIGGER, as for free: a published GitHub Release. Both workflows listen to
-# the same event because GitHub cannot filter a `release` trigger by tag
-# pattern; the prefix in `guard.if` decides which one runs.
+# TWO RELEASE WORKFLOWS, ONE GATE (ADR 0030). Pro is not on WordPress.org
+# (no Plugin Check, no wp.org deploy) and is the only workflow that evaluates
+# Condition 5 (WCONVERT_MIN_CORE <= highest free version live on wp.org).
 # =============================================================================
 
 on:
@@ -39,11 +23,6 @@ on:
 permissions:
   contents: read
 
-# The workflow's own name is in the group, and it has to be: BOTH release
-# workflows fire on every published release — the tag prefix decides which one
-# does any work — so a group keyed only on the tag would put the two runs of
-# the SAME event in one group. With cancel-in-progress false the second then
-# queues behind the first for no reason at all.
 concurrency:
   group: release-pro-${{ github.event.release.tag_name }}
   cancel-in-progress: false
@@ -62,7 +41,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       published_core: ${{ steps.published.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -86,9 +65,6 @@ jobs:
           git fetch --quiet origin "$DEFAULT_BRANCH"
           bash bin/check-tag-on-branch.sh . "$TAG_SHA" "origin/$DEFAULT_BRANCH"
 
-      # Two statements for Pro rather than free's three: the header and
-      # WCONVERT_PRO_VERSION. There is no readme.txt because there is no wp.org
-      # listing, and the check knows that from the tree rather than from a flag.
       - name: 'Conditions 2 & 4/5 — the tag names Pro, and every version agrees'
         id: version
         env:
@@ -98,21 +74,6 @@ jobs:
           VERSION="$(php bin/check-release-tag.php "$TAG" pro)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      # ---------------------------------------------------------------------
-      # CONDITION 5, IN TWO STEPS, AND THE SPLIT IS THE CHECK.
-      #
-      # The anchor is the version wp.org is SERVING, not the one in this
-      # checkout. A check anchored to the repository passes the exact release
-      # it exists to catch: Pro 1.3 requiring core 1.3 while free 1.3 sits in
-      # the wp.org review queue — a Pro that refuses to boot on every install
-      # that can exist, presenting to the merchant as premium features
-      # silently missing with no error they can act on.
-      #
-      # So one step ASKS wp.org and the next COMPARES. Both fail closed: an
-      # unreachable wp.org blocks a Pro hotfix, which is a cost, while a Pro
-      # hotfix that shipped because nobody could reach wp.org to say no is the
-      # failure the whole gate is about.
-      # ---------------------------------------------------------------------
       - name: 'Condition 5/5 (a) — ask wp.org what free version is published'
         id: published
         run: |
@@ -143,9 +104,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
-  # [1] TESTS — the same files the PR gate runs. Called, not copied. Both run,
-  # not just the JS ones: Pro's PHP is what free's loader enqueue defers to, so
-  # a Pro release that broke free's side would break both plugins at once.
+  # [1] TESTS — PHP tests (all 4 versions) and Frontend build + unit tests run
+  # in parallel right after guard. Frontend uploads `visual-build` once so both
+  # visual-tests and the Pro ZIP build reuse the exact same built bundles.
   # ---------------------------------------------------------------------------
   php-tests:
     name: '[1] PHP tests'
@@ -156,64 +117,59 @@ jobs:
     name: '[1] Frontend tests'
     needs: guard
     uses: ./.github/workflows/frontend-tests.yml
+    with:
+      tests: true
+      upload_build: true
+
+  # Runs in parallel with [2] Build the Pro ZIP; publish_nexus waits for both.
+  visual-tests:
+    name: '[1] Visual contracts'
+    needs: [guard, frontend-tests]
+    uses: ./.github/workflows/visual-tests.yml
+    with:
+      build_artifact: visual-build
+      playwright_version: ${{ needs.frontend-tests.outputs.playwright }}
 
   # ---------------------------------------------------------------------------
-  # [2] BUILD — the Pro ZIP, through the same script and the same contract.
-  #
-  # ONE ZIP (ADR 0146). Pro is one tier with every module; `bin/build.sh pro`
-  # stages it, runs the artifact contract on the stage and only then writes
-  # `wconvert-pro-v{VERSION}.zip`.
+  # [2] BUILD — the Pro ZIP (ADR 0146: one tier with every module), reusing
+  # frontend-tests' clean CI build and cached dependencies.
   # ---------------------------------------------------------------------------
   build:
     name: '[2] Build the Pro ZIP'
-    needs: [guard, php-tests, frontend-tests]
+    needs: [guard, frontend-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      # wp-cli makes Pro's catalogue template and compiles translations in
-      # bin/build.sh; pinned to 2.12.0 (matching php-tests.yml and
-      # frontend-tests.yml) because wp-cli 3.0.1 rejects `i18n make-json --no-purge`.
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
           coverage: none
           tools: composer
-      - name: Install WP-CLI
-        run: |
-          set -euo pipefail
-          base=https://github.com/wp-cli/wp-cli/releases/download/v2.12.0
-          curl -fsSL --retry 3 -o wp-cli.phar "$base/wp-cli-2.12.0.phar"
-          echo "$(curl -fsSL --retry 3 "$base/wp-cli-2.12.0.phar.sha512" | awk '{print $1}')  wp-cli.phar" | sha512sum -c -
-          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
-          rm wp-cli.phar
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-wp-cli
+
+      - uses: ./.github/actions/npm-install
+
+      # Reuse the bundles just built and contract-checked by frontend-tests
+      # from this exact commit, avoiding a duplicate build.
+      - name: Download built bundles
+        uses: actions/download-artifact@v8
         with:
-          node-version: '22'
-          cache: npm
-
-      - run: npm ci
-
-      # EVERY bundle, free's included, because Pro's entries build from free's
-      # modules plus their own (ADR 0028) — one command, and no arrangement
-      # where Pro's is built from a stale copy of free's.
-      - run: npm run build
+          name: visual-build
 
       # Not for the ZIP — the stage runs its own install and never copies this
       # vendor/. bin/build.sh checks the design library before it stages, and
       # that check loads the plugin's classes through the root autoloader.
-      - run: composer install --no-interaction --no-progress
+      - uses: ./.github/actions/composer-install
 
       - name: Build, gated by the artifact contract
         run: bash bin/build.sh pro
 
-      # `if-no-files-found: error` is what makes a build that silently produced
-      # nothing a failed run.
       - name: Upload the Pro ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pro-zip
           path: dist/*.zip
@@ -221,31 +177,13 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # [3] NEXUS — the Pro ZIP to the licensing store, once per PLAN. OFF until
-  # both switches exist, as for free's wp.org publish:
-  #   repository variables RELEASE_PUBLISH_ENABLED = true and PUBLISH_NEXUS = true
-  #   (repository level, because a job's `if:` cannot read environment
-  #   variables), and the `nexus` environment's NEXUS_API_KEY secret.
-  # Environment variables: NEXUS_URL, NEXUS_PRODUCT_SLUG (`wconvert`),
-  # NEXUS_CATALOG_ITEM_SLUG (`wconvert-pro`), NEXUS_PLAN_SLUGS
-  # (`single-site 5-sites unlimited`).
-  #
-  # PLANS, NOT TIERS (ADR 0143, ADR 0146). Nexus calls its tiers what WConvert
-  # sells as plans — how many sites a licence covers — and every plan gets the
-  # same Pro build. Nexus keeps one release per (catalog item, tier_slug,
-  # version), so the Pro ZIP is posted once per plan slug, keyed on the
-  # `tier_slug` form field rather than on the file name. Plan slugs live here
-  # and not in `tiers.json`, which ships in free.
-  #
-  # Skipped for pre-releases: the store is told `release_type=stable` and
-  # nothing else. The store is idempotent per (catalog item, tier, version), so
-  # a re-run only fills the gaps.
+  # [3] NEXUS — the Pro ZIP to the licensing store, once per PLAN. Only runs
+  # when EVERY test suite, visual contract, and artifact build succeeded.
   # ---------------------------------------------------------------------------
   publish_nexus:
     name: '[3] Publish → Nexus'
-    needs: [guard, build]
+    needs: [guard, php-tests, frontend-tests, visual-tests, build]
     if: |
-      needs.build.result == 'success' &&
       github.event.release.prerelease == false &&
       vars.RELEASE_PUBLISH_ENABLED == 'true' &&
       vars.PUBLISH_NEXUS == 'true'
@@ -255,7 +193,7 @@ jobs:
       name: nexus
     steps:
       - name: Download the Pro ZIP
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pro-zip
           path: dist
@@ -301,7 +239,7 @@ jobs:
   # ---------------------------------------------------------------------------
   summary:
     name: '[4] What shipped'
-    needs: [guard, build, publish_nexus]
+    needs: [guard, php-tests, frontend-tests, visual-tests, build, publish_nexus]
     if: always() && needs.guard.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -310,6 +248,9 @@ jobs:
         env:
           VERSION: ${{ needs.guard.outputs.version }}
           PUBLISHED: ${{ needs.guard.outputs.published_core }}
+          PHP: ${{ needs.php-tests.result }}
+          FRONTEND: ${{ needs.frontend-tests.result }}
+          VISUAL: ${{ needs.visual-tests.result }}
           BUILD: ${{ needs.build.result }}
           NEXUS: ${{ needs.publish_nexus.result }}
         run: |
@@ -317,14 +258,14 @@ jobs:
           {
             echo "## WConvert Pro ${VERSION}"
             echo ""
-            if [ "$BUILD" = "success" ]; then
-              echo "Built and contract-checked, and attached to this run for 14 days. The one ZIP is sold to every plan."
+            if [ "$PHP" = "success" ] && [ "$FRONTEND" = "success" ] && [ "$VISUAL" = "success" ] && [ "$BUILD" = "success" ]; then
+              echo "Tested, built and contract-checked, and attached to this run for 14 days. The one ZIP is sold to every plan."
               echo ""
               echo "| Plugin | ZIP |"
               echo "|---|---|"
               echo "| Pro | \`wconvert-pro-v${VERSION}.zip\` |"
             else
-              echo "Build or checks did not pass — no artifact was produced."
+              echo "Tests, build or checks did not pass — no artifact was published."
             fi
             echo ""
             echo "- Highest free version published: \`${PUBLISHED}\`"

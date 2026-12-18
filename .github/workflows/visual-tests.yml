@@ -1,0 +1,162 @@
+name: Visual tests
+
+# Playwright visual contracts on disposable WordPress Playground.
+#
+# Kept off default PR runs so normal PRs finish in ~2 minutes. Runs on:
+#   - Pull requests carrying the `run-visual` label
+#   - Nightly schedule against `main` (03:23 UTC)
+#   - Every free and Pro release (called via workflow_call, reusing the
+#     already-built `visual-build` artifact from frontend-tests.yml)
+#   - Manual workflow_dispatch
+#
+# Six balanced legs (~2–3 min each, ~3.5 min wall-clock) running in the
+# Playwright container matching package-lock.json's @playwright/test version.
+# Why: ADR 0029, "The pull-request workflow".
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    # Daily at 03:23 UTC. Off the hour deliberately so GitHub does not drop it.
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      build_artifact:
+        description: 'Existing artifact name containing public/, pro/public/, pro/packages/, vendor/ (skips prepare)'
+        type: string
+        default: ''
+      playwright_version:
+        description: 'Playwright version for the container image when build_artifact is supplied'
+        type: string
+        default: ''
+
+# Scope noop/unrelated PR events to a per-run group so adding an unrelated label
+# never cancels an in-progress visual run on the same PR.
+concurrency:
+  group: >-
+    visual-${{ github.event_name == 'pull_request' && (!contains(github.event.pull_request.labels.*.name, 'run-visual') || (github.event.action == 'labeled' && github.event.label.name != 'run-visual')) && format('noop-{0}', github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Builds the bundles once for standalone runs (labeled PR, nightly, dispatch).
+  # Skipped completely on releases, which pass frontend-tests' `visual-build`.
+  prepare:
+    name: 'Build visual artifact'
+    if: >-
+      inputs.build_artifact == '' &&
+      (github.event_name != 'pull_request' ||
+        (contains(github.event.pull_request.labels.*.name, 'run-visual') &&
+          (github.event.action != 'labeled' || github.event.label.name == 'run-visual')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      playwright: ${{ steps.playwright.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      # Playground needs vendor/ and pro/packages/ (ADR 0143).
+      - uses: ./.github/actions/composer-install
+        with:
+          mode: dist
+          pro: 'true'
+
+      - uses: ./.github/actions/npm-install
+
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visual-build
+          path: |
+            public/
+            pro/public/
+            pro/modules/*/public/
+            pro/packages/
+            vendor/
+          retention-days: 1
+
+  visual:
+    name: 'Visual contracts: ${{ matrix.leg }}'
+    needs: prepare
+    if: >-
+      !cancelled() &&
+      (needs.prepare.result == 'success' ||
+        (inputs.build_artifact != '' && needs.prepare.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ inputs.playwright_version || needs.prepare.outputs.playwright }}-noble
+      # The runner's own uid, so the workspace checkout stays writable.
+      options: --user 1001
+    strategy:
+      # Every leg reports; any failed leg fails the workflow.
+      fail-fast: false
+      matrix:
+        # Balanced from measured suite times (run 50087286575) so every leg
+        # completes in ~2–3 min (~3.5 min wall-clock including container setup).
+        include:
+          - leg: admin-1
+            commands: |
+              npm run test:visual -- --shard=1/2
+          - leg: admin-2
+            commands: |
+              npm run test:visual -- --shard=2/2
+          - leg: storefront-content-lock
+            commands: |
+              npm run test:visual:content-lock
+          - leg: storefront-inline-reopen
+            commands: |
+              npm run test:visual:inline
+              npm run test:visual:reopen
+          - leg: storefront-analytics-popup
+            commands: |
+              npm run test:visual:analytics
+              npm run test:visual:popup
+          - leg: storefront-fullscreen-events
+            commands: |
+              npm run test:visual:fullscreen
+              npm run test:visual:events
+    steps:
+      - uses: actions/checkout@v6
+      # No PHP here: vendor/ comes from the build artifact, PHP runs in Playground.
+      - uses: ./.github/actions/npm-install
+        with:
+          cache: 'false'
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.build_artifact || 'visual-build' }}
+      - name: Run the suites
+        shell: bash
+        env:
+          COMMANDS: ${{ matrix.commands }}
+        run: |
+          failed=()
+          while IFS= read -r cmd; do
+            [ -n "$cmd" ] || continue
+            echo "── $cmd"
+            started=$SECONDS
+            bash -c "$cmd" || failed+=("$cmd")
+            echo "── $cmd took $((SECONDS - started)) s"
+          done <<< "$COMMANDS"
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed: ${failed[*]}"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: admin-visual-checks-${{ matrix.leg }}
+          path: tools/visual-tests/out/
+          retention-days: 14

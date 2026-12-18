@@ -1,20 +1,21 @@
 name: CI
 
-# Every pull-request check. Require `CI / Required checks` and nothing else.
+# Every fast pull-request check. Require `CI / Required checks` and nothing else.
 #
-#   changes ── the path filters, read by bin/preflight.mjs too
+#   changes ── source contract (ALWAYS, ~1 s) + path filters (read by bin/preflight.mjs)
 #     ├── PHP tests        php-tests.yml        (php filter)
-#     ├── Frontend         frontend-tests.yml   build + contracts ALWAYS; tests on js
+#     ├── Frontend         frontend-tests.yml   build + contracts on build; tests on js
 #     ├── Template service                      (service filter)
 #     └── Required checks  always runs, aggregates needs.*.result
 #
 # Filters live at job level so a skipped job still reports; no push trigger;
-# no ZIP; a draft skips the visual suites. Why: ADR 0029, "The pull-request
-# workflow". Run `npm run preflight` before pushing.
+# no ZIP; Playwright visual suites live in visual-tests.yml (opt-in via the
+# `run-visual` PR label, nightly on main, and blocking on releases).
+# Why: ADR 0029, "The pull-request workflow". Run `npm run preflight` before pushing.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,15 +28,21 @@ permissions:
 
 jobs:
   changes:
-    name: 'Changed paths'
+    name: 'Changed paths & source contract'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       php: ${{ steps.filter.outputs.php }}
       js: ${{ steps.filter.outputs.js }}
+      build: ${{ steps.filter.outputs.build }}
       service: ${{ steps.filter.outputs.service }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      # ADR 0029 check a: source text only (~1 s, fail-closed, runs on every PR
+      # including docs-only diffs so no diff may opt out of the source contract).
+      - name: Source contract (free carries no Pro)
+        run: bash bin/verify-source-contract.sh
 
       # Pinned to a commit: a tag can be repointed.
       - name: Filter changed paths
@@ -58,13 +65,11 @@ jobs:
               - 'pro/modules/**/*.json'
               - 'tiers.json'
               - '.github/workflows/php-tests.yml'
+              - '.github/actions/**'
               - '.github/workflows/ci.yml'
+            # Frontend source, manifests, tests, and the exact PHP files read by
+            # JS parity tests. Backend-only PHP edits under src/ skip tsc/ESLint/Vitest.
             js:
-              - 'src/**'
-              - 'bin/verify-converted-designs.php'
-              - 'tools/visual-tests/**'
-              - 'tools/design-system/seed/**'
-              - 'composer.*'
               - '**.ts'
               - '**.tsx'
               - '**.js'
@@ -75,11 +80,52 @@ jobs:
               - 'package-lock.json'
               - 'tsconfig*.json'
               - 'vitest.config.ts'
+              - 'eslint.config.*'
+              - 'vite*.mjs'
+              - 'resources/**'
+              - 'pro/resources/**'
+              - 'pro/modules/**/*.json'
+              - 'pro/tests/**'
+              - 'tests/js/**'
+              - 'tiers.json'
+              - 'bin/verify-converted-designs.php'
+              - 'src/Frontend/InlineOptinBlock.php'
+              - 'src/Frontend/InlineOptinShortcode.php'
+              - 'src/Frontend/ContentRegion.php'
+              - 'src/Frontend/DraftPreview.php'
+              - 'src/Rest/RouteNamespace.php'
+              - 'src/Optin/Schedule.php'
+              - 'src/Optin/Frequency.php'
+              - 'src/Rules/RuleLabels.php'
+              - 'src/Support/Docs.php'
+              - 'src/Template/Catalog/TemplateCatalog.php'
+              - 'pro/src/License/SdkConfig.php'
+              - 'pro/modules/content-lock/src/ContentDivider.php'
+              - 'pro/modules/destinations/src/WebhookDestinationType.php'
+              - '.github/workflows/frontend-tests.yml'
+              - '.github/actions/**'
+              - '.github/workflows/ci.yml'
+            # Everything that can change built JS bundles, loader/admin contracts,
+            # or POT extraction. Docs-only PRs skip the build and finish in ~15 s.
+            build:
+              - '**.php'
+              - '**.ts'
+              - '**.tsx'
+              - '**.js'
+              - '**.jsx'
+              - '**.mjs'
+              - '**.css'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig*.json'
+              - 'vite*.mjs'
+              - 'composer.*'
+              - 'pro/composer.*'
               - 'resources/**'
               - 'pro/resources/**'
               - 'pro/modules/**'
-              - 'pro/tests/**'
               - 'tiers.json'
+              - 'bin/**'
               - '.github/workflows/frontend-tests.yml'
               - '.github/actions/**'
               - '.github/workflows/ci.yml'
@@ -104,14 +150,14 @@ jobs:
     if: needs.changes.outputs.php == 'true'
     uses: ./.github/workflows/php-tests.yml
 
-  # Unconditional: its build job carries the fail-closed contracts, which no
-  # diff may opt out of (ADR 0029). The js filter gates only the tests.
   frontend-tests:
     name: 'Frontend'
     needs: changes
+    if: needs.changes.outputs.build == 'true' || needs.changes.outputs.js == 'true'
     uses: ./.github/workflows/frontend-tests.yml
     with:
       tests: ${{ needs.changes.outputs.js == 'true' }}
+      upload_build: false
 
   # The hosted catalogue: the Worker and its publisher are not in the ZIP, so
   # this is the only place a pull request proves them.
@@ -122,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # The exporter and studio run the shipping PHP reader.
       - name: Setup PHP
@@ -131,7 +177,7 @@ jobs:
           php-version: '8.1'
           coverage: none
 
-      - run: composer install --no-progress
+      - uses: ./.github/actions/composer-install
 
       - uses: ./.github/actions/npm-install
 
@@ -144,7 +190,7 @@ jobs:
       # throttles, and nothing here compares pixels, so fonts don't matter.
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
