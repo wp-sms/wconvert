@@ -4,7 +4,7 @@ Tags: popup, popup builder, optin form, lead capture, email list
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -290,6 +290,14 @@ Privacy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 1.3.1 =
+* Faster admin and editor: editor, gallery and dashboard CSS and rarely-opened dialogs now load on demand, static settings reads are cached, and only JavaScript chunks with translatable strings load translation catalogues.
+* Fixed: REST route matching for plain permalinks (`/batch/`) and WordPress Abilities / MCP agent routes, plus stricter Shop Manager permission checks on administrator-only settings and controls.
+* Fixed: lead search now finds names and messages in both compact and legacy lead records with portable SQL wildcard escaping, and phone/email search handles dot-formatted numbers cleanly.
+* Fixed: frontend loader waits for `DOMContentLoaded` when relocated to `<head>`, and display rules safely handle invalid or unknown time-of-day windows.
+* Fixed: *Show a message* analytics now chart and export views cleanly without a rate tab, single-day "today" custom date ranges behave consistently, and the getting-started checklist prefers published campaigns over drafts.
+* Fixed: builder Look color previews, design-import link updates across edits, leap-year occasion schedule copies, and missing-autoloader startup safety.
+
 = 1.3.0 =
 * New: Admin notification email destination — get an email whenever a visitor submits a campaign.
 * New: FluentCRM destination (available when FluentCRM is active on your site), plus clearer gray locked tiles with hover explanations for integrations that require another plugin.
@@ -320,6 +328,9 @@ Privacy: https://policies.google.com/privacy
 * First public release: a popup builder and inline optin forms created goal-first, 150+ ready-made designs, design import and export, multistep signups, a lead log with consent records and CSV export, analytics by goal with monthly targets, a MailPoet integration, and abilities for AI agents.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Fixes bugs across the builder, leads search, display rules, REST and AI agent routes, Shop Manager permissions, and analytics, plus faster on-demand admin CSS and editor loading.
 
 = 1.3.0 =
 Adds Admin notification email, FluentCRM, destination outage alerts, opt-in Shop Manager access, major speed and database storage improvements, and WordPress 7.2 / PHP 8.6 compatibility. Update WConvert Free before updating WConvert Pro to 1.2.0.
