@@ -31,8 +31,11 @@ on:
         type: string
         default: ''
 
+# Scope noop/unrelated PR events to a per-run group so adding an unrelated label
+# never cancels an in-progress visual run on the same PR.
 concurrency:
-  group: visual-${{ github.ref }}
+  group: >-
+    visual-${{ github.event_name == 'pull_request' && (!contains(github.event.pull_request.labels.*.name, 'run-visual') || (github.event.action == 'labeled' && github.event.label.name != 'run-visual')) && format('noop-{0}', github.run_id) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
