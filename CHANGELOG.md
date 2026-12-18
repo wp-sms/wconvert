@@ -12,8 +12,58 @@ the full record for the team.
 
 ## [Unreleased]
 
+## [Free 1.3.1 / Pro 1.2.1] - 2026-12-18
+
+### Changed
+
+- Admin performance & build pipeline (#455, #456, #457, #458):
+  - Enabled CSS code-splitting (`editor.css`, `gallery.css`, `Dashboard.css` load on demand; eager CSS `-45% gz`, builder chunk `-40 kB gz`).
+  - Added build-time `i18n-chunks.json` manifest so `ViteHelper` skips `load_script_textdomain()` on chunks with no gettext strings (falling back to `glob()` when absent).
+  - Lazy-loaded rarely-opened editor dialogs and split `GoalScreen` out of the editor chunk; cached static site-vocabulary reads (`listGoals`, `getRules`, `listTemplates`) with write invalidation; optimized `OptinBuilder` runtime rendering.
+  - Upgraded frontend build & test toolchain to Vite 8 (Rolldown), Vitest 5, TypeScript 6, `@wordpress/eslint-plugin` 30, and `eslint-plugin-react-hooks` 7.
+- Pro: upgraded `veronalabs/wp-premium-sdk` from `1.0.0-beta.11` to `1.0.0-beta.13` (#513):
+  - Auto-renewing subscriptions are no longer reported as `expiring_soon`.
+  - Expired renewal coupons are dropped once their own `expires_at` passes.
+  - `account/licenses` sends `product_slug`, failed/successful license and account replies forward/store Nexus `support_url`, and 11 more Nexus codes are named on `LicenseErrorCode`.
+- Dependencies & CI (#512, #513): cleared `CVE-2026-135803` (`symfony/filesystem` `6.4.50`), high npm advisories in `@wp-playground/cli` (`3.1.71`) and `tools/template-server` (`wrangler` `4.176.0`, `miniflare` `5.20261216.0`), upgraded PHPStan to `2.4.0` / WordPress stubs to `7.2.0` / Playwright to `1.66.1`, and sped up PR & release workflows with parallel builds and sharded Vitest.
+
 ### Fixed
 
+- Core REST routing, RBAC & lifecycle (#507):
+  - Normalized leading slashes in `Routes::requestedRestRoute()` for plain-permalink `/batch/` requests and matched WordPress Abilities (`/wp-abilities/*`) and MCP (`/wconvert/mcp`, `/mcp/*`) routes so all 14 AI Agent Abilities work through `InternalRest`.
+  - Restricted `POST /wconvert/v1/template-catalog/consent` to administrators (`canAdminister`), allowed read-only `GET /wconvert/v1/analytics-integration` for Shop Managers (`canManage`), and guarded administrator-only admin controls.
+  - Hardened missing-autoloader startup in `wconvert.php` and Pro's `BootGuard::installedCore()`.
+  - Pro: hooked `PluginUpdater` and `UpdateGate` on `/wconvert/v1/license/*` REST requests so **Check now** populates `update_plugins` and license mutations flush the update cache; made `pro/uninstall.php` clean up non-license Pro data across every Multisite blog.
+- Leads, privacy & destinations (#508):
+  - Searched both legacy `answers` and compact `capture.submissions.*.values` (`name` / `message`) in `LeadQuery::searchClause()` on MySQL and SQLite, and switched `LIKE` wildcard escaping to portable `ESCAPE '!'`.
+  - Fixed privacy disclosures/exports and Free/Pro destination adapter & UI issues.
+- Frontend loader, display rules, inspector & Pro display types (#509):
+  - Waited for `DOMContentLoaded` in `boot.ts` when loader scripts are relocated to `<head>`.
+  - Added tri-state `known()` checks for `time_of_day` and WooCommerce cart rules so unknown/invalid rules fail shut cleanly instead of triggering negated rules.
+  - Hardened inspector and Pro floating bar / slide-in / fullscreen / reopen behavior.
+- Builder, A/B testing, journeys & template transfer (#510):
+  - Re-parented retired arms on `OptinRepository::declareWinner()` to prevent arm-letter collisions across multi-round A/B tests, and preserved `anchors` in `PublishedProjection` so existing inline/content-lock embeds keep mounting promoted winners.
+  - Fixed 14 additional defects across graph journeys, Look token color previews, draft preservation on failed saves, leap-year Feb 29 occasion schedule copies, and multi-round design import link rewrites.
+- Analytics, commerce, checklist & validation (#511):
+  - Pro: replaced HPOS-only `meta_query` in `RevenueReport` with `meta_key` + `meta_compare => 'EXISTS'`, eliminating `wc_doing_it_wrong` on HPOS and Legacy CPT stores.
+  - Respected `countsNothing` for *Show a message* goals across Analytics charts, totals and CSV exports; treated single-day custom ranges equal to today as Today; preferred published campaigns over drafts in the getting-started checklist; accepted IDN/punycode TLDs (`xn--...`) and dot-formatted phone search queries.
+
+## [Free 1.3.0 / Pro 1.2.0] - 2026-12-16
+
+### Added
+
+- Admin notification email destination, FluentCRM destination (with clearer locked tiles for integrations requiring another plugin), optional destination outage alert emails, opt-in WooCommerce Shop Manager access, and the public `wconvert:cta` browser event.
+- Pro: WooCommerce Block Theme inline placement support.
+
+### Changed
+
+- ~33% smaller admin bundle, lazy REST controller loading, batched delivery history reads, 35–55% smaller lead storage, automatic expired transient and 90-day screen stats cleanup, and proxy-safe rate limiting.
+- Live inline form validation, improved mobile modal scrolling, Copy/Email/Call actions in Lead details, sortable Analytics table, remembered List/Gallery view, and `Cmd/Ctrl+S` editor saving.
+- Compatibility with WordPress 7.2 and PHP 8.6.
+
+### Fixed
+
+- Enquiry messages and choice labels saved reliably; popups suppressed inside Elementor, Divi, Bricks, Beaver Builder, Oxygen, Breakdance and Customizer previews; editor stays pinned beside tall WordPress sidebars.
 - Pro: on PHP older than 8.1, WConvert Pro now shows a notice and stays paused
   instead of crashing the whole site with a parse error, as free already does.
 - Pro: deleting WConvert Pro on PHP older than 8.1 now works instead of
@@ -26,7 +76,32 @@ the full record for the team.
   constant. `Routes::NAMESPACE` keeps its name, so published Pro versions keep
   working.
 
-## [1.0.0] - Free 1.0.0 and Pro 1.0.0, not yet released
+## [Free 1.2.0 / Pro 1.1.1] - 2026-11-21
+
+### Added
+
+- One-time wordpress.org review card after the site's first conversion.
+
+### Changed
+
+- Minimum supported WordPress version raised to 6.9.
+
+### Fixed
+
+- Campaigns containing emoji now publish reliably on `utf8mb3` databases, and the editor reports live-update failures instead of saying "It's live."
+- Fixed Display rules URL path input clipping, menu icon black flash on load, and unformatted `%1$d past-due actions` text on the Plugins screen.
+
+## [Free 1.1.0 / Pro 1.1.0] - 2026-11-09
+
+### Added
+
+- Persian admin translations, plus French and German for designs, setups and popup words.
+
+### Changed
+
+- Clearer Analytics report titles, plainer numbers and daily chart, shorter admin copy with contextual tips, shared admin controls/states, and per-section admin code-splitting.
+
+## [Free 1.0.0 / Pro 1.0.0] - 2026-10-30
 
 ### Added
 
