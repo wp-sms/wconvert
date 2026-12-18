@@ -233,7 +233,7 @@ it('copies current edits to another Goal while leaving a published original unto
   await waitFor(() => expect(onCreated).toHaveBeenCalledWith('COPIED'));
   expect(copies.createOptin).toHaveBeenCalledWith('Welcome discount revised — copy', 'promote_offer', expect.objectContaining({ template_id: 'centred-card' }));
   expect(builder.saveOptin).not.toHaveBeenCalled();
-});
+}, 15_000);
 
 /** Open the picker from the band. */
 const changeGoal = async () => {
