@@ -7,7 +7,7 @@ const config = loaderConfig({
 });
 
 // The loader boots itself; no browser consumer reads its entry export.
-config.build.rollupOptions = { preserveEntrySignatures: false };
+config.build.rolldownOptions = { preserveEntrySignatures: false };
 // Measured against the Node 22 gzip contract; more inlining/passes grow this payload.
 // Keep these artifact-specific settings out of the inspector builds.
 config.build.terserOptions = {

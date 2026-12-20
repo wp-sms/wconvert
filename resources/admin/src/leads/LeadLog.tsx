@@ -4,7 +4,7 @@ import { ChevronRight, Download, Inbox, Plus, Search, Trash2 } from 'lucide-reac
 import { InfoTip } from '../shell/InfoTip';
 import { Button } from '../components/ui/button';
 import { NativeSelect } from '../components/ui/native-select';
-import { AdminDialog, AdminDialogContent } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogContent } from '../shell/AdminDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog';
 import { CheckRow } from '../shell/CheckRow';
 import { DataTable, DataTableActions, DataTableActionsColumn, DataTableBody, DataTableCell, DataTableColumn, DataTableHead, DataTableRow } from '../shell/DataTable';

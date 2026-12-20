@@ -4,16 +4,17 @@ import { ConfirmDialog } from '../shell/ConfirmDialog';
 import { Disclosure } from '../shell/Disclosure';
 import { OptionStrip } from '../shell/OptionStrip';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
-import { OptionEmpty, OptionGroup, OptionItem, OptionList, OptionListContent, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { OptionEmpty, OptionGroup, OptionItem, OptionList, OptionListContent, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
 import { Popover, PopoverTrigger } from '../components/ui/popover';
 import { Dialog, DialogTrigger, DialogTitle, DialogDescription, DialogClose } from '../components/ui/dialog';
-import { AdminDialogContent } from '../components/ui/admin-dialog';
+import { AdminDialogContent } from '../shell/AdminDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { AlertDialog, AlertDialogContent } from '../components/ui/alert-dialog';
 import { EditTree, screenIconOf, type EditTreeLook, type EditTreeRow } from './EditTree';
 import { FactList, FactRow, PanelHeader, PanelSection } from './PanelSection';
 import { QuestionPanelContext, ScreenAnswers, ScreenChips, ScreenIssues, ScreenThen } from './ScreenPanel';
 import { contactWording, privacyLink } from './structure/captureWording';
+import { stripNodeId } from './structure/nodeChildren';
 import { useCaptureRequest } from './CaptureSwitch';
 import { nodesOf } from './structure/tree';
 import type { Path } from './panel';
@@ -36,7 +37,7 @@ import { GraphScreenRemove } from './GraphScreenRemove';
 import { graphRemovalPlan } from './structure/graphRemoval';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
-import type { TemplateNode, TemplateScreen, TemplateTree, Tokens } from '@renderer/types';
+import type { TemplateScreen, TemplateTree, Tokens } from '@renderer/types';
 import { duplicateScreen, freshScreen, referencedJourney, usesJourneyElements, walkNodes, submissionScreen, movedScreen, screenMoveRefusal, screenRemoval, whyScreenStays, removedScreen, unreachableScreenIds, withBackButton } from './structure/journey';
 import { conditionText } from './structure/conditionText';
 import { graphDisplayOrder } from './structure/graph';
@@ -347,7 +348,7 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
     // Leave the original in acknowledgement so removing SMS cannot remove it.
     const rewards = walkNodes(tree.steps[tree.steps.length - 1].content, false)
       .filter(node => ['code', 'followup'].includes(node.type) && !('hidden' in node && node.hidden))
-      .map(node => { const copy = { ...node } as Record<string, unknown>; delete copy.id; return copy as unknown as TemplateNode; });
+      .map(stripNodeId);
     const screen = { ...freshScreen(tree, 'input'), name: channel === 'email' ? __('Optional email signup', 'wconvert') : __('Optional SMS signup', 'wconvert'), content: { type: 'stack', children: [
       // Before any signup the visitor has only seen their result, so the
       // screen invites; a received signup is said only after one (#357).

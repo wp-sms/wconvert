@@ -14,7 +14,7 @@ const config = loaderConfig({
 
 // The entry boots itself; its exports exist for source-level composition tests.
 // No browser consumer reads a generated wconvertProLoader namespace.
-config.build.rollupOptions = { preserveEntrySignatures: false };
+config.build.rolldownOptions = { preserveEntrySignatures: false };
 // Pro compresses better with helpers/statements retained than hoisted/inlined.
 // Quote preservation and ASCII escapes change spelling, never string values.
 // Free and the inspectors retain the factory's default compression settings.

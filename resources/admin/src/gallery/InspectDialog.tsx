@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
-import { AdminDialogFooter } from '../components/ui/admin-dialog';
+import { AdminDialogFooter } from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogDescription, DialogTitle } from '../components/ui/dialog';
 import { PickerDialogBody, PickerDialogContent, PickerDialogHeader } from '../discovery/PickerDialog';

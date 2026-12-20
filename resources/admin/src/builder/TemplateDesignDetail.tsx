@@ -6,7 +6,7 @@ import { Button } from '../components/ui/button';
 import { Skeleton } from '../components/ui/skeleton';
 import { displayTypeLabel } from '../displayTypes';
 import { PickerDialogBody } from '../discovery/PickerDialog';
-import { AdminDialogFooter } from '../components/ui/admin-dialog';
+import { AdminDialogFooter } from '../shell/AdminDialog';
 import { CheckRow } from '../shell/CheckRow';
 import { messageOf } from '../shell/loadable';
 import { TryAgain } from '../shell/Region';

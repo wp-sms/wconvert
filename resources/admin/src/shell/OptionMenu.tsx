@@ -5,10 +5,10 @@ import { DropdownMenu as DropdownMenuPrimitive, Tooltip as TooltipPrimitive } fr
 
 import { cn } from "@/lib/utils"
 import { useDirection } from "@/hooks/useDirection"
-import { InfoTip } from "@/shell/InfoTip"
-import { PopoverContent } from "./popover"
-import { DropdownMenuContent, DropdownMenuSubContent } from "./dropdown-menu"
-import { TooltipContent } from "./tooltip"
+import { InfoTip } from "./InfoTip"
+import { PopoverContent } from "../components/ui/popover"
+import { DropdownMenuContent, DropdownMenuSubContent } from "../components/ui/dropdown-menu"
+import { TooltipContent } from "../components/ui/tooltip"
 
 /**
  * **One option menu for every rich list in the admin** (ADR 0139): a heading,

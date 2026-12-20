@@ -9,12 +9,12 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
 import { Disclosure } from '../shell/Disclosure';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import type { GoalEntry } from '../goals/api';

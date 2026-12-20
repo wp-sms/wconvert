@@ -1,6 +1,6 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowUpRight } from 'lucide-react';
-import { OptionItem } from '../components/ui/option-menu';
+import { OptionItem } from './OptionMenu';
 import { tierProductName } from '../goals/availability';
 import { plainList } from '../lib/format';
 import { interpolate } from '../lib/interpolate';

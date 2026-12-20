@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { AdminDialogBody, AdminDialogFooter } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter } from '../shell/AdminDialog';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Description } from '../shell/Description';

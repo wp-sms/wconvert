@@ -11,7 +11,7 @@ import { gatesOf } from '@/builder/structure/gateEndings';
 import { graphReaches } from '@/builder/structure/graph';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/shell/AdminDialog';
 import { graphInsertionLocations, insertionUnavailable, type GraphScreenKind } from './structure/graphInsertion';
 import { canAddGraphConnection, canTargetGraphScreen, graphChoiceSources } from '@/builder/structure/graphConnections';
 import { anyOf, formatCount } from '@/lib/format';

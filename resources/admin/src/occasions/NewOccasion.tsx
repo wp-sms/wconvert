@@ -2,7 +2,7 @@ import { useId, useState, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Field } from '../shell/Field';
 import { formatCount, siteLocale } from '../lib/format';
 import { refusable } from '../lib/refusable';

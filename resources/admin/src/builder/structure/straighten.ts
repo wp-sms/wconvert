@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import type { TemplateNode, TemplateScreen, TemplateTree } from '@renderer/types';
-import type { Refusal } from '../../components/ui/option-menu';
+import type { Refusal } from '../../shell/OptionMenu';
 import { graphDisplayOrder } from './graph';
 import { walkNodes, withoutBackButtons } from './journey';
 

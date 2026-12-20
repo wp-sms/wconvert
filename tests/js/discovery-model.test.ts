@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designKey, preferredStage, siteDay } from '../../resources/admin/src/discovery/model';
+import { designKey, msUntilNextSiteDay, preferredStage, siteDay } from '../../resources/admin/src/discovery/model';
 import type { Collection } from '../../resources/admin/src/discovery/api';
 import halloweenSource from '../../resources/collections/halloween-2026.json';
 
@@ -37,4 +37,20 @@ it('uses the site calendar across midnight and daylight-saving changes', () => {
   expect(siteDay(Date.parse('2026-09-30T22:00:00Z'), '+03:00', 10800)).toBe('2026-10-01');
   expect(siteDay(Date.parse('2026-03-08T04:59:59Z'), 'America/New_York', -18000)).toBe('2026-03-07');
   expect(siteDay(Date.parse('2026-03-08T05:00:00Z'), 'America/New_York', -18000)).toBe('2026-03-08');
+});
+
+it('schedules the next site midnight accurately across fixed offsets and DST days', () => {
+  // 2026-03-08 is a 23-hour spring-forward day in America/New_York (05:00Z -> next midnight at 2026-03-09T04:00:00Z).
+  const startOfSpringForward = Date.parse('2026-03-08T05:00:00Z');
+  const springDelay = msUntilNextSiteDay(startOfSpringForward, 'America/New_York', -18000);
+  expect(springDelay).toBeGreaterThanOrEqual(23 * 3_600_000 - 1000);
+  expect(springDelay).toBeLessThanOrEqual(23 * 3_600_000 + 1000);
+  expect(siteDay(startOfSpringForward + springDelay, 'America/New_York', -18000)).toBe('2026-03-09');
+
+  // Fixed offset +03:00 at 20:59:55Z is 23:59:55 local -> 5 seconds until next site day.
+  const almostMidnight = Date.parse('2026-09-30T20:59:55Z');
+  const fixedDelay = msUntilNextSiteDay(almostMidnight, '+03:00', 10800);
+  expect(fixedDelay).toBeGreaterThanOrEqual(4500);
+  expect(fixedDelay).toBeLessThanOrEqual(6000);
+  expect(siteDay(almostMidnight + fixedDelay, '+03:00', 10800)).toBe('2026-10-01');
 });

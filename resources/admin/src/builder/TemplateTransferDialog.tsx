@@ -6,7 +6,7 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Skeleton } from '../components/ui/skeleton';
 import { Dialog } from '../components/ui/dialog';
-import { AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { PickerDialogBody } from '../discovery/PickerDialog';
 import { TryAgain } from '../shell/Region';
 import { PreviewControls } from '../discovery/PreviewControls';

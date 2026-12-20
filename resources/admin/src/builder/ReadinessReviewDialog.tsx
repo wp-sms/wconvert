@@ -8,7 +8,7 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import { StatusBadge } from '../optins/StatusBadge';
 import { statusOf } from '../optins/api';
 import { FactList } from '../shell/FactList';

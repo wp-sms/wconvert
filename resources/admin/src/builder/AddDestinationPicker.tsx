@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type RefObject } from 'react';
 import { PickerSearch } from '../discovery/PickerSearch';
 import { __ } from '@wordpress/i18n';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import { ProviderMark } from '../destinations/ProviderMark';
 import { ProviderTiles, channelRefusal, channels, type ChannelRule } from '../destinations/ProviderTiles';

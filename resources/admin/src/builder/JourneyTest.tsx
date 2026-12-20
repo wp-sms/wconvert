@@ -2,7 +2,7 @@ import { PreviewDeadlineStatus, usePreviewDeadline } from './PreviewDeadline';
 import { LiveProductMatches } from './ResultProductFilter';
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { AdminDialogFooter } from '../components/ui/admin-dialog';
+import { AdminDialogFooter } from '../shell/AdminDialog';
 import { Disclosure } from '../shell/Disclosure';
 import { PreviewWidth } from './PreviewWidth';
 import { changeTestGuide, type JourneyChange } from './structure/changeTestGuide';

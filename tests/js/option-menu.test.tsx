@@ -12,7 +12,7 @@ import {
   OptionList,
   OptionListContent,
   OptionMenuContent,
-} from '../../resources/admin/src/components/ui/option-menu';
+} from '../../resources/admin/src/shell/OptionMenu';
 
 /**
  * The option menu (ADR 0139): one set of parts, a list mode that owns its arrow

@@ -2,7 +2,7 @@ import { useId, useState, type RefObject } from 'react';
 import { __ } from '@wordpress/i18n';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { ChoiceGrid, ChoiceSkeleton } from '../shell/ChoiceGrid';
 import { EmptyState } from '../shell/EmptyState';
 import { RegionErrorState } from '../shell/Region';

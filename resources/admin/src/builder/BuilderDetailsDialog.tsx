@@ -5,7 +5,7 @@ import { CampaignOccasion } from '../occasions/CampaignOccasion';
 import { ProductActivityReport } from '../stats/ProductActivityReport';
 import { JourneyReport } from '../stats/JourneyReport';
 import { Button } from '../components/ui/button';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Disclosure } from '../shell/Disclosure';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { read, type Loadable } from '../shell/loadable';

@@ -1,4 +1,4 @@
-import type { Refusal } from '../../components/ui/option-menu';
+import type { Refusal } from '../../shell/OptionMenu';
 import { walkNodes, usedBy } from './journey';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { childKeysOf } from '../panel';

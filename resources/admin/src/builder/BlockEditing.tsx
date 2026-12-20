@@ -17,7 +17,7 @@ import {
   OptionSub,
   refusal,
   type Refusal,
-} from '../components/ui/option-menu';
+} from '../shell/OptionMenu';
 import { ELEMENT_SECTIONS, elementIcon, elementSection, elementSectionName } from './elementIcon';
 import { referencedJourney } from './structure/journey';
 import { useBlockDrag } from './useBlockDrag';

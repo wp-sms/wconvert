@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../../resources/admin/src/components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../../resources/admin/src/shell/AdminDialog';
 import { Disclosure } from '../../resources/admin/src/shell/Disclosure';
 import { SaveStatus } from '../../resources/admin/src/shell/SaveStatus';
 

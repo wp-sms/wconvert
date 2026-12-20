@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { messageOf } from '../shell/loadable';
 import { pickerData, saveOccasions, savePreferences, type PickerData, type PickerPreferences, type Occasion } from './api';
-import { siteDay } from './model';
+import { msUntilNextSiteDay, siteDay } from './model';
 
 /** Stale reads cannot overwrite a save. Errors preserve the usable local library. */
 export function usePicker(active = true) {
@@ -19,26 +19,43 @@ export function usePicker(active = true) {
     } }
     catch (cause) { if (mounted.current && request === operation.current) setError(messageOf(cause)); }
   }, []);
+  const syncToday = useCallback(() => {
+    const value = clock.current;
+    if (!value || document.visibilityState !== 'visible') return;
+    const today = siteDay(value.server + performance.now() - value.received, value.timezone, value.offset);
+    setData(previous => previous && previous.today !== today ? { ...previous, today } : previous);
+  }, []);
   useEffect(() => {
     mounted.current = true;
     const generation = operation;
     if (!active) return () => { mounted.current = false; generation.current++; };
     void reload();
-    const resume = () => { if (document.visibilityState === 'visible') void reload(); };
+    const resume = () => {
+      if (document.visibilityState !== 'visible') return;
+      syncToday();
+      void reload();
+    };
     document.addEventListener('visibilitychange', resume);
     return () => { mounted.current = false; generation.current++; document.removeEventListener('visibilitychange', resume); };
-  }, [active, reload]);
+  }, [active, reload, syncToday]);
+  const currentToday = data?.today;
   useEffect(() => {
-    if (!active) return;
-    // No remote refresh. An open/offline picker expires placement at site midnight.
-    const timer = window.setInterval(() => {
+    if (!active || currentToday === undefined || !clock.current) return;
+    let timer: number | undefined;
+    // No remote refresh. Schedule one wake at site midnight instead of polling.
+    const schedule = () => {
       const value = clock.current;
-      if (!value || document.visibilityState !== 'visible') return;
-      const today = siteDay(value.server + performance.now() - value.received, value.timezone, value.offset);
-      setData(previous => previous && previous.today !== today ? { ...previous, today } : previous);
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [active]);
+      if (!value) return;
+      const now = value.server + performance.now() - value.received;
+      const delay = msUntilNextSiteDay(now, value.timezone, value.offset);
+      timer = window.setTimeout(() => {
+        syncToday();
+        schedule();
+      }, delay);
+    };
+    schedule();
+    return () => { if (timer !== undefined) window.clearTimeout(timer); };
+  }, [active, currentToday, syncToday]);
   const preferences = async (next: PickerPreferences) => {
     if (writing.current) return;
     writing.current = true; const request = ++operation.current; setSaving(true); setError(null);

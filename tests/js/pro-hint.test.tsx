@@ -6,7 +6,7 @@ import { HeaderTools, proUrl } from '../../resources/admin/src/shell/HeaderTools
 import { MoreWithPro } from '../../resources/admin/src/settings-page/MoreWithPro';
 import { AddRule } from '../../resources/admin/src/builder/rules/AddRule';
 import { DropdownMenu, DropdownMenuTrigger } from '../../resources/admin/src/components/ui/dropdown-menu';
-import { OptionMenuContent } from '../../resources/admin/src/components/ui/option-menu';
+import { OptionMenuContent } from '../../resources/admin/src/shell/OptionMenu';
 import { ruleTypes } from './support/rule-types';
 import { ProviderTiles, proDestinationNames, proDestinationSummary } from '../../resources/admin/src/destinations/ProviderTiles';
 import type { DestinationType } from '../../resources/admin/src/destinations/api';

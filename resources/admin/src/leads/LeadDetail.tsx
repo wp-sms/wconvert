@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, CalendarDays, Check, Copy, Globe, Mail, Megaphone, Phone, ShieldCheck, Target, Trash2 } from 'lucide-react';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import { useCopy } from '../hooks/useCopy';
 import { Disclosure } from '../shell/Disclosure';

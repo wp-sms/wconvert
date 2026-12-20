@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Plus } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Popover, PopoverTrigger } from '../../components/ui/popover';
-import { OptionEmpty, OptionGroup, OptionItem, OptionList, OptionListContent } from '../../components/ui/option-menu';
+import { OptionEmpty, OptionGroup, OptionItem, OptionList, OptionListContent } from '../../shell/OptionMenu';
 import { renderingFor, tierProductName, type Rendering } from '../../goals/availability';
 import { ruleCategory, ruleHelp, ruleHint } from './ruleHelp';
 import { ruleIcon } from './ruleIcon';

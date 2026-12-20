@@ -1,9 +1,27 @@
 import { __ } from '@wordpress/i18n';
-import type { Template, TemplateNode, TemplateScreen, TemplateTree } from '@renderer/types';
+import type { ButtonNode, FollowupNode, HeadingNode, Template, TemplateNode, TemplateScreen, TemplateTree, Tokens } from '@renderer/types';
 import type { GoalEntry } from '../../goals/api';
-import { LAYOUTS, childKeysOf } from '../panel';
+import { childKeysOf } from '../panel';
 import { contactWording, privacyLink, type ContactChannel } from './captureWording';
 import { referencedJourney, submissionScreen, walkNodes } from './journey';
+import {
+  appendToMatchingList,
+  asButton,
+  asField,
+  asHeading,
+  childListsOf,
+  hasVisualSurface,
+  isLayoutNode,
+  makeButton,
+  makeConsent,
+  makeField,
+  makeFollowup,
+  mapChildLists,
+  nodeString,
+  nodeTokens,
+  stripNodeId,
+  transformChildLists,
+} from './nodeChildren';
 import { isRefusal, straightenedJourney } from './straighten';
 
 /**
@@ -19,7 +37,6 @@ import { isRefusal, straightenedJourney } from './straighten';
  */
 
 type Config = Readonly<Record<string, unknown>>;
-type Node = Record<string, unknown>;
 
 /** A counted link the box offers to add where the form was. */
 export interface OfferLink { readonly label: string; readonly href: string }
@@ -62,12 +79,11 @@ export interface NotConverted { readonly reason: string }
 /** What a conversion builds before the Goal is chosen: the tree, its rows in the box, and the counted link left. */
 interface Converted { readonly tree: TemplateTree; readonly changes: readonly Change[]; readonly link: string | null }
 
-const isLayout = (node: TemplateNode) => LAYOUTS[node.type] !== undefined;
+const isLayout = isLayoutNode;
 const isButton = (node: TemplateNode, action: string) => node.type === 'button' && 'action' in node && node.action === action;
 const isCountedLink = (node: TemplateNode) => isButton(node, 'link');
-const text = (node: TemplateNode | undefined, key = 'text'): string => node ? String((node as unknown as Node)[key] ?? '') : '';
-/** A node's child lists, whichever keys its layout declares. */
-const listsOf = (node: TemplateNode): TemplateNode[][] => childKeysOf(node.type).map(key => ((node as unknown as Node)[key] as TemplateNode[] | undefined) ?? []);
+const text = nodeString;
+const listsOf = childListsOf;
 
 /**
  * The code and, when it sits in a small group of its own (a label and a styled
@@ -83,18 +99,8 @@ function codeGroupOf(root: TemplateNode): TemplateNode | null {
   return siblings.length > 1 && siblings.every(node => node.type === 'code' || (node.type === 'text' && !['headline', 'body'].includes(text(node, 'role')))) ? parent : code;
 }
 
-/** Rebuild one node's lists, child by child. `each` returns what replaces the child. */
-function mapLists(node: TemplateNode, each: (child: TemplateNode, parent: TemplateNode) => TemplateNode[]): TemplateNode {
-  const copy = { ...node } as Node;
-  for (const key of childKeysOf(node.type)) if (Array.isArray(copy[key])) copy[key] = (copy[key] as TemplateNode[]).flatMap(child => each(child, node));
-  return copy as unknown as TemplateNode;
-}
-
-const withoutIds = (node: TemplateNode): TemplateNode => {
-  const copy = { ...mapLists(node, child => [withoutIds(child)]) } as Node;
-  delete copy.id;
-  return copy as unknown as TemplateNode;
-};
+const mapLists = mapChildLists;
+const withoutIds = (node: TemplateNode): TemplateNode => stripNodeId(mapLists(node, child => [withoutIds(child)]));
 
 const emptyLayout = (node: TemplateNode) => isLayout(node) && listsOf(node).every(list => list.length === 0);
 
@@ -132,11 +138,13 @@ function addForm(tree: TemplateTree, channel: ContactChannel, consentShown: bool
 
   // A design made without a form names no input colour, so the field takes
   // the card's own ground; its outline is the text colour, which reads on it.
-  const field = { type: 'field', name: channel, required: true, label: words.label, placeholder: words.placeholder,
-    ...(tokens['input-bg'] ? {} : { tokens: { border: 'fg' } }) } as TemplateNode;
-  const consent = { type: 'consent', role: 'consent_text', text: words.consent, link: privacyLink(), hidden: !consentShown } as TemplateNode;
-  const submit = { ...(link ?? { type: 'button' }), action: 'submit', submission: 'primary', label } as Node;
-  delete submit.href;
+  const field = makeField({ type: 'field', name: channel, required: true, label: words.label, placeholder: words.placeholder,
+    ...(tokens['input-bg'] ? {} : { tokens: { border: 'fg' } }) });
+  const consent = makeConsent({ type: 'consent', role: 'consent_text', text: words.consent, link: privacyLink(), hidden: !consentShown });
+  const linkButton = link ? asButton(link) : null;
+  const { href: _omittedHref, ...baseButton } = linkButton ?? ({ type: 'button', label } as ButtonNode);
+  void _omittedHref;
+  const submit = makeButton({ ...baseButton, action: 'submit', submission: 'primary', label });
 
   // The submit takes the link's place. Beside a row's button there is no room
   // for a sentence, so the consent goes after the row.
@@ -144,9 +152,9 @@ function addForm(tree: TemplateTree, channel: ContactChannel, consentShown: bool
   const form = (node: TemplateNode): TemplateNode => mapLists(node, (child, parent) => {
     if (child === group) return [];
     if (child === link) {
-      if (parent.type === 'row' && parent !== offer.content) return [field, submit as unknown as TemplateNode];
+      if (parent.type === 'row' && parent !== offer.content) return [field, submit];
       consentPlaced = true;
-      return [field, submit as unknown as TemplateNode, consent];
+      return [field, submit, consent];
     }
     const rebuilt = form(child);
     if (!consentPlaced && walkNodes(child).includes(link as TemplateNode) && child.type === 'row') { consentPlaced = true; return [rebuilt, consent]; }
@@ -157,15 +165,18 @@ function addForm(tree: TemplateTree, channel: ContactChannel, consentShown: bool
     // Nothing to replace: the form follows the headline's words. The headline
     // is found by its id, because `form` has already copied every layout above it.
     const headline = walkNodes(offer.content).find(node => node.type === 'heading' && text(node, 'id') !== '');
+    const added: TemplateNode[] = [field, submit, consent];
     const append = (node: TemplateNode): TemplateNode => {
-      const holds = childKeysOf(node.type).find(key => ((node as unknown as Node)[key] as TemplateNode[] | undefined)?.some(child => child.type === 'heading' && text(child, 'id') === text(headline, 'id')));
-      if (holds) return { ...node, [holds]: [...((node as unknown as Node)[holds] as TemplateNode[]), field, submit, consent] } as unknown as TemplateNode;
-      return mapLists(node, child => [append(child)]);
+      const updated = appendToMatchingList(
+        node,
+        list => list.some(child => child.type === 'heading' && text(child, 'id') === text(headline, 'id')),
+        added,
+      );
+      return updated ?? mapLists(node, child => [append(child)]);
     };
-    const rootList = childKeysOf(content.type).find(key => Array.isArray((content as unknown as Node)[key]));
     content = headline ? append(content)
-      : rootList ? { ...content, [rootList]: [...((content as unknown as Node)[rootList] as TemplateNode[]), field, submit, consent] } as unknown as TemplateNode
-        : { type: 'stack', children: [content, field, submit, consent] } as unknown as TemplateNode;
+      : appendToMatchingList(content, () => true, added)
+        ?? { type: 'stack', children: [content, ...added] };
   }
 
   // The thank-you screen is the offer's own layout, keeping its artwork, its
@@ -177,39 +188,56 @@ function addForm(tree: TemplateTree, channel: ContactChannel, consentShown: bool
     if (node === group) return [node];
     if (codeLabels.has(node)) return [withoutIds(node)];
     if (isLayout(node)) {
-      const kept = mapLists(node, child => thanks(child)) as unknown as Node;
-      delete kept.id;
-      // A rule only separates things: none at either end of a list, never two together.
-      for (const key of childKeysOf(node.type)) if (Array.isArray(kept[key])) {
-        kept[key] = (kept[key] as TemplateNode[]).filter((child, at, list) => child.type !== 'divider'
-          || (at > 0 && at < list.length - 1 && list[at - 1].type !== 'divider'));
-      }
+      const kept = stripNodeId(transformChildLists(
+        mapLists(node, child => thanks(child)),
+        // A rule only separates things: none at either end of a list, never two together.
+        list => list.filter((child, at) => child.type !== 'divider'
+          || (at > 0 && at < list.length - 1 && list[at - 1].type !== 'divider')),
+      ));
       // A layout painted with its own picture is artwork, even with nothing in it.
-      const pictured = (child: TemplateNode) => isLayout(child) && (!!(child as unknown as Node).decorations || !['', 'none'].includes(String(((child as unknown as Node).tokens as Record<string, unknown> | undefined)?.['bg-image'] ?? '').trim()));
-      const says = walkNodes(kept as unknown as TemplateNode).some(child => pictured(child) || (!isLayout(child) && !['divider', 'icon'].includes(child.type)));
-      return says ? [kept as unknown as TemplateNode] : [];
+      const says = walkNodes(kept).some(child => hasVisualSurface(child) || (!isLayout(child) && !['divider', 'icon'].includes(child.type)));
+      return says ? [kept] : [];
     }
     if (node === link) {
-      const action = { type: 'followup', role: 'success_action', label: text(node, 'label'), href: text(node, 'href') } as Node;
-      for (const key of ['tokens', 'narrow']) if ((node as unknown as Node)[key]) action[key] = (node as unknown as Node)[key];
-      return [action as unknown as TemplateNode];
+      const linkTokens = nodeTokens(node, 'tokens');
+      const linkNarrow = nodeTokens(node, 'narrow');
+      const action: FollowupNode = makeFollowup({
+        type: 'followup',
+        role: 'success_action',
+        label: text(node, 'label'),
+        href: text(node, 'href'),
+        ...(linkTokens ? { tokens: linkTokens } : {}),
+        ...(linkNarrow ? { narrow: linkNarrow } : {}),
+      });
+      return [action];
     }
     if (node.type === 'heading' && ['headline', 'offer_amount'].includes(text(node, 'role'))) {
       if (headlined) return [];
       headlined = true;
       // The offer's headline may be one giant number; thanks reads at the design's size.
-      const headline = { ...withoutIds(node), role: 'success_headline', text: code ? __('Here’s your code', 'wconvert') : __('You’re in', 'wconvert') } as Node;
-      for (const key of ['tokens', 'narrow']) {
-        const bag = { ...(headline[key] as Record<string, string> | undefined) };
-        delete bag['heading-size'];
-        if (Object.keys(bag).length) headline[key] = bag; else delete headline[key];
-      }
+      const stripped = asHeading(withoutIds(node))!;
+      const { size: _omittedSize, tokens: rawTokens, narrow: rawNarrow, ...restHeadline } = stripped;
+      void _omittedSize;
+      const cleanBag = (bag: Tokens | undefined): Tokens | undefined => {
+        if (!bag) return undefined;
+        const next: Record<string, string> = { ...bag };
+        delete next['heading-size'];
+        return Object.keys(next).length ? next : undefined;
+      };
+      let nextTokens = cleanBag(rawTokens);
+      let nextNarrow = cleanBag(rawNarrow);
       if (text(node, 'role') === 'offer_amount') {
-        headline.tokens = { ...(headline.tokens as Record<string, string> | undefined), 'heading-size': '32px' };
-        headline.narrow = { ...(headline.narrow as Record<string, string> | undefined), 'heading-size': '32px' };
+        nextTokens = { ...nextTokens, 'heading-size': '32px' };
+        nextNarrow = { ...nextNarrow, 'heading-size': '32px' };
       }
-      delete headline.size;
-      return [headline as unknown as TemplateNode];
+      const headline: HeadingNode = {
+        ...restHeadline,
+        role: 'success_headline',
+        text: code ? __('Here’s your code', 'wconvert') : __('You’re in', 'wconvert'),
+        ...(nextTokens ? { tokens: nextTokens } : {}),
+        ...(nextNarrow ? { narrow: nextNarrow } : {}),
+      };
+      return [headline];
     }
     if (['image', 'icon', 'divider'].includes(node.type) || (node.type === 'text' && text(node, 'role') === 'fine_print')) return [withoutIds(node)];
     return [];
@@ -270,8 +298,14 @@ function removeForm(tree: TemplateTree, link: OfferLink | undefined): Converted 
   // The counted link takes the submit's place, with the submit's look: the
   // success link it was turned into (ADR 0080), or the one the box offered.
   const kept = followup ? { label: text(followup, 'label'), href: text(followup, 'href') } : link;
-  const button = submit && kept ? { ...(submitted as unknown as Node), action: 'link', label: kept.label, ...(kept.href ? { href: kept.href } : {}) } as Node : null;
-  if (button) delete button.submission;
+  const submittedButton = asButton(submitted);
+  const button: ButtonNode | null = submit && kept && submittedButton
+    ? (() => {
+      const { submission: _omittedSubmission, ...restButton } = submittedButton;
+      void _omittedSubmission;
+      return makeButton({ ...restButton, action: 'link', label: kept.label, ...(kept.href ? { href: kept.href } : {}) });
+    })()
+    : null;
   // The code goes back where the thank-you screen shows it: before whatever
   // follows it there, found here by its words. Where nothing matches, it goes
   // in the submit's place, above the button.
@@ -285,7 +319,7 @@ function removeForm(tree: TemplateTree, link: OfferLink | undefined): Converted 
   // A row holds a button beside a field; the code goes above the row instead.
   const unplaced = moving && !anchored && !rewardParent;
   const strip = (node: TemplateNode): TemplateNode => mapLists(node, (child, parent) => {
-    if (child === submit) return [...(unplaced && parent.type !== 'row' ? [moving] : []), ...(button ? [button as unknown as TemplateNode] : [])];
+    if (child === submit) return [...(unplaced && parent.type !== 'row' ? [moving] : []), ...(button ? [button] : [])];
     if (formOwned(child)) return [];
     const rebuilt = strip(child);
     const lead = unplaced && child.type === 'row' && walkNodes(child).includes(submit as TemplateNode) ? [moving] : [];
@@ -303,8 +337,8 @@ function removeForm(tree: TemplateTree, link: OfferLink | undefined): Converted 
           return [child];
         });
         if (inserted) return placed;
-        const key = childKeysOf(node.type).find(key => Array.isArray((node as unknown as Node)[key]));
-        if (key) return { ...node, [key]: [...((node as unknown as Node)[key] as TemplateNode[]), moving] } as unknown as TemplateNode;
+        const appended = appendToMatchingList(node, () => true, [moving]);
+        if (appended) return appended;
       }
       return mapLists(node, child => [restore(child)]);
     };
@@ -328,11 +362,11 @@ function removeForm(tree: TemplateTree, link: OfferLink | undefined): Converted 
   ];
   const others = tree.steps.filter(step => step !== screen);
   const changes: Change[] = [{ kind: 'screen-changes', screen: screen.name,
-    gets: [...(code ? [{ kind: 'code', text: text(code) } as const] : []), ...(button ? [{ kind: 'link', label: text(button as unknown as TemplateNode, 'label') } as const] : [])],
+    gets: [...(code ? [{ kind: 'code', text: text(code) } as const] : []), ...(button ? [{ kind: 'link', label: text(button, 'label') } as const] : [])],
     loses }];
   if (others.length > 0) changes.push({ kind: 'removed-screens', screens: others.map(step => ({ name: step.name,
     words: walkNodes(step.content, false).filter(node => node.type === 'heading' || node.type === 'text').map(node => text(node)).filter(Boolean) })) });
-  return { tree: next, changes, link: button ? text(button as unknown as TemplateNode, 'label') : null };
+  return { tree: next, changes, link: button ? text(button, 'label') : null };
 }
 
 /** Whether an edit takes the main form's email or phone away, which the form switch does whole. */
@@ -363,9 +397,13 @@ function swapChannel(tree: TemplateTree, from: ContactChannel, to: ContactChanne
   const swap = (node: TemplateNode): TemplateNode => {
     const own = 'id' in node && typeof node.id === 'string';
     if (node.type === 'field' && own && node.id === swappedId) {
-      const field = { ...node, name: to, label: words.label, placeholder: words.placeholder } as Node;
-      if (to === 'email') { delete field.phone_country; delete field.phone_dropdown; }
-      return field as unknown as TemplateNode;
+      const currentField = asField(node)!;
+      if (to === 'email') {
+        const { phone_country: _c, phone_dropdown: _d, ...restField } = currentField;
+        void _c; void _d;
+        return makeField({ ...restField, name: to, label: words.label, placeholder: words.placeholder });
+      }
+      return makeField({ ...currentField, name: to, label: words.label, placeholder: words.placeholder });
     }
     if (node.type === 'consent' && own && primary.consents[0] === node.id) {
       return { ...node, text: words.consent, link: privacyLink(), ...(consentShown ? { hidden: false } : {}) } as TemplateNode;

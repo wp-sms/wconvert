@@ -11,6 +11,21 @@ export function siteDay(epoch: number, timezone: string, offset: number): string
   }
 }
 
+/** Milliseconds from `epoch` until the site's calendar rolls to the next day. */
+export function msUntilNextSiteDay(epoch: number, timezone: string, offset: number): number {
+  const today = siteDay(epoch, timezone, offset);
+  let lo = epoch;
+  // Every civil day (including DST fall-back) ends within 26 hours.
+  let hi = epoch + 26 * 3_600_000;
+  if (siteDay(hi, timezone, offset) === today) return 60_000;
+  while (hi - lo > 1000) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (siteDay(mid, timezone, offset) === today) lo = mid;
+    else hi = mid;
+  }
+  return Math.max(1000, hi - epoch);
+}
+
 /** The last day of an event stored with an exclusive end, as `YYYY-MM-DD`. */
 export function lastDay(endExclusive: string): string {
   const day = new Date(`${endExclusive}T12:00:00Z`);

@@ -8,7 +8,7 @@ import { ArrowLeftRight, Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { InfoTip } from '../shell/InfoTip';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
-import { OptionGroup, OptionItem, OptionMenuContent, refusal } from '../components/ui/option-menu';
+import { OptionGroup, OptionItem, OptionMenuContent, refusal } from '../shell/OptionMenu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { ParamChoice } from './ParamChoice';
 import { BorderPreview, ImageFitPreview, ImageShapePreview, SplitRatioPreview } from './ChoicePreview';

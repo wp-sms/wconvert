@@ -2,7 +2,7 @@ import { useId, useState, type KeyboardEvent } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChevronDown } from 'lucide-react';
 import { Button } from './components/ui/button';
-import { OptionEmpty, OptionItem, OptionList, OptionListContent } from './components/ui/option-menu';
+import { OptionEmpty, OptionItem, OptionList, OptionListContent } from './shell/OptionMenu';
 import { Popover, PopoverTrigger } from './components/ui/popover';
 import { cn } from './lib/utils';
 import { InfoTip } from './shell/InfoTip';

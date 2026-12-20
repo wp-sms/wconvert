@@ -1,5 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
-import type { Refusal } from '../../components/ui/option-menu';
+import type { Refusal } from '../../shell/OptionMenu';
 import type { QuestionCondition, QuestionNode, Template, TemplateTree, TemplateNode, TemplateScreen } from '@renderer/types';
 import { graphReaches } from './graph';
 
