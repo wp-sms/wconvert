@@ -1,0 +1,47 @@
+{
+  "id": "repair-workshop-news",
+  "revision": "abf0756ea6fddae9d11ffaac352cdd3c0b4cdb06ac1980f2ee872c0ace2bf73f",
+  "base_id": "7804b5f611ddeff36fd06337551634d8ba663fd7c2b656e3cdec9bdab4fd4a58",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/repair-workshop-news-320.png",
+          "sha256": "0c6ec1f4026da745215b3edc3dc4f636ddbfdc3bce5271ba0cfd2ac64fa4bb2a"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/repair-workshop-news-1440.png",
+          "sha256": "78136f13b7f32fbdf316987b11358f6b160f610db099e50ab3eb2435fc03bc54"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "5f7010051155e779e2dde3f10ada88e27ba16a88694dc9b71415921fc26e2809"
+}

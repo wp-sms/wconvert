@@ -6,7 +6,7 @@ import { adminSettings } from '../settings';
 import { WALKTHROUGH_VIDEO, GUIDES, docsUrl } from '../shell/docs';
 import { formatCount, formatDay } from '../lib/format';
 import type { GoalEntry } from '../goals/api';
-import type { OptinSummary } from './api';
+import { statusOf, type OptinSummary } from './api';
 import { actionFor, checklistOf, type Checklist, type Milestones, type StepId } from './checklist';
 import { hideChecklist, readMilestones } from './gettingStartedApi';
 
@@ -16,6 +16,10 @@ export type ChecklistView =
   // The milestones couldn't be read. Not "hidden": the review card waits for a
   // checklist that was put away, not one that failed to load (ADR 0191).
   | { status: 'failed' }
+  // The site has published before and now has no active campaigns, so the
+  // plain empty state owns the screen instead of a stale "Live on your site"
+  // checklist (#518). Distinct from "hidden" so the review card still waits.
+  | { status: 'inactive' }
   | { status: 'shown'; checklist: Checklist; hide: () => void };
 
 /**
@@ -61,7 +65,10 @@ export function useChecklist(
     return () => { active = false; };
   }, [hidden, rows]);
 
-  const checklist = hidden || rows === null || goals === null || milestones === null || milestones === 'failed'
+  const hasActive = rows !== null && rows.some((row) => row.parent_id === null && statusOf(row) !== 'deleted');
+  const emptyAfterPublish = rows !== null && !hasActive && milestones !== null && milestones !== 'failed' && milestones.first_publish !== null;
+
+  const checklist = hidden || emptyAfterPublish || rows === null || goals === null || milestones === null || milestones === 'failed'
     ? null
     : checklistOf(rows, milestones, (goal) => goals.find((entry) => entry.id === goal)?.outcome.action === 'none');
 
@@ -78,6 +85,7 @@ export function useChecklist(
 
   if (hidden) return { status: 'hidden' };
   if (milestones === 'failed' || (goals === null && goalsFailed)) return { status: 'failed' };
+  if (emptyAfterPublish) return { status: 'inactive' };
   if (checklist === null) return { status: 'pending' };
 
   return {

@@ -22,8 +22,9 @@ export function reserveBesideClose(root: HTMLElement, close: HTMLElement): void 
     if (!root.isConnected) return observer.disconnect();
     const reserved = root.querySelectorAll<HTMLElement>('[data-wcr]');
     for (const element of reserved) {
+      if (element.dataset.wcr === 'm') element.style.marginInlineEnd = '';
+      else element.style.paddingInlineEnd = '';
       element.removeAttribute('data-wcr');
-      element.style.paddingInlineEnd = '';
     }
 
     // Room for one line can re-wrap what follows it under the control.
@@ -42,8 +43,17 @@ export function reserveBesideClose(root: HTMLElement, close: HTMLElement): void 
       }
       moved = hits.length ? 1 : 0;
       for (const target of hits) {
-        target.setAttribute('data-wcr', '');
-        target.style.paddingInlineEnd = pad;
+        // A button outside a `.wc-row` (e.g. directly inside `.wc-stack` or
+        // `.wc-split`) would only pad *inside* its background if given
+        // `padding-inline-end`; use `margin-inline-end` so its box clears the
+        // close control (#521).
+        if (target.matches('.wc-button')) {
+          target.dataset.wcr = 'm';
+          target.style.marginInlineEnd = pad;
+        } else {
+          target.dataset.wcr = 'p';
+          target.style.paddingInlineEnd = pad;
+        }
       }
     }
   }).observe(root);

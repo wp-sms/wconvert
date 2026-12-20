@@ -1,0 +1,47 @@
+{
+  "id": "membership-details",
+  "revision": "e6776200adeba12ca2685d375fbc4c9d4c0be37047e0dcf6e85146520018961a",
+  "base_id": "841c1673a80c50fb5315e653bdf70f511dcdc052404e6510cc3c9e97e7aa46ff",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/membership-details-320.png",
+          "sha256": "a251ef745928cd7491dd9b8066325d2629fd1e19cb0c6c8498485b42a7943476"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/membership-details-1440.png",
+          "sha256": "d47752907ffb3b23c795d64b33f9d26632c0fcb839bbd34fdd85c00cf9917b2f"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "9574c76a4a0625f23a3aef16c912807da612a525fd56eb4001d07684c0f2db76"
+}

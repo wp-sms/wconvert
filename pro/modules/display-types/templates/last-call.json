@@ -11,6 +11,7 @@
     "accent-fg": "#121012",
     "border": "#8d857b",
     "input-bg": "#1d1a1d",
+    "placeholder": "muted",
     "font": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     "heading-font": "Impact, Haettenschweiler, 'Arial Narrow Bold', 'Franklin Gothic Bold', sans-serif",
     "heading-size": "3.25rem",

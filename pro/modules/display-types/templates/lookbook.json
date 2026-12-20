@@ -11,6 +11,7 @@
     "accent-fg": "#f7f1e7",
     "border": "#8b7a69",
     "input-bg": "#fbf7f0",
+    "placeholder": "muted",
     "font": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "heading-font": "Didot, 'Bodoni 72', 'Bodoni MT', 'Bodoni Moda', Georgia, serif",
     "heading-size": "3.25rem",

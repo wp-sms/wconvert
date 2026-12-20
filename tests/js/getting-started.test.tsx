@@ -192,4 +192,20 @@ describe('the card', () => {
     // Its own status, so the review card doesn't take it for a dismissal (ADR 0191).
     expect(await screen.findByText('failed')).toBeInTheDocument();
   });
+
+  it('steps aside (inactive) when all campaigns are deleted after first_publish (#518)', async () => {
+    api.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: '2026-10-31', first_conversion: null });
+    render(<Harness rows={[row('A', { published_at: '2026-10-31 09:00:00', deleted_at: '2026-11-01 00:00:00' })]} />);
+
+    expect(await screen.findByText('inactive')).toBeInTheDocument();
+    expect(api.hideChecklist).not.toHaveBeenCalled();
+  });
+
+  it('does not auto-hide checklist when all campaigns are deleted after first_conversion (#518)', async () => {
+    api.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: '2026-10-31', first_conversion: '2026-11-01' });
+    render(<Harness rows={[]} />);
+
+    expect(await screen.findByText('inactive')).toBeInTheDocument();
+    expect(api.hideChecklist).not.toHaveBeenCalled();
+  });
 });

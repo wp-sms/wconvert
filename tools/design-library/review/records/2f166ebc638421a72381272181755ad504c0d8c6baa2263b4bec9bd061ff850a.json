@@ -1,0 +1,63 @@
+{
+  "id": "release-notes-signup",
+  "revision": "eadbe52678e930798c32061bc66dd946dbcca22c1fa2334789fc7c28c686e251",
+  "base_id": "64bf2e8e8f0487c5a9ebca6afb67bd85bfda91e58ff7ea3daf1007ae23f18e35",
+  "decision": "approved",
+  "reviewer": "QA review (#520, #521, #522)",
+  "note": "Verified changelog placeholder contrast fix (#520, 6.66:1); 0 polish flags LTR/RTL, studio journey and live WordPress preview passed.",
+  "at": "2026-12-20T18:56:32Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/review.md",
+          "sha256": "1fb0650d6ea8ac144337abe93e7729974005e6b16e128bff125f730846e3cb48"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/designs-audit.json",
+          "sha256": "4a0d51e0190e388b1bb7790c52e6713c90fba2c94c648a47d218cc69aa3fcf9e"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/campaigns-audit.json",
+          "sha256": "e1ffdb7471f7b6647ef93b7b53f4c0409a3362580cce94ba17b68e49c5a85d2a"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/boards-ltr/campaigns-03.png",
+          "sha256": "d49202d69d9a1bec52f935efd0fbd4455fea43a4b5104b9b134582c4abe82a4c"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/boards-rtl/campaigns-03.png",
+          "sha256": "b7a215c679112cd62ec689738f27516b1f849e7076a207373304c4a7c2d4d53e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/review.md",
+          "sha256": "1fb0650d6ea8ac144337abe93e7729974005e6b16e128bff125f730846e3cb48"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/journeys-all.json",
+          "sha256": "89167bd9d5a50ee7f7dc07e087e80c048dc63d3b178eea43c6b50bedca835e94"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/review.md",
+          "sha256": "1fb0650d6ea8ac144337abe93e7729974005e6b16e128bff125f730846e3cb48"
+        },
+        {
+          "path": "docs/reviews/qa-fixes-2026-12-20/wordpress-live.json",
+          "sha256": "55d0f9dc145ef1e9de65af8924879bff12d8a041dca66ad6600bbb45edcc8e55"
+        }
+      ]
+    }
+  },
+  "record_id": "2f166ebc638421a72381272181755ad504c0d8c6baa2263b4bec9bd061ff850a"
+}

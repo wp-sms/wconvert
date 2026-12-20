@@ -17,6 +17,7 @@
  * refusals appear beside the field while its entered value stays in place.
  */
 
+import { el } from '@renderer/el';
 import { pageLabel } from '@renderer/page-labels';
 
 /** The one element a refusal draws, and the hook the stylesheet styles it by. */
@@ -225,10 +226,9 @@ function body(root: HTMLElement, optinId: string): string {
 export function refuse(root: HTMLElement, message: string, field: string | null): void {
   clear(root);
 
-  const error = document.createElement('p');
+  const error = el('p', CAPTURE_ERROR_CLASS);
 
   error.id = ERROR_ID;
-  error.className = CAPTURE_ERROR_CLASS;
   // `alert` rather than `status`: it is the result of something the visitor
   // just did, and it has to interrupt whatever a screen reader was saying.
   error.setAttribute('role', 'alert');

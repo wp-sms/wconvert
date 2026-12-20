@@ -11,6 +11,7 @@
     "accent-fg": "#15171a",
     "border": "#7f7a6f",
     "input-bg": "#1d2024",
+    "placeholder": "muted",
     "font": "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
     "heading-font": "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
     "heading-size": "1.625rem",

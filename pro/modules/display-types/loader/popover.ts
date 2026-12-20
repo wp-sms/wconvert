@@ -397,6 +397,11 @@ export function mountPopover(options: MountOptions): Mounted {
     bar ? '0' : `max(1rem, var(--wcv-i${start ? 's' : 'e'}, 0px))`,
     'important',
   );
+  if (bar) {
+    // Fixed-width bars (e.g. 930px / 70rem) must sit centred rather than flush
+    // to inset-inline-start when the viewport is wider than the design (#519).
+    element.style.setProperty('margin-inline', 'auto', 'important');
+  }
   element.style.setProperty(
     'inline-size',
     `min(${bar ? '100%' : '100% - 2rem, 26rem'}, var(${WIDTH}, ${A_DESIGNS_OWN_WIDTH}))`,

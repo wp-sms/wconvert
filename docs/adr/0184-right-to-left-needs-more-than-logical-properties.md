@@ -27,6 +27,10 @@ showed five things logical properties cannot reach:
 - **A four-sided `pad` mirrors** in the renderer's token writer, when `document.dir` is `rtl`.
   The stored design does not change. A value with parentheses in it is left alone, because a space
   inside one is not a side.
+  *Amended (#521): `scope()` now emits mirrored `--r` / `--nr` custom properties unconditionally and
+  `css.ts` switches padding via `:dir(rtl)` (and `[data-narrow]:dir(rtl)`), so RTL mirroring follows
+  any ancestor `dir="rtl"` (`<html>`, `<body>`, or a scoped preview container) rather than only
+  `document.dir`.*
 - **Email inputs are left to right** in the renderer, and email and URL inputs in the admin. The
   renderer has no URL field.
 - **The phone control is left to right as a whole:** flag, dial code, chevron, then the number, the
@@ -51,4 +55,5 @@ showed five things logical properties cannot reach:
 - Hebrew loses letter-spacing too, which costs it nothing it relies on.
 - `document.dir` reads the page, not the box. A left-to-right block on a right-to-left site gets
   mirrored padding.
+  *Superseded (#521): `:dir(rtl)` now follows each element's own resolved direction.*
 - Admin numbers and popup fonts are not addressed here.

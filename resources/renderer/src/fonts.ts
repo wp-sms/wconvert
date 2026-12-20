@@ -1,3 +1,4 @@
+import { el } from './el';
 import type { GoogleFont, Template } from './types';
 
 export const firstFamily = (stack: string): string => stack.split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase();
@@ -31,7 +32,7 @@ export function loadFontFaces(fonts: readonly GoogleFont[], allowed: boolean, si
     if (!faces.length) continue;
     const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font.family)}:ital,wght@${faces.join(';')}&display=swap`;
     if ([...document.querySelectorAll<HTMLLinkElement>('link[data-wc-font]')].some(link => link.href === href)) continue;
-    const link = document.createElement('link');
+    const link = el('link');
     link.rel = 'stylesheet'; link.href = href; link.dataset.wcFont = font.family;
     // Failed fonts keep the authored fallback. A later appearance can retry.
     link.addEventListener('error', () => link.remove(), { once: true });

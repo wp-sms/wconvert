@@ -163,32 +163,27 @@
                   ],
                   "end": [
                     {
-                      "type": "stack",
-                      "children": [
-                        {
-                          "type": "button",
-                          "id": "n11",
-                          "label": "Start a project enquiry",
-                          "action": "submit",
-                          "role": "cta_label",
-                          "submission": "request"
-                        },
-                        {
-                          "type": "text",
-                          "id": "n12",
-                          "text": "We use your email to reply. No work is agreed yet.",
-                          "role": "body",
-                          "tokens": {
-                            "text-size": ".9375rem"
-                          }
-                        }
-                      ]
+                      "type": "button",
+                      "id": "n11",
+                      "label": "Start a project enquiry",
+                      "action": "submit",
+                      "role": "cta_label",
+                      "submission": "request"
                     }
                   ],
                   "ratio": 0.5,
                   "basis": "14rem",
                   "tokens": {
                     "gap": "1rem"
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "n12",
+                  "text": "We use your email to reply. No work is agreed yet.",
+                  "role": "body",
+                  "tokens": {
+                    "text-size": ".9375rem"
                   }
                 }
               ],

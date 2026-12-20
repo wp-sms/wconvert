@@ -1,0 +1,47 @@
+{
+  "id": "project-planning-guide",
+  "revision": "4f0c38f2daf6918228a403e1906d9436ed4dd8d65c7b85179a0d7f27f9bdcfd2",
+  "base_id": "6fe1fe93eb17d4c90f1e3da9c733ad641b4f4a054df34116a182bb27acc31d51",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/project-planning-guide-320.png",
+          "sha256": "ba243d7cbb85cdbd756862874c0aa3cedc759fd5e1b5d81021112047f800ad4b"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/project-planning-guide-1440.png",
+          "sha256": "687e763f91557b5ca560286182fdab3d1f5e92350498bf874760e6dac2e0367a"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "7ab0a23ff811c006abf289c6df90aa37bd4b84b85addded928a6a5e94a334d12"
+}

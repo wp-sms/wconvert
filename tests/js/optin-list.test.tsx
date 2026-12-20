@@ -249,6 +249,32 @@ describe('the four situations this screen has to answer', () => {
     expect(screen.getByText('Choose a goal, pick a template, and publish when you’re ready.')).toBeInTheDocument();
   });
 
+  it('shows the plain empty state with Create campaign when all campaigns were deleted after first_publish (#518)', async () => {
+    optins.listOptins.mockResolvedValue([]);
+    gettingStarted.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: null, first_conversion: null });
+    const onCreate = vi.fn();
+    const onEmptyChange = vi.fn();
+
+    render(<OptinList onEdit={() => undefined} onCreate={onCreate} onEmptyChange={onEmptyChange} />);
+
+    expect(await screen.findByText('No campaigns yet')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Get your first campaign live' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Create campaign' }));
+    expect(onCreate).toHaveBeenCalledOnce();
+    await waitFor(() => expect(onEmptyChange).toHaveBeenLastCalledWith(true));
+  });
+
+  it('keeps the header Create button available when the empty list has no inline Create action (#518)', async () => {
+    optins.listOptins.mockResolvedValue([]);
+    gettingStarted.readMilestones.mockResolvedValue({ first_publish: '2026-10-31', first_impression: null, first_conversion: null });
+    const onEmptyChange = vi.fn();
+
+    render(<OptinList onEdit={() => undefined} onEmptyChange={onEmptyChange} />);
+
+    expect(await screen.findByText('No campaigns yet')).toBeInTheDocument();
+    await waitFor(() => expect(onEmptyChange).toHaveBeenLastCalledWith(false));
+  });
+
   /** One card at a time: the review card waits for the checklist (ADR 0191). */
   it('shows the review card once the checklist is put away', async () => {
     window.wconvertAdmin = { exportUrl: '', reviewAsk: 'first', checklistHidden: true } as typeof window.wconvertAdmin;

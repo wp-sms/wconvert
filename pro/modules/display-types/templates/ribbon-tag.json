@@ -109,7 +109,11 @@
                       "name": "email",
                       "label": "Email address",
                       "placeholder": "you@example.com",
-                      "required": true
+                      "required": true,
+                      "tokens": {
+                        "fg": "#1d2b24",
+                        "placeholder": "#54635b"
+                      }
                     },
                     {
                       "type": "button",

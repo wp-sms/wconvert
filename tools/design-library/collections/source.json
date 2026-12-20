@@ -120,7 +120,7 @@
           "setup_id": "repair-advice-request",
           "stage": "any",
           "setup_hash": "f885ddca5099f66427860f18a847a06fcad85a9c28ef079612ffd9b2a3929b24",
-          "design_hash": "52591afdd2aca28637ba8a7f4ca1e0ddb52da120016a424e6c941f8f6c4813b3"
+          "design_hash": "b29366f72319d50158f07a625e3bc74922a79622d4e50534a9311d3571a8a494"
         },
         {
           "setup_id": "website-review-enquiry",
@@ -828,7 +828,7 @@
           "setup_id": "winter-snowglobe-society",
           "stage": "before",
           "setup_hash": "b56d001d04aebec8584b1f85b485ba7c9e49acd04541523b092c859f6486d129",
-          "design_hash": "1d7bbd5ea17a2f24b92ced58e1ee4a691e0bb2d1b3b556974c2f6549d009bca4"
+          "design_hash": "748f66dc775300d68e1bbc4d437f1e61e893a2f11e5ca0334badefc08203a784"
         },
         {
           "setup_id": "winter-small-kindness",

@@ -1,0 +1,208 @@
+{
+  "checkedAt": "2026-12-20T18:55:45.336Z",
+  "site": "http://127.0.0.1:8101",
+  "issue518": {
+    "activeCount": 0,
+    "hasEmptyHeading": true,
+    "hasGettingStartedDeadEnd": false,
+    "createButtons": [
+      "Create campaign"
+    ],
+    "passed": true
+  },
+  "issue519": [
+    {
+      "templateId": "campaign-packing-perk",
+      "rtlMode": "none",
+      "width": 930,
+      "left": 175,
+      "rightGap": 175,
+      "centered": true,
+      "overlaps": [],
+      "errors": []
+    },
+    {
+      "templateId": "campaign-packing-perk",
+      "rtlMode": "html",
+      "width": 930,
+      "left": 175,
+      "rightGap": 175,
+      "centered": true,
+      "overlaps": [],
+      "errors": []
+    },
+    {
+      "templateId": "campaign-first-dibs-signup",
+      "rtlMode": "none",
+      "width": 930,
+      "left": 175,
+      "rightGap": 175,
+      "centered": true,
+      "overlaps": [],
+      "errors": []
+    },
+    {
+      "templateId": "campaign-first-dibs-signup",
+      "rtlMode": "html",
+      "width": 930,
+      "left": 175,
+      "rightGap": 175,
+      "centered": true,
+      "overlaps": [],
+      "errors": []
+    }
+  ],
+  "issue520": [
+    {
+      "templateId": "ribbon-tag",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(29, 43, 36)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "borderColor": "rgb(29, 43, 36)",
+      "placeholderColor": "rgb(84, 99, 91)",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "ticker-line",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(228, 237, 247)",
+      "backgroundColor": "rgb(20, 34, 56)",
+      "borderColor": "rgb(228, 237, 247)",
+      "placeholderColor": "rgb(169, 188, 207)",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "changelog",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(232, 228, 218)",
+      "backgroundColor": "rgb(29, 32, 36)",
+      "borderColor": "rgb(232, 228, 218)",
+      "placeholderColor": "rgb(170, 165, 154)",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "last-call",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(243, 238, 230)",
+      "backgroundColor": "rgb(29, 26, 29)",
+      "borderColor": "rgb(243, 238, 230)",
+      "placeholderColor": "rgb(189, 181, 170)",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "lookbook",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(42, 32, 25)",
+      "backgroundColor": "rgb(251, 247, 240)",
+      "borderColor": "rgb(42, 32, 25)",
+      "placeholderColor": "rgb(94, 80, 69)",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "polaroid",
+      "mounted": true,
+      "hasInput": true,
+      "color": "rgb(44, 38, 33)",
+      "backgroundColor": "rgb(255, 253, 249)",
+      "borderColor": "rgb(44, 38, 33)",
+      "placeholderColor": "rgb(117, 117, 117)",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "issue521": [
+    {
+      "templateId": "campaign-packing-perk",
+      "rtlMode": "html",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "campaign-packing-perk",
+      "rtlMode": "body",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "campaign-first-dibs-signup",
+      "rtlMode": "html",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "campaign-first-dibs-signup",
+      "rtlMode": "body",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "campaign-friday-comic",
+      "rtlMode": "html",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "campaign-friday-comic",
+      "rtlMode": "body",
+      "viewport": 1280,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "request-folio",
+      "rtlMode": "none",
+      "viewport": 320,
+      "touch": true,
+      "overlaps": [],
+      "passed": true,
+      "errors": []
+    },
+    {
+      "templateId": "winter-snowglobe-society",
+      "rtlMode": "html",
+      "viewport": 1280,
+      "touch": true,
+      "step1Overlaps": [],
+      "step2Overlaps": [],
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "issue522": {
+    "templateId": "project-workboard",
+    "mounted": true,
+    "foundControls": true,
+    "inputBottom": 1647.8,
+    "buttonBottom": 1647.8,
+    "bottomDeltaPx": 0,
+    "passed": true,
+    "errors": []
+  },
+  "cleanup": {
+    "created": 12,
+    "deleted": 12,
+    "remainingActive": 0
+  },
+  "failures": []
+}

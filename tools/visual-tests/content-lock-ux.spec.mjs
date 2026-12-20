@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 
-const screenshotDir = resolve(process.cwd(), 'docs/guides/images');
+const screenshotDir = process.env.WCONVERT_UPDATE_GUIDE_IMAGES === '1'
+  ? resolve(process.cwd(), 'docs/guides/images')
+  : resolve(process.cwd(), 'tools/visual-tests/out/content-lock-ux');
 
 test.beforeEach(async ({ page }) => {
   await page.addLocatorHandler(page.getByRole('dialog', { name: 'Welcome to the editor', exact: true }), async () => {
@@ -46,13 +48,23 @@ async function loginAndOpenEditor(page) {
   await page.waitForURL('**/wp-admin/');
   await page.goto('/wp-admin/post-new.php', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => !!window.wp?.blocks?.getBlockType('wconvert/content-lock-divider'))).toBe(true);
-  await page.evaluate(() => window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+  await page.evaluate(() => {
+    window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+    window.wp.data.dispatch('core/interface').enableComplementaryArea('core', 'edit-post/block');
+  });
 }
 
 async function choose(page, name) {
   const picker = page.getByRole('combobox', { name: 'Campaign', exact: true });
+  const option = page.getByRole('option', { name: `Content lock ${name}`, exact: true });
+  await picker.click();
   await picker.fill(name);
-  await page.getByRole('option', { name: `Content lock ${name}`, exact: true }).click();
+  if (!(await option.isVisible())) {
+    await picker.click();
+    await picker.fill('');
+    await picker.pressSequentially(name);
+  }
+  await option.click();
 }
 
 async function shadowText(page, selector = 'body') {
@@ -174,7 +186,7 @@ test('Change, Cancel and Clear leave a usable focus target and preserve long sel
     window.wp.data.dispatch('core/interface').disableComplementaryArea('core');
   });
   const canvas = editor(page);
-  await canvas.getByRole('button', { name: 'Choose Campaign', exact: true }).click();
+  await canvas.getByRole('button', { name: 'Choose a campaign', exact: true }).click();
   const picker = page.getByRole('combobox', { name: 'Campaign', exact: true });
   await expect(picker).toBeVisible();
   await expect(picker).toBeFocused();
@@ -197,14 +209,14 @@ test('Change, Cancel and Clear leave a usable focus target and preserve long sel
     await route.fulfill({ response, json: data });
   });
   await choose(page, 'divider');
-  await page.getByRole('button', { name: 'Refresh Campaigns', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh campaigns', exact: true }).click();
   await expect(page.getByText('Campaign choices updated.', { exact: true })).toBeVisible();
   await expect(selected.locator('strong')).toContainText('A very long Content lock campaign name');
   const overflow = await selected.evaluate(node => node.scrollWidth <= node.clientWidth);
   expect(overflow).toBe(true);
 });
 
-for (const kind of ['divider', 'section']) test(`canvas Choose Campaign focuses the picker for the ${kind} block`, async ({ page }) => {
+for (const kind of ['divider', 'section']) test(`canvas Choose a campaign focuses the picker for the ${kind} block`, async ({ page }) => {
   await openFixture(page, 'basic', '&theme=block');
   await loginAndOpenEditor(page);
   const blockId = await page.evaluate(kind => {
@@ -223,7 +235,7 @@ for (const kind of ['divider', 'section']) test(`canvas Choose Campaign focuses 
   if (kind === 'divider') await page.setViewportSize({ width: 420, height: 900 });
   await page.evaluate(() => window.wp.data.dispatch('core/interface').disableComplementaryArea('core'));
   const canvasBlock = editor(page).locator(`[data-block="${blockId}"]`);
-  await canvasBlock.getByRole('button', { name: 'Choose Campaign', exact: true }).click();
+  await canvasBlock.getByRole('button', { name: 'Choose a campaign', exact: true }).click();
   const picker = page.getByRole('combobox', { name: 'Campaign', exact: true });
   await expect(picker).toBeVisible();
   await expect(picker).toBeFocused();
