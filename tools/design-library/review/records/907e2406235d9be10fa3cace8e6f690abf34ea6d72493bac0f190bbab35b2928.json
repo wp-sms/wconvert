@@ -1,0 +1,47 @@
+{
+  "id": "showroom-information",
+  "revision": "e0d180226db53da890babf51c1703f8976d6b4c5a0c6b58c8f31e1d168528b26",
+  "base_id": "1a092736b8b897a11ba0059f4202096b43e0811a38450edfa3dd812eaa92e64b",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/showroom-information-320.png",
+          "sha256": "28a340e1fc05eb6612b5d3a21e581f1ca48659ec0135e1a92b59116d5b79b217"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/showroom-information-1440.png",
+          "sha256": "7a08f8501c5573b04948c5ce173da42ffcbfca44564580ad7f6a19d29bd4eaba"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "907e2406235d9be10fa3cace8e6f690abf34ea6d72493bac0f190bbab35b2928"
+}

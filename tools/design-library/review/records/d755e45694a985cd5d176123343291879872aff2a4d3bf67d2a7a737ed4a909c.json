@@ -1,0 +1,47 @@
+{
+  "id": "accounting-consultation",
+  "revision": "045f97e68ceeb96ba31fbd96446b611b8a9a9ee9a18466ffccfd3a3d8c82f9fd",
+  "base_id": "963bbc74d77746672be1a55cce9345918eb596e6951ca6eb6e2fce4dd2b35ce8",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/accounting-consultation-320.png",
+          "sha256": "e455dcdc358545811d65423d6db5a8833d29d6fe68046e7ef64c1c5ace35f738"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/accounting-consultation-1440.png",
+          "sha256": "5ebb16168da371ff6397c86c679143a86e2983b90ece3d271dc71abeebfd67d1"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/review.md",
+          "sha256": "438777d237ee10d12f22d764d859c4d671cd876f0b72e0bcaf0afc84d211265e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    }
+  },
+  "record_id": "d755e45694a985cd5d176123343291879872aff2a4d3bf67d2a7a737ed4a909c"
+}

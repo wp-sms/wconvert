@@ -136,7 +136,7 @@ test('winter previews embed declared fonts and preserve fullscreen geometry with
   assert.doesNotMatch(fonts.textContent, /https?:/);
   const root = dom.window.document.querySelector('template').content.querySelector('.wc-root');
   assert.equal(root.style.minBlockSize, '900px');
-  assert.equal(root.style.padding, 'var(--wc-pad)');
+  assert.equal(root.style.padding, 'var(--p, var(--wc-pad))');
   assert.equal(root.querySelector('.wc-close').disabled, true);
   dom.window.close();
 });

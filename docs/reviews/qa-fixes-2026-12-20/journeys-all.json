@@ -1,0 +1,2964 @@
+[
+  {
+    "id": "access-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "accessible-visit-note",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "accounting-consultation",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "add-useful-extras",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "agency-project-enquiry",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "announcement-bar",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "appointment-agenda",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "article-end-newsletter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "assembly-guidance",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "bakery-first-loaf",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "basket-cross-sells",
+    "visited": [
+      "suggestions"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "basket-product-help",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "bf-acid-markdown",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-blackout-strip",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-closing-time",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-early-list",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "bf-final-markdown",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-good-deal-receipt",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-little-black-gift",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-midnight-atelier",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-velvet-rope",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "bf-weekend-curtain",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bf-weekend-edition",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "bulk-gift-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "callback-slip",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-anniversary-event",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-archive",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-coffee-menu",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-department",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-departments",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-fast-lane",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-black-friday-plus-one",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-breakfast-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-deadline-scoreboard",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-delivery-buddy",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-drop-alert",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-extra-gift",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-extra-ten-coupon",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-fifty-fifty-poster",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-finish-line-countdown",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-first-access-pass",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-first-dibs-signup",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-fragrance-booth",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-free-delivery-label",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-friday-comic",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-friday-coupon",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-friday-email-alert",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-friday-game-code",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-friday-pass",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-garden-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-golden-weekend-ticket",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-home-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-layer-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-midnight-fragrance-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-outdoor-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-packing-perk",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-pixel-play-sale",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-price-elevator",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-private-preview",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-restock-mosaic",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-savings-receipt",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-savings-staircase",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-sneaker-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-sound-circle",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-streetwear-poster",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-sweet-edit",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-tech-price-sheet",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-turn-it-up",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-twelve-month-deal",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-welcome-buddy",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-welcome-label",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-welcome-perk",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-welcome-shortcut",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "campaign-wishlist-alert",
+    "visited": [
+      "offer",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "campaign-your-welcome-pal",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "care-clinic-request",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "cart-after-a-while",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cart-delivery-help",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cart-on-the-way-out",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cart-straight-away",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "category-promotion",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "ceramics-open-studio",
+    "visited": [
+      "exhibition"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "checklist-download",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "cleaning-quote",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "cm-chrome-hour",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-command-save",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-cyber-club",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "cm-digital-after-hours",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-electric-aisle",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-midnight-transmission",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-night-shift",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "cm-pixel-drop",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "cm-system-upgrade",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "coffee-taste-finder",
+    "visited": [
+      "taste",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "collection-discovery",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "collection-interest",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "colour-collection-notes",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "consultation-corner",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "consultation-invitation",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "content-guide",
+    "visited": [
+      "interests",
+      "guide",
+      "signup",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "content-upgrade",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "contributor-guidelines",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "contributor-pitch-checklist",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "coupon-ticket",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "course-advice-request",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "custom-project-start",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "delivery-announcement",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "dispatch-schedule",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "drop-alerts",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "earlier-appointment-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "early-access-launch",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "edition-early-access",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "edition-sample-signup",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "editorial-weekly",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "equipment-hire-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "equipment-return-checklist",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "event-calendar",
+    "visited": [
+      "details"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "event-registration-link",
+    "visited": [
+      "details"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-curious-future",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-date-with-making",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-desk-away",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-fresh-start",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-little-thank-you",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-a-note-from-the-maker",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-almost-somewhere",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-an-evening-worth-making",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-an-occasion-worth-keeping",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-another-good-round",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-before-the-drop",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-better-together",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-bloom-notes",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-build-something-good",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-first-light-journal",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-fix-it-friday",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-frame-by-frame",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-from-the-ground-up",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-good-dog-society",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-listen-closer",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-listening-party",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-make-it-yours",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-one-good-idea",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-open-atelier",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-out-of-office",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-permission-to-pause",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-room-in-your-inbox",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-school-of-small-things",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-slow-sunday-notes",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-small-batch-bulletin",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-soft-science",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-start-a-conversation",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-sunday-crumb",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-comfort-zone",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-curious-corner",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-daily-ritual",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-future-is-friendly",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-lemon-hour",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-listening-room",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-little-things-shop",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-long-weekend-pass",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-next-chapter",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-object-room",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-reading-shelf",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-scenic-route",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-small-start-studio",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-useful-checklist",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-useful-sale",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "everyday-the-weekend-court",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "everyday-your-kind-of-weekend",
+    "visited": [
+      "s1",
+      "thanks"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "excerpt-window",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "experience-kit-finder",
+    "visited": [
+      "experience",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "explore-compatible-extras",
+    "visited": [
+      "suggestions"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "final-hours-sale",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "finish-the-set",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "first-order-receipt",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "fit-checklist",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "fitness-introduction",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "flower-workshop-invitation",
+    "visited": [
+      "invitation"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "fullscreen-announcement",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "fullscreen-guide",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "fullscreen-newsletter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "furniture-fit-guide",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "garment-fit-guide",
+    "visited": [
+      "guide"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "gift-finder",
+    "visited": [
+      "recipient",
+      "budget",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "gift-message-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "gift-planning-guide",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "gift-wrap-details",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "group-training-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "guide-download",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "halloween-after-dark-offer",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "halloween-midnight-flight-offer",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "halloween-midnight-offer",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "halloween-sale-countdown",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "halloween-treat-signup",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "headlines-optional-sms",
+    "visited": [
+      "email",
+      "sms",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "holiday-service-hours",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "home-repair-quote",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "homeware-care-notes",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "journey-email-only",
+    "visited": [
+      "email",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "journey-email-then-sms",
+    "visited": [
+      "email",
+      "sms",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "journey-enquiry",
+    "visited": [
+      "request",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "journey-offer-first",
+    "visited": [
+      "offer",
+      "email",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "landscaping-enquiry",
+    "visited": [
+      "request",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "language-support-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "launch-checklist",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "launch-index",
+    "visited": [
+      "details"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "launch-interest",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "lighting-collection",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "listening-night-invitation",
+    "visited": [
+      "invitation"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "local-class-news",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "local-pickup-details",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "maintenance-letter",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "maker-notes",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "maker-session-invitation",
+    "visited": [
+      "offer",
+      "email",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "material-comparison",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "membership-details",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "monthly-planting-letter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "new-arrivals-link",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "new-batch-first-look",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "night-sky-letter",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "one-line-invite",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "opening-hours-signpost",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "packaging-details",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "personalisation-enquiry",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "photography-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "portfolio-feedback-request",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "pre-visit-checklist",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "product-advice-request",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "product-care-guide",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "product-demo-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "product-detail-sheet",
+    "visited": [
+      "details"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "product-finder",
+    "visited": [
+      "need",
+      "garden",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "project-planning-guide",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "project-readiness-guide",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "project-stage-finder",
+    "visited": [
+      "stage",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "read-to-the-end",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "reader-format-choice",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "reader-panel-interest",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "reader-question",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "reading-notes-guide",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "reading-path-finder",
+    "visited": [
+      "topic",
+      "depth",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "reading-recommendation",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "recommend-accessory",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "related-essay",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "release-notes-signup",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "remote-consultation-details",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "remote-walkthrough-request",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "renovation-callback",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "repair-advice-request",
+    "visited": [
+      "request",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "repair-assessment",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "repair-workshop-news",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "request-a-callback",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "request-a-quote",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "rereading-essay",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "restock-announcements",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "restyling-notes",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "return-policy-guide",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "returns-deadline-notice",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "room-planning-worksheet",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "sale-announcement",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "sale-deadline",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "sample-request",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "seasonal-service-link",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "seasonal-sunshine",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "series-start",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "service-area-check",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "service-enquiry",
+    "visited": [
+      "service",
+      "contact",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "service-finder",
+    "visited": [
+      "needs",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "service-fit-brief",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "service-open-day",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "service-options-guide",
+    "visited": [
+      "offer"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "service-process-strip",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "service-text-updates",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "shopping-guidance",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "show-message-free-shipping",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "show-message-opening-hours",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "showroom-information",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "sizing-guide",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "slower-outdoor-guide",
+    "visited": [
+      "invitation",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "sms-message-preview",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "space-fit-finder",
+    "visited": [
+      "space",
+      "match"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "spare-parts-advice",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "specification-sheet",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "studio-conversation",
+    "visited": [
+      "request",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "studio-welcome",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "sunday-reading",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "supper-evening-menu",
+    "visited": [
+      "menu"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "thoughtful-gift-direction",
+    "visited": [
+      "interests",
+      "direction"
+    ],
+    "finalKind": "result",
+    "passed": true
+  },
+  {
+    "id": "topic-reading-list",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "trade-account-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "translation-project-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "tutoring-introduction",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "upholstery-samples",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "venue-hire-checklist",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "venue-visit-request",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "vip-early-access",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "visiting-details",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "website-review-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "weekend-observations",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "weeknight-recipe-sample",
+    "visited": [
+      "sample",
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "welcome-discount",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "wholesale-enquiry",
+    "visited": [
+      "details",
+      "received"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-advent-letter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-after-hours-atelier",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-all-wrapped-up",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-before-the-bow",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-bright-new-chapter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-by-the-fire",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-candle-club",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-christmas-express",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-dear-december",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-digital-gift",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-dispatch-desk",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-final-sparkle",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-first-light-access",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-first-page",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-fresh-start-club",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-gift-atelier",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-hello-2027",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-hello-tomorrow",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-holiday-post",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-last-sleigh",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-little-gift",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-midnight-garden",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-ornament-edit",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-paper-pine",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-pickup-window",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-ribbon-reminder",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-ribbon-room",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-santa-letter",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-shop-is-sleeping",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-small-kindness",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-snowglobe-society",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-softer-beginning",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-still-time",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-thoughtful-list",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-tied-with-joy",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-winter-hours",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-winter-postcards",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-winter-reading-room",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "winter-winter-windows",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "winter-wrapped-in-colour",
+    "visited": [
+      "s1"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "workshop-programme",
+    "visited": [
+      "programme"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "workspace-change-story",
+    "visited": [
+      "details"
+    ],
+    "finalKind": "content",
+    "passed": true
+  },
+  {
+    "id": "writing-checklist",
+    "visited": [
+      "s1",
+      "s2"
+    ],
+    "finalKind": "acknowledgement",
+    "passed": true
+  },
+  {
+    "id": "writing-session-details",
+    "visited": [
+      "information"
+    ],
+    "finalKind": "content",
+    "passed": true
+  }
+]

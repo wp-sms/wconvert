@@ -514,10 +514,12 @@ describe('the box', () => {
     expect(mounted.root?.querySelector('[data-role=success_headline]')).not.toBeNull();
   });
 
-  it('pins the bar to the block-end edge, free to take the whole inline axis', () => {
+  it('pins the bar to the block-end edge, free to take the whole inline axis and centred when narrower (#519)', () => {
     const box = boxOf('floating_bar');
 
     expect(box.style.getPropertyValue('inset-inline')).toBe('0');
+    expect(box.style.getPropertyValue('margin-inline')).toBe('auto');
+    expect(box.style.getPropertyPriority('margin-inline')).toBe('important');
   });
 
   it('pins a top bar to the safe block-start edge and sends it in from above', () => {

@@ -604,21 +604,28 @@ export function OptinList({
   };
   const empty = list.status === 'ready' && all.length === 0;
   const known = list.status === 'ready';
-  useEffect(() => onEmptyChange?.(known ? empty : null), [known, empty, onEmptyChange]);
-  // The getting-started card (ADR 0176). On an empty site it replaces the
-  // bare empty state.
+  // The getting-started card (ADR 0176). On a brand-new empty site it replaces
+  // the bare empty state, but only when the card itself carries the Create
+  // button — never leaving an empty list with no way to create (#518).
   const checklist = useChecklist(list.status === 'ready' ? list.data : null, goalEntries, labelsError !== null);
-  const card = checklist.status === 'shown'
+  const cardProvidesCreate = checklist.status === 'shown'
+    && checklist.checklist.steps.some((step) => step.id === 'create' && step.state === 'current')
+    && onCreate !== undefined;
+  const card = checklist.status === 'shown' && (!empty || cardProvidesCreate)
     ? <GettingStarted checklist={checklist.checklist} onCreate={onCreate} onEdit={onEdit} onHide={checklist.hide} />
     : null;
   // One card at a time: the review card waits until the checklist is put
   // away, including its "You're all set" step (ADR 0191).
   const review = checklist.status === 'hidden' ? <ReviewCard /> : null;
-  if (empty && card) return card;
   // Until the card's milestones arrive the empty site keeps the table's own
   // skeleton, so the wait is one shape and not a second placeholder before it.
   const pending = empty && checklist.status === 'pending';
-  const listEmpty = empty && !pending;
+  const listEmpty = empty && !pending && !card;
+  // Only ask the page header to hide its primary Create button when the empty
+  // surface itself renders one (or is still resolving into one) (#518).
+  const emptyCarriesCreate = empty && (pending || cardProvidesCreate || (listEmpty && onCreate !== undefined));
+  useEffect(() => onEmptyChange?.(known ? emptyCarriesCreate : null), [known, emptyCarriesCreate, onEmptyChange]);
+  if (empty && card) return card;
   const decisionWords = decision ? decisionCopy(decision.kind, decision.row.parent_id !== null, nameOf(decision.row), decision.row.arms.length) : null;
   const groupWords = groupConfirm ? groupConfirmCopy(groupConfirm.action, groupConfirm.plan) : null;
   return (

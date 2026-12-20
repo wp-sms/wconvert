@@ -1,0 +1,47 @@
+{
+  "id": "local-pickup-details",
+  "revision": "7ae4e59415e082cc147c86115ad09d2f29cde0d83347a6d63f8495f32c10f9de",
+  "base_id": "3c926161d4406e7cff4026728b4dec82bb98dc5f35f0b167cc87dc9ded22cf66",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/local-pickup-details-320.png",
+          "sha256": "733a5bbc6e627b0a039f5d515497f701e42762e5309eeb3057fce2ab22af0bc0"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/local-pickup-details-1440.png",
+          "sha256": "54d0ccd5828a1787d6e968fbfc1da63b7ad0f3775b3d18b70a7aa73a6c876667"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "37f061b99f20acf1cfbcd88cbe609712e0dc96a3cfbd658782ca0a2a73c33adb"
+}

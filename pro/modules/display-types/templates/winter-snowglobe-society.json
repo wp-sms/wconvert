@@ -279,7 +279,7 @@
                 }
               ],
               "tokens": {
-                "pad": "48px 35px",
+                "pad": "60px 35px 48px",
                 "gap": "1.25rem",
                 "radius": "0"
               },

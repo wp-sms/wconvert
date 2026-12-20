@@ -1,0 +1,47 @@
+{
+  "id": "rereading-essay",
+  "revision": "59cf9cdf63ef1609310865bed9072306b78eeb725aad813135245d5f88a5cff2",
+  "base_id": "21ebba13086fef04dc1efe45d1ea34b409493223d7d05023a0ada237afa1eb14",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/rereading-essay-320.png",
+          "sha256": "c8fd6b3de70c2d96117771638db49c5283f380ccd221da85e819c35a53e11c6e"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/rereading-essay-1440.png",
+          "sha256": "032c0cb5eb3b693654d6de8ebce75cbfe5febb7b80466d9680661d4d3879a05c"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "272df2456fd779a547991844fad9c6efd2d2583dd0fa65d615997e225807d5aa"
+}

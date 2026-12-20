@@ -185,23 +185,25 @@ export const REFERABLE = ['bg', 'fg', 'muted', 'accent', 'accent-fg', 'border', 
  * property the author was trying to set.
  */
 function scope(element: HTMLElement, tokens: Tokens | undefined, prefix = TOKEN_PREFIX): void {
+  const style = element.style;
   for (const [name, value] of Object.entries(tokens ?? {})) {
-    element.style.setProperty(
+    style.setProperty(
       prefix + name,
-      /*
-        **A reference always points at the WIDE name**, at both prefixes. A
-        narrow bag saying `{"bg":"accent"}` means *follow the accent* — and
-        `--wc-n-accent` exists only on a box that carries a narrow bag, so
-        pointing the mirror at itself would resolve to nothing on most of them.
-      */
       value !== name && REFERABLE.includes(value)
         // Secondary actions can follow foreground even in an unstyled template.
         // Match the root's CSS fallback when that optional token is absent.
         ? `var(${TOKEN_PREFIX}${value}${value === 'fg' ? ',#111827' : ''})`
-        // A four-sided `pad` names physical sides, and usually clears the close
-        // control at the end of the line. So it mirrors, as the control does.
-        : name === 'pad' && document.dir === 'rtl' && !value.includes('(') ? value.replace(/^(\S+) (\S+) (\S+) (\S+)$/, '$1 $4 $3 $2') : value,
+        : value,
     );
+    if (name === 'pad') {
+      // Mirror four-sided `pad` into internal RTL custom properties so CSS
+      // `:dir(rtl)` follows any ancestor `dir="rtl"` (not only `document.dir`)
+      // and every box setting `pad` shadows any inherited value (#521).
+      style.setProperty(
+        prefix === NARROW_PREFIX ? '--nr' : '--r',
+        value.includes('(') ? value : value.replace(/^(\S+) (\S+) (\S+) (\S+)$/, '$1 $4 $3 $2'),
+      );
+    }
   }
 }
 
@@ -716,8 +718,7 @@ function countdown(node: CountdownNode): HTMLElement {
       const word = el('small');
 
       word.textContent = label;
-      element.append(wrap('span', 'wc-unit', slot(unit)));
-      element.lastElementChild!.append(word);
+      element.append(wrap('span', 'wc-unit', slot(unit), word));
     }
   } else {
     element.append(slot());
@@ -730,10 +731,10 @@ function countdown(node: CountdownNode): HTMLElement {
   return element;
 }
 
-/** One element around one child, so the SVG has a box the layout can size. */
-function wrap(tag: string, className: string, child: Node): HTMLElement {
+/** One element around its children, so the SVG or control has a box the layout can size. */
+function wrap(tag: string, className: string, ...children: Node[]): HTMLElement {
   const element = el(tag, className);
-  element.append(child);
+  element.append(...children);
 
   return element;
 }
@@ -823,7 +824,7 @@ const UNFILLED = / ?(%s|%b|%i)/g;
  * worse than offering none (ADR 0032). An absent emphasis is treated
  * identically — one rule for both marks rather than two that could drift.
  */
-function sentence(tag: string, className: string, node: Sentence): HTMLElement {
+function sentence<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, node: Sentence): HTMLElementTagNameMap[K] {
   const element = el(tag, className);
   const href = safeHref(node.link?.href);
 
@@ -991,14 +992,7 @@ function field(node: FieldNode): HTMLElement | null {
     label.append(required);
   }
 
-  const wrapper = wrap('div', 'wc-field', label);
-  if (input instanceof HTMLSelectElement) {
-    const control = wrap('div', 'wc-select', input);
-    control.append(controlIcon('chevron'));
-    wrapper.append(control);
-  } else {
-    wrapper.append(input);
-  }
+  const wrapper = wrap('div', 'wc-field', label, input instanceof HTMLSelectElement ? wrap('div', 'wc-select', input, controlIcon('chevron')) : input);
   if (name === 'phone') {
     const hint = el('small', 'wc-phone-fallback');
     hint.textContent = (window as Window & { __wcPhoneLabels?: Record<string, string> }).__wcPhoneLabels?.fallback
@@ -1118,9 +1112,6 @@ function consent(node: ConsentNode): HTMLElement {
   if (node.id) box.dataset.captureId = node.id;
   box.required = true;
 
-  label.setAttribute('for', box.id);
-  const wrapper = wrap('div', 'wc-consent', box);
-  wrapper.append(label);
-
-  return wrapper;
+  label.htmlFor = box.id;
+  return wrap('div', 'wc-consent', box, label);
 }

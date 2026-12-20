@@ -1,4 +1,5 @@
 import { DECORATION_CSS } from './decorations';
+import { el } from './el';
 /**
  * Every line of the vocabulary's stylesheet, in two halves.
  *
@@ -103,7 +104,8 @@ export const SHADOW_CSS =
    *
    * `none` is a legal layer in the list, so the default costs no branch.
    */
-  `.wc-root,.wc-media,.wc-panel{background:var(--wc-bg,#fff);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--wc-pad,1.5rem)}` +
+  `.wc-root,.wc-media,.wc-panel{background:var(--wc-bg,#fff);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--p,var(--wc-pad,1.5rem))}` +
+  `:dir(rtl){--p:var(--r)}` +
   `.wc-root,.wc-panel{background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none)}` +
   `.wc-root{container:wc/inline-size;inline-size:min(var(--wc-width,${A_DESIGNS_OWN_WIDTH}),100%);max-block-size:85dvh;overflow:auto;position:relative;box-shadow:var(--wc-shadow,0 10px 40px rgba(0,0,0,.18))}` +
 
@@ -788,7 +790,7 @@ export const SHADOW_CSS =
    * desktop, and the viewport would call it wide. `.wc-root` is the container,
    * declared above.
    * --------------------------------------------------------------------- */
-  `@container wc (max-width:24rem){[data-narrow]{${'bg fg muted placeholder accent accent-fg border input-bg font heading-font heading-size heading-weight heading-leading heading-style image-height bg-size countdown-size tracking text-size text-weight leading radius pad gap width align bg-image image-position overlay shadow motion backdrop close-fg close-bg close-border close-radius close-inset error-fg error-bg'.split(' ').map(name => `--wc-${name}:var(--wc-n-${name})!important`).join(';')}}}`;
+  `@container wc (max-width:24rem){[data-narrow]{${'bg fg muted placeholder accent accent-fg border input-bg font heading-font heading-size heading-weight heading-leading heading-style image-height bg-size countdown-size tracking text-size text-weight leading radius pad gap width align bg-image image-position overlay shadow motion backdrop close-fg close-bg close-border close-radius close-inset error-fg error-bg'.split(' ').map(name => `--wc-${name}:var(--wc-n-${name})!important`).join(';')}}[data-narrow]:dir(rtl){--r:var(--nr)!important}}`;
 
 let premiumStyles = '', sharedSheet: CSSStyleSheet | undefined;
 export function registerJourneyStyles(css: string): void { premiumStyles = css; sharedSheet = undefined; }
@@ -799,6 +801,6 @@ export function attachMountedStyles(shadow: ShadowRoot): void {
     if (!sharedSheet) (sharedSheet = new CSSStyleSheet()).replaceSync(css);
     shadow.adoptedStyleSheets = [sharedSheet];
   } catch {
-    const s = document.createElement('style'); s.textContent = css; shadow.append(s);
+    const s = el('style'); s.textContent = css; shadow.append(s);
   }
 }

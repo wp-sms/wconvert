@@ -1744,6 +1744,12 @@
           "date": "2026-09-29",
           "revision": "e8238b565bb7d820d679004f0c5715d57ec4a6ea9cbc9e022d236db674da7c1c",
           "note": "Improve field boundary contrast, including the phone library wrapper where used; preserve field and submission IDs."
+        },
+        {
+          "version": 4,
+          "date": "2026-12-20",
+          "revision": "3a931cc842cecf05c03c5d8a3e60935e6531ec54aae89668f27302fe6ef6217a",
+          "note": "Add narrow top padding to clear close button at 320px (#521)"
         }
       ]
     },
@@ -2434,6 +2440,12 @@
           "date": "2026-10-20",
           "revision": "e0bc7458b9c629b1e6747d58d2b9db5358d33cf411bb7146257465f8f09706c8",
           "note": "Polish original composition after desktop, phone, intermediate-width and native review."
+        },
+        {
+          "version": 3,
+          "date": "2026-12-20",
+          "revision": "b96f887353901d88a8aa3e951f1a6ac04022da03a4e31eb96a0909dfce2f23fa",
+          "note": "Align email input and submit button along their bottom edge on desktop (#522)"
         }
       ]
     },
@@ -2590,6 +2602,12 @@
           "date": "2026-10-21",
           "revision": "f14808b076a7914014e6cc06dbf4e9e95c46f0e4bfdc7830b644a711e9396dfe",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "dfdb01e595a04ac26031fdf3bb145cd44d8621ffc6a70ffbb4e32e3a7d4a7b19",
+          "note": "Set explicit muted placeholder color for WCAG AA contrast (#520)"
         }
       ]
     },
@@ -2602,6 +2620,12 @@
           "date": "2026-10-21",
           "revision": "892024d172e9ffb9ca9b1952e728381b2d472b3bfa1a1519abe3bcb5453a0f01",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "5bf9a7ad8d9ab025603d109df575c2790ca45395f104f01b6cea007c772b55d4",
+          "note": "Set readable dark input text and placeholder contrast on white input (#520)"
         }
       ]
     },
@@ -2614,6 +2638,12 @@
           "date": "2026-10-21",
           "revision": "e2b6386fcfc7d299392b48f4e8cda16a947539b7b61fe6bf8bbf15bb63806da4",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "be6bfa2bce7d29671f259980984bb389d78f529e1c8b27a3e355d587216e1419",
+          "note": "Set explicit muted placeholder color for WCAG AA contrast (#520)"
         }
       ]
     },
@@ -2626,6 +2656,12 @@
           "date": "2026-10-21",
           "revision": "d0d3b35b8140a06facd9623bcde254ffab8136bba920cf37111a1bc65850238d",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "77ac8e48b6fd21a288b07568efa45a0cf5a2ad04bc5a539ba192ac5317d67e4b",
+          "note": "Set explicit muted placeholder color for WCAG AA contrast (#520)"
         }
       ]
     },
@@ -2662,6 +2698,12 @@
           "date": "2026-10-21",
           "revision": "ad94e55ca40d590c7dfe5ad143491b3e75f392cc88edbf3a04843879c01b9c97",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "ffa1dfaeb31f695d72d864bc4ffe05e71395d1773b8b9401f90e0ede22b8b264",
+          "note": "Darken input border to meet WCAG 3:1 field contrast (#520)"
         }
       ]
     },
@@ -2686,6 +2728,12 @@
           "date": "2026-10-21",
           "revision": "bfae7707c2eb1e5016c6df6d0a5bb12a4e0d7f85ee769849096e1d5690f2f0f5",
           "note": "New design from the 12-design batch; approved in the Phase 1 preview (claude.ai/artifact/NfNziR1aM1t6wTuWiNDjsF, version 4)."
+        },
+        {
+          "version": 2,
+          "date": "2026-12-20",
+          "revision": "e5c2f28f25ce9912c35b120e9a6625b58ad6881012c02c2f7c167abd6935f392",
+          "note": "Set explicit muted placeholder color for WCAG AA contrast (#520)"
         }
       ]
     },
@@ -3520,6 +3568,12 @@
           "date": "2026-10-23",
           "revision": "83b49b2aec400c0467c41e9ff2db7f3f4a668e1267f6f43ccdbf27915e1b3b8f",
           "note": "Restore approved winter prototype composition, palette, typography, native controls and responsive spacing; verify paired desktop/phone screens."
+        },
+        {
+          "version": 3,
+          "date": "2026-12-20",
+          "revision": "98b921431d486a258bef09ec74234ee6dc06a40aa25c3ea42897a59509a66c97",
+          "note": "Increase step-2 top padding to clear close button on touch screens (#521)"
         }
       ]
     },

@@ -12,7 +12,7 @@ export function decorateFullscreen(root: HTMLElement, width: unknown, height = '
   // A full-bleed design owns its spacing in its panels. Adding a second frame
   // here changes both its column proportions and its illustration placement.
   // Designs without authored padding retain the container's safe defaults.
-  if (authoredPadding) root.style.padding = 'var(--wc-pad)';
+  if (authoredPadding) root.style.padding = 'var(--p, var(--wc-pad))';
   for (const child of root.children) {
     if (!(child instanceof HTMLElement) || child.classList.contains('wc-close')) continue;
     Object.assign(child.style, {

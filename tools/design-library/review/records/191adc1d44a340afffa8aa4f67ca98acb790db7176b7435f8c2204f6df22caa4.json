@@ -1,0 +1,47 @@
+{
+  "id": "personalisation-enquiry",
+  "revision": "17373579f3e20e71bbbabc0522e05489fe7a47dd2a7af603eada76daf4f131c0",
+  "base_id": "7cf730974965c482d5058061aca62a9263ce1860bbe9b4acd569e268da28cb2a",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/personalisation-enquiry-320.png",
+          "sha256": "dbc5ac735c321bcf68eaf20b874f3df86e7436359baceb0d0942a80132c7e3de"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/personalisation-enquiry-1440.png",
+          "sha256": "4c5f88e28c23c707d4450f6fc5fa94a5692ea1649c67f8b8e7f34c8a93fac184"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "191adc1d44a340afffa8aa4f67ca98acb790db7176b7435f8c2204f6df22caa4"
+}

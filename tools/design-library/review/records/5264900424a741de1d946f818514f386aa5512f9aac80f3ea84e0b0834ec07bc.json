@@ -1,0 +1,47 @@
+{
+  "id": "reading-path-finder",
+  "revision": "4f8086e76deaab0a1184804272d6a238b5e63b91d26883ba085a66fe7911b52c",
+  "base_id": "d3f00f2465d01673a5d34b7d51d7072dbb9e92f4adfdd3b6e481015b2cdf034f",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reading-path-finder-320.png",
+          "sha256": "37c0897e559cb29e094100544d5acf95a18b214ed883f1c324d8f4723cfceb9e"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reading-path-finder-1440.png",
+          "sha256": "72c8a0258e8f0b14bc2cdafa893bf587c912f518fa5bebe9e69ab0a7a8723f64"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "5264900424a741de1d946f818514f386aa5512f9aac80f3ea84e0b0834ec07bc"
+}

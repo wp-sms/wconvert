@@ -342,8 +342,8 @@
       "added": 68
     },
     "request-folio": {
-      "revision": 2,
-      "content": "e2da86d5ace378025fd3972a402cc9e9a27671168f09c51cfcf9d11a6845a700",
+      "revision": 3,
+      "content": "79c8c18d8278e8781450fefb21dc82f0e3f0dca15535efa13a1fce0594061761",
       "added": 69
     },
     "resource-index": {
@@ -462,8 +462,8 @@
       "added": 174
     },
     "changelog": {
-      "revision": 3,
-      "content": "31d871c64380a0de8d74e506a6d8411a31eed31ae0d407edf2bceb5fcae37290",
+      "revision": 4,
+      "content": "156bcb12fb5928cacce5fe1e3f060f4a81018a58d2190f21f27da57599fd49e0",
       "added": 175
     },
     "field-guide": {
@@ -482,18 +482,18 @@
       "added": 178
     },
     "last-call": {
-      "revision": 3,
-      "content": "129b544b33c9a610d0022019e11ec0dfef065ba9eac36fc501c26e7689c86ab6",
+      "revision": 4,
+      "content": "6753827fdefef9fdfddf2e1faaa7b7b92436bb535e48b8cfd9ce48c9fd8c6a88",
       "added": 179
     },
     "lookbook": {
-      "revision": 4,
-      "content": "6c4a4e3945750352cb0b11455f6bd42d7d1e65ec5a0f945c00b85b1dcb081dc5",
+      "revision": 5,
+      "content": "9c4c561b56ee6bcd0f6c9ebd5bb471a3f62999daa8f02b288071581b1d803eec",
       "added": 180
     },
     "polaroid": {
-      "revision": 3,
-      "content": "a65c60c758310d7bb118c98fabcc88e6ef40ad6b5ffb0aad3ab2bafc567b602d",
+      "revision": 4,
+      "content": "9cea3d678b2530c91491355f8a10d32533a1ea0560265dd83823da9685473bd7",
       "added": 181
     },
     "product-trio": {
@@ -502,8 +502,8 @@
       "added": 182
     },
     "ribbon-tag": {
-      "revision": 3,
-      "content": "0cc77cfc1e8dd102cbc3938a40a8350e44ff7eaac49ee01a26504c2dcfab92ea",
+      "revision": 4,
+      "content": "58ede2395896e8956420053a2af3966ccd9ae260091d542e3fba3c71d9a224e6",
       "added": 183
     },
     "tasting-card": {
@@ -512,8 +512,8 @@
       "added": 184
     },
     "ticker-line": {
-      "revision": 3,
-      "content": "668e0c91d991638def80f89a46eb7a93ded14d148a8e6b92a8bef88355d72895",
+      "revision": 4,
+      "content": "0b1128526ec1467a9d77ba38e83c73ee3a681e6502ebd9666b66e24acff476b4",
       "added": 185
     },
     "halloween-bats": {
@@ -792,8 +792,8 @@
       "added": 321
     },
     "winter-snowglobe-society": {
-      "revision": 3,
-      "content": "159820cb1110b43ada37f992b5e113421deedc481e7828a2311b987bc1442f10",
+      "revision": 4,
+      "content": "2150ec366a2d8d444bb28cebe600fed6f64d338a89e15e95be7385717c629b0a",
       "added": 322
     },
     "winter-softer-beginning": {
@@ -852,8 +852,8 @@
       "added": 373
     },
     "project-workboard": {
-      "revision": 1,
-      "content": "bbc3145e46cc729fed8658b2cbc9459955a21119740d407be2870fbd7f8a516c",
+      "revision": 2,
+      "content": "b5ca85442d0f0ff4cd2fd3ef7925a96e6fcc650a345824cc3ef1b6eb75bf4834",
       "added": 374
     },
     "weekend-broadsheet": {
@@ -1569,8 +1569,8 @@
       "added": 114
     },
     "repair-advice-request": {
-      "revision": 2,
-      "content": "00fa6b2901b5400d196d1421187c319b3588283de67d9fe7b610418b4e5b4e2a",
+      "revision": 3,
+      "content": "adc69f6bb97c580acdec077ace3a300539ecb95919e8437851bd74ee1da64912",
       "added": 115
     },
     "repair-assessment": {
@@ -1864,13 +1864,13 @@
       "added": 173
     },
     "final-hours-sale": {
-      "revision": 4,
-      "content": "429b15cffac7be25a2ba276474bc35f50bbf857998af1964e8b980695e1d4c67",
+      "revision": 5,
+      "content": "9a3c83b76a3736403313b5cbfc2b690b911d18b1780e268895eeb1eb843db887",
       "added": 186
     },
     "early-access-launch": {
-      "revision": 5,
-      "content": "efc6e393ad0d6114068c9988e4394f4097a226b3f1f3900f60bdd52451083615",
+      "revision": 6,
+      "content": "d214e49dbf538586ba372257856689be4bee2f2f6d40a0adc3c4dd3d639f8c2c",
       "added": 187
     },
     "monthly-planting-letter": {
@@ -1879,8 +1879,8 @@
       "added": 188
     },
     "new-batch-first-look": {
-      "revision": 4,
-      "content": "88e3b01556c87b41dae37584fe027f9afdf256bfc210df6b5f9ed45ff71cd5cc",
+      "revision": 5,
+      "content": "9b9948619e24528fb0fafa899c5d084a5af4f031bd9342e8f0e4979fde761b65",
       "added": 189
     },
     "finish-the-set": {
@@ -1889,8 +1889,8 @@
       "added": 190
     },
     "release-notes-signup": {
-      "revision": 4,
-      "content": "68e3c52554c0ef9fb6b17b1da0dc97f9ea52adabe876052f4e529f5b859b8f14",
+      "revision": 5,
+      "content": "18f24ec0859e22a240e55e93d68aedd825ed1c4c30c93d891b05d532eb1cb865",
       "added": 191
     },
     "bakery-first-loaf": {
@@ -2419,8 +2419,8 @@
       "added": 361
     },
     "winter-snowglobe-society": {
-      "revision": 3,
-      "content": "bae13d9977d18db0380c7b0eef01e9f9dc2f77e79e6075483b73d58aea4a6073",
+      "revision": 4,
+      "content": "e4af6c7e8d5de528ebfae0b425f01342497df9fb32817959a60e271053e39bb2",
       "added": 362
     },
     "winter-softer-beginning": {
@@ -2474,8 +2474,8 @@
       "added": 376
     },
     "custom-project-start": {
-      "revision": 1,
-      "content": "6509aec0515af59bf8a8797b9a121c24eaab26b9129de176e2d71dc27f388d10",
+      "revision": 2,
+      "content": "eaa2d34beaedd90cef6987654a63b5c09cc3f42a648fef0baa2442b845f1fe38",
       "added": 377
     },
     "local-class-news": {

@@ -12,12 +12,16 @@ const panel = (tokens: Record<string, string>, narrow?: Record<string, string>) 
 describe('right to left', () => {
   afterEach(() => { document.dir = ''; });
 
-  it('mirrors a four-sided pad, which clears the close control at the end of the line', () => {
-    document.dir = 'rtl';
+  it('mirrors a four-sided pad into the RTL custom property regardless of document.dir (#521)', () => {
     const box = panel({ pad: '0 40px 0 0' }, { pad: '48px 18px 20px 6px' });
 
-    expect(box.style.getPropertyValue('--wc-pad')).toBe('0 0 0 40px');
-    expect(box.style.getPropertyValue('--wc-n-pad')).toBe('48px 6px 20px 18px');
+    expect(box.style.getPropertyValue('--wc-pad')).toBe('0 40px 0 0');
+    expect(box.style.getPropertyValue('--wc-n-pad')).toBe('48px 18px 20px 6px');
+    expect(box.style.getPropertyValue('--r')).toBe('0 0 0 40px');
+    expect(box.style.getPropertyValue('--nr')).toBe('48px 6px 20px 18px');
+    expect(SHADOW_CSS).toContain('padding:var(--p,var(--wc-pad,1.5rem))');
+    expect(SHADOW_CSS).toContain(':dir(rtl){--p:var(--r)}');
+    expect(SHADOW_CSS).toContain('[data-narrow]:dir(rtl){--r:var(--nr)!important}');
   });
 
   it('leaves every pad alone left to right', () => {
@@ -25,15 +29,17 @@ describe('right to left', () => {
   });
 
   it.each(['24px', '48px 18px 20px', '0 max(0px,calc((100% - 270px)/2))', 'calc(1px + 2px) 3px 4px 5px'])('leaves %s alone, which has no sides to swap', (pad) => {
-    document.dir = 'rtl';
+    const box = panel({ pad });
 
-    expect(panel({ pad }).style.getPropertyValue('--wc-pad')).toBe(pad);
+    expect(box.style.getPropertyValue('--wc-pad')).toBe(pad);
+    expect(box.style.getPropertyValue('--r')).toBe(pad);
   });
 
   it('touches no token but pad', () => {
-    document.dir = 'rtl';
+    const box = panel({ margin: '1px 2px 3px 4px' });
 
-    expect(panel({ margin: '1px 2px 3px 4px' }).style.getPropertyValue('--wc-margin')).toBe('1px 2px 3px 4px');
+    expect(box.style.getPropertyValue('--wc-margin')).toBe('1px 2px 3px 4px');
+    expect(box.style.getPropertyValue('--r')).toBe('');
   });
 
   it('comes after every rule that spaces or slants letters, so it needs no !important', () => {

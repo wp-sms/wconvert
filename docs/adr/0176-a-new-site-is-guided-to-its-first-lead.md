@@ -43,7 +43,10 @@ says "3-min") and the guide. Both open on wconvert.io.
   view" and reads `first_impression`.
 - **On an empty site the card replaces the empty state.** While the milestones
   load, the sheet shows its skeleton, so the plain empty state never flashes. A
-  failed milestone read hides the card and leaves the list as it was.
+  failed milestone read hides the card and leaves the list as it was. *Clarified
+  by #518: this applies only before `first_publish`; if a site has published and
+  then deleted every campaign, the checklist steps aside (`inactive`) and the
+  plain empty state renders so a Create campaign button is always available.*
 
 **2. One stored fact: hidden, per user.** User meta
 `wconvert_checklist_hidden_{blog_id}`, written by `POST /getting-started/hide`

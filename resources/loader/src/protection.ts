@@ -1,6 +1,8 @@
 /** A trap outside the field vocabulary: never saved, autofilled, or keyboard-focusable. */
+import { el } from '@renderer/el';
+
 export function protectionField(root: HTMLElement): () => string {
-  const input = document.createElement('input');
+  const input = el('input');
   input.hidden = true; input.name = 'website'; input.tabIndex = -1; input.autocomplete = 'off';
   root.append(input);
   return () => input.value;

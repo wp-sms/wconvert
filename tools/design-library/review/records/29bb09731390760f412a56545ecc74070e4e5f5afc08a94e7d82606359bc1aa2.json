@@ -1,0 +1,47 @@
+{
+  "id": "consultation-corner",
+  "revision": "df33863e1b971e227b16a163b423a491f07b11f888a67edc07a69f8453836fd7",
+  "base_id": "c37206a05bc0bac2e1db35c20ed01f9500532359f52ae42e622c12995fb1dbc4",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer 1489597147c0c9db404fb964f088a610abde804c and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T19:01:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/consultation-corner-320.png",
+          "sha256": "8e14e587563a4bcc3c7eec0f577560202250547976f09beb2a7b1f73e6dc4eff"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/consultation-corner-1440.png",
+          "sha256": "bf78d7119864b86e4aa3926e789c8ae5157f36b3af0cdd8a3d591eafc27fcfa5"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "29bb09731390760f412a56545ecc74070e4e5f5afc08a94e7d82606359bc1aa2"
+}
