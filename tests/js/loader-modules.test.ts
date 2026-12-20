@@ -64,19 +64,28 @@ describe('time_on_page', () => {
     expect(ask('time_on_page', { type: 'time_on_page', seconds: 6 })).toBe(false);
   });
 
-  it('asks the shell to decide again while it waits, and stops when torn down', () => {
+  it('asks the shell to decide again when a threshold arrives, and stops when torn down', () => {
     vi.useFakeTimers();
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
     const changed = vi.fn();
 
     const evaluator = moduleFor('time_on_page').create(changed);
+    expect(evaluator.holds({ type: 'time_on_page', seconds: 1 })).toBe(false);
+    now = 1_000;
     vi.advanceTimersByTime(1_000);
-    expect(changed.mock.calls.length).toBeGreaterThan(0);
+    expect(changed).toHaveBeenCalledTimes(1);
 
-    const ticks = changed.mock.calls.length;
+    // No further polling once the scheduled threshold has fired.
+    vi.advanceTimersByTime(5_000);
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    // A pending threshold is cancelled cleanly on teardown.
+    expect(evaluator.holds({ type: 'time_on_page', seconds: 10 })).toBe(false);
     evaluator.stop?.();
-    vi.advanceTimersByTime(1_000);
-
-    expect(changed.mock.calls.length).toBe(ticks);
+    now = 10_000;
+    vi.advanceTimersByTime(10_000);
+    expect(changed).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 });

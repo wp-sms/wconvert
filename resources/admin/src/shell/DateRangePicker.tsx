@@ -86,7 +86,11 @@ export function DateRangePicker({
   return (
     <Popover open={open} onOpenChange={(next) => {
       setOpen(next);
-      if (next) setCustomOpen(value.preset === 'custom');
+      if (next) {
+        setCustomOpen(value.preset === 'custom');
+        setFrom(value.preset === 'custom' ? value.from : '');
+        setTo(value.preset === 'custom' ? value.to : '');
+      }
     }}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" className="wconvert-date-picker__trigger" disabled={disabled}

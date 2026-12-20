@@ -202,7 +202,7 @@ export function Destinations({ destinationId, mode = 'settings', onEditingStateC
   const [refreshing, setRefreshing] = useState(false);
   const [draftStates, setDraftStates] = useState<Record<string, EditingState>>({});
   const reportDraft = useCallback((id: string, state: EditingState) => {
-    setDraftStates((held) => ({ ...held, [id]: state }));
+    setDraftStates((held) => (held[id]?.dirty === state.dirty && held[id]?.busy === state.busy ? held : { ...held, [id]: state }));
   }, []);
   const dirty = adding !== null || Object.values(draftStates).some((state) => state.dirty);
   useSettingsEditing(dirty, busyIds.size > 0 || sending !== null, onEditingStateChange);

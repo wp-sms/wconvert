@@ -1,4 +1,5 @@
 import { Suspense, type ComponentType } from 'react';
+import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { RegionSkeleton } from '../shell/RegionSkeleton';
 import type { ReportPeriod } from './api';
 import { __ } from '@wordpress/i18n';
@@ -17,8 +18,11 @@ export interface ReportExtensionProps {
   /** Frontend-only seam: the overview draws the hero card, the extension owns the read. */
   onSummary?: (summary: CommerceSummary | null) => void;
 }
-export const reportExtensions: { commerce?: ComponentType<ReportExtensionProps> } = {};
+export const reportExtensions: {
+  commerce?: ComponentType<ReportExtensionProps>;
+  preloadCommerce?: () => Promise<unknown>;
+} = {};
 export function CommerceReport(props: ReportExtensionProps) {
   const Component = reportExtensions.commerce;
-  return Component ? <Suspense fallback={<RegionSkeleton label={__('Campaign sales', 'wconvert')} lines={3} />}><Component {...props} /></Suspense> : null;
+  return Component ? <ChunkBoundary><Suspense fallback={<RegionSkeleton label={__('Campaign sales', 'wconvert')} lines={3} />}><Component {...props} /></Suspense></ChunkBoundary> : null;
 }

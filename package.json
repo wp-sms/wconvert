@@ -21,7 +21,7 @@
     "check:admin": "npm run build:admin && npm run build:inspector && npm run assert:admin",
     "check:loader": "npm run build:loader && npm run build:loader:pro && npm run build:phone && npm run build:analytics && npm run build:commerce && npm run build:content-lock && npm run build:journeys && npm run build:revenue && npm run assert:loader",
     "assert:admin": "node bin/check-admin.mjs",
-    "assert:loader": "node bin/check-loader.mjs && node bin/check-phone.mjs && node bin/check-analytics.mjs && node bin/check-commerce.mjs && node bin/check-revenue.mjs",
+    "assert:loader": "node bin/check-loader.mjs && node bin/check-phone.mjs && node bin/check-analytics.mjs && node bin/check-commerce.mjs && node bin/check-revenue.mjs && node bin/check-journeys.mjs && node bin/check-content-lock.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings=0",
@@ -77,7 +77,6 @@
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.1",
     "@dagrejs/dagre": "^3.1.5",
-    "@tailwindcss/vite": "^4.3.5",
     "@wordpress/api-fetch": "^8.4.1",
     "@wordpress/i18n": "^7.4.1",
     "class-variance-authority": "^0.7.1",
@@ -88,12 +87,12 @@
     "react": "~19.2.9",
     "react-colorful": "^5.9.0",
     "react-dom": "~19.2.9",
-    "tailwind-merge": "^3.7.3",
-    "tailwindcss": "^4.3.5"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -110,6 +109,7 @@
     "globals": "^17.15.0",
     "jsdom": "^26.1.0",
     "picomatch": "^4.0.7",
+    "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

@@ -3,7 +3,8 @@ import { captureEndpoint, isRecord } from './payload';
 export const SESSION_KEY = 'wcv_display_session_v1';
 export function sessionCounts() {
   const endpoint = captureEndpoint();
-  const key = endpoint ? `${SESSION_KEY}:${new URL(endpoint, location.href).pathname}` : SESSION_KEY;
+  let key = SESSION_KEY;
+  try { if (endpoint) key += `:${new URL(endpoint, location.href).pathname}`; } catch { /* malformed endpoint */ }
   let counts: Record<string, number> = {};
   try {
     const parsed: unknown = JSON.parse(sessionStorage.getItem(key) ?? '{}');

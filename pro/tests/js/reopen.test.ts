@@ -374,3 +374,25 @@ it('click-triggered campaign with mobile.visible=false still reopens on explicit
   trigger.click();
   expect(document.querySelector('dialog')!.open).toBe(true);
 });
+
+it('does not detach or re-insert an already-visible reminder across repeated eligibility checks', () => {
+  let signal = () => {};
+  const watched = displayEntry({ ...campaign, conditions: [{ type: 'allowed' }] });
+  stop = start({
+    ...optionsFor([watched]),
+    loader: createLoader([...FREE_MODULES, {
+      id: 'allowed', kind: 'condition' as const, consentCategory: null,
+      create: (changed: () => void) => { signal = changed; return { holds: () => true }; },
+    }]),
+  });
+  document.querySelector('dialog')!.close();
+  const host = document.querySelector('[data-wconvert-reopen]')!;
+  expect(host).not.toBeNull();
+  const removeSpy = vi.spyOn(host, 'remove');
+  const appendSpy = vi.spyOn(document.body, 'append');
+  signal();
+  signal();
+  expect(document.querySelector('[data-wconvert-reopen]')).toBe(host);
+  expect(removeSpy).not.toHaveBeenCalled();
+  expect(appendSpy).not.toHaveBeenCalled();
+});

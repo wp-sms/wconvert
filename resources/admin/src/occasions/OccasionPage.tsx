@@ -116,14 +116,15 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
 
   useEffect(() => {
     if (ids === '') return;
+    const controller = new AbortController();
     let active = true;
     setPreviewFailed(false);
     const values = ids.split(','), batches: string[][] = [];
     for (let i = 0; i < values.length; i += 12) batches.push(values.slice(i, i + 12));
-    void Promise.all(batches.map(readCampaignPreviews))
+    void Promise.all(batches.map((batch) => readCampaignPreviews(batch, controller.signal)))
       .then((responses) => { if (active) setPreviews(Object.fromEntries(responses.flat().map((p) => [p.id, p]))); })
       .catch(() => { if (active) setPreviewFailed(true); });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [ids, previewAttempt]);
 
   const back = <OccasionBack />;

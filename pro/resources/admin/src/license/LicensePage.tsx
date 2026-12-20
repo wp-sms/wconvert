@@ -62,21 +62,33 @@ export function LicensePage() {
 
   const say = useCallback((tone: ResultTone, title: string, body?: ReactNode) => setResult({ tone, title, body, id: ++results.current }), []);
 
+  const loadGeneration = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
   const settle = useCallback((next: LicensePayload) => {
+    loadGeneration.current += 1;
     setLicense(ready(next));
     setPlanBadge(next.badge);
     setRefreshError(null);
   }, []);
 
   const load = useCallback((check = false) => {
+    const request = ++loadGeneration.current;
     if (check) { lastCheck.current = Date.now(); setRefreshError(null); }
-    return readLicense(check).then(settle, (cause) => {
+    return readLicense(check).then((next) => {
+      if (!mounted.current || request !== loadGeneration.current) return;
+      setLicense(ready(next));
+      setPlanBadge(next.badge);
+      setRefreshError(null);
+    }, (cause) => {
+      if (!mounted.current || request !== loadGeneration.current) return;
       // A page already showing the licence keeps showing it — with the key
       // somebody was halfway through typing — and says the check failed.
       setLicense((current) => (current.status === 'ready' ? current : failed(cause)));
       if (check) setRefreshError(messageOf(cause));
     });
-  }, [settle]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -128,14 +140,29 @@ export function LicensePage() {
   const checkNow = async () => {
     setChecking(true);
     setUpdatesFailed(false);
+    lastCheck.current = Date.now();
+    setRefreshError(null);
+    const request = ++loadGeneration.current;
     try {
-      await load(true);
-      await checkUpdates().then(
-        ({ updates }) => setLicense((current) => (current.status === 'ready' ? ready({ ...current.data, updates }) : current)),
-        () => setUpdatesFailed(true),
-      );
+      const [licenseResult, updatesResult] = await Promise.allSettled([readLicense(true), checkUpdates()]);
+      if (!mounted.current || request !== loadGeneration.current) return;
+      if (licenseResult.status === 'fulfilled') {
+        const merged = updatesResult.status === 'fulfilled'
+          ? { ...licenseResult.value, updates: updatesResult.value.updates }
+          : licenseResult.value;
+        setLicense(ready(merged));
+        setPlanBadge(merged.badge);
+        setRefreshError(null);
+      } else {
+        setLicense((current) => (current.status === 'ready' ? current : failed(licenseResult.reason)));
+        setRefreshError(messageOf(licenseResult.reason));
+        if (updatesResult.status === 'fulfilled') {
+          setLicense((current) => (current.status === 'ready' ? ready({ ...current.data, updates: updatesResult.value.updates }) : current));
+        }
+      }
+      if (updatesResult.status === 'rejected') setUpdatesFailed(true);
     } finally {
-      setChecking(false);
+      if (mounted.current) setChecking(false);
     }
   };
 

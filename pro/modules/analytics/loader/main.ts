@@ -24,6 +24,7 @@ function start() {
       return session.show(entry, controls);
     },
   });
+  window.dispatchEvent(new Event('wconvert:analytics-ready'));
   const captured = (event: Event) => {
     const detail = (event as CustomEvent<{ optinId?: string }>).detail;
     if (typeof detail?.optinId === 'string') report(detail.optinId, 'capture', analytics.observe(detail.optinId, 'capture'));

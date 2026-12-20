@@ -89,10 +89,18 @@ export function FlowMap({ tree, selected, focusedPath = null, onSelect, onSelect
     nodes.current.forEach(element => observer.current!.observe(element));
     return () => observer.current?.disconnect();
   }, []);
-  const measureRef = useCallback((node: string) => (element: HTMLDivElement | null) => {
-    const known = nodes.current.get(node);
-    if (known && known !== element) observer.current?.unobserve(known);
-    if (element) { nodes.current.set(node, element); observer.current?.observe(element); } else nodes.current.delete(node);
+  const measureRefs = useRef(new Map<string, (element: HTMLDivElement | null) => void>());
+  const measureRef = useCallback((node: string) => {
+    let callback = measureRefs.current.get(node);
+    if (!callback) {
+      callback = (element: HTMLDivElement | null) => {
+        const known = nodes.current.get(node);
+        if (known && known !== element) observer.current?.unobserve(known);
+        if (element) { nodes.current.set(node, element); observer.current?.observe(element); } else nodes.current.delete(node);
+      };
+      measureRefs.current.set(node, callback);
+    }
+    return callback;
   }, []);
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -156,7 +164,15 @@ export function FlowMap({ tree, selected, focusedPath = null, onSelect, onSelect
   useEffect(() => { if (selectedNode) setActive(selectedNode); }, [selectedNode]);
   const current = active && layout.boxes.has(active) ? active : selectedNode && layout.boxes.has(selectedNode) ? selectedNode : layout.order[0];
   const keys = useRef(new Map<string, HTMLButtonElement>());
-  const focusRef = useCallback((node: string) => (element: HTMLButtonElement | null) => { if (element) keys.current.set(node, element); else keys.current.delete(node); }, []);
+  const focusRefs = useRef(new Map<string, (element: HTMLButtonElement | null) => void>());
+  const focusRef = useCallback((node: string) => {
+    let callback = focusRefs.current.get(node);
+    if (!callback) {
+      callback = (element: HTMLButtonElement | null) => { if (element) keys.current.set(node, element); else keys.current.delete(node); };
+      focusRefs.current.set(node, callback);
+    }
+    return callback;
+  }, []);
   const go = (node: string | undefined) => { if (!node) return; setActive(node); keys.current.get(node)?.focus(); };
   const onKeyDown = (event: KeyboardEvent) => {
     const from = (event.target as HTMLElement).closest<HTMLElement>('[data-flow-key]')?.dataset.flowKey;

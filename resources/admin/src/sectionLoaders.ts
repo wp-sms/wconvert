@@ -1,4 +1,5 @@
 import type { SectionId } from './nav';
+import { reportExtensions } from './stats/extensions';
 
 /**
  * Where each section's code is, one chunk per section (ADR 0038).
@@ -23,4 +24,5 @@ export const sectionChunks = {
 export function preloadSection(id: SectionId): void {
   if (id === 'optins') return;
   void sectionChunks[id]().catch(() => undefined);
+  if (id === 'analytics') void reportExtensions.preloadCommerce?.().catch(() => undefined);
 }

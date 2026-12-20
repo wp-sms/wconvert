@@ -200,4 +200,40 @@ final class TemplateTree
 
         return $children;
     }
+
+    /**
+     * Whether any node in one payload's tree satisfies `$predicate`, without
+     * cloning or rewriting the tree.
+     *
+     * @param array<string, mixed> $payload
+     * @param callable(array<string, mixed>): bool $predicate
+     */
+    public static function hasNode(array $payload, callable $predicate): bool
+    {
+        $steps = $payload['template']['tree']['steps'] ?? null;
+
+        if (!is_array($steps)) {
+            return false;
+        }
+
+        $stack = array_values($steps);
+
+        while ($stack !== []) {
+            $node = array_pop($stack);
+
+            if (!is_array($node)) {
+                continue;
+            }
+
+            if ($predicate($node)) {
+                return true;
+            }
+
+            foreach (self::childrenOf($node) as $child) {
+                $stack[] = $child;
+            }
+        }
+
+        return false;
+    }
 }

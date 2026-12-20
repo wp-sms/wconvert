@@ -50,9 +50,10 @@ export function useChecklist(
   const wroteAllSet = useRef(false);
 
   useEffect(() => {
-    if (hidden || rows === null) return;
+    if (hidden) return;
     let active = true;
-    // Again whenever the list reloads: a publish from a row moves step 2.
+    // Start in parallel with the campaign list on mount, and re-read when rows
+    // reload (e.g. a publish from a row moves step 2).
     void readMilestones().then(
       (data) => { if (active) setMilestones(data); },
       () => { if (active) setMilestones((current) => (current === null ? 'failed' : current)); },

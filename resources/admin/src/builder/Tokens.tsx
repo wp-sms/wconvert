@@ -43,6 +43,8 @@ import type { Template, Tokens as TokenMap } from '@renderer/types';
 import { LineSkeleton } from '../shell/LineSkeleton';
 import { NativeSelect } from '../components/ui/native-select';
 
+const TOKEN_CONTROL = new Map(TOKENS.map((declaration) => [declaration.name, declaration.control]));
+
 /**
  * ============================================================================
  * THE LOOK LIVES ON THE **DESIGN** TAB, BECAUSE THAT IS WHAT DESIGN MEANS.
@@ -255,7 +257,7 @@ export function Tokens({
   const [copied, setCopied] = useState<number | null>(null);
   // The Look panel's one Advanced switch is at its foot (ADR 0136); every field reads it.
   const advanced = useAdvanced();
-  const groups = groupsOf(styleTokens(template, null));
+  const groups = useMemo(() => groupsOf(styleTokens(template, null)), [template]);
   const hasDesign = Object.keys(design).length > 0;
   const pictureChain = pictureStep === undefined ? [] : scopeChainOf(template.tree, [pictureStep]);
   const pictureScope = pictureChain[0];
@@ -621,7 +623,7 @@ export function TokenField({
       {presets.filter((preset, index) => presets.findIndex(item => item.value === preset.value) === index).map(preset => <option key={preset.value} value={preset.value}>{preset.label}</option>)}
       </NativeSelect></div>;
   }
-  const control = TOKENS.find(declaration => declaration.name === token)?.control;
+  const control = TOKEN_CONTROL.get(token);
   if (control === 'position') return <PositionField label={label} shown={shown} offered={offered ?? []}
     nameOfValue={choice => nameOf(labels.tokenValues, `${token}.${choice}`)} reset={reset} onChange={onChange} />;
   if (control === 'spacing') return <SpacingField label={label} shown={shown} fallback={fallback} standard={standard} reset={reset} onChange={onChange} />;
@@ -634,7 +636,7 @@ export function TokenField({
     <button type="button" className="wconvert-panel-link" onClick={() => { onChange(DEFAULT_GRADIENT); onOpenChange(true); }}>{__('Use a gradient', 'wconvert')}</button>
   </div>;
 
-  if (TOKENS.find(declaration => declaration.name === token)?.control === 'shadow') {
+  if (control === 'shadow') {
     return <ShadowField label={label} shown={shown} value={value} fallback={fallback} offered={offered ?? []} labels={labels} token={token} reset={reset} open={open} onOpenChange={onOpenChange} onChange={onChange} />;
   }
 
@@ -657,7 +659,7 @@ export function TokenField({
   }
 
   // Image controls are declared in the manifest; gradients on overlays remain editable values.
-  if (TOKENS.find(declaration => declaration.name === token)?.control === 'image') {
+  if (control === 'image') {
     return <ImageField id={field} label={label} value={shown} reset={reset} onChange={onChange}
       extra={<button type="button" className="wconvert-panel-link" onClick={() => { onChange(DEFAULT_GRADIENT); onOpenChange(true); }}>{__('Use a gradient', 'wconvert')}</button>} />;
   }
@@ -1060,6 +1062,28 @@ function FontField({
     return (site ?? []).find((font) => font.stack === stack)?.label ?? familyIn(stack);
   };
 
+  const query = search.toLowerCase();
+  const siteFamilies = useMemo(() => new Set((site ?? []).map(font => firstFamily(font.stack))), [site]);
+  const bundledSet = useMemo(() => new Set(bundled), [bundled]);
+  const { matchingSite, matchingBundled, matchingGoogle, matchingOffered } = useMemo(() => {
+    const mSite = theirs.filter(font => font.label.toLowerCase().includes(query));
+    const mBundled: (typeof GOOGLE_FONTS)[number][] = [];
+    const mGoogle: (typeof GOOGLE_FONTS)[number][] = [];
+    for (const entry of GOOGLE_FONTS) {
+      const [family] = entry;
+      const lower = family.toLowerCase();
+      if (siteFamilies.has(lower) || !lower.includes(query)) continue;
+      if (bundledSet.has(family)) mBundled.push(entry);
+      else mGoogle.push(entry);
+    }
+    const mOffered = offered.filter(stack => {
+      const declared = labels.tokenValues[`${token}.${stack}`];
+      const name = declared ?? (site ?? []).find((font) => font.stack === stack)?.label ?? familyIn(stack);
+      return name.toLowerCase().includes(query);
+    });
+    return { matchingSite: mSite, matchingBundled: mBundled, matchingGoogle: mGoogle, matchingOffered: mOffered };
+  }, [theirs, offered, query, siteFamilies, bundledSet, labels.tokenValues, site, token]);
+
   return (
     <div className="wconvert-token">
       {/* A Google Font is a question asked once: an InfoTip, not a block in every font popover (ADR 0136). */}
@@ -1103,7 +1127,7 @@ function FontField({
                   <p className="wconvert-fonts__group text-micro uppercase text-muted-foreground">
                     {__('Site fonts', 'wconvert')}
                   </p>
-                  {theirs.filter(font => font.label.toLowerCase().includes(search.toLowerCase())).map((font) => (
+                  {matchingSite.map((font) => (
                     <FontRow
                       key={font.stack}
                       name={id}
@@ -1117,13 +1141,13 @@ function FontField({
               )}
 
               {bundled.length > 0 && <p className="wconvert-fonts__group text-micro uppercase text-muted-foreground">{__('Included fonts', 'wconvert')}</p>}
-              {GOOGLE_FONTS.filter(([family]) => bundled.includes(family) && !(site ?? []).some(font => firstFamily(font.stack) === family.toLowerCase()) && family.toLowerCase().includes(search.toLowerCase())).map(([family, fallback, weights]) => {
+              {matchingBundled.map(([family, fallback, weights]) => {
                 const stack = `'${family}', ${fallback}`;
                 return <FontRow key={family} name={id} stack={stack} label={family} checked={shown === stack}
                   onChange={value => onChange(value, { family, faces: weights.map(weight => ({ weight, italic: false })) })} />;
               })}
               <p className="wconvert-fonts__group text-micro uppercase text-muted-foreground">{__('Google Fonts', 'wconvert')}</p>
-              {GOOGLE_FONTS.filter(([family]) => family.toLowerCase().includes(search.toLowerCase()) && !bundled.includes(family) && !(site ?? []).some(font => firstFamily(font.stack) === family.toLowerCase())).map(([family, fallback, weights]) => {
+              {matchingGoogle.map(([family, fallback, weights]) => {
                 const stack = `'${family}', ${fallback}`;
                 return <FontRow key={family} name={id} stack={stack} label={family} checked={shown === stack}
                   onChange={value => onChange(value, { family, faces: weights.map(weight => ({ weight, italic: false })) })} />;
@@ -1131,7 +1155,7 @@ function FontField({
               <p className="wconvert-fonts__group text-micro uppercase text-muted-foreground">
                 {__('On every device', 'wconvert')}
               </p>
-              {offered.filter(stack => nameOfStack(stack).toLowerCase().includes(search.toLowerCase())).map((stack) => (
+              {matchingOffered.map((stack) => (
                 <FontRow
                   key={stack}
                   name={id}
@@ -1144,7 +1168,7 @@ function FontField({
 
             </div>
 
-            {search && ![...theirs.map(font => font.label), ...offered.map(nameOfStack), ...GOOGLE_FONTS.map(([family]) => family)].some(name => name.toLowerCase().includes(search.toLowerCase())) && <p role="status">{__('No matching fonts.', 'wconvert')}</p>}
+            {search && matchingSite.length === 0 && matchingBundled.length === 0 && matchingGoogle.length === 0 && matchingOffered.length === 0 && <p role="status">{__('No matching fonts.', 'wconvert')}</p>}
             {/*
               **The escape hatch, inside the thing you opened — and OUTSIDE the
               scroller.** `choices` is what the panel offers and never what is

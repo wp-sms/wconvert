@@ -7,3 +7,4 @@ declare global {
 }
 
 window.__wcvContentLock = connectContentLockCore;
+window.dispatchEvent(new Event('wconvert:content-lock-ready'));

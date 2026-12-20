@@ -6,7 +6,14 @@ import { cookieMatches } from './cart';
 /** A shared browser module is fetched only on pages with a commerce projection. */
 export function createCartEvaluator(changed: () => void): RuleEvaluator {
   let runtime: typeof Commerce | undefined, stop: (() => void) | undefined, stopped = false, status = 'pending';
-  const url = document.getElementById('wconvert-payload')?.getAttribute('data-commerce-runtime');
+  const rawUrl = document.getElementById('wconvert-payload')?.getAttribute('data-commerce-runtime');
+  let url: string | null = null;
+  if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl, location.href);
+      if (parsed.origin === location.origin && /^https?:$/.test(parsed.protocol)) url = parsed.href;
+    } catch { /* malformed runtime url */ }
+  }
   if (url) void import(/* @vite-ignore */ url).then((module: typeof Commerce) => {
     if (stopped) return;
     runtime = module; registerLeafRenderer(module.renderProductNode);

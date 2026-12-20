@@ -5,6 +5,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import type { Rule, RuleVocabulary } from './builder/api';
 import { Button } from './components/ui/button';
 import { ManualPlacement } from './builder/ManualPlacement';
+import { ChunkBoundary } from './shell/ChunkBoundary';
 import { Skeleton } from './components/ui/skeleton';
 import { LineSkeleton } from './shell/LineSkeleton';
 
@@ -13,7 +14,7 @@ import { formatCount } from './lib/format';
 
 export function ContentLockPreview(props: ContentLockPreviewProps & { controls?: boolean }) {
   const Component = props.controls ? inlinePlacementControls.previewControls : inlinePlacementControls.preview;
-  return Component ? <Suspense fallback={null}><Component {...props} /></Suspense> : null;
+  return Component ? <ChunkBoundary failed={null}><Suspense fallback={null}><Component {...props} /></Suspense></ChunkBoundary> : null;
 }
 
 export function usesPageLoadOnly(rules: readonly Rule[], vocabulary: RuleVocabulary): boolean {
@@ -44,7 +45,7 @@ function PlacementSkeleton() {
 
 export function InlinePlacementSettings(props: InlinePlacementProps) {
   const Control = inlinePlacementControls.component;
-  return Control ? <Suspense fallback={<PlacementSkeleton />}><Control {...props} /></Suspense> : (
+  return Control ? <ChunkBoundary><Suspense fallback={<PlacementSkeleton />}><Control {...props} /></Suspense></ChunkBoundary> : (
     <div className="wconvert-inline-placement">{props.config.content_lock != null && <p className="wconvert-display-hint" data-attention="true">{__('Content lock isn’t available on this site. The selected section stays readable.', 'wconvert')}</p>}<p className="wconvert-display-hint">{props.config.inline_placement
       ? __('Automatic placement isn’t available on this site. Use the block or shortcode.', 'wconvert')
       : __('Place this campaign with its block or shortcode.', 'wconvert')}</p>

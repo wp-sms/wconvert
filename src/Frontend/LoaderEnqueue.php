@@ -135,7 +135,7 @@ final class LoaderEnqueue
         // nothing (ADR 0003).
         $cartOptins = self::cartOptinsIn($set);
 
-        if ($cartOptins !== []) {
+        if ($cartOptins !== [] && self::hasAnyId($entries, $cartOptins)) {
             $entries = self::withCartUrl(
                 $entries,
                 $cartOptins,
@@ -293,13 +293,33 @@ final class LoaderEnqueue
     private static function hasPhoneField(array $entries): bool
     {
         foreach ($entries as $entry) {
-            $found = false;
-            TemplateTree::rewrittenIn($entry, static function (array $node) use (&$found): array {
-                if (($node['type'] ?? null) === 'field' && ($node['name'] ?? null) === 'phone' && !empty($node['phone_country'])) $found = true;
-                return $node;
-            });
-            if ($found) return true;
+            if (TemplateTree::hasNode(
+                $entry,
+                static fn (array $node): bool => ($node['type'] ?? null) === 'field'
+                    && ($node['name'] ?? null) === 'phone'
+                    && !empty($node['phone_country'])
+            )) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    /**
+     * Whether any matched entry on this page is in the lookup map.
+     *
+     * @param list<array<string, mixed>> $entries
+     * @param array<string, true> $ids
+     */
+    private static function hasAnyId(array $entries, array $ids): bool
+    {
+        foreach ($entries as $entry) {
+            $id = $entry['id'] ?? '';
+            if (is_string($id) && isset($ids[$id])) {
+                return true;
+            }
+        }
+
         return false;
     }
 

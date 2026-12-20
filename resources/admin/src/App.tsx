@@ -134,9 +134,11 @@ export function App() {
   if (page && (isAdmin || page.id === 'help')) {
     return (
       <Shell page={page}>
-        <Suspense fallback={page.skeleton ? <page.skeleton /> : <RegionSkeleton label={page.title} lines={5} />}>
-          <page.Component />
-        </Suspense>
+        <ChunkBoundary>
+          <Suspense fallback={page.skeleton ? <page.skeleton /> : <RegionSkeleton label={page.title} lines={5} />}>
+            <page.Component />
+          </Suspense>
+        </ChunkBoundary>
       </Shell>
     );
   }

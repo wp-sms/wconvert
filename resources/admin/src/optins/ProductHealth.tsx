@@ -12,25 +12,26 @@ export function useProductHealth(ids: string, refresh: number) {
   useEffect(() => {
     if (!ids) return;
     const controller = new AbortController();
-    setState({ key, rows: {}, loading: true, failed: false });
     const timer = setTimeout(() => {
       controller.abort();
       setState({ key, rows: {}, loading: false, failed: true });
     }, 20000);
     void (async () => {
       const values = ids.split(',');
+      const batches: string[][] = [];
+      for (let i = 0; i < values.length; i += 12) batches.push(values.slice(i, i + 12));
       const rows: Record<string, ProductHealth> = {};
       try {
-        for (let i = 0; i < values.length; i += 12) {
-          if (controller.signal.aborted) return;
-          const batch = values.slice(i, i + 12);
-          const result = await readProductHealth(batch, controller.signal);
+        const responses = await Promise.all(batches.map(batch => readProductHealth(batch, controller.signal)));
+        if (controller.signal.aborted) return;
+        batches.forEach((batch, index) => {
+          const result = responses[index];
           for (const id of batch) {
             const row = result.find(value => value.id === id);
             if (!row) throw Error('Incomplete product check');
             rows[id] = row;
           }
-        }
+        });
         if (!controller.signal.aborted) setState({ key, rows, loading: false, failed: false });
       } catch {
         if (!controller.signal.aborted) setState({ key, rows: {}, loading: false, failed: true });

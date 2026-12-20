@@ -68,7 +68,10 @@ async function refresh(): Promise<void> {
 }
 
 export function watchCart(changed: () => void): () => void {
-  listeners.add(changed);
+  // Wrap each subscription so identical callbacks from multiple cart rules
+  // do not collapse into one Set entry and tear down active rules early.
+  const subscriber = () => changed();
+  listeners.add(subscriber);
   if (!release) {
     let debounce: ReturnType<typeof setTimeout> | undefined;
     const invalidate = () => {
@@ -108,5 +111,5 @@ export function watchCart(changed: () => void): () => void {
     // Avoid invoking the shell before its evaluator has been registered.
     queueMicrotask(() => { if (listeners.size) void refresh(); });
   }
-  return () => { listeners.delete(changed); if (!listeners.size) release?.(); };
+  return () => { listeners.delete(subscriber); if (!listeners.size) release?.(); };
 }

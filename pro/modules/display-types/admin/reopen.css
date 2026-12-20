@@ -1,0 +1,7 @@
+/* Pro reopen toggle label inside the builder inspector. */
+
+/* The feature title is a control label, not the small field-caption style. */
+#wconvert-admin .wconvert-workspace .wconvert-inspector__body .wconvert-reopen-toggle {
+  font-size: var(--text-body);
+  font-weight: 400;
+}

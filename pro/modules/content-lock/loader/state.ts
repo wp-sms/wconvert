@@ -2,7 +2,9 @@ import { captureEndpoint } from '@loader/payload';
 
 const day = () => Math.floor(Date.now() / 86400000);
 export function unlockStore() {
-  const key = `wcv_unlock1:${new URL(captureEndpoint() ?? location.origin, location.href).href}`;
+  let scope = location.origin;
+  try { scope = new URL(captureEndpoint() ?? location.origin, location.href).href; } catch { /* malformed endpoint */ }
+  const key = `wcv_unlock1:${scope}`;
   let memory: Record<string, number> = {};
   const read = () => {
     let saved: Record<string, number> = {};

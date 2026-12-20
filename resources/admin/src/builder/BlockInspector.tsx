@@ -2,7 +2,7 @@ import { RecommendationSettings } from './RecommendationSettings';
 import type { ProductsNode } from '@renderer/types';
 import { journeysSupported, commerceSupported } from '../settings';
 import { tierProductName, unlessFree } from '../goals/availability';
-import { cloneElement, isValidElement, useId, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useId, useMemo, useState, type ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeftRight, Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -94,6 +94,7 @@ export function BlockInspector({
     setLastReveal(revealContent);
     if (revealContent) setHalf('content');
   }
+  const colors = useMemo(() => designColorsOf(template.tokens), [template.tokens]);
   const block =
     path === null ? null : (nodesOf(template.tree).find((each) => samePath(each.path, path)) ?? null);
   const slot =
@@ -214,7 +215,6 @@ export function BlockInspector({
       />
     ))}
   </PanelSection> : null;
-  const colors = designColorsOf(template.tokens);
   const style = isValidElement<StyleSlots>(look) ? cloneElement(look, { lead: ownStyle, footerEnd: advancedToggle }) : look;
 
   if (look === undefined || slot === null) {

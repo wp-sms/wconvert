@@ -1,4 +1,5 @@
 import { Suspense, type ComponentType } from 'react';
+import { ChunkBoundary } from './shell/ChunkBoundary';
 import { Skeleton } from './components/ui/skeleton';
 import { LineSkeleton } from './shell/LineSkeleton';
 import { SettingsRegionSkeleton } from './settings-page/SettingsSkeleton';
@@ -19,7 +20,7 @@ export function AnalyticsIntegrationSettings(props: { onEditingStateChange?: Set
   const Component = analyticsIntegration.settings;
   // A free install is shown no locked feature (ADR 0116).
   if (!Component && isFreeInstall()) return null;
-  return Component ? <Suspense fallback={<SettingsRegionSkeleton region="integrations" />}><Component {...props} /></Suspense>
+  return Component ? <ChunkBoundary><Suspense fallback={<SettingsRegionSkeleton region="integrations" />}><Component {...props} /></Suspense></ChunkBoundary>
     : <Region><RegionHeader title={__('Analytics integrations', 'wconvert')} trailing={<Badge variant="secondary"><Lock aria-hidden="true" />{tierName('pro')}</Badge>} /><RegionBody><p className="m-0 text-note">{sprintf(/* translators: %s: the product that includes it, e.g. “WConvert Pro”. */ __('Send campaign events through your Google tag, GTM or Plausible with %s.', 'wconvert'), tierProductName('pro'))}</p></RegionBody></Region>;
 }
 /**
@@ -41,7 +42,7 @@ export function CampaignAnalytics(props: CampaignAnalyticsProps) {
   const Component = analyticsIntegration.campaign;
   if (!Component && isFreeInstall()) return null;
   return <div className="wconvert-details-section"><h3>{__('Optional analytics', 'wconvert')}</h3>{Component
-    ? <Suspense fallback={<CampaignAnalyticsSkeleton variant={Boolean(props.parentId)} />}><Component {...props} /></Suspense>
+    ? <ChunkBoundary><Suspense fallback={<CampaignAnalyticsSkeleton variant={Boolean(props.parentId)} />}><Component {...props} /></Suspense></ChunkBoundary>
     : <><Badge variant="secondary"><Lock aria-hidden="true" />{tierName('pro')}</Badge><p>{sprintf(/* translators: %s: the product that includes it, e.g. “WConvert Pro”. */ __('Managed analytics integrations require %s. Saved preferences remain inactive.', 'wconvert'), tierProductName('pro'))}</p></>}
     {canAdminister() && <a href={settingsHref('integrations')}>{__('Analytics integration settings', 'wconvert')}</a>}</div>;
 }

@@ -501,4 +501,44 @@ final class TemplateVocabularyTest extends TestCase
         $this->assertSame(['bg' => '#fff4df'], $stripped['steps'][0]['content']['tokens']);
         $this->assertArrayNotHasKey('text', $stripped['steps'][0]['content']['children'][0]);
     }
+
+    public function testHrefRejectsWhitespaceAndControlObfuscatedDangerousSchemes(): void
+    {
+        $dangerous = [
+            'javascript:alert(1)',
+            '  javascript:alert(1)',
+            "\tjavascript:alert(1)",
+            "java\tscript:alert(1)",
+            "java\nscript:alert(1)",
+            "\x01javascript:alert(1)",
+            'data:text/html,<script>alert(1)</script>',
+            'vbscript:msgbox(1)',
+        ];
+
+        foreach ($dangerous as $url) {
+            $normalized = self::normalize([
+                'tree' => \WConvert\Tests\Unit\Support\JourneyFixture::tree(['steps' => [[
+                    'type' => 'stack',
+                    'children' => [['type' => 'button', 'label' => 'Go', 'action' => 'link', 'href' => $url]],
+                ]]]),
+            ]);
+
+            $this->assertArrayNotHasKey(
+                'href',
+                $normalized['tree']['steps'][0]['content']['children'][0],
+                sprintf('Expected dangerous href %s to be dropped', json_encode($url)),
+            );
+        }
+
+        foreach (['https://example.com/offer', 'http://example.com', 'mailto:hi@example.com', '/shop', '#section'] as $safe) {
+            $normalized = self::normalize([
+                'tree' => \WConvert\Tests\Unit\Support\JourneyFixture::tree(['steps' => [[
+                    'type' => 'stack',
+                    'children' => [['type' => 'button', 'label' => 'Go', 'action' => 'link', 'href' => $safe]],
+                ]]]),
+            ]);
+
+            $this->assertSame($safe, $normalized['tree']['steps'][0]['content']['children'][0]['href']);
+        }
+    }
 }

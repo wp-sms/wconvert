@@ -26,4 +26,25 @@ describe('the cart evaluator', () => {
     expect(evaluator.known?.({ type: 'cart_has_items', context_key: 'a:r1' })).toBe(false);
     evaluator.stop?.();
   });
+
+  it('keeps watching the cart when one of two rules sharing the same callback stops', async () => {
+    const { watchCart } = await import('../../modules/cart-recovery/loader/context');
+    const changed = vi.fn();
+    const stopA = watchCart(changed);
+    const stopB = watchCart(changed);
+    stopA();
+    document.dispatchEvent(new Event('wc-blocks_added_to_cart'));
+    expect(changed).toHaveBeenCalledOnce();
+    stopB();
+    document.dispatchEvent(new Event('wc-blocks_added_to_cart'));
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('ignores cross-origin data-commerce-runtime URLs', async () => {
+    document.body.innerHTML = '<script id="wconvert-payload" data-commerce-runtime="https://evil.example/runtime.js"></script>';
+    const { createCartEvaluator } = await import('../../modules/cart-recovery/loader/bridge');
+    const evaluator = createCartEvaluator(() => {});
+    expect(evaluator.known?.({ type: 'cart_has_items', context_key: 'a:r1' })).toBe(false);
+    evaluator.stop?.();
+  });
 });

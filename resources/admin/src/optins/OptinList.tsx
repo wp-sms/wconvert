@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
   CalendarDays,
@@ -276,28 +276,40 @@ export function OptinList({
     });
   };
   const displayed = shown.flatMap((c) => (collapsed.has(c.id) ? [c] : family(c)));
-  const ids = displayed.map((c) => c.id).join(',');
+  const ids = useDeferredValue(displayed.map((c) => c.id).join(','));
   // Only a site that can put a product in a campaign is asked about products:
   // a free install has neither module and meets no product checks (ADR 0116).
   const productChecks = productModuleActive();
   const productHealth = useProductHealth(productChecks ? ids : '', refreshKey);
+  const previewCache = useRef<{ version: number; entries: Record<string, CampaignPreview> }>({ version: -1, entries: {} });
   useEffect(() => {
-    let active = true;
-    setPreviews({});
+    if (previewCache.current.version !== refreshKey) {
+      previewCache.current = { version: refreshKey, entries: {} };
+    }
     setPreviewError(false);
     if (!ids) return;
-    const values = ids.split(','),
-      batches: string[][] = [];
-    for (let i = 0; i < values.length; i += PAGE_SIZE) batches.push(values.slice(i, i + PAGE_SIZE));
-    void Promise.all(batches.map(readCampaignPreviews))
+    const values = ids.split(',');
+    const missing = values.filter((id) => !(id in previewCache.current.entries));
+    if (missing.length === 0) {
+      setPreviews({ ...previewCache.current.entries });
+      return;
+    }
+    const controller = new AbortController();
+    const batches: string[][] = [];
+    for (let i = 0; i < missing.length; i += PAGE_SIZE) batches.push(missing.slice(i, i + PAGE_SIZE));
+    void Promise.all(batches.map((batch) => readCampaignPreviews(batch, controller.signal)))
       .then((responses) => {
-        if (active) setPreviews(Object.fromEntries(responses.flat().map((p) => [p.id, p])));
+        if (controller.signal.aborted) return;
+        const merged = { ...previewCache.current.entries };
+        for (const preview of responses.flat()) merged[preview.id] = preview;
+        previewCache.current = { version: refreshKey, entries: merged };
+        setPreviews(merged);
       })
       .catch(() => {
-        if (active) setPreviewError(true);
+        if (!controller.signal.aborted) setPreviewError(true);
       });
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [ids, refreshKey]);
   const run = async (id: string, action: () => Promise<unknown>, openCreated = false) => {
@@ -311,8 +323,8 @@ export function OptinList({
     let createdId: string | null = null;
     try {
       const result = await action();
-      await refresh();
       setRefreshKey((n) => n + 1);
+      await refresh();
       if (
         openCreated &&
         result &&

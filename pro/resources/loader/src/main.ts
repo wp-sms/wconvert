@@ -20,12 +20,18 @@ import type { JourneyRuntimeHost } from '../../../modules/journeys/loader/runtim
  * `pro/tests/js/tier-modules.test.ts` asserts the module set is exactly the
  * union of the modules `tiers.json` declares for Pro.
  */
-// On pages with Pro question/result/graph campaigns, journeys.js loads as a
-// script dependency before this loader and registers its runtime hooks here.
-(window as Window & { __wcvJourneysInit?: (host: JourneyRuntimeHost) => void }).__wcvJourneysInit?.({
-  registerJourneyRenderer,
-  registerJourneyStyles,
-});
+// On pages with Pro question/result/graph campaigns, journeys.js normally loads
+// before this loader; if an optimizer reorders it, connect on late arrival too.
+let journeysReady = false;
+const initJourneys = () => {
+  if (journeysReady) return;
+  const init = (window as Window & { __wcvJourneysInit?: (host: JourneyRuntimeHost) => void }).__wcvJourneysInit;
+  if (!init) return;
+  journeysReady = true;
+  init({ registerJourneyRenderer, registerJourneyStyles });
+};
+initJourneys();
+if (!journeysReady) window.addEventListener('wconvert:journeys-ready', initJourneys, { once: true });
 const loader = proLoaderFor(PRO_MODULES);
 
 // Insertion and manual precedence need the whole document, including a

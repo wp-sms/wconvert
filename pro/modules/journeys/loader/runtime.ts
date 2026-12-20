@@ -6,7 +6,7 @@ import type { OptinControls, PayloadEntry } from '@loader/types';
 import type { registerJourneyRenderer } from '@renderer/render';
 import type { registerJourneyStyles } from '@renderer/css';
 import { bindJourney } from './journey';
-import { registerPremiumJourneyRendererWith } from './render';
+import { registerPremiumJourneyRendererWith } from './render-core';
 import { registerQuizProducts } from '../../cart-recovery/loader/result-products';
 
 export interface JourneyRuntimeHost {
@@ -37,3 +37,5 @@ window.__wcvJourneysCapture = (mounted, entry, controls) => {
     onDismiss: () => controls.dismiss(),
   });
 };
+
+window.dispatchEvent(new Event('wconvert:journeys-ready'));

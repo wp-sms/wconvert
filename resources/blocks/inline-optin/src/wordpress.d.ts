@@ -89,7 +89,7 @@ declare module '@wordpress/components' {
 
 
 declare module '@wordpress/element' {
-  export { useLayoutEffect, useRef, useState } from 'react';
+  export { useLayoutEffect, useMemo, useRef, useState } from 'react';
 }
 
 declare module '@wordpress/data' {

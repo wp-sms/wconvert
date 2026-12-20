@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { LineSkeleton } from '../shell/LineSkeleton';
@@ -28,9 +28,14 @@ export function CampaignPreviewDeadline({ endsAt, children }: { endsAt?: string;
       .catch(() => { if (active) setResolved({ wallTime, value: { mode: 'error' } }); });
     return () => { active = false; controller.abort(); };
   }, [wallTime, attempt]);
+  const retry = useCallback(() => { setResolved(undefined); setAttempt(current => current + 1); }, []);
   const value: Deadline = !wallTime ? { mode: 'sample', deadline: SAMPLE }
     : resolved?.wallTime === wallTime ? resolved.value : { mode: 'loading' };
-  return <PreviewDeadline.Provider value={{ ...value, retry: () => { setResolved(undefined); setAttempt(current => current + 1); } }}>
+  const contextValue = useMemo<Deadline>(
+    () => ({ mode: value.mode, deadline: value.deadline, retry }),
+    [value.mode, value.deadline, retry],
+  );
+  return <PreviewDeadline.Provider value={contextValue}>
     {value.mode === 'error' && <PreviewDeadlineStatus />}
     {children}
   </PreviewDeadline.Provider>;

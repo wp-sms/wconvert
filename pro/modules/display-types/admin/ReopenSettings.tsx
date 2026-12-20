@@ -13,6 +13,7 @@ import { Disclosure } from '@/shell/Disclosure';
 import { PanelField, PanelSection } from '@/builder/PanelSection';
 import { type Teaser } from '../loader/reminder';
 import { formatCount } from '@/lib/format';
+import './reopen.css';
 
 const corners = ['block_start_inline_start', 'block_start_inline_end', 'block_end_inline_start', 'block_end_inline_end'];
 

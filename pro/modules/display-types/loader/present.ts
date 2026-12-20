@@ -34,13 +34,33 @@ const capture: typeof captureInto = (mounted, entry, controls) => {
   (fn ?? captureInto)(mounted, entry, controls);
 };
 
+const basePresenter = createTemplatePresenter(capture);
+
 function connectLock(base: PresentationSession, entries: readonly PayloadEntry[], changed: () => void): PresentationSession {
-  const fn = (window as Window & { __wcvContentLock?: typeof connectContentLockCore }).__wcvContentLock;
-  if (!fn) return base;
-  return fn(base, entries as readonly LockEntry[], changed, {
+  const deps = {
     pageLabel, notifyCampaign, decide, audienceAnswer, rulesOf, isWithinWindow,
     captureEndpoint, googleFontsAllowed, bindJourney, whenInViewport, mount,
-  });
+  };
+  const get = () => (window as Window & { __wcvContentLock?: typeof connectContentLockCore }).__wcvContentLock;
+  const fn = get();
+  if (fn) return fn(base, entries as readonly LockEntry[], changed, deps);
+  if (!entries.some(entry => (entry as LockEntry).content_lock?.mode === 'hide')) return base;
+  let current = base;
+  const onReady = () => {
+    const late = get();
+    if (!late || current !== base) return;
+    current = late(base, entries as readonly LockEntry[], changed, deps);
+    changed();
+  };
+  window.addEventListener('wconvert:content-lock-ready', onReady, { once: true });
+  return {
+    get select() { return current.select; },
+    get decide() { return current.decide; },
+    get watch() { return current.watch; },
+    get activeOverlay() { return current.activeOverlay; },
+    show: (entry, controls) => current.show(entry, controls),
+    dispose: () => { window.removeEventListener('wconvert:content-lock-ready', onReady); current.dispose?.(); },
+  };
 }
 
 /**
@@ -80,12 +100,12 @@ function connectLock(base: PresentationSession, entries: readonly PayloadEntry[]
  * free's to draw (CONTEXT.md, Impression).
  */
 export const proPresenter: Presenter = {
-  connect: ({ entries, changed }) => observePresentation(connectLock(connectRecovery(proPresenter, entries, changed), entries, changed)),
+  connect: ({ entries, changed }) => observePresentation(connectLock(connectRecovery(proPresenter, entries, changed, capture), entries, changed)),
   select: selectAutomatic,
   isResultFirst: (tree) => (window as Window & { __wcvJourneysResultFirst?: (tree: TemplateTree | null | undefined) => boolean }).__wcvJourneysResultFirst?.(tree) ?? false,
   show(entry: PayloadEntry, controls: OptinControls): void | boolean {
     if (entry.display_type !== 'floating_bar' && entry.display_type !== 'slide_in' && entry.display_type !== 'fullscreen') {
-      return showAutomatic(entry, controls, createTemplatePresenter(capture));
+      return showAutomatic(entry, controls, basePresenter);
     }
 
     const template = entry.template;

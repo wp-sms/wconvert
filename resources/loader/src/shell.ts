@@ -195,26 +195,31 @@ export function start(options: ShellOptions): () => void {
         // device at all (ADR 0017). Wrapping rather than calling the beacon
         // inline keeps the shell's three callbacks about the state they own.
         if (isOverlay(entry)) activeOverlay = entry.id;
-        const accepted = session.show(entry, reporting(beacon, entry.id, {
-          // The Impression is the presenter's to report, because it has two
-          // moments and only a renderer can tell them apart — shown, for an
-          // overlay; entered the viewport, for `inline` (CONTEXT.md).
-          impression: () => {
-            const day = dayOf(now());
-            if (entry.frequency?.maxPerSession !== undefined) pacing.increment(entry.campaign ?? entry.id);
+        let accepted: void | boolean = false;
+        try {
+          accepted = session.show(entry, reporting(beacon, entry.id, {
+            // The Impression is the presenter's to report, because it has two
+            // moments and only a renderer can tell them apart — shown, for an
+            // overlay; entered the viewport, for `inline` (CONTEXT.md).
+            impression: () => {
+              const day = dayOf(now());
+              if (entry.frequency?.maxPerSession !== undefined) pacing.increment(entry.campaign ?? entry.id);
 
-            record(entry.id, (state, slot) => withImpression(state, slot, day));
-          },
-          dismiss: () => {
-            if (activeOverlay === entry.id) activeOverlay = undefined;
-            record(entry.id, withDismissal);
-            run();
-          },
-          convert: () => {
-            record(entry.id, withConversion);
-            run();
-          },
-        }, entry.server_conversion === true || (entry.template?.tree.submissions.length ?? 0) > 0 && !presenter.isResultFirst?.(entry.template?.tree)));
+              record(entry.id, (state, slot) => withImpression(state, slot, day));
+            },
+            dismiss: () => {
+              if (activeOverlay === entry.id) activeOverlay = undefined;
+              record(entry.id, withDismissal);
+              run();
+            },
+            convert: () => {
+              record(entry.id, withConversion);
+              run();
+            },
+          }, entry.server_conversion === true || (entry.template?.tree.submissions.length ?? 0) > 0 && !presenter.isResultFirst?.(entry.template?.tree)));
+        } catch {
+          accepted = false;
+        }
         if (accepted === false) { failed = true; if (activeOverlay === entry.id) activeOverlay = undefined; }
         else overlayDone = overlayDone || isOverlay(entry);
       }

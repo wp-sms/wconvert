@@ -1,9 +1,9 @@
+import './pro.css';
 import { reportExtensions } from '@/stats/extensions';
 import { analyticsIntegration } from '@/analyticsIntegration';
 import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/App';
-import '@/index.css';
 import { PRO_SCREENS } from './screens';
 import { previewSurfaces } from '@/previewSurfaces';
 import { decorateFullscreen } from '../../../modules/display-types/loader/surface';
@@ -36,7 +36,9 @@ builderExtensions.load(() => import('../../../modules/journeys/admin/register').
 renderExtensions.load(() => import('./productPreview').then((module) => module.registerProductPreview()));
 registerProviderMarks();
 connectionSetup.connectionForms.webhook = lazy(() => import('../../../modules/destinations/admin/WebhookConnectionForm'));
-reportExtensions.commerce = lazy(() => import('../../../modules/analytics/admin/Revenue'));
+const loadRevenue = () => import('../../../modules/analytics/admin/Revenue');
+reportExtensions.commerce = lazy(loadRevenue);
+reportExtensions.preloadCommerce = loadRevenue;
 analyticsIntegration.settings = lazy(() => import('../../../modules/analytics/admin/Settings'));
 analyticsIntegration.campaign = lazy(() => import('../../../modules/analytics/admin/Campaign'));
 

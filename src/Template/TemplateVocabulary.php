@@ -782,17 +782,29 @@ final class TemplateVocabulary
      */
     private function href($href): ?string
     {
-        if (!is_string($href) || $href === '') {
+        if (!is_string($href)) {
             return null;
         }
 
-        $scheme = wp_parse_url($href, PHP_URL_SCHEME);
+        $trimmed = trim($href);
 
-        if ($scheme === null || $scheme === false) {
-            return $href;
+        if ($trimmed === '' || preg_match('/[\x00-\x1f\x7f]/', $trimmed) === 1) {
+            return null;
         }
 
-        return in_array(strtolower((string) $scheme), $this->schemes, true) ? $href : null;
+        $scheme = wp_parse_url($trimmed, PHP_URL_SCHEME);
+
+        if ($scheme === false) {
+            return null;
+        }
+
+        if ($scheme === null) {
+            // Reject obfuscated or malformed scheme prefixes (e.g. `javascript:...`)
+            // that `parse_url` failed to parse as a scheme.
+            return preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $trimmed) === 1 ? null : $trimmed;
+        }
+
+        return in_array(strtolower((string) $scheme), $this->schemes, true) ? $trimmed : null;
     }
 
     /**

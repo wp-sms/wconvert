@@ -15,7 +15,11 @@ function eventId(): string {
   const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+let stopConsent: (() => void) | undefined;
+
 export function startRevenue(config: RevenueConfig) {
+  stopConsent?.();
+  stopConsent = undefined;
   const site = window as Window & { wp_consent_type?: string; wp_has_consent?: (category: string) => boolean };
   const permitted = () => {
     if (config.consent === 'site') return true;
@@ -34,12 +38,18 @@ export function startRevenue(config: RevenueConfig) {
     return session.show(entry, { ...controls, convert() { try { remember(entry.id, 'click'); } catch { /* Optional tracking. */ } convert(); } });
   } });
   window.__wcvRevenueResult = id => remember(id, 'quiz');
-  // Unknown consent does not create a session. A withdrawal clears only our pending value.
+  window.dispatchEvent(new Event('wconvert:revenue-ready'));
+  // Unknown consent does not create a session. A withdrawal clears only our pending value;
+  // server-side wp_loaded and checkout binding enforce consent without firing an AJAX POST on cold visits.
   const clear = () => { if (!permitted()) send(new URLSearchParams({ clear: '1' })); };
   if (config.consent !== 'site') {
     document.addEventListener('wp_listen_for_consent_change', clear);
-    clear();
+    stopConsent = () => document.removeEventListener('wp_listen_for_consent_change', clear);
   }
 }
-const element = document.getElementById('wconvert-revenue-config');
-if (element) { try { startRevenue(JSON.parse(element.textContent ?? '')); } catch { /* Optional tracking cannot block campaigns. */ } }
+const bootRevenue = () => {
+  const element = document.getElementById('wconvert-revenue-config');
+  if (element) { try { startRevenue(JSON.parse(element.textContent ?? '')); } catch { /* Optional tracking cannot block campaigns. */ } }
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootRevenue, { once: true });
+else bootRevenue();

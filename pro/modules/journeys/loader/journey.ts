@@ -1,5 +1,5 @@
 import { pageLabel } from '@renderer/page-labels';
-import { safeHref } from '@renderer/render';
+import { safeHref } from '@renderer/safe-href';
 import { requestCapture, type Reply } from '@loader/capture-request';
 import { protectionField } from '@loader/protection';
 import { answerReview } from '@renderer/answer-review';
@@ -8,7 +8,7 @@ import type { Mounted } from '@renderer/mount';
 import type { TemplateNode } from '@renderer/types';
 import type { PayloadEntry } from '@loader/types';
 import { beaconEndpoint } from '@loader/payload';
-import { createBeacon, type BeaconKind } from '@loader/beacon';
+import { sharedBeacon, type BeaconKind } from '@loader/beacon';
 import { bindValidation, clear, pending, refuse } from '@loader/capture';
 import { chooseResult, journeyTrace, type Answers } from '@loader/journey-rules';
 import { graphTrace } from '@loader/journey-graph';
@@ -36,7 +36,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
   const submitScreen = (id: string) => [...nodes.values()].find(({ node }) => node.type === 'button' && 'submission' in node && node.submission === id && 'action' in node && node.action === 'submit')?.screen ?? -1;
   const resultAt = tree.steps.findIndex(screen => screen.kind === 'result');
   const resultFirst = isResultFirst(tree);
-  const beacon = createBeacon(beaconEndpoint());
+  const beacon = sharedBeacon(beaconEndpoint());
   const resultClick = () => {
     beacon.report(entry.id, 'result_click'); beacon.flush();
     try { window.__wcvRevenueResult?.(entry.id); } catch { /* Optional observer. */ }
@@ -157,7 +157,6 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     root.addEventListener('wconvert:shown', visible);
     root.addEventListener('wconvert:closed', () => { observer?.disconnect(); stopProducts?.(); stopProducts = undefined; });
     root.addEventListener('wconvert:dismissed', () => report('screen_dismissed'));
-    root.querySelector('.wc-close')?.addEventListener('click', () => report('screen_dismissed'));
     let reviewing = false;
     for (const input of controls()) {
       const id = input.dataset.captureId!;
@@ -277,6 +276,6 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       })();
     });
   }
-  if (tree.graph) mounted.showStep(step);
+  if (tree.graph && step !== 0) mounted.showStep(step);
   bind();
 }

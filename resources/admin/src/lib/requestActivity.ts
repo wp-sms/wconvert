@@ -27,18 +27,19 @@ export const RECENT_MS = 30_000;
 export const STATIC_CACHE_MS = 5 * 60_000;
 
 let inFlight = 0;
-let lastSettled = 0;
+const quietWaiters = new Set<() => void>();
 /** Bumped by every change; a read that started before one is not remembered. */
 let generation = 0;
 const reads = new Set<{ forget(): void }>();
 let installed = false;
 
 /**
- * POSTs that only read: the lead log's query (its filters stay out of URLs),
- * the builder's previews and a template export. Anything else that is not a
- * GET counts as a change, which is the safe side to be wrong on.
+ * POSTs that only read or run diagnostics without mutating persisted state:
+ * the lead log's query (filters stay out of URLs), builder previews, exports,
+ * and destination/protection connectivity checks. Anything else non-GET counts
+ * as a change, which is the safe side to be wrong on.
  */
-const READS_BY_POST = /\/wconvert\/v1\/(?:leads\/query|(?:[^?#]*\/)?[\w-]*preview|(?:[^?#]*\/)?export)(?:[?#]|$)/;
+const READS_BY_POST = /\/wconvert\/v1\/(?:leads\/query|(?:[^?#]*\/)?[\w-]*preview|(?:[^?#]*\/)?export|destinations\/[^/?#]+\/(?:test-connection|draft-test|test-send)|connections\/[^/?#]+\/check|protection\/test)(?:[?#]|$)/;
 
 const target = (options: APIFetchOptions) => `${options.path ?? options.url ?? ''}`;
 const ours = (options: APIFetchOptions) => target(options).includes(NAMESPACE);
@@ -67,8 +68,10 @@ const middleware: APIFetchMiddleware = (options, next) => {
 };
 
 const settleOne = () => {
-  inFlight -= 1;
-  lastSettled = Date.now();
+  inFlight = Math.max(0, inFlight - 1);
+  if (inFlight === 0) {
+    for (const notify of quietWaiters) notify();
+  }
 };
 
 /**
@@ -128,21 +131,40 @@ export function installRequestActivity() {
 
 /**
  * Resolves once no WConvert request has been in flight for {@link SETTLE_MS},
- * or after `maxMs` whatever is still running.
+ * or after `maxMs` whatever is still running. Passing an `AbortSignal` clears
+ * timers immediately on unmount without resolving.
  */
-export function whenQuiet(maxMs = 3000): Promise<void> {
+export function whenQuiet(maxMs = 3000, signal?: AbortSignal): Promise<void> {
   installRequestActivity();
-  const started = Date.now();
+  if (signal?.aborted) return new Promise(() => undefined);
   return new Promise((resolve) => {
-    const check = () => {
-      const now = Date.now();
-      if (now - started >= maxMs || (inFlight === 0 && now - Math.max(lastSettled, started) >= SETTLE_MS)) {
-        resolve();
-        return;
-      }
-      setTimeout(check, 50);
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const cleanup = () => {
+      clearTimeout(settleTimer);
+      clearTimeout(maxTimer);
+      quietWaiters.delete(armSettle);
+      signal?.removeEventListener('abort', cleanup);
     };
-    setTimeout(check, SETTLE_MS);
+
+    const finish = () => {
+      cleanup();
+      resolve();
+    };
+
+    const armSettle = () => {
+      clearTimeout(settleTimer);
+      settleTimer = undefined;
+      if (inFlight !== 0) return;
+      settleTimer = setTimeout(() => {
+        if (inFlight === 0) finish();
+      }, SETTLE_MS);
+    };
+
+    const maxTimer = setTimeout(finish, maxMs);
+    quietWaiters.add(armSettle);
+    signal?.addEventListener('abort', cleanup, { once: true });
+    if (inFlight === 0) armSettle();
   });
 }
 
@@ -214,7 +236,7 @@ export function cachedRead<T>(read: () => Promise<T>, maxMs = STATIC_CACHE_MS): 
 export function resetRequestActivity() {
   forgetAll();
   inFlight = 0;
-  lastSettled = 0;
+  quietWaiters.clear();
 }
 
 // Registered on a global symbol so test setup can reset caches after each test

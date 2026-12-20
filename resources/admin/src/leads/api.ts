@@ -82,10 +82,11 @@ export const leadParams = (filter: LeadPage): Record<string, string> => Object.f
     group_identifier: filter.groupIdentifier }).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== ''),
 );
 
-export const readLog = (filter: LeadPage = {}) =>
+export const readLog = (filter: LeadPage = {}, signal?: AbortSignal) =>
   apiFetch<LeadLog>({
     path: '/wconvert/v1/leads/query',
     method: 'POST',
+    signal,
     data: {
       ...leadParams(filter),
       grouped: filter.grouped ? '1' : '0',

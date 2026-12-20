@@ -85,6 +85,9 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
   const trigger = useRef<HTMLElement | null>(null);
   const [erasureTarget, setErasureTarget] = useState<string | null>(null);
   const erasureReturn = useRef<HTMLElement | null>(null);
+  const erasureController = useRef<AbortController | null>(null);
+  const erasureRequest = useRef(0);
+  useEffect(() => () => { erasureController.current?.abort(); }, []);
   const [sendingKey, setSendingKey] = useState(0);
   const notSent = useNotSent(sendingKey);
   const notSentOf = useCallback((id: string) => notSent.get(id) ?? NONE, [notSent]);
@@ -158,15 +161,24 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
   const privacyIdentifier = !showingPrevious && data !== null && data.submissions > 0
     ? exactIdentifierScope(applied.query)
     : null;
-  const erasureCsv = erasurePreview !== null && canExport();
+  const erasureMatch = erasurePreview !== null && erasurePreview.identifier === erasureTarget;
+  const erasureCsv = erasureMatch && canExport();
   const startErasure = (identifier: string, returnTo: HTMLElement | null) => {
+    erasureController.current?.abort();
+    const controller = new AbortController();
+    erasureController.current = controller;
+    const request = ++erasureRequest.current;
     erasureReturn.current = returnTo;
     setErasurePreview(null);
     setErasureError(null);
     setErasureTarget(identifier);
-    void readLog({ identifier, grouped: false }).then((preview) => {
+    void readLog({ identifier, grouped: false }, controller.signal).then((preview) => {
+      if (controller.signal.aborted || request !== erasureRequest.current) return;
       setErasurePreview({ identifier, submissions: preview.submissions, snapshot: preview.snapshot });
-    }).catch((cause: unknown) => setErasureError(messageOf(cause)));
+    }).catch((cause: unknown) => {
+      if (controller.signal.aborted || request !== erasureRequest.current) return;
+      setErasureError(messageOf(cause));
+    });
   };
   // From a submission: close it first, then confirm. A confirm never stands on a dialog.
   const eraseFrom = (contact: string) => {
@@ -338,7 +350,16 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
           filtered={queryKeyOf(opened.query) !== '{}'} nameOf={nameOf} goalOf={goalOf} notSentOf={notSentOf} onClose={() => setOpened(null)} onSeeAll={seeAll} onErase={canAdminister() ? eraseFrom : undefined} />}
       </AdminDialogContent>
     </AdminDialog>
-    <AlertDialog open={erasureTarget !== null} onOpenChange={(isOpen) => { if (!erasing && !isOpen) setErasureTarget(null); }}>
+    <AlertDialog open={erasureTarget !== null} onOpenChange={(isOpen) => {
+      if (!erasing && !isOpen) {
+        erasureController.current?.abort();
+        erasureController.current = null;
+        erasureRequest.current += 1;
+        setErasureTarget(null);
+        setErasurePreview(null);
+        setErasureError(null);
+      }
+    }}>
       <AlertDialogContent onCloseAutoFocus={(event) => {
         // Opened from a submission, the button that asked is gone with its dialog.
         event.preventDefault();
@@ -369,10 +390,10 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
           <AlertDialogCancel disabled={erasing}>{__('Cancel', 'wconvert')}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={erasing || erasurePreview === null}
+            disabled={erasing || !erasureMatch}
             onClick={(event) => {
               event.preventDefault();
-              if (erasurePreview === null) return;
+              if (!erasureMatch || erasurePreview === null) return;
               setErasing(true);
               setErasureError(null);
               void eraseIdentifier(erasurePreview.identifier).then((result) => {

@@ -26,7 +26,7 @@ import { describe, expect, it } from 'vitest';
  * Vitest 4's Browser Mode is what closes the gap properly, in a pull request of
  * its own.
  */
-const CSS = ['index.css', 'stage/stage.css', 'gallery/gallery.css', 'builder/editor.css', 'builder/preview-test.css', 'optins/campaigns.css', 'shell/header.css', 'stats/report.css', '../../../pro/modules/inline-placement/admin/placement.css', '../../../pro/resources/admin/src/license/license.css', '../../../pro/modules/destinations/admin/webhook.css', 'help/help.css', 'panel.css', 'stats/analytics.css', 'stats/analytics-frame.css', 'stats/monthly-targets.css'].map(file => readFileSync(resolve(import.meta.dirname, '../../resources/admin/src', file), 'utf8')).join('\n');
+const CSS = ['index.css', 'stage/stage.css', 'gallery/gallery.css', 'builder/editor.css', 'builder/preview-test.css', 'optins/campaigns.css', 'shell/header.css', 'stats/report.css', '../../../pro/modules/inline-placement/admin/placement.css', '../../../pro/modules/journeys/admin/journeys.css', '../../../pro/modules/display-types/admin/reopen.css', '../../../pro/resources/admin/src/license/license.css', '../../../pro/modules/destinations/admin/webhook.css', 'help/help.css', 'panel.css', 'stats/analytics.css', 'stats/analytics-frame.css', 'stats/monthly-targets.css'].map(file => readFileSync(resolve(import.meta.dirname, '../../resources/admin/src', file), 'utf8')).join('\n');
 
 describe('journey choices', () => {
   it('keeps unchecked controls wide enough when WordPress removes native appearance', () => {

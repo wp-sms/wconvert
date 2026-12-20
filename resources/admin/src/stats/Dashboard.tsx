@@ -1,11 +1,11 @@
 import { ReportNavigationProvider, ReportShortcuts, ReportTarget, useReportJump } from './ReportNavigation';
 import { DeliveryAttention } from './DeliveryAttention';
-import { CommerceReport, type CommerceSummary } from './extensions';
+import { CommerceReport, reportExtensions, type CommerceSummary } from './extensions';
 import { Interests } from './Interests';
 import { Insights } from './Insights';
 import { ProductActivityReport } from './ProductActivityReport';
 import { JourneyReport } from './JourneyReport';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
   ArrowDown,
@@ -156,6 +156,9 @@ function DashboardContent({
   const [retry, setRetry] = useState(0);
   const [sales, setSales] = useState<CommerceSummary | null>(null);
   useEffect(() => {
+    void reportExtensions.preloadCommerce?.().catch(() => undefined);
+  }, []);
+  useEffect(() => {
     let active = true;
     setUpdating(true);
     readReport(windowOf({ today: selection.today, from: selection.from, to: selection.to, month: selection.month, days: selection.days }))
@@ -181,6 +184,10 @@ function DashboardContent({
     };
   }, [selection.today, selection.from, selection.to, selection.month, selection.days, retry]);
   const payload = report.status === 'ready' ? report.data : null;
+  const campaignNames = useMemo(
+    () => (payload ? Object.fromEntries(payload.goals.flatMap(goal => goal.optins.map(campaign => [campaign.id, campaign.name]))) : undefined),
+    [payload],
+  );
   // Links, insights and per-campaign reports follow the window that LOADED.
   const accepted: ReportQuery = payload
     ? { ...withoutWindow(selection), ...periodOf(payload) }
@@ -536,7 +543,7 @@ function DashboardContent({
       {payload && !overview && <Insights items={insights} query={accepted} />}
       {payload && optin && !selection.experiment && <ProductActivityReport id={optin.id} period={payload} />}
       {/* No campaign yet is no sales to link, so no placeholder for them either. */}
-      {payload && payload.goals.length > 0 && (overview || (optin && !selection.experiment)) && <CommerceReport period={payload} campaignNames={Object.fromEntries(payload.goals.flatMap(goal => goal.optins.map(campaign => [campaign.id, campaign.name])))} optinId={overview ? undefined : optin?.id} onSummary={overview ? setSales : undefined} />}
+      {payload && payload.goals.length > 0 && (overview || (optin && !selection.experiment)) && <CommerceReport period={payload} campaignNames={campaignNames} optinId={overview ? undefined : optin?.id} onSummary={overview ? setSales : undefined} />}
       {payload && optin && !selection.experiment && <><JourneyReport id={optin.id} period={payload} /><Interests id={optin.id} period={payload} /></>}
       {payload && overview && payload.goals.length > 0 && <ReportTarget name="targets" label={__('Monthly targets', 'wconvert')}><MonthlyTargets report={targets} reference={referenceOf(payload)} /></ReportTarget>}
       {payload && payload.goals.length > 0 && (
