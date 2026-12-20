@@ -33,7 +33,7 @@ interface RecoveryOptions {
 }
 
 /** A presentation of the same mounted form, not another campaign or form step. */
-export function showReopen(entry: Recoverable, controls: OptinControls, recovery?: RecoveryOptions): ReopenView | false {
+export function showReopen(entry: Recoverable, controls: OptinControls, recovery?: RecoveryOptions, bindCapture?: typeof captureInto): ReopenView | false {
   if (!entry.template || !entry.teaser?.label) return false;
   let completed = false;
   let expanded = false;
@@ -45,9 +45,10 @@ export function showReopen(entry: Recoverable, controls: OptinControls, recovery
   const { host, button, close, media, layout, confirmation } = reminder(entry.teaser, entry.template.tokens, reminderLabels());
   let returnFocus: HTMLElement | null = null;
   const origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const hide = () => { if (host.hasAttribute('popover')) { try { host.hidePopover?.(); } catch { /* degraded fixed fallback */ } } host.remove(); };
+  const hide = () => { if (!host.isConnected) return; if (host.hasAttribute('popover')) { try { host.hidePopover?.(); } catch { /* degraded fixed fallback */ } } host.remove(); };
   const remind = () => {
-    if (removed || !layout() || (!completed && recovery?.allowed() === false)) return;
+    if (removed || !layout() || (!completed && recovery?.allowed() === false)) { hide(); return; }
+    if (host.isConnected) return;
     document.body.appendChild(host);
     try { host.showPopover?.(); } catch { host.removeAttribute('popover'); }
   };
@@ -98,7 +99,7 @@ export function showReopen(entry: Recoverable, controls: OptinControls, recovery
   };
   close.addEventListener('click', dismissReminder);
   host.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); dismissReminder(); } });
-  ((window as Window & { __wcvJourneysCapture?: typeof captureInto }).__wcvJourneysCapture ?? captureInto)(mounted, entry, { impression: () => once('impression'), dismiss, convert });
+  (bindCapture ?? (window as Window & { __wcvJourneysCapture?: typeof captureInto }).__wcvJourneysCapture ?? captureInto)(mounted, entry, { impression: () => once('impression'), dismiss, convert });
   if (recovery?.restoring) { mounted.close(); remind(); }
   else {
     // Mobile visibility controls the reminder, never the initial campaign.
@@ -107,9 +108,9 @@ export function showReopen(entry: Recoverable, controls: OptinControls, recovery
   }
   const refresh = () => {
     if (removed) return;
-    if (completed) { if (!expanded) { hide(); remind(); } return; }
+    if (completed) { if (!expanded) remind(); return; }
     if (recovery?.allowed(expanded) === false) { hide(); if (expanded) { expanded = false; mounted.close(); } }
-    else if (!expanded) { hide(); remind(); }
+    else if (!expanded) remind();
   };
   media.addEventListener('change', refresh);
   return { open: (explicit = false) => open(explicit) === true, isOpen: () => expanded, refresh, dispose() { removed = true; hide(); mounted.close(); media.removeEventListener('change', refresh); } };

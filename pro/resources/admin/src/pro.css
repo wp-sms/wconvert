@@ -1,0 +1,8 @@
+/*
+ * Pro's admin entry stylesheet: imports Free's design contract and adds
+ * Tailwind v4 `@source` roots for Pro's own admin screens and modules so
+ * utilities used only in Pro components are always generated.
+ */
+@import '../../../../resources/admin/src/index.css';
+@source "./";
+@source "../../../modules/";

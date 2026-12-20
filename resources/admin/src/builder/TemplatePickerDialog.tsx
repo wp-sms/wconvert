@@ -72,9 +72,18 @@ const NO_EXTRAS: EditorFilters = { industry: '', occasion: '', style: '', shape:
  * One modal, its body swapped (§9): the review, what changes under it, and the
  * inspect view all open in place with Back, over a grid that stays mounted.
  */
-export function TemplatePickerDialog({ open, onOpenChange, onClosed, onLibraryChanged, index, trees, displayType, chosen, hasCurrentDesign = true, contentLock = false, fit, goalLabel, busy: pickerBusy, onChoose, onPrepare, onNear, failed, onRetry, fieldMappings, asksQuestions }: TemplatePickerDialogProps) {
+export function TemplatePickerDialog(props: TemplatePickerDialogProps) {
+  const checked = useRef(false);
+  return (
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      {props.open && <TemplatePickerDialogInner {...props} checked={checked} />}
+    </Dialog>
+  );
+}
+
+function TemplatePickerDialogInner({ open, onClosed, onLibraryChanged, index, trees, displayType, chosen, hasCurrentDesign = true, contentLock = false, fit, goalLabel, busy: pickerBusy, onChoose, onPrepare, onNear, failed, onRetry, fieldMappings, asksQuestions, checked }: TemplatePickerDialogProps & { checked: { current: boolean } }) {
   const catalog = index.catalog;
-  const picker = usePicker();
+  const picker = usePicker(open);
   const [choices, setChoices] = useState<GalleryChoices>(NO_CHOICES);
   const [extras, setExtras] = useState<EditorFilters>(NO_EXTRAS);
   const [goalOnly, setGoalOnly] = useState(true);
@@ -94,18 +103,11 @@ export function TemplatePickerDialog({ open, onOpenChange, onClosed, onLibraryCh
    * designs, and the server holds it to twice a day (ADR 0156). A failure is
    * quiet: the designs already here are the answer until the next open.
    */
-  const checked = useRef(false);
   useEffect(() => {
     if (!open || checked.current || !onLibraryChanged || catalog?.enabled !== true || catalog.consent !== 'yes') return;
     checked.current = true;
     void refreshCatalog(true).then((status) => status.checked_at !== catalog.checked_at ? onLibraryChanged() : undefined).catch(() => undefined);
-  }, [open, catalog, onLibraryChanged]);
-
-  // Each opening starts from the goal's templates, unfiltered.
-  useEffect(() => {
-    if (open) return;
-    setChoices(NO_CHOICES); setExtras(NO_EXTRAS); setGoalOnly(true); setPage(0); setInstallFailed(null);
-  }, [open]);
+  }, [open, catalog, onLibraryChanged, checked]);
 
   const entries = useMemo(() => new Map(index.templates.map(entry => [entry.id, entry])), [index.templates]);
   const conversion = (card: Card) => {
@@ -201,10 +203,6 @@ export function TemplatePickerDialog({ open, onOpenChange, onClosed, onLibraryCh
   useAskForPage(open && reviewed === undefined ? paged.filter(card => card.source === 'local').map(card => card.key) : [], onNear);
 
   return (
-    <Dialog open={open} onOpenChange={(next) => {
-      if (!next) { setReviewing(null); setExplaining(false); setInspecting(null); }
-      onOpenChange(next);
-    }}>
       <PickerDialogContent onCloseAutoFocus={(event) => { if (onClosed) { event.preventDefault(); onClosed(); } }}
         onEscapeKeyDown={(event) => { if (stepBack === null) return; event.preventDefault(); if (!busy) stepBack(); }}>
         <PickerDialogHeader className="flex-row flex-wrap items-center justify-between gap-x-6 gap-y-3 text-start">
@@ -269,6 +267,5 @@ export function TemplatePickerDialog({ open, onOpenChange, onClosed, onLibraryCh
           </div>
         </PickerDialogBody>
       </PickerDialogContent>
-    </Dialog>
   );
 }

@@ -1,0 +1,47 @@
+{
+  "id": "reader-panel-interest",
+  "revision": "c1cfdbdbc780529f7885be083da08a77e8a34d2122bb51ce479ce03adcd88c2a",
+  "base_id": "ce5920ed2fa71e1332d15f992e33f6b69699790971209fbe73b95112ef461ee1",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reader-panel-interest-320.png",
+          "sha256": "6321f577c26dd3fcc9c5e14768fe6c77174205204f94c96f9838b78b89fab44e"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reader-panel-interest-1440.png",
+          "sha256": "7fc1a2aac5df491f1e1112e7311910204959a5f1bf208f2ef4a0bda2f0acfc02"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "c7f74dddb77dfa7d77449c9a444247aa4985094223f52b131078d2e3015be028"
+}

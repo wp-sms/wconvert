@@ -138,7 +138,7 @@ export function CampaignPickerFields<C extends PickerCampaign>({ value, onChange
       pendingFocus.current = null;
       if (focusRequested) onFocusHandled?.();
     }
-  });
+  }, [focusRequested, editing, value, onFocusHandled]);
   const selected = data?.campaigns.find(item => item.id === value);
   const ready = data?.campaigns.filter(item => rules.ready(item)) ?? [];
   const placeable = selected !== undefined && rules.ready(selected);

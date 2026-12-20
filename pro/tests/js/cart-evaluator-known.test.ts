@@ -26,4 +26,33 @@ describe('the cart evaluator', () => {
     expect(evaluator.known?.({ type: 'cart_has_items', context_key: 'a:r1' })).toBe(false);
     evaluator.stop?.();
   });
+
+  it('keeps watching the cart when one of two rules sharing the same callback stops', async () => {
+    const { watchCart } = await import('../../modules/cart-recovery/loader/context');
+    const changed = vi.fn();
+    const stopA = watchCart(changed);
+    const stopB = watchCart(changed);
+    stopA();
+    document.dispatchEvent(new Event('wc-blocks_added_to_cart'));
+    expect(changed).toHaveBeenCalledOnce();
+    stopB();
+    document.dispatchEvent(new Event('wc-blocks_added_to_cart'));
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('ignores untrusted cross-origin data-commerce-runtime URLs while allowing the loader CDN origin', async () => {
+    document.body.innerHTML = '<script id="wconvert-pro-loader-js" src="https://cdn.shop.example/wp-content/plugins/wconvert-pro/public/loader/loader.js"></script>'
+      + '<script id="wconvert-payload" data-commerce-runtime="https://evil.example/runtime.js"></script>';
+    const { createCartEvaluator } = await import('../../modules/cart-recovery/loader/bridge');
+    const rejected = createCartEvaluator(() => {});
+    expect(rejected.diagnostic?.()).toBe('');
+    expect(rejected.stop).toBeUndefined();
+
+    document.body.innerHTML = '<script id="wconvert-pro-loader-js" src="https://cdn.shop.example/wp-content/plugins/wconvert-pro/public/loader/loader.js"></script>'
+      + '<script id="wconvert-payload" data-commerce-runtime="https://cdn.shop.example/wp-content/plugins/wconvert-pro/modules/cart-recovery/public/commerce.js?v=1"></script>';
+    const accepted = createCartEvaluator(() => {});
+    expect(accepted.diagnostic?.()).toBe('pending');
+    expect(accepted.stop).toBeTypeOf('function');
+    accepted.stop?.();
+  });
 });

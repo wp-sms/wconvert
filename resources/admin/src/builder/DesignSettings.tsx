@@ -1,7 +1,7 @@
 import type { WidthBag } from './panel';
 import { DecorationsSettings } from './DecorationsSettings';
 import { ReopenSettings } from '../reopenControls';
-import { useState, type Ref } from 'react';
+import { useMemo, useState, type Ref } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { LayoutTemplate, Palette } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -63,7 +63,7 @@ export function DesignSettings({
   // The Look's one Advanced switch, at the panel's foot (ADR 0135, 0136).
   const [advanced, setAdvanced] = useState(false);
 
-  const colors = designColorsOf(template.tokens);
+  const colors = useMemo(() => designColorsOf(template.tokens), [template.tokens]);
 
   return (
     <AdvancedContext.Provider value={advanced}>

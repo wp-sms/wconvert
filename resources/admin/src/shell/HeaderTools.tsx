@@ -14,8 +14,12 @@ import { formatCount } from '../lib/format';
 import { TryAgain } from './Region';
 import { RowsSkeleton } from './RowsSkeleton';
 import { messageOf } from './loadable';
-import { whenQuiet } from '../lib/requestActivity';
+import { sharedRead, whenQuiet } from '../lib/requestActivity';
 import { adminSettings, canAdminister } from '../settings';
+
+const readProtectionStatus = sharedRead(() =>
+  apiFetch<{ rules_configured?: boolean; rules_available?: boolean }>({ path: '/wconvert/v1/protection' }),
+);
 import { PlanBadge } from './Brand';
 import { DOCS_URL, GUIDES, PRICING_URL, SITE_URL, SUPPORT_URL, docsUrl, linkTags, taggedUrl, type ProSurface } from './docs';
 
@@ -94,7 +98,7 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
         recentOptins(),
         recentDestinations(),
         canAdminister()
-          ? apiFetch<{ rules_configured?: boolean; rules_available?: boolean }>({ path: '/wconvert/v1/protection' }).catch(() => null)
+          ? readProtectionStatus.recent().catch(() => null)
           : Promise.resolve(null),
       ]);
       if (current !== request.current) return;
@@ -120,11 +124,13 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
   // ahead of what the merchant came for (#395).
   useEffect(() => {
     const before = request.current;
-    void whenQuiet().then(() => {
+    const controller = new AbortController();
+    void whenQuiet(3000, controller.signal).then(() => {
       // Opened meanwhile, or gone: that read already answers.
-      if (request.current === before) void load();
+      if (!controller.signal.aborted && request.current === before) void load();
     });
     return () => {
+      controller.abort();
       request.current += 1;
     };
   }, [load]);

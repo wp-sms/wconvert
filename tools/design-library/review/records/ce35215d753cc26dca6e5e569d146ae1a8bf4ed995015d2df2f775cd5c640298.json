@@ -1,0 +1,47 @@
+{
+  "id": "dispatch-schedule",
+  "revision": "8dd6ec9fdfebc0bf1119a4aa0cd31c5942a4e27d60ea8d426ce3fbad6bfda87d",
+  "base_id": "a6c4af911dfacfde751870f91564c38c6fb93528608f5705ea041cd80015408f",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/dispatch-schedule-320.png",
+          "sha256": "bcdfd0b0d2c48faee36520a0b41d969bc5613c3623debc69b26d66b60eb60d01"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/dispatch-schedule-1440.png",
+          "sha256": "d753668cd46ef681383692134edfaf9d382b13348955386c984e25a406442ae4"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "ce35215d753cc26dca6e5e569d146ae1a8bf4ed995015d2df2f775cd5c640298"
+}

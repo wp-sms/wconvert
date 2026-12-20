@@ -100,7 +100,22 @@ export function renderProductNode(raw: TemplateNode, quiz?: QuizCards): HTMLElem
     return host;
   }
   paint();
-  const stop = watchCart(() => { if (!host.isConnected) { stop(); activity.stop(); return; } paint(); });
-  queueMicrotask(() => host.closest('.wc-root')?.addEventListener('wconvert:closed', () => { closed = true; stop(); activity.stop(); }, { once: true }));
+  let stop: (() => void) | undefined;
+  const subscribe = () => {
+    stop?.();
+    stop = watchCart(() => { if (!host.isConnected) { stop?.(); stop = undefined; activity.stop(); return; } paint(); });
+  };
+  subscribe();
+  queueMicrotask(() => {
+    const root = host.closest('.wc-root');
+    if (!root) return;
+    root.addEventListener('wconvert:closed', () => { closed = true; stop?.(); stop = undefined; activity.stop(); });
+    root.addEventListener('wconvert:shown', () => {
+      if (!closed) return;
+      closed = false;
+      subscribe();
+      paint(true);
+    });
+  });
   return host;
 }

@@ -1,4 +1,4 @@
-import { Suspense, createContext, lazy, useContext, useId, type CSSProperties } from 'react';
+import { Suspense, createContext, lazy, startTransition, useCallback, useContext, useId, type CSSProperties } from 'react';
 import { useDirection } from '../hooks/useDirection';
 import { __, sprintf } from '@wordpress/i18n';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
@@ -79,6 +79,12 @@ export function ColorField({
   const advanced = useAdvanced();
   const designColors = useContext(DesignColors).filter((color, at, all) => all.indexOf(color) === at);
   const choice = useId();
+  // Mark high-frequency color-picker drags as interruptible transitions so
+  // React 19 keeps pointer interactions smooth while still delivering every
+  // change synchronously for keyboard steps and history coalescing.
+  const onPickerChange = useCallback((next: string) => {
+    startTransition(() => onChange(next));
+  }, [onChange]);
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -127,7 +133,7 @@ export function ColorField({
           </label>}
           {pickerColor !== null ? (
             <Suspense fallback={<div className="react-colorful" aria-hidden="true" />}>
-              <RgbaStringColorPicker color={pickerColor} onChange={onChange} />
+              <RgbaStringColorPicker color={pickerColor} onChange={onPickerChange} />
             </Suspense>
           )
             : <p>{advanced ? __('Use a hex or RGB color to get the picker.', 'wconvert') : cssOnlyNote()}</p>}

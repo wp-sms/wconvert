@@ -11,21 +11,24 @@ import type { LoaderModule } from '../types';
  * navigation start it fired at 5,142 ms; from script start, nothing in a
  * 9-second window (ADR 0004). Not a crash — a wrong number nobody notices.
  */
-const TICK_MS = 250;
-
 export const timeOnPage: LoaderModule = {
   id: 'time_on_page',
   kind: 'trigger',
   consentCategory: null,
   create: (changed) => {
-    // A poll rather than a timer per rule: the module is instantiated once for
-    // however many Optins name this type, and does not know their thresholds.
-    // It is torn down as soon as nothing on the page is still live.
-    const tick = setInterval(changed, TICK_MS);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let target = Infinity;
 
     return {
-      holds: (rule) => performance.now() >= Number(rule.seconds) * 1000,
-      stop: () => clearInterval(tick),
+      holds: (rule) => {
+        const now = performance.now(), ms = Number(rule.seconds) * 1000;
+        if (ms > now && ms < target) {
+          clearTimeout(timer);
+          timer = setTimeout(() => { target = Infinity; changed(); }, Math.max(1, (target = ms) - now));
+        }
+        return now >= ms;
+      },
+      stop: () => clearTimeout(timer),
     };
   },
 };

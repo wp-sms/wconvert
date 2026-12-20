@@ -1,0 +1,47 @@
+{
+  "id": "winter-fresh-start-club",
+  "revision": "0b327e5a1685db2de5eac8b3dd765e7c860ccd06ddbfae767d019cad83b24819",
+  "base_id": "8ca6756eff5160d4182c95e7bf500a1d6c42cf76e1a535af5585c42f30e52e6f",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/README.md",
+          "sha256": "e32164865c0bf6712dde1d154a928fe71d5d18b69171fbc1ea8e41c201bf60cf"
+        },
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/entry-320-8.jpg",
+          "sha256": "38da9d3ac2a78456aac97b9066b95563c57f1d56cc6161fa71cc04e01d40d732"
+        },
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/entry-1000-8.jpg",
+          "sha256": "ac19bed9a382dced9ee763f904f88e8b499ffdb0e15cc05a6aa6b61fd0b18848"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/results.json",
+          "sha256": "22179880a5d572da92f785741537bbdc6a3600f66915047cd1e9e053ba3e9cac"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/results.json",
+          "sha256": "22179880a5d572da92f785741537bbdc6a3600f66915047cd1e9e053ba3e9cac"
+        }
+      ]
+    }
+  },
+  "record_id": "3abbe92e2c2905a21ba5bbff135041d6a41dfcc424628657a070061847d519f6"
+}

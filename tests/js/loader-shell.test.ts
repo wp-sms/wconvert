@@ -198,8 +198,8 @@ describe('what the page pays for', () => {
    * on a page that has already made up its mind.
    */
   it('releases every listener once nothing is left to decide', () => {
+    vi.useFakeTimers();
     const forget = vi.spyOn(window, 'removeEventListener');
-    const clear = vi.spyOn(globalThis, 'clearInterval');
 
     pageView(
       [optin({ triggers: [{ type: 'scroll_depth', percent: 0 }, { type: 'time_on_page', seconds: 0 }] })],
@@ -208,15 +208,17 @@ describe('what the page pays for', () => {
     );
 
     expect(forget).toHaveBeenCalledWith('scroll', expect.anything());
-    expect(clear).toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
   });
 
   it('keeps them while something is still waiting for its moment', () => {
-    const clear = vi.spyOn(globalThis, 'clearInterval');
+    vi.useFakeTimers();
 
     pageView([optin({ triggers: [{ type: 'time_on_page', seconds: 3_600 }] })], fakeStore(), march1);
 
-    expect(clear).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    vi.useRealTimers();
   });
 });
 

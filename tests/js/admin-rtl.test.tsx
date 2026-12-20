@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useDirection } from '../../resources/admin/src/hooks/useDirection';
 import { mirrored } from '../../resources/admin/src/builder/BlockTree';
 import { Tabs, TabsList, TabsTrigger } from '../../resources/admin/src/components/ui/tabs';
 import {
@@ -124,6 +125,28 @@ describe('the vendored Radix wrappers', () => {
     );
 
     expect(screen.getByRole('dialog', { name: 'Inside' })).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('shares one MutationObserver across many useDirection consumers and disconnects on unmount', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const instances: unknown[] = [];
+    vi.stubGlobal('MutationObserver', class {
+      constructor() { instances.push(this); }
+      observe = observe;
+      disconnect = disconnect;
+    });
+    try {
+      function Reader() { return <span>{useDirection()}</span>; }
+      const { unmount } = render(<><Reader /><Reader /><Reader /></>);
+      expect(instances).toHaveLength(1);
+      expect(observe).toHaveBeenCalledTimes(1);
+      expect(disconnect).not.toHaveBeenCalled();
+      unmount();
+      expect(disconnect).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

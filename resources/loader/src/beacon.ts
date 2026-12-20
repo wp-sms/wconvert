@@ -55,6 +55,13 @@ export interface Beacon {
 const noop = () => undefined;
 const SILENT: Beacon = { report: noop, flush: noop, stop: noop };
 
+let cached: { endpoint: string; beacon: Beacon } | undefined;
+
+/** Reuse one page-wide Beacon per endpoint so mounted journeys never leak listeners. */
+export function sharedBeacon(endpoint: string | null): Beacon {
+  return endpoint === null ? SILENT : (cached?.endpoint === endpoint ? cached : (cached = { endpoint, beacon: createBeacon(endpoint) })).beacon;
+}
+
 export function createBeacon(endpoint: string | null): Beacon {
   if (endpoint === null) {
     return SILENT;

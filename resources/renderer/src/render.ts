@@ -1,6 +1,9 @@
 import { decorate } from './decorations';
+import { el } from './el';
 import { controlIcon, strokeIcon } from './stroke-icon';
 import { pageLabel } from './page-labels';
+import { SAFE_SCHEMES, safeHref } from './safe-href';
+export { el, SAFE_SCHEMES, safeHref };
 import type {
   BadgeNode,
   ButtonNode,
@@ -15,7 +18,6 @@ import type {
   IconNode,
   ImageNode,
   RatingNode,
-  SlotLink,
   SplitNode,
   TemplateNode,
   TemplateTree,
@@ -65,9 +67,7 @@ export function render(tree: TemplateTree, tokens: Tokens, step = 0, options: Re
   // A submit button outside a form submits nothing, so the step that holds one
   // IS the form. Which step that is follows from the tree, so this stays a
   // pure property of (tree, tokens) rather than something the caller declares.
-  const root = document.createElement(screen?.kind === 'input' ? 'form' : 'div');
-
-  root.className = 'wc-root';
+  const root = el(screen?.kind === 'input' ? 'form' : 'div', 'wc-root');
 
   scope(root, tokens);
 
@@ -76,7 +76,7 @@ export function render(tree: TemplateTree, tokens: Tokens, step = 0, options: Re
   }
 
   if (screen?.kind === 'input' && screen.details_note?.trim()) {
-    const note = document.createElement('p'); note.className = 'wc-text wc-capture-note'; note.textContent = screen.details_note;
+    const note = el('p', 'wc-text wc-capture-note'); note.textContent = screen.details_note;
     const heading = root.querySelector('h1,h2,h3'); if (heading) heading.after(note); else root.prepend(note);
   }
 
@@ -330,9 +330,7 @@ function layout(
   scoped: Tokens,
   at: string | null,
 ): HTMLElement {
-  const element = document.createElement('div');
-
-  element.className = `wc-${node.type}`;
+  const element = el('div', `wc-${node.type}`);
   if (node.type === 'grid') {
     element.style.setProperty(TOKEN_PREFIX + 'basis', node.basis ?? '8rem');
     if (node.narrow_basis) element.style.setProperty(TOKEN_PREFIX + 'narrow_basis', node.narrow_basis);
@@ -485,9 +483,7 @@ function retune(element: HTMLElement, here: Tokens, narrow: Tokens | undefined):
  * vocabulary never naming a physical side (ADR 0009).
  */
 function split(node: SplitNode, scoped: Tokens, at: string | null): HTMLElement {
-  const element = document.createElement('div');
-
-  element.className = 'wc-split';
+  const element = el('div', 'wc-split');
   if (node.narrow_layout && node.narrow_layout !== 'wrap') element.dataset.narrowLayout = node.narrow_layout;
 
   scope(element, node.tokens);
@@ -501,9 +497,7 @@ function split(node: SplitNode, scoped: Tokens, at: string | null): HTMLElement 
   }
 
   for (const key of ['start', 'end'] as const) {
-    const pane = document.createElement('div');
-
-    pane.className = 'wc-pane';
+    const pane = el('div', 'wc-pane');
     // A pane's own basis cannot inherit from an outer split.
     pane.style.flexBasis = node.basis ?? '12rem';
 
@@ -542,9 +536,7 @@ function badge(node: BadgeNode): HTMLElement {
 }
 
 function words(tag: string, className: string, text: string | undefined): HTMLElement {
-  const element = document.createElement(tag);
-
-  element.className = className;
+  const element = el(tag, className);
   lines(element, text ?? '');
 
   return element;
@@ -574,7 +566,7 @@ function words(tag: string, className: string, text: string | undefined): HTMLEl
 function lines(element: HTMLElement, text: string): void {
   text.split('\n').forEach((line, at) => {
     if (at > 0) {
-      element.append(document.createElement('br'));
+      element.append(el('br'));
     }
 
     if (line !== '') {
@@ -644,7 +636,7 @@ function icon(node: IconNode): HTMLElement | null {
  */
 function rating(node: RatingNode): HTMLElement {
   const filled = node.value === 3 || node.value === 4 ? node.value : 5;
-  const stars = words('span', 'wc-stars', '');
+  const stars = el('span', 'wc-stars');
   const element = wrap('div', 'wc-rating', stars);
 
   for (let at = 0; at < 5; at += 1) {
@@ -666,7 +658,7 @@ function rating(node: RatingNode): HTMLElement {
  * leaf here with no words at all, so semantics is the only thing it has.
  */
 function divider(node: DividerNode): HTMLElement {
-  const element = words('hr', 'wc-divider', '');
+  const element = el('hr', 'wc-divider');
   if (node.pattern === 'dashed') element.dataset.pattern = 'dashed';
   return element;
 }
@@ -709,23 +701,19 @@ export const COUNTDOWN_SLOT = 'wc-count';
  */
 function countdown(node: CountdownNode): HTMLElement {
   const slot = (unit?: string): HTMLElement => {
-    const value = document.createElement('span');
-
-    value.className = COUNTDOWN_SLOT;
+    const value = el('span', COUNTDOWN_SLOT);
     if (unit !== undefined) value.dataset.unit = unit;
 
     return value;
   };
-  const element = document.createElement('div');
-
-  element.className = 'wc-countdown';
+  const element = el('div', 'wc-countdown');
 
   if (node.layout === 'boxes') {
     element.classList.add('wc-boxes');
     if (node.density && node.density !== 'regular') element.classList.add('wc-compact', 'wc-' + node.density);
     for (const [unit, label] of [['d', node.days_label || pageLabel(3, 'Days')], ['h', node.hours_label || pageLabel(4, 'Hours')], ['m', node.minutes_label || pageLabel(5, 'Mins')], ['s', node.seconds_label || pageLabel(6, 'Secs')]]) {
       if (unit === 's' && node.precision === 'minutes') continue;
-      const word = document.createElement('small');
+      const word = el('small');
 
       word.textContent = label;
       element.append(wrap('span', 'wc-unit', slot(unit)));
@@ -744,9 +732,7 @@ function countdown(node: CountdownNode): HTMLElement {
 
 /** One element around one child, so the SVG has a box the layout can size. */
 function wrap(tag: string, className: string, child: Node): HTMLElement {
-  const element = document.createElement(tag);
-
-  element.className = className;
+  const element = el(tag, className);
   element.append(child);
 
   return element;
@@ -822,7 +808,6 @@ const UNFILLED = / ?(%s|%b|%i)/g;
  * manifest — the test does, from both sides, exactly as the rule vocabulary's
  * parity tests do.
  */
-export const SAFE_SCHEMES = ['http:', 'https:', 'mailto:'];
 
 /**
  * A sentence that may hold a link, bold and italic phrases, built as
@@ -839,10 +824,8 @@ export const SAFE_SCHEMES = ['http:', 'https:', 'mailto:'];
  * identically — one rule for both marks rather than two that could drift.
  */
 function sentence(tag: string, className: string, node: Sentence): HTMLElement {
-  const element = document.createElement(tag);
+  const element = el(tag, className);
   const href = safeHref(node.link?.href);
-
-  element.className = className;
 
   // No link, no destination for one, or no emphasis to lift: the mark renders
   // nothing and the space in front of it goes too. A word appended to the end
@@ -861,9 +844,7 @@ function sentence(tag: string, className: string, node: Sentence): HTMLElement {
 }
 
 function link(label: string, href: string): HTMLElement {
-  const anchor = document.createElement('a');
-
-  anchor.className = 'wc-link';
+  const anchor = el('a', 'wc-link');
   anchor.href = href;
   anchor.textContent = label;
   anchor.rel = 'noopener';
@@ -906,28 +887,12 @@ function fill(element: HTMLElement, text: string, anchor: Node | null, strong: N
   }
 }
 
-export function safeHref(href: SlotLink['href']): string | null {
-  if (typeof href !== 'string' || href === '') {
-    return null;
-  }
-
-  try {
-    // A base is supplied so a relative href — which a site-resolved policy URL
-    // may well be — parses at all. It is never used in the output.
-    return SAFE_SCHEMES.includes(new URL(href, 'https://x.invalid').protocol) ? href : null;
-  } catch {
-    return null;
-  }
-}
-
 function image(node: ImageNode): HTMLElement | null {
   if (typeof node.src !== 'string' || node.src === '') {
     return null;
   }
 
-  const element = document.createElement('img');
-
-  element.className = 'wc-image';
+  const element = el('img', 'wc-image');
   element.setAttribute('src', node.src);
   // Always set, never omitted. An image slot the merchant left undescribed is
   // decorative, and an alt-less <img> is the one an assistive technology reads
@@ -986,11 +951,10 @@ function field(node: FieldNode): HTMLElement | null {
     return null;
   }
 
-  const label = document.createElement('label');
-  const input = document.createElement(kind.type === 'select' ? 'select' : 'input');
+  const label = el('label', 'wc-label');
+  const input = el(kind.type === 'select' ? 'select' : 'input', 'wc-input');
 
   input.id = `wc-${name}`;
-  input.className = 'wc-input';
   input.name = name;
   if (node.id) input.dataset.captureId = node.id;
   input.required = node.required === true;
@@ -1015,12 +979,11 @@ function field(node: FieldNode): HTMLElement | null {
     }
   }
 
-  label.className = 'wc-label';
   label.htmlFor = input.id;
   label.textContent = node.label?.trim() ? node.label : kind.label();
 
   if (input.required) {
-    const required = document.createElement('span');
+    const required = el('span');
 
     // The native required attribute already announces this to assistive tech.
     required.setAttribute('aria-hidden', 'true');
@@ -1037,8 +1000,7 @@ function field(node: FieldNode): HTMLElement | null {
     wrapper.append(input);
   }
   if (name === 'phone') {
-    const hint = document.createElement('small');
-    hint.className = 'wc-phone-fallback';
+    const hint = el('small', 'wc-phone-fallback');
     hint.textContent = (window as Window & { __wcPhoneLabels?: Record<string, string> }).__wcPhoneLabels?.fallback
       || 'Include + and the country code, for example +1 202 555 0123.';
     hint.id = `${input.id}-hint`;
@@ -1064,7 +1026,7 @@ function code(node: CodeNode, at: string | null): HTMLElement {
   if (node.copy) {
     const copy = words('button', 'wc-button', node.copy_label || pageLabel(12, 'Copy code')) as HTMLButtonElement;
     copy.type = 'button';
-    const status = words('span', 'wc-text', '');
+    const status = el('span', 'wc-text');
     status.setAttribute('role', 'status');
     wrapper.append(copy, status);
     // A selectable preview has addresses and edits the block instead of copying.
@@ -1103,7 +1065,7 @@ function code(node: CodeNode, at: string | null): HTMLElement {
 function buttonLabel(element: HTMLElement, node: ButtonNode | FollowupNode, label: string): void {
   element.textContent = label;
   if (node.type !== 'button' || node.icon !== 'arrow') return;
-  const text = document.createElement('span');
+  const text = el('span');
   text.textContent = label;
   element.classList.add('wc-button-arrow');
   element.replaceChildren(text, strokeIcon('M4 12h16m-6-6 6 6-6 6', 'wc-action-icon'));
@@ -1113,10 +1075,9 @@ function button(node: ButtonNode | FollowupNode): HTMLElement {
   const label = node.label ?? '';
 
   if (node.type === 'followup' || node.action === 'link') {
-    const anchor = document.createElement('a');
+    const anchor = el('a', 'wc-button');
     const href = safeHref(node.href);
 
-    anchor.className = 'wc-button';
     buttonLabel(anchor, node, label);
     anchor.rel = 'noopener';
     if (node.type === 'button') anchor.dataset.convert = '';
@@ -1128,9 +1089,7 @@ function button(node: ButtonNode | FollowupNode): HTMLElement {
     return anchor;
   }
 
-  const element = document.createElement('button');
-
-  element.className = 'wc-button';
+  const element = el('button', 'wc-button');
   const action = node.action ?? 'next';
   element.type = action === 'submit' || action === 'next' ? 'submit' : 'button';
   element.dataset.action = action;
@@ -1150,20 +1109,18 @@ function button(node: ButtonNode | FollowupNode): HTMLElement {
  * since the capture endpoint is public and a client-side check is decoration.
  */
 function consent(node: ConsentNode): HTMLElement {
-  const wrapper = document.createElement('div');
   const label = sentence('label', 'wc-consent-text', node);
-  const box = document.createElement('input');
+  const box = el('input', 'wc-checkbox');
 
   box.id = 'wc-consent';
-  box.className = 'wc-checkbox';
   box.type = 'checkbox';
   box.name = 'consent';
   if (node.id) box.dataset.captureId = node.id;
   box.required = true;
 
   label.setAttribute('for', box.id);
-  wrapper.className = 'wc-consent';
-  wrapper.append(box, label);
+  const wrapper = wrap('div', 'wc-consent', box);
+  wrapper.append(label);
 
   return wrapper;
 }

@@ -10,7 +10,7 @@ import { contentLockDesignCompatible } from '../inlinePlacement';
 import { draftPreviewUrl } from '../siteLinks';
 import './editor.css';
 import './preview-test.css';
-import { Activity, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Activity, Suspense, lazy, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Blocks } from 'lucide-react';
@@ -194,11 +194,9 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   }, [details]);
   useEditingFrame();
   const [tab, setTab] = useState<TabId>(initialTab ?? 'edit');
-  const [journeyVisited, setJourneyVisited] = useState(true);
   const previewReturnTab = useRef<TabId>('edit');
   const [previewFromRules, setPreviewFromRules] = useState(false);
   const [journeyTestRequest, setJourneyTestRequest] = useState(0);
-  useEffect(() => { if (tab === 'edit') setJourneyVisited(true); }, [tab]);
   // Every tab opened in any way — a click, an issue's route, `?tab=rules` —
   // for this draft. Until the site's first publish, the header's primary
   // action leads to the tabs not yet seen before Review (ADR 0178).
@@ -376,8 +374,10 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   }, [entry, id]);
 
   useEffect(() => {
+    let active = true;
     getOptin(id)
       .then((optin) => {
+        if (!active) return;
         setName(optin.name);
         setConfig(optin.config);
         savedSnapshotRef.current = { name: optin.name, config: optin.config, goal: optin.goal };
@@ -393,16 +393,19 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         setDeletedAt(optin.deleted_at);
         setSiblingAct(optin.sibling_act);
       })
-      .catch((cause: unknown) => setFatal(messageOf(cause)));
+      .catch((cause: unknown) => { if (active) setFatal(messageOf(cause)); });
+    return () => { active = false; };
   }, [id, attempt]);
 
   useEffect(() => {
+    let active = true;
     getRules()
-      .then(setVocabulary)
-      .catch((cause: unknown) => setFatal(messageOf(cause)));
+      .then((next) => { if (active) setVocabulary(next); })
+      .catch((cause: unknown) => { if (active) setFatal(messageOf(cause)); });
     listTemplates()
-      .then(setGallery)
-      .catch((cause: unknown) => setFatal(messageOf(cause)));
+      .then((next) => { if (active) setGallery(next); })
+      .catch((cause: unknown) => { if (active) setFatal(messageOf(cause)); });
+    return () => { active = false; };
   }, [attempt]);
 
   const loadGoals = useCallback((fresh = false) => {
@@ -488,12 +491,14 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       return;
     }
 
+    let active = true;
     setStats(LOADING);
     readDashboard(null)
-      .then((payload) => setStats(ready(numbersByOptin(payload)[id] ?? null)))
+      .then((payload) => { if (active) setStats(ready(numbersByOptin(payload)[id] ?? null)); })
       // Not left LOADING, and not swallowed into "no numbers": a failed read is
       // drawn in Campaign details with a way to try again (§13).
-      .catch((cause: unknown) => setStats(failed(cause)));
+      .catch((cause: unknown) => { if (active) setStats(failed(cause)); });
+    return () => { active = false; };
   }, [detailsLoaded, id, goal, publishedAt, statsRead]);
 
   const edit = useCallback((changes: Config, coalesce?: string) => {
@@ -568,7 +573,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     return persistDraft(next, nextGoal).catch(report).finally(() => setBusy(false));
   };
   const saveRef = useRef(save);
-  saveRef.current = save;
+  useEffect(() => { saveRef.current = save; });
 
   const publish = async () => {
     setBusy(true);
@@ -789,14 +794,17 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       : null;
 
   const hasConfig = config !== null;
+  // Defer expensive full-tree readiness walks during rapid typing and color drags.
+  const deferredTemplate = useDeferredValue(template);
+  const deferredRules = useDeferredValue(displayRules);
   // The campaign's one issue list (ADR 0133): the review, the header count,
   // each screen's warning, each map badge and each tab's dot all read it.
   const issues = useMemo(
     () => (!hasConfig || vocabulary === null
       ? []
       : campaignIssues({
-        template,
-        rules: displayRules,
+        template: deferredTemplate,
+        rules: deferredRules,
         vocabulary,
         displayType,
         contentLock: configContentLock,
@@ -814,8 +822,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     [
       hasConfig,
       vocabulary,
-      template,
-      displayRules,
+      deferredTemplate,
+      deferredRules,
       displayType,
       configContentLock,
       configInlinePlacement,
@@ -1086,7 +1094,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       />
       {error !== null && <PageError message={error} />}
       <div className="wconvert-workspace__body" inert={busy}>
-        <TabsContent value="edit" forceMount={journeyVisited || undefined} className="wconvert-workspace__journey">
+        <TabsContent value="edit" forceMount className="wconvert-workspace__journey">
           <Activity mode={tab === 'edit' ? 'visible' : 'hidden'}>
           {!entry && <EmptyState icon={Blocks} title={__('Choose a template', 'wconvert')} action={<Button onClick={() => setBrowsing(true)}>{__('Browse templates', 'wconvert')}</Button>}>{__('Start from a ready-made template, then make it yours.', 'wconvert')}</EmptyState>}
           {entry && <JourneyEditor displayType={displayType} onUndo={history.canUndo ? history.undo : undefined} embedded labels={gallery.labels} onResultSelect={setEditingResult}

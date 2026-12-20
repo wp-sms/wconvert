@@ -1,4 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+type Direction = 'ltr' | 'rtl';
+
+const listeners = new Set<() => void>();
+let current: Direction = 'ltr';
+let observer: MutationObserver | null = null;
+
+function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0 && typeof document !== 'undefined') {
+    current = read();
+    observer = new MutationObserver(() => {
+      const next = read();
+      if (next !== current) {
+        current = next;
+        for (const notify of listeners) notify();
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      observer?.disconnect();
+      observer = null;
+    }
+  };
+}
+
+function getSnapshot(): Direction {
+  return listeners.size > 0 ? current : read();
+}
+
+const getServerSnapshot = (): Direction => 'ltr';
 
 /**
  * Which way this page reads, as the vendored Radix wrappers have to be told.
@@ -26,33 +60,20 @@ import { useEffect, useState } from 'react';
  * here for a reason that is about this repo rather than about Radix: it would
  * put a `radix-ui` import at the admin's root, and
  * `tests/js/admin-split.test.ts` exists to keep that package off the four
- * reading screens. A four-line hook costs nothing and keeps the boundary where
- * ADR 0038 put it.
+ * reading screens. A shared singleton `MutationObserver` via
+ * `useSyncExternalStore` keeps the boundary where ADR 0038 put it without
+ * spawning duplicate observers per card or popover.
  *
  * WordPress puts the answer on `<html dir>` and it never changes mid-session in
  * practice — but a listener is cheaper than being wrong, and RTL is exactly the
  * case nobody re-tests. It answers `ltr` where it cannot ask, which is the same
  * direction the browser would have assumed.
  */
-export function useDirection(): 'ltr' | 'rtl' {
-  const [direction, setDirection] = useState<'ltr' | 'rtl'>(() => read());
-
-  useEffect(() => {
-    const follow = () => setDirection(read());
-
-    follow();
-
-    const watching = new MutationObserver(follow);
-
-    watching.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
-
-    return () => watching.disconnect();
-  }, []);
-
-  return direction;
+export function useDirection(): Direction {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-function read(): 'ltr' | 'rtl' {
+function read(): Direction {
   if (typeof document === 'undefined') {
     return 'ltr';
   }

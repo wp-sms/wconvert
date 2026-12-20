@@ -2,7 +2,7 @@ import { GoogleFontSettings } from './GoogleFontSettings';
 import { AnalyticsIntegrationSettings } from '../analyticsIntegration';
 import { isFreeInstall } from '../goals/availability';
 import { MoreWithPro } from './MoreWithPro';
-import { Fragment, useEffect, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { ArrowRight, ChartColumn, Database, Eye, Mail, Plug, Shield } from 'lucide-react';
 import { EmailReports } from './EmailReports';
@@ -184,23 +184,35 @@ export function Settings({
 const IDLE: EditingState = { dirty: false, busy: false };
 
 /**
- * Two editable regions on one page report ONE navigation state to the shell —
- * dirty or busy if either is — while each keeps its own Save.
+ * Multiple editable regions on one page report ONE navigation state to the
+ * shell — dirty or busy if any is — without cascading intermediate renders or
+ * flickering idle between siblings.
  */
-function usePairedEditing(report?: SettingsEditing): [SettingsEditing, SettingsEditing] {
-  const [first, setFirst] = useState<EditingState>(IDLE);
-  const [second, setSecond] = useState<EditingState>(IDLE);
+function useGroupedEditing(count: number, report?: SettingsEditing): readonly SettingsEditing[] {
+  const states = useRef<EditingState[]>([]);
+  const latestReport = useRef(report);
+  useEffect(() => { latestReport.current = report; }, [report]);
 
-  useEffect(() => {
-    report?.({ dirty: first.dirty || second.dirty, busy: first.busy || second.busy });
-    return () => report?.(IDLE);
-  }, [first, second, report]);
+  useEffect(() => () => { latestReport.current?.(IDLE); }, []);
 
-  return [setFirst, setSecond];
+  return useMemo(() => {
+    states.current = Array.from({ length: count }, (_, i) => states.current[i] ?? IDLE);
+    const emit = () => {
+      const dirty = states.current.some((s) => s.dirty);
+      const busy = states.current.some((s) => s.busy);
+      latestReport.current?.({ dirty, busy });
+    };
+    return Array.from({ length: count }, (_, index): SettingsEditing => (next) => {
+      const prev = states.current[index] ?? IDLE;
+      if (prev.dirty === next.dirty && prev.busy === next.busy) return;
+      states.current[index] = next;
+      emit();
+    });
+  }, [count]);
 }
 
 function ConnectionSettings({ destinationId, onEditingStateChange }: { destinationId?: string; onEditingStateChange?: SettingsEditing }) {
-  const [destinations, agents] = usePairedEditing(onEditingStateChange);
+  const [destinations, agents] = useGroupedEditing(2, onEditingStateChange);
   return (
     <div className="grid gap-6">
       <Destinations destinationId={destinationId} onEditingStateChange={destinations} />
@@ -210,7 +222,7 @@ function ConnectionSettings({ destinationId, onEditingStateChange }: { destinati
 }
 
 function VisitorExperienceSettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing }) {
-  const [allowance, phone] = usePairedEditing(onEditingStateChange);
+  const [allowance, phone] = useGroupedEditing(2, onEditingStateChange);
   return (
     <div className="grid gap-6">
       <SiteAllowance onEditingStateChange={allowance} />
@@ -225,10 +237,7 @@ function VisitorExperienceSettings({ onEditingStateChange }: { onEditingStateCha
  * toggle most sites set once.
  */
 function DataPrivacySettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing }) {
-  const [retention, rest] = usePairedEditing(onEditingStateChange);
-  const [guidance, external] = usePairedEditing(rest);
-  const [library, tail] = usePairedEditing(external);
-  const [fonts, team] = usePairedEditing(tail);
+  const [retention, guidance, library, fonts, team] = useGroupedEditing(5, onEditingStateChange);
 
   return (
     <div className="flex flex-col gap-4">

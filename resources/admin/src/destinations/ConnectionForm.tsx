@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
 import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
 import { Input } from '../components/ui/input';
+import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { Field } from '../shell/Field';
 import { LineSkeleton } from '../shell/LineSkeleton';
 import { messageOf } from '../shell/loadable';
@@ -30,10 +31,10 @@ export function ConnectionForm(props: ConnectionFormProps) {
   const Own = connectionSetup.connectionForms[props.type.id];
   if (!Own) return <GenericConnectionForm {...props} />;
   // A registered form may be lazy: the header stays while its code loads.
-  return <Suspense fallback={<>
+  return <ChunkBoundary><Suspense fallback={<>
     {props.title !== undefined && <AdminDialogHeader title={props.title} meta={props.meta} />}
     <AdminDialogBody><LineSkeleton lines={3} status={__('Loading the connection form…', 'wconvert')} /></AdminDialogBody>
-  </>}><Own {...props} /></Suspense>;
+  </>}><Own {...props} /></Suspense></ChunkBoundary>;
 }
 
 function GenericConnectionForm({ type, account, title, meta, back, onSaved, onCancel, onDirtyChange }: ConnectionFormProps) {

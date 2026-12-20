@@ -6,7 +6,7 @@ import type { Mounted } from '@renderer/mount';
 import type { TemplateNode } from '@renderer/types';
 import type { PayloadEntry } from './types';
 import { beaconEndpoint } from './payload';
-import { createBeacon, type BeaconKind } from './beacon';
+import { sharedBeacon, type BeaconKind } from './beacon';
 import { clear, bindValidation, noResponse, pending, refuse } from './capture';
 import { journeyNodes } from './journey-nodes';
 import { fillReward } from './reward';
@@ -23,7 +23,7 @@ interface Options { onLeadAccepted?(): void; onCaptured(): void; onDismiss?(): v
 export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Options): void {
   const tree = entry.template?.tree;
   if (!tree || tree.submissions.length === 0) return;
-  const beacon = createBeacon(beaconEndpoint());
+  const beacon = sharedBeacon(beaconEndpoint());
   const counted = new Set<string>();
   const report = (kind: BeaconKind, index = step) => {
     const screen = tree.steps[index]; const key = `${screen.id}:${kind}`;
@@ -70,7 +70,6 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     root.addEventListener('wconvert:shown', visible);
     root.addEventListener('wconvert:closed', () => stopObserve?.());
     root.addEventListener('wconvert:dismissed', () => report('screen_dismissed'));
-    root.querySelector('.wc-close')?.addEventListener('click', () => report('screen_dismissed'));
     let reviewing = false;
     for (const input of controls()) {
       const id = input.dataset.captureId!;

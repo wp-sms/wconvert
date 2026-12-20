@@ -3,10 +3,30 @@ import type { RuleEvaluator } from '@loader/types';
 import type * as Commerce from './context';
 import { cookieMatches } from './cart';
 
+const currentOrigin = (() => {
+  const src = (document.currentScript as HTMLScriptElement | null)?.src;
+  if (!src) return null;
+  try { return new URL(src, location.href).origin; } catch { return null; }
+})();
+
+function trustedRuntimeUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl, location.href);
+    if (!/^https?:$/.test(parsed.protocol)) return null;
+    if (parsed.origin === location.origin) return parsed.href;
+    const scriptSrc = document.getElementById('wconvert-pro-loader-js')?.getAttribute('src');
+    const scriptOrigin = currentOrigin ?? (scriptSrc ? new URL(scriptSrc, location.href).origin : null);
+    return scriptOrigin !== null && parsed.origin === scriptOrigin ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A shared browser module is fetched only on pages with a commerce projection. */
 export function createCartEvaluator(changed: () => void): RuleEvaluator {
   let runtime: typeof Commerce | undefined, stop: (() => void) | undefined, stopped = false, status = 'pending';
-  const url = document.getElementById('wconvert-payload')?.getAttribute('data-commerce-runtime');
+  const url = trustedRuntimeUrl(document.getElementById('wconvert-payload')?.getAttribute('data-commerce-runtime'));
   if (url) void import(/* @vite-ignore */ url).then((module: typeof Commerce) => {
     if (stopped) return;
     runtime = module; registerLeafRenderer(module.renderProductNode);

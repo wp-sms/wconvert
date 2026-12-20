@@ -1,0 +1,126 @@
+/*
+ * Pro journey authoring styles — loaded with the Pro builder extension,
+ * never shipped in Free’s editor bundle.
+ */
+
+.wconvert-journey__field { display: flex; flex-direction: column; gap: 7px; min-inline-size: 0; font-size: var(--text-note); }
+/* Never its own scroll box: the panel or dialog around it already scrolls, and a short inner one hid the third answer. */
+.wconvert-journey-settings__answers { display: grid; gap: 7px; min-inline-size: 0; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.wconvert-journey-settings__answers legend { padding-inline: 3px; color: var(--muted-foreground); font-size: var(--text-micro); }
+.wconvert-journey-settings__answers small { color: var(--destructive); }
+.wconvert-journey-settings__result { border-block-start: 3px solid var(--action); }
+.wconvert-journey-results { display: grid; gap: 10px; }
+.wconvert-journey-result-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.wconvert-journey-settings .wconvert-journey-result-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; inline-size: 100%; padding: 12px; color: var(--foreground); background: var(--card); border: 0; text-align: start; }
+.wconvert-journey-result-chevron { grid-column: 2; grid-row: 1 / 3; align-self: center; inline-size: 16px; block-size: 16px; }
+.wconvert-journey-settings .wconvert-journey-result-summary[aria-expanded='true'] { background: var(--secondary); }
+.wconvert-journey-result-summary[aria-expanded='true'] .wconvert-journey-result-chevron { transform: rotate(180deg); }
+.wconvert-journey-result-summary strong { grid-column: 1; font-size: var(--text-body); line-height: 1.4; overflow-wrap: anywhere; }
+.wconvert-journey-result-summary span { grid-column: 1; font-size: var(--text-micro); line-height: 1.45; font-weight: 400; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.wconvert-journey-result-card .wconvert-journey-settings__result { border: 0; border-block-start: 1px solid var(--border); border-radius: 0; background: var(--card); }
+.wconvert-journey-settings__products { display: grid; gap: 8px; }
+.wconvert-journey-settings__products ul,.wconvert-journey-settings__products ol { margin: 0; padding: 0; list-style: none; }
+.wconvert-journey-settings__products li { display: flex; align-items: center; gap: 8px; padding-block: 6px; }
+.wconvert-journey-settings__products li span { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+
+.wconvert-journey-routes__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.wconvert-journey-routes__list>li { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.wconvert-journey-routes__list>li.wconvert-journey-routes__disclosure { padding: 0; border: 0; background: none; }
+.wconvert-journey-routes__list + .wconvert-journey-next-actions { margin-block-start: 12px; }
+.wconvert-journey-routes__list>li>strong { font-size: var(--text-note); }
+.wconvert-journey-routes__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.wconvert-journey-routes .wconvert-disclosure.wconvert-journey-routes__unfolded { border: 0; }
+.wconvert-journey-routes .wconvert-journey-routes__unfolded > summary { display: none; }
+.wconvert-journey-routes .wconvert-disclosure.wconvert-journey-routes__unfolded > .wconvert-disclosure__body { display: block; padding: 0; }
+.wconvert-journey-next-summary { display: grid; gap: 3px; inline-size: 100%; margin-block-start: 18px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-align: start; cursor: pointer; }
+.wconvert-journey-next-summary small { color: var(--muted-foreground); }
+.wconvert-journey-routes__insert { margin-block-start: 8px; padding: 6px 9px; border: 1px dashed var(--action); border-radius: var(--radius); background: var(--card); color: var(--action); cursor: pointer; }
+.wconvert-journey-answer-repair { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--action); border-radius: var(--radius); background: var(--surface); }
+.wconvert-journey-answer-repair>div:not(.wconvert-journey-answer-repair__actions) { display: flex; flex-wrap: wrap; gap: 5px; }
+.wconvert-journey-answer-repair :where(button:not([data-slot])) { border: 0; background: none; color: var(--action); text-align: start; cursor: pointer; }
+.wconvert-journey-answer-repair__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wconvert-journey-answer-repair small { color: var(--muted-foreground); }
+
+.wconvert-graph-insert__intents { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.wconvert-graph-insert__intents legend { margin-block-end: 8px; font-weight: 600; }
+.wconvert-graph-insert__types { display: grid; gap: 8px; }
+.wconvert-journey-path-disclosure .wconvert-disclosure__title { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; }
+.wconvert-journey-path-disclosure .wconvert-disclosure__title>span:nth-child(2) { display: grid; gap: 4px; min-inline-size: 0; overflow-wrap: anywhere; }
+.wconvert-journey-path-disclosure .wconvert-disclosure__title strong { font-size: var(--text-note); line-height: 1.45; font-weight: 600; }
+.wconvert-journey-path-disclosure__priority { display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: var(--radius); background: var(--secondary); }
+.wconvert-journey-path-disclosure small { color: var(--muted-foreground); font-size: var(--text-micro); line-height: 1.45; }
+.wconvert-journey-path-disclosure__body { gap: 12px; }
+.wconvert-journey-route-destination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.wconvert-journey-route-destination button { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-note); }
+.wconvert-journey-settings .wconvert-journey-route-check { padding: 9px 11px; border-inline-start: 2px solid var(--action); background: var(--card); font-size: var(--text-note); }
+.wconvert-journey-path-disclosure__body>.wconvert-journey-settings { margin: 0; padding: 0; border: 0; }
+.wconvert-journey-used-by button,.wconvert-journey-answer-repair>div>button { display: grid; gap: 3px; inline-size: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.wconvert-journey-used-by button small,.wconvert-journey-answer-repair>div>button small { color: var(--muted-foreground); font-weight: 400; }
+.wconvert-journey-used-by { display: grid; gap: 6px; }
+.wconvert-journey-used-by button { display: grid; min-inline-size: 0; text-align: start; overflow-wrap: anywhere; }
+
+.wconvert-graph-insert__intents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wconvert-graph-insert__intents legend { grid-column: 1 / -1; }
+.wconvert-graph-insert__types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wconvert-journey-next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wconvert-journey-settings .wconvert-journey-next-actions button { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+@media(max-width: 600px) { .wconvert-graph-insert__intents,.wconvert-graph-insert__types { grid-template-columns: minmax(0, 1fr); } }
+.wconvert-insert-condition { display: grid; gap: 8px; padding: 12px; background: var(--secondary); border-radius: 8px; }
+.wconvert-insert-condition strong { font-size: var(--text-note); font-weight: 500; }
+.wconvert-insert-condition button { justify-self: start; padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
+.wconvert-followup-continuation { display: grid; gap: 10px; padding: 12px; margin-block-end: 16px; border: 1px solid var(--border); border-radius: 8px; }
+.wconvert-followup-continuation>p { margin: 0; }
+.wconvert-followup-continuation>button { text-align: start; }
+.wconvert-graph-insert__outcome>.wconvert-graph-insert__outcome-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
+.wconvert-graph-insert__outcome>.wconvert-graph-insert__outcome-heading>button { flex: none; justify-self: start; padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
+.wconvert-followup-continuation>button small { display: block; margin-block-start: 3px; color: var(--muted-foreground); }
+.wconvert-result-products { margin-block: 12px; }
+
+.wconvert-insert-existing { text-align: start; margin-block-start: 8px; text-decoration-line: underline; text-underline-offset: 3px; }
+.wconvert-journey-settings .wconvert-journey-result-summary:is(:hover, :focus-visible) { background: var(--accent); }
+.wconvert-editor-help { display: flex; align-items: center; gap: 6px; }
+.wconvert-editor-help > :first-child { flex: 1; min-inline-size: 0; }
+.wconvert-editor-help .wconvert-info-trigger { flex: none; }
+
+/* Keep summaries distinct from text actions; supplementary help stays secondary. */
+#wconvert-admin .wconvert-editor-help p,
+[data-slot='dialog-content'] .wconvert-editor-help p { font-size: var(--text-micro); line-height: 1.45; }
+.wconvert-condition-settings { gap: 10px; }
+.wconvert-journey-result-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-block-start: 10px; border-block-start: 1px solid var(--border); }
+.wconvert-journey-settings .wconvert-journey-result-actions button { min-block-size: 30px; }
+
+/* Merchant tasks share the same compact, readable controls in Edit and Flow. */
+.wconvert-answer-retirement { margin-block: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.wconvert-answer-retirement ul { list-style: disc; padding-inline-start: 20px; margin-block: 8px; }
+
+/* Choice lists need the full dialog width, just as they do in the inspector. */
+.wconvert-graph-insert .wconvert-journey-settings__clause:has(.wconvert-journey-settings__answers) { grid-template-columns: minmax(0, 1fr); }
+.wconvert-graph-insert .wconvert-journey-settings__answers label { font-weight: 500; }
+
+.wconvert-journey-settings__products .wconvert-result-picker__selection { align-items: stretch; flex-direction: column; border-block-end: 1px solid var(--border); padding-block: 10px; }
+.wconvert-result-picker__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.wconvert-result-filter { display: grid; gap: 12px; min-inline-size: 0; }
+.wconvert-result-filter small { color: var(--muted-foreground); font-size: var(--text-note); line-height: 1.5; }
+.wconvert-result-filter fieldset { display: grid; gap: 10px; min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.wconvert-result-filter legend { font-size: var(--text-note); font-weight: 600; padding-inline: 4px; }
+
+.wconvert-catalog-choice { display: grid; gap: 6px; min-inline-size: 0; }
+
+.wconvert-result-filter__body { display: grid; gap: 12px; padding-block-start: 8px; min-inline-size: 0; }
+.wconvert-result-products[open] { display: grid; gap: 12px; }
+.wconvert-result-products :is(select,input:not([type="checkbox"],[type="radio"])) { inline-size: 100%; min-inline-size: 0; }
+.wconvert-result-products > :is(label,p,.wconvert-result-filter) { margin: 0; }
+.wconvert-result-filter__body .wconvert-product-matches { margin: 0; }
+.wconvert-journey-settings__products > [data-slot='button'], .wconvert-result-filter > [data-slot='button'], .wconvert-result-filter fieldset > [data-slot='button'] { justify-self: start; }
+#wconvert-admin .wconvert-result-products select { font-size: var(--text-body); }
+.wconvert-question-next { display: grid; gap: 10px; margin-block-start: 16px; padding-block-start: 14px; border-block-start: 1px solid var(--border); }
+.wconvert-question-next h4 { margin: 0; font-size: var(--text-note); font-weight: 600; }
+.wconvert-panel-radios { display: grid; gap: 8px; }
+#wconvert-admin .wconvert-journey-settings__choice-followups { display: flex; flex-wrap: wrap; grid-column: 2 / -1; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: var(--text-micro); }
+:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-tag { padding: 1px 6px; border: 0; border-radius: 4px; background: var(--surface); color: var(--foreground); font-size: var(--text-micro); cursor: pointer; }
+:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-choice-menu { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; min-block-size: 32px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted-foreground); cursor: pointer; }
+:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-choice-menu:hover { background: var(--accent); color: var(--foreground); }
+.wconvert-choice-menu svg { inline-size: 16px; block-size: 16px; }
+.wconvert-journey-result-actions { display: flex; justify-content: flex-end; }
+.wconvert-journey-path-disclosure .wconvert-disclosure__title .wconvert-flow-dot { margin-inline-end: 6px; vertical-align: middle; }

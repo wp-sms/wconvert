@@ -6,16 +6,22 @@ export const inactivity: LoaderModule = {
   create(changed) {
     let since = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const thresholds = new Set<number>();
+    let target = Infinity;
+    let min = Infinity;
     const elapsed = () => document.hidden ? 0 : performance.now() - since;
-    const schedule = () => {
-      clearTimeout(timer);
-      timer = undefined;
-      if (document.hidden) return;
-      const next = Math.min(...[...thresholds].filter(ms => ms > elapsed()));
-      if (Number.isFinite(next)) timer = setTimeout(() => { timer = undefined; changed(); schedule(); }, Math.max(1, next - elapsed()));
+    const arm = () => {
+      if (timer !== undefined || document.hidden || !Number.isFinite(target)) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (!document.hidden && elapsed() >= target) { target = Infinity; changed(); }
+        else arm();
+      }, Math.max(1, target - elapsed()));
     };
-    const reset = () => { since = performance.now(); schedule(); };
+    const reset = () => {
+      since = performance.now();
+      if (min < target) { target = min; clearTimeout(timer); timer = undefined; }
+      arm();
+    };
     const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'click', 'scroll'];
     for (const name of events) window.addEventListener(name, reset, { passive: true, capture: true });
     document.addEventListener('visibilitychange', reset, true);
@@ -23,8 +29,10 @@ export const inactivity: LoaderModule = {
       holds(rule) {
         const ms = Number(rule.seconds) * 1000;
         if (!Number.isFinite(ms) || ms <= 0) return false;
-        if (!thresholds.has(ms)) { thresholds.add(ms); schedule(); }
-        return !document.hidden && elapsed() >= ms;
+        if (ms < min) min = ms;
+        const now = elapsed();
+        if (ms > now && ms < target) { target = ms; clearTimeout(timer); timer = undefined; arm(); }
+        return !document.hidden && now >= ms;
       },
       stop() {
         clearTimeout(timer);

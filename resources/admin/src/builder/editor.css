@@ -1,3 +1,2411 @@
+/*
+ * Builder-only rules moved from index.css so reading screens never download them.
+ * Kept before the original editor.css rules to preserve cascade order.
+ */
+@layer utilities {
+  #wconvert-admin .wconvert-inspector {
+    gap: 0 !important;
+  }
+
+  #wconvert-admin .wconvert-inspector__head [data-slot="tabs-list"] {
+    block-size: var(--control-height-xs) !important;
+    padding: 0 !important;
+  }
+
+  #wconvert-admin .wconvert-inspector__head [data-slot="tabs-trigger"] {
+    block-size: var(--control-height-xs) !important;
+    padding-inline: 0.375rem !important;
+    font-size: var(--text-micro) !important;
+    line-height: var(--text-micro--line-height) !important;
+  }
+
+  #wconvert-admin .wconvert-inspector__head [data-slot="tabs-trigger"]:dir(ltr) {
+    letter-spacing: 0.02em !important;
+  }
+}
+
+.wconvert-slot__link legend {
+  font-weight: 600;
+}
+
+#wconvert-admin
+  :is(.wconvert-slot__key, .wconvert-token) {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: var(--text-micro--letter-spacing);
+  font-weight: var(--text-micro--font-weight);
+}
+
+.wconvert-rules__empty {
+  color: var(--muted-foreground);
+}
+
+#wconvert-admin .wconvert-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 1.5rem;
+}
+
+#wconvert-admin .wconvert-check > label {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  cursor: pointer;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * INSIDE A PANE THERE ARE TWO HEIGHTS, AND A FIELD IS THE TALLER ONE.
+ *
+ * 2.25rem is the height of *a control a merchant came to the screen to use* —
+ * a page-header action, a field in a settings region. That is the right number
+ * for a screen and the wrong one for a 254px pane: the inspector's fields stood
+ * as tall as the Save button while the chips, swatches, sliders and resets
+ * beside them were 24, and the panel read as two unrelated scales stacked.
+ *
+ * So the pane restates it one tier down. **32px is a field you TYPE INTO**;
+ * 24px is a chip or an action you press. Two tiers, and the test in
+ * `Verification` is that nothing inside the inspector measures anything else.
+ *
+ * **Specificity, not `!important`.** `#wconvert-admin :is(select, input…)`
+ * above is (1,1,0); this is (1,2,0) — id, two classes, and the same type
+ * selectors — so it wins on the cascade and stays overridable by the one thing
+ * that should override it. `textarea` is absent here for the reason it is
+ * absent there: its height is content.
+ *
+ * **The exclusion is spelled HERE, where the 32 is**, and not as a louder
+ * selector on the control it would otherwise flatten — the same call the row's
+ * `inline-size: 100%` rule makes about the same two controls, for the same
+ * reason: a rule that claims every input in the pane and an exception that
+ * fights it on specificity is a pair only one reader at a time understands.
+ * `.wconvert-token__exact` at (0,1,0) lost to this at (1,2,0) and stood 32px
+ * beside its 24px slider until the exclusion was written.
+ *
+ * **The `.button` classes are here because `DevExport` uses them.** *Load this
+ * design* is a raw wp-admin button under a `<textarea>` inside the library-entry
+ * disclosure, so it took the screen's 36px and was the one control in the pane
+ * that measured neither tier. It acts on the field above it, which is what puts
+ * it on the field's.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin
+  .wconvert-inspector
+  :is(
+    .button,
+    .button-primary,
+    .button-secondary,
+    select,
+    input:is(
+        [type="text"],
+        [type="search"],
+        [type="url"],
+        [type="email"],
+        [type="number"],
+        [type="password"],
+        [type="tel"],
+        [type="date"],
+        [type="datetime-local"]
+      )
+  ):not(.wconvert-token__exact) {
+  min-height: var(--control-height-sm);
+  height: var(--control-height-sm);
+  line-height: calc(var(--control-height-sm) - 2px);
+}
+.wconvert-picker__identity [data-slot="dialog-title"]:focus { outline: none; }
+.wconvert-picker__identity { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; }
+
+/* A larger sample stays inside the same dialog; the draft changes only on Apply. */
+.wconvert-design-detail { display: flex; flex-direction: column; flex: 1; min-block-size: 0; }
+.wconvert-design-detail__content-choice { display: grid; gap: .625rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.wconvert-design-detail__content-choice > legend { margin-block-end: .5rem; padding: 0; font-size: var(--text-body); font-weight: 600; color: var(--foreground); }
+.wconvert-design-detail__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: .75rem 1.25rem; border-block-end: 1px solid var(--border); }
+.wconvert-design-detail__layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; flex: 1; min-block-size: 0; }
+.wconvert-design-detail__facts { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem; overflow-y: auto; border-inline-start: 1px solid var(--border); }
+.wconvert-design-detail__facts .wconvert-facts > div { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+.wconvert-design-detail__actions { display: flex; flex-direction: column; gap: 0.875rem; margin-block-start: auto; }
+.wconvert-design-detail__actions p { margin: 0; }
+.wconvert-design-detail__actions > button { inline-size: 100%; }
+.wconvert-design-detail__loading { inline-size: min(28rem, 100%); }
+.wconvert-design-detail__error { text-align: center; }
+
+@media (max-width: 1023px) {
+  .wconvert-design-detail__layout { display: flex; flex-direction: column; overflow-y: auto; }
+  .wconvert-design-detail .wconvert-preview-frame { flex-shrink: 0; overflow: visible; }
+  .wconvert-design-detail__facts { flex-shrink: 0; overflow: visible; border-inline-start: 0; border-block-start: 1px solid var(--border); }
+  .wconvert-design-detail__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .wconvert-design-detail__actions > p { grid-column: 1; }
+  .wconvert-design-detail__actions > button { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+/* A deleted layer's way back: under the panes, until the next change (GUIDELINES §8). */
+.wconvert-layer-notice { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .375rem 1.25rem; border-block-start: 1px solid var(--border); background: var(--card); font-size: var(--text-note); }
+.wconvert-layer-notice > p { margin: 0; color: var(--muted-foreground); }
+
+/*
+ * **It scrolls itself, and never the page.** A deeply nested design is wider
+ * than the column below 1024px — where the builder is one column and the tree
+ * sits ABOVE the preview rather than beside it — so the overflow is the tree's
+ * own. That is ADR 0039's rule for a wide table, applied to a wide tree.
+ */
+.wconvert-blocks {
+  display: flex;
+  flex-direction: column;
+  /*
+   * **No border and no radius: the pane is the edge now** (ADR 0066). This drew
+   * its own box while it was one of three floating in a card's body, which put
+   * an outline inside an outline 16px away from it.
+   */
+  overflow-x: auto;
+}
+
+/*
+ * **2rem, and the row's height is still exactly the control inside it.**
+ *
+ * ===========================================================================
+ * IT WENT 32 → 40 → 32, AND ONLY THE MIDDLE STEP WAS ABOUT THE ROW.
+ * ===========================================================================
+ * It was `--control-height-sm` with `padding-block: 0` — the 32px `icon-sm`
+ * actions touched the border above and the border below, and thirty rows read
+ * as one dense block. 40px with 4px of block padding was the fix, and it was a
+ * fix for the ACTION's size rather than for the row's: a 32px button needs 8px
+ * of air, and the twist could then reach 24 × 24 for free.
+ *
+ * The actions are `icon-xs` now — `--control-height-xs`, 24px, which is SC
+ * 2.5.8's bar exactly rather than eight pixels over it — so the same 4px of
+ * air lands the row on 32. **The twist did not move**: it is 24 × 24 for the
+ * reason ADR 0038 gives, which is that no other POINTER control on the page
+ * expands a row, and it is now the tallest thing in here. So 24 + 4 + 4 = 32
+ * is a floor and not a preference, and it is why this row does not reach the
+ * reference editor's 22px however much the type shrinks.
+ *
+ * The depth step goes 1rem → 0.75rem with it. Indentation only has to be
+ * legible as a step, and at four levels deep the old one spent 64px of a 254px
+ * pane saying so.
+ */
+/*
+ * ============================================================================
+ * A ROW IS `max-content` WIDE AND THE PANE SCROLLS. IT WAS TRIED THE OTHER WAY.
+ * ============================================================================
+ * `inline-size: 100%` here makes the name truncate instead of running past the
+ * pane's edge, and it is **worse**, measured: the row's furniture was a grip, a
+ * twist, three 32px action cells and a 16px depth step — 176px of a 256px pane
+ * at 1680 with the menu expanded — so the name got 78px and *Your name* came
+ * out as *Yo…* on every leaf. An ellipsis on every row is less readable than
+ * an overflow the container already scrolls to reach.
+ *
+ * _The furniture is smaller now — 24px action cells and a 12px step, against an
+ * 11px kind — and the conclusion is unchanged rather than merely surviving: a
+ * name still may not jump or truncate under a pointer. What the shrink bought
+ * is that the ordinary row no longer NEEDS the scroll._
+ *
+ * Two of those three action cells are `opacity: 0` until the row is hovered,
+ * focused or selected, and they hold their 64px throughout. Collapsing them
+ * would buy the name back and make every row's name JUMP under the pointer,
+ * which is the one thing a list read by scanning may not do.
+ *
+ * So the scroll stands, and `.wconvert-block__kind`'s `text-overflow` below is
+ * the belt for the case where a pane genuinely cannot be scrolled wider.
+ */
+.wconvert-block {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  min-block-size: 2rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--wconvert-gutter);
+  padding-inline-start: calc(var(--wconvert-gutter) + var(--wconvert-depth, 0) * 0.75rem);
+  border-block-start: 1px solid var(--border);
+}
+
+.wconvert-block:first-child {
+  border-block-start: 0;
+}
+
+/*
+ * **The divider is 1px OF the row's 32, not 1px on top of it.**
+ *
+ * `min-block-size` is not what decides this row's height — the 24px twist plus
+ * 4px of air above and below is 32 on its own, so the minimum never binds and a
+ * `border-block-start` added 33. Measured in a browser: every row but the first
+ * was a pixel taller than every rule here says, which is the kind of thing only
+ * a `getBoundingClientRect()` finds.
+ */
+.wconvert-block:not(:first-child) {
+  padding-block-start: calc(0.25rem - 1px);
+}
+
+/*
+ * **A block the merchant switched off, said in the list.** Dimmed rather than
+ * struck through or greyed to unreadable: it is still a row they can select,
+ * rename and move — the only thing that changed is whether a visitor sees it —
+ * so it stays legible and stops competing with the rows that are live.
+ *
+ * The eye gets the dimming and the icon; a screen reader gets the word, because
+ * neither of those reaches it.
+ */
+.wconvert-block[data-hidden='true'] .wconvert-block__label {
+  opacity: 0.6;
+}
+
+.wconvert-block__off {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.wconvert-block__off > svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+/*
+ * A step is the thing the blocks are IN rather than a block, so it reads as a
+ * heading over the rows under it — which is also why its row carries only a
+ * name and no move or delete: how many steps a design has follows from its
+ * metric (ADR 0025), not from what a merchant arranges.
+ */
+.wconvert-block[data-step='true'] {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/*
+ * **The same outline the preview paints, on the same selection.** One string
+ * names the slot on both surfaces (ADR 0040), so the two have to agree about
+ * what "selected" looks like or the merchant sees one highlight and hunts for
+ * the other.
+ */
+.wconvert-block[data-selected='true'] {
+  background: var(--secondary);
+  box-shadow: inset 2px 0 0 0 var(--ring);
+}
+
+/*
+ * **`box-shadow` has no logical form**, so the rail on the selected block is
+ * the one physical direction left in this file — and a rail pinned to the
+ * physical left sits on the wrong edge of a right-to-left tree, away from the
+ * indentation it is supposed to mark. Every other box here is logical; this is
+ * the exception the property forces, stated rather than left to be found.
+ */
+.wconvert-block[data-selected='true']:dir(rtl) {
+  box-shadow: inset -2px 0 0 0 var(--ring);
+}
+
+.wconvert-block__name {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/*
+ * A fixed box whether or not there is a chevron in it, so the names of blocks
+ * that hold nothing line up with the names of blocks that do.
+ *
+ * ===========================================================================
+ * 24 × 24, BECAUSE NOTHING ELSE ON THE PAGE EXPANDS A ROW.
+ * ===========================================================================
+ * It was 20 × 20, under WCAG 2.2 SC 2.5.8, and the exceptions have to be read
+ * one at a time rather than waved at:
+ *
+ * - **Equivalent** is what saves the GRIP beside it — the grip reorders a
+ *   block, and the row's ↑ ↓ buttons and the `⋯` menu's *Move up* / *Move down*
+ *   are 32px pointer controls on the same page doing exactly that job. It is
+ *   the same argument ADR 0038 already makes for SC 2.5.7, and it means the
+ *   grip passes at 16px and is left alone.
+ * - It does **not** save the twist. Expanding a row is done by this control and
+ *   by ← →, and arrow keys are keyboard — which 2.5.8 does not count.
+ * - **Spacing** cannot save it either: a 24px circle centred on a 20px twist
+ *   would intersect the label button 4px away.
+ *
+ * So it grows, and the row's new 40px height is what it grows into. The chevron
+ * inside stays 14px: what changes is the target, not the picture.
+ */
+.wconvert-block__twist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+/*
+ * **The `--ring` treatment every other control in this file has.** These two
+ * are bare `<button>`s and fell back to the UA outline — a different shape and
+ * colour from the ring on the buttons beside them, and `.wconvert-blocks` is an
+ * `overflow-x: auto` scroll container, which makes it a scroll container on
+ * BOTH axes: a UA ring on a row at the edge can be clipped by it.
+ */
+.wconvert-block__twist:focus-visible,
+.wconvert-block__label:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.wconvert-block__twist > svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.wconvert-block__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.125rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+/*
+ * ============================================================================
+ * IT STATED NO SIZE AT ALL, WHICH IS WHY FIVE NAMES RAN UNDER THEIR OWN MENU.
+ * ============================================================================
+ * *This rule read: "it does not shrink, and making it shrink was tried and is
+ * worse."* That is still true and it was never the whole answer. The measured
+ * complaint behind it — **176px of furniture in a 254px pane**, so the name got
+ * 78px and *Your name* came out as *Yo…* — is arithmetic with two terms, and
+ * every previous pass argued about the pane and left the type alone.
+ *
+ * The type was the bigger term. This element declared `flex` and `color` and no
+ * `font-size`, so a block's KIND — a label on a control — inherited 14px body
+ * and was set exactly as large as a paragraph of prose. `--text-label` is the
+ * register it always belonged to, and 11px against 14px is ~3 characters in 8
+ * bought back before the furniture moves at all.
+ *
+ * The furniture then moves too: three `icon-xs` cells rather than three
+ * `icon-sm` (72px, not 96) and a 12px depth step rather than 16.
+ *
+ * **Measured in a browser, because the arithmetic has three regimes and only
+ * two of them come out clean.** *Headline after they submit* is the longest of
+ * the five names that ran under their own `⋯`:
+ *
+ * | | tree pane | it overlaps by |
+ * |---|---|---|
+ * | 1680, menu expanded | 256px | 0px |
+ * | 1280, menu folded | 256px | 0px |
+ * | 1280, menu expanded | 222px | 34px |
+ *
+ * The third is not fixable from here and is stated rather than papered over.
+ * At 1280 with the menu out, the container is 1070px: the inspector takes 22rem
+ * and the preview takes its non-negotiable 31rem floor, so the tree gets 222 —
+ * and 222 minus this row's furniture leaves ~38px of label for ~133px of word.
+ * No further shaving reaches it; widening the tree means narrowing the preview
+ * below the width at which it stops rendering designs at their own measure,
+ * which is the one thing a live preview exists not to do. Full width is the
+ * merchant's answer and the pane's own scroll is the fallback.
+ *
+ * **What is unchanged is why it does not truncate.** Two of the three action
+ * cells are `opacity: 0` until the row is hovered, focused or selected, and
+ * they hold their width throughout; collapsing them would make every row's name
+ * JUMP under the pointer, which is the one thing a list read by scanning may
+ * not do. And the pressure still goes on the LABELS as well:
+ * `TemplateLabels::layouts()` keeps every layout to two words, which is why
+ * `media` is *Picture box* (ADR 0063).
+ */
+.wconvert-block__kind {
+  flex: none;
+  color: var(--foreground);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+}
+
+/*
+ * What the block SAYS, truncated. A row is named by its words rather than by
+ * "item 3 of 5", and a headline long enough to wrap would make the rows
+ * different heights and the tree unreadable as a list.
+ *
+ * **`note` → `micro`, and the step it keeps is the point.** It was 13px under a
+ * 14px kind — a one-pixel difference doing the work of *what it is, then what
+ * it says*. The kind is 11px now, so this takes 12px: one step, drawn as one
+ * step, rather than a gap the eye has to be told about.
+ */
+.wconvert-block__says {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE GRIP: A DRAG AFFORDANCE THAT IS ONLY A DRAG AFFORDANCE.
+ *
+ * It was the NAME button, which also selects — one control with two meanings,
+ * wearing `cursor: grab` while its click did something else. `aria-hidden` and
+ * out of the tab order, because the keyboard reaches moving three other ways
+ * and announcing a drag nobody can perform is noise on every row.
+ * ------------------------------------------------------------------------- */
+.wconvert-block__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 0.875rem;
+  flex: none;
+  color: var(--muted-foreground);
+  cursor: grab;
+}
+
+.wconvert-block__grip > svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+/*
+ * A step gets none, so the rows that DO drag have to line up with the one that
+ * does not — the grip's width plus the row's gap, spent as indentation on a
+ * step's own row.
+ */
+.wconvert-block[data-step='true'] .wconvert-block__name {
+  padding-inline-start: 1.0625rem;
+}
+
+/*
+ * The words are quieter than the kind, which is the hierarchy the row was
+ * missing: *what it is*, then *what it says*. Both were 14px `--foreground`
+ * against `--muted-foreground`, so a long headline competed with the name of
+ * the thing holding it.
+ */
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE TOOLS ARE THERE, AND THEY ARE QUIET UNTIL THEY ARE WANTED.
+ *
+ * `opacity: 0` and never `display: none` or `visibility: hidden`: the tree is a
+ * treegrid with a roving tabindex, so every row must have the SAME number of
+ * cells and every one of them must stay focusable. A control removed from the
+ * layout would be stepped over by → on some rows and not others, which is worse
+ * than either.
+ *
+ * `:focus-within` is what makes that true rather than merely intended —
+ * arrowing onto a hidden button reveals it — and `[data-selected]` is what
+ * makes it work on a touch screen, where there is no hover and the tap that
+ * selects is the tap that has to bring the tools up.
+ * ------------------------------------------------------------------------- */
+/*
+ * **`pointer-events: none`, because `opacity: 0` does not stop a click.** At
+ * rest every row carried two invisible, clickable buttons — a merchant aiming
+ * at a row's name and landing 30px right of it moved the block instead. The
+ * cells stay in the DOM and in the LAYOUT, which is not negotiable: the
+ * treegrid's roving tabindex needs every row to have the same number of cells
+ * (ADR 0038), so `display: none` and `visibility: hidden` are both out.
+ *
+ * Restored below on the same three states that restore the opacity, so the
+ * property is never on without the other.
+ */
+.wconvert-block__action {
+  display: inline-flex;
+  flex: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+/* The menu stays: it is where Move up and Move down live, and it is the path a
+ * pointer can reach without hovering the row first. */
+.wconvert-block__action:last-child,
+.wconvert-block:hover .wconvert-block__action,
+.wconvert-block:focus-within .wconvert-block__action,
+.wconvert-block[data-selected='true'] .wconvert-block__action {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wconvert-block__action {
+    transition: none;
+  }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * TWO CHIPS, AND NEITHER IS DECORATION.
+ *
+ * **counted** marks the one block the Optin's numbers depend on; deleting it
+ * leaves an Optin that renders, publishes and reports zero forever (ADR 0020).
+ * **words will be lost** marks a block with no Slot Role, whose text has no
+ * seam to travel on when the merchant switches design.
+ * ------------------------------------------------------------------------- */
+/*
+ * **Block padding is what makes a chip a chip.** These had `padding-inline`
+ * only, on a baseline-aligned line — so *counted* in green read as a green word
+ * in the block's own copy rather than as a mark on the row, which is the one
+ * thing it must not be mistaken for.
+ */
+.wconvert-block__chip {
+  flex: none;
+  padding-block: 0.0625rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius);
+  /*
+   * **`meta`, because a chip is about the row rather than in it.** *counted*
+   * and *words will be lost* are marks a merchant reads once while scanning and
+   * then reads past, which is the whole of what that register is for — and
+   * every one of them carries its full sentence in an `sr-only` span beside it,
+   * so nothing is only available at this size.
+   *
+   * The tracking is restated NARROWER than the token's, which is the one thing
+   * these do not take from it: `meta`'s 0.13em is drawn for an uppercase pane
+   * head with three words in it, and a chip is one lowercase word in a 6rem
+   * space.
+   */
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.02em;
+  font-weight: var(--text-micro--font-weight);
+  white-space: nowrap;
+}
+
+/*
+ * Which pane of a `split` a block sits in. Named first and second rather than
+ * left and right, which is the only naming that survives `fa_IR` — the panes
+ * swap sides and the order does not.
+ */
+.wconvert-block__pane {
+  flex: none;
+  padding-block: 0.0625rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  letter-spacing: 0.02em;
+  font-weight: var(--text-meta--font-weight);
+}
+
+/* ---------------------------------------------------------------------------
+ * DRAGGING, WHICH IS THE SECOND WAY TO DO WHAT ↑ AND ↓ ALREADY DO.
+ *
+ * WCAG 2.2 SC 2.5.7 requires a single-pointer alternative to any drag, and W3C
+ * is explicit that keyboard equivalence does not satisfy it without controls
+ * that can be clicked or tapped. So these rules decorate an affordance that is
+ * additive: with every one of them deleted, the buttons still reorder the list.
+ * ------------------------------------------------------------------------- */
+.wconvert-block[data-dragging='true'] {
+  opacity: 0.4;
+}
+
+/*
+ * **The indicator is a rule across the row, on the block axis.** A list runs
+ * top to bottom in Persian too, so this is the one measurement in the editor
+ * that does not invert — the indentation and the ← → keys, which do, are
+ * handled where they live.
+ */
+.wconvert-block[data-drop-edge='before'] {
+  box-shadow: inset 0 2px 0 0 var(--ring);
+}
+
+.wconvert-block[data-drop-edge='after'] {
+  box-shadow: inset 0 -2px 0 0 var(--ring);
+}
+
+/*
+ * The only movement this editor draws, and it is opt-in. A merchant who has
+ * asked their system for less motion gets the same information with none:
+ * the row still fades and the rule still appears, they simply arrive.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wconvert-block {
+    transition: opacity 120ms ease, box-shadow 120ms ease;
+  }
+}
+
+/*
+ * The GRIP is the drag handle, so the grab cursor lives on it — and only under
+ * a pointer, because there is no such thing as a grab cursor for a keyboard.
+ * The name went back to meaning one thing: it selects.
+ */
+.wconvert-block[data-dragging='true'] .wconvert-block__grip {
+  cursor: grabbing;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE INSPECTOR: THE SELECTED BLOCK'S CONTROLS, BESIDE THE LIST OR UNDER IT.
+ *
+ * **This said "under the list, and that is measured rather than preferred: the
+ * tab column is 616px at its widest".** The measurement was honest and the
+ * number is gone: 616 was arithmetic off a measure chosen for the four reading
+ * screens — `1152 − 48 padding − 24 gap − 464 aside` — and the builder now
+ * holds a measure of its own. Above 48rem of container there IS a split to be
+ * had, and the container query above takes it.
+ *
+ * **The placement rule is re-derived rather than repealed.** A control that
+ * acts on a selection lives WITH the list the selection is made in — beside it
+ * where there is room, under it where there is not. Never on another tab, and
+ * never in the row, both of which ADR 0039 still rules out for reasons that
+ * have nothing to do with width.
+ * ------------------------------------------------------------------------- */
+/*
+ * **0.5rem, and it is a PANE now rather than a card.**
+ *
+ * *This read: "1rem, matching every other card's body."* That was the right
+ * number while the inspector was a floating box beside two other floating
+ * boxes — its padding had to match the card body it was pretending to be. It
+ * is one of three columns inside one card now, divided from its neighbours by
+ * a `border-inline-start` and headed by its own `.wconvert-pane__head`
+ * (ADR 0066), so the card's body padding is the card's and this is the gutter
+ * between a control and a rule 1px away.
+ *
+ * The border and the radius go with the argument: a pane inside a card that
+ * draws its own box is a box in a box, which is what made three panes read as
+ * three windows.
+ */
+.wconvert-inspector {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  /*
+   * **The field cap, and it only ever binds in the stacked arrangement.**
+   *
+   * The inputs in here are `widefat` — 100% of what holds them — so stacked
+   * under the tree they are as wide as the tab column, and the tab column grows
+   * with the builder's new measure. Without this a *Placeholder* field becomes
+   * an 870px box for the word `you@example.com`, which is well past the 45–75
+   * character measure every form-usability source gives.
+   *
+   * 44rem (704px) keeps a field scannable at every width between 616px and the
+   * split. Above the split the 22rem track is the measure and this is released.
+   */
+  max-inline-size: 44rem;
+}
+
+/*
+ * **This IS the third pane's head band**, which is why it is drawn like the
+ * other two and named by the block rather than by the word *INSPECTOR*: a pane
+ * whose whole subject is the selection is named by the selection. The tab strip
+ * joins it for the same reason the count joins the tree's — *Content* and
+ * *Style* say what this pane is showing, which is what a pane head is for, and
+ * a strip of its own under the band was a second row of chrome on the narrowest
+ * column.
+ */
+.wconvert-inspector__head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  /* The same band as `.wconvert-pane__head`, down to the absent
+   * `padding-block` — see the note there. Its ⇄ swap dropped to the 24px tier
+   * with it, which was the only reason this head stood 33px against the
+   * tree's 27. */
+  min-block-size: var(--control-height-sm);
+  padding-block: 0;
+  padding-inline: var(--wconvert-gutter);
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.wconvert-inspector__body {
+  padding-block: 0.5rem;
+  padding-inline: var(--wconvert-gutter);
+}
+
+/*
+ * **A heading with a heading's size.** It is an `<h4>` and it had only a weight,
+ * so it rendered at body size — exactly as large as the field labels under it,
+ * which is a heading that is not one. The rule that gives the builder's editors
+ * their heading size is scoped to `.wconvert-editor` and the inspector is not
+ * inside it, so it is stated here against the same token.
+ */
+.wconvert-inspector__name {
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /*
+   * **The one thing on this tab still set above 14px**, and it earns it: it is
+   * the name of what every control in the pane acts on, and it is where focus
+   * arrives when a merchant tabs out of the tree. Everything around it went
+   * down a register, which is what makes 16px read as a heading here rather
+   * than as one more line of the same size.
+   */
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  font-weight: 600;
+}
+
+/*
+ * What KIND of block it is, quietly. A slot named by its Slot Role reads
+ * "Headline", and the merchant reasoning about what may go where is helped by
+ * knowing that is a heading — but it is a footnote to the name rather than a
+ * second name.
+ */
+/*
+ * ⇄ — the only control that changes what a block IS. Pushed to the trailing
+ * edge, because it is a different question from the name beside it: the header
+ * says what this is, and this offers what else it could be.
+ *
+ * **The auto margin moved onto the tab strip**, which is now between the two:
+ * two auto margins in one flex row split the free space between them and put
+ * the strip in the middle of the band rather than against its end.
+ */
+.wconvert-inspector__swap {
+  flex: none;
+}
+
+.wconvert-inspector__halves {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/*
+ * The panel's own items sit apart from each other rather than against. Stated
+ * on the BODY rather than as `.wconvert-inspector > :not(head)`, which is what
+ * it was while the head was a sibling of the fields; the head is a band above
+ * them now and the rule that skipped it has nothing left to skip.
+ */
+.wconvert-inspector__body > * + * {
+  margin-block-start: 0.5rem;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE GAP BETWEEN TWO FIELDS IS ONE NUMBER, AND IT LIVES ON THE CONTAINER.
+ *
+ * `.wconvert-slot__key` carried `margin-block-start: 0.5rem` — on itself and on
+ * nothing else — which is why *Alt text* had 8px above it and *Picture shape*
+ * had none. The rule above never reached either: Radix's `TabsContent` sits
+ * between the body and the fields, so `> * + *` matches the ONE panel, not the
+ * dozen fields inside it.
+ *
+ * **A gap and not a margin, because `.wconvert-token` sits in two places.**
+ * It is a child here and a child of `.wconvert-group`'s own flex column on the
+ * Style tab, and a margin would add to that gap in the second place while
+ * being the whole of it in the first. A gap on each container is one number
+ * that cannot double.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-inspector__body > [data-slot="tabs-content"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE THEME PANEL: PRESETS FIRST, RAW TOKENS BEHIND A DISCLOSURE (#71).
+ * ------------------------------------------------------------------------- */
+.wconvert-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/*
+ * **A preset stands at `--control-height-xs`, and the scope is what moved.**
+ *
+ * *This read: "a preset is a control a merchant came to this tab to press, so
+ * it stands at `--control-height`" (ADR 0039).* The test is unchanged and the
+ * answer to it is: a preset is not a control anybody came to the SCREEN for —
+ * it is one of six swatched buttons in a section of a pane, which is
+ * ADR 0039's own reading of scope applied one level further in than that ADR
+ * had a level for. The third height is that level, amended into it inline.
+ *
+ * What the original note found is still worth keeping: it was 39px — padding
+ * around a line, no stated height — which is none of the heights this admin has
+ * and three pixels off one of them, so a row of presets sat taller than the
+ * swatches under it for no reason anybody chose.
+ *
+ * `min-block-size` rather than `block-size`, because the label wraps: a preset
+ * name is one word in English and may not be in German, and a control that
+ * refuses to grow clips it.
+ */
+.wconvert-theme {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: var(--control-height-xs);
+  padding: 0.125rem 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wconvert-theme:hover {
+  border-color: var(--ring);
+}
+
+/*
+ * **The focus treatment every other control in this file already has.** These
+ * two are bare `<button>`s, so without it they fall back to the UA ring — which
+ * is a different shape and a different colour from the ring on the input beside
+ * them, and inside a scroll container can be clipped at its edge.
+ */
+.wconvert-theme:has(> input:focus-visible),
+.wconvert-swatch:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/*
+ * The applied one is stated rather than merely darker: the radio's `checked` is
+ * what a screen reader reads, and the ring is the same one every selected thing
+ * in this admin wears.
+ */
+.wconvert-theme:has(> input:checked) {
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+
+.wconvert-theme__swatches {
+  display: inline-flex;
+}
+
+.wconvert-theme__swatch {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.wconvert-theme__swatch + .wconvert-theme__swatch {
+  margin-inline-start: -0.3125rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * ONE CONTAINER OWNS THE RHYTHM. ITS CHILDREN OWN NONE.
+ *
+ * **This is the rule the Design tab was breaking three ways at once**, and it
+ * is worth stating before the rules that follow it because every one of them
+ * depends on it.
+ *
+ * The panel's body is a flex column with `gap-4`. Inside it,
+ * `.wconvert-editor :is(p, h2, h3, h4, …)` added 0.75rem above and below every
+ * paragraph and heading, and half the components below added a `margin-block`
+ * of their own. **Flex gaps do not collapse with margins** — the same trap that
+ * made `mb-4` under the tab strip render as 24px — so the space between *"How
+ * it looks"* and the presets under it was 16 + 12 + 12 = 40px, and the space
+ * between any two other things was whatever their particular margins summed to.
+ * Nothing in the panel was the distance it was written to be.
+ *
+ * So: **a box with a `gap` contains no child that sets a block margin.** Every
+ * container below is a flex or grid with its own gap, and every component in
+ * one is at zero. A margin left on a child is not a smaller mistake than the
+ * wrong number — it is the number becoming unpredictable.
+ *
+ * The prose rhythm on `.wconvert-editor` is not repealed: it is for PROSE, in
+ * the three editors that still render WordPress's controls. The Design tab
+ * stopped being one of those when it was rebuilt against the component
+ * vocabulary, and it no longer carries the class.
+ * ------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+ * THE GROUPS ARE THE DISCLOSURE NOW.
+ *
+ * **`.wconvert-advanced` is gone, and its absence is the fix.** It was a
+ * `<details>` closed on load holding all fifteen tokens — so the Design tab
+ * opened as a gallery, four presets and three contrast ratios with no controls
+ * on it at all, on the tab whose entire subject those controls are.
+ *
+ * Its argument survives untouched and is what these groups keep: **every token
+ * appears exactly once**, because a token with two controls is a token a
+ * merchant can watch disagree with itself (#71). What was wrong was hiding all
+ * of them behind one summary, not spelling each of them once.
+ *
+ * A heading and a rule per group is enough to skip past. The colour grid below
+ * pays back most of the height the disclosure used to save.
+ * ------------------------------------------------------------------------- */
+.wconvert-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* 0.5rem, with the panel's other two rhythms — it was 10px against a 6px
+   * body gap and an 8px field gap, which is three numbers for one idea. */
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--border);
+}
+
+/* The first group opens the panel and divides nothing above it. */
+.wconvert-group:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE PALETTE: A GRID, BECAUSE COLOURS ARE COMPARED RATHER THAN READ DOWN.
+ *
+ * Six full-width rows for a seven-character value is a column of settings,
+ * which is the right shape for six DIFFERENT questions and the wrong one for
+ * six answers to one. Two lines of swatches is the whole palette at a glance —
+ * and that is what makes the contrast readout under it land as a verdict on
+ * something the merchant can see.
+ *
+ * It also fixes the reset: a colour row was a one-column grid, so applying a
+ * preset dropped eight reset buttons each onto a line of its own.
+ * ------------------------------------------------------------------------- */
+/*
+ * **9.5rem and not 11rem, which is a number measured rather than chosen.** The
+ * inspector is a 22rem track with 1rem of padding each side, so an 11rem floor
+ * fits exactly ONE column — the grid this rule exists to draw was a column of
+ * full-width rows on the only screen it appears on, and a scope's Style tab
+ * came out ~1,600px tall against the design panel's two-thirds of that.
+ *
+ * A cell is a swatch, a name and a seven-character hex. 9.5rem (152px) takes
+ * two per line at 22rem and three in a wider one, and the name is the thing
+ * that gives — which is right, because the SWATCH is what a merchant reads a
+ * colour off (ADR 0054 rule 3).
+ */
+.wconvert-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/*
+ * A cell is the swatch and the way back from it. The reset is `flex: none` and
+ * absent until the value differs from the design's, so a cell with nothing
+ * changed is the swatch at full width.
+ */
+.wconvert-palette > .wconvert-token--color {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+/* Outside the grid — the translucent one, at full width under it. */
+.wconvert-token--color {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/*
+ * **The name is INSIDE the swatch**, which is what lets the palette be a grid:
+ * a swatch showing only a colour would be a row of coloured boxes nobody could
+ * name. Two lines — the name quietly over the value — because *"Hintergrund
+ * #ffffff"* on one line at an 11rem track is a truncated label in half the
+ * locales this ships in.
+ */
+.wconvert-swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: 100%;
+  min-block-size: var(--control-height-xs);
+  padding-block: 0.1875rem;
+  padding-inline: 0.375rem;
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wconvert-swatch:hover {
+  border-color: var(--ring);
+}
+
+/*
+ * A chequerboard behind the chip, so a translucent backdrop reads as
+ * translucent rather than as a lighter flat colour. Two gradients rather than
+ * an image: there is nothing to request.
+ */
+.wconvert-swatch__chip {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background-color: transparent;
+  background-image: linear-gradient(45deg, var(--border) 25%, transparent 25%, transparent 75%, var(--border) 75%),
+    linear-gradient(45deg, var(--border) 25%, transparent 25%, transparent 75%, var(--border) 75%);
+  background-size: 0.5rem 0.5rem;
+  background-position: 0 0, 0.25rem 0.25rem;
+  box-shadow: inset 0 0 0 999px var(--wconvert-chip, transparent);
+}
+
+.wconvert-swatch__text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+/*
+ * **Both lines are `label`, and the VALUE is the one that changed twice.** The
+ * name was `note` (13px) over a value that stated nothing and inherited 14px —
+ * so the two lines of a swatch were a 13px caption under a 14px reading of
+ * `#ffffff`, which is a hex code set larger than the word naming it.
+ *
+ * They are one register now, separated by colour and by the face: the value
+ * takes `--font-mono`, which is what a hex code and a `28rem` are. The token is
+ * spelled without a fallback stack — `:root` already gives it one, and the
+ * three call sites in this file each used to restate a DIFFERENT one.
+ */
+.wconvert-swatch__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+.wconvert-swatch__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+}
+
+.wconvert-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wconvert-color-picker .react-colorful {
+  inline-size: 100%;
+}
+
+/*
+ * **The hex box has to draw its own border, because it is in a portal.** The
+ * popover renders into `document.body`, outside `#wconvert-admin` — so the
+ * input styling scoped to that id never reaches it, preflight has already
+ * zeroed the browser's own, and what a merchant saw was the hex value sitting
+ * as plain text where a field should be. Found in a browser, which is the only
+ * place this class of fault is visible at all (see THE PORTAL ROOTS above).
+ */
+.wconvert-color-picker input[type="text"] {
+  inline-size: 100%;
+  block-size: var(--control-height-xs);
+  margin: 0;
+  padding-inline: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.wconvert-color-picker input[type="text"]:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+  outline: none;
+}
+
+.wconvert-color-picker label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * A TOKEN'S ROW: THE CONTROL, THE EXACT VALUE, AND THE WAY BACK.
+ *
+ * A length gets a slider AND the box it always had, because both write the one
+ * token and cannot disagree — which is what keeps `clamp(20rem, 50vw, 30rem)`
+ * typeable after a slider appears over `28rem`. Token names are checked and
+ * their values are not, and a slider must never be able to clobber a value it
+ * cannot express.
+ * ------------------------------------------------------------------------- */
+.wconvert-token__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/*
+ * **It was 0px wide, and what a merchant saw was the thumb.**
+ *
+ * `.wconvert-token__exact` declares `inline-size: 7rem` at specificity `0,1,0`
+ * and lost to `.wconvert-token__row > :is(input, …) { inline-size: 100% }` at
+ * `0,1,1` — both added in the same commit — so the text box took 100% with
+ * `flex: none` and starved the slider of every pixel. The only way to set a
+ * size was to type `1.625rem` into a box.
+ *
+ * The fix is stated at the RULE rather than won as a specificity race: the
+ * 100% rule now excludes these two by name (see THE FIELD, below), and the
+ * floor here is what stops a sibling added later starving it again.
+ *
+ * The height was `--control-height` because a `input[type=range]` at the UA
+ * default is ~22px and stating nothing leaves it there. It is
+ * `--control-height-xs` now, which is the same fix at the size the pane it sits
+ * in is drawn at: 24px is still over the UA default, and it is SC 2.5.8's bar
+ * for the thumb a merchant drags.
+ */
+.wconvert-token__slider {
+  flex: 1;
+  min-inline-size: 6rem;
+  block-size: var(--control-height-xs);
+  margin: 0;
+  cursor: pointer;
+}
+
+/*
+ * **7rem, and for the first time this is true.** The declaration has been here
+ * since the slider landed and never won: the 100% rule below outranked it, so
+ * the box took the whole row. The exclusion in that rule is what delivers the
+ * number this comment always claimed.
+ */
+.wconvert-token__exact {
+  inline-size: 7rem;
+  flex: none;
+}
+
+/*
+ * **The numeric half of a slider, so it is the slider's height.** It is the one
+ * control in the pane the 32px field rule would be wrong about: it is not a
+ * field a merchant types prose into, it is the exact reading of the
+ * `--control-height-xs` slider it shares an `align-items: center` row with. At
+ * 36px that row was 12px out and the pair read as two controls rather than one.
+ *
+ * **It carries the id AND the type, and both were needed** — measured, in that
+ * order. As a bare class at (0,1,0) it lost to the pane's own field rule at
+ * (1,2,0) and stood 32px; excluded from that rule it fell through to the
+ * screen's `#wconvert-admin :is(select, input…)` at (1,1,0) and stood 36. The
+ * exclusion is still spelled there, where the 32 is, so this control is claimed
+ * by exactly one rule — and `input` takes this to (1,1,1), which beats the
+ * screen's on a number rather than on source order. This file has been caught
+ * by a specificity tie often enough to say so.
+ */
+#wconvert-admin input.wconvert-token__exact {
+  block-size: var(--control-height-xs);
+  min-block-size: var(--control-height-xs);
+  height: var(--control-height-xs);
+  min-height: var(--control-height-xs);
+  line-height: calc(var(--control-height-xs) - 2px);
+}
+
+/*
+ * TWO AXES, WHICH IS WHAT A TWO-VALUE SHORTHAND LOOKS LIKE.
+ *
+ * `pad: 0.75rem 1.25rem` is two sliders and one text box, so the pair takes the
+ * space one slider took and each half carries a caption — two identical sliders
+ * side by side with nothing above them is a control a merchant has to drag to
+ * identify.
+ *
+ * `min-inline-size: 0` on both, because a flex item's default `min-width: auto`
+ * is what let the exact box starve the slider once already; a floor of zero here
+ * means the caption text cannot do the same thing from the other side.
+ */
+.wconvert-token__axes {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.wconvert-token__axis {
+  display: grid;
+  gap: 0.125rem;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/*
+ * ============================================================================
+ * IT SPELLED 11px, WAS FOLDED INTO 12, AND IS 9 — AND ONLY THE MIDDLE STEP
+ * WAS WRONG.
+ * ============================================================================
+ * *This read: "`0.6875rem` was a size the six roles do not contain and nothing
+ * else in the admin uses — a seventh role with one caller."* The rule it was
+ * defending is right and stands: a raw size at a call site is a role nobody
+ * decided. What was wrong was the conclusion — the answer to one caller wanting
+ * a size the scale lacks is to decide the role or to spend an existing one, and
+ * folding it up into `micro` was the third thing, which is to pretend the need
+ * was not real. 0.6875rem is `--text-label` now, decided in the open.
+ *
+ * These captions are not it. "Top and bottom" and "Sides" over two sliders say
+ * which slider is which — meta ABOUT the control rather than the control's own
+ * label — so they take `meta`, in the narrowest column in the builder.
+ *
+ * The size and its line-height, and not the weight or the tracking: those two
+ * make `meta` read as a small-caps LABEL, which is right for a pane head and
+ * wrong for a sentence-case caption.
+ */
+.wconvert-token__axis-name {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--muted-foreground);
+}
+
+/*
+ * The 100% exclusion below names direct children of the row, and these sliders
+ * are a grid cell inside one — so they take their width here instead of
+ * inheriting the `flex: 1` that does nothing in a grid.
+ */
+.wconvert-token__axis > .wconvert-token__slider {
+  inline-size: 100%;
+  margin-inline-end: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE FONT PICKER: A TRIGGER SET IN ITS OWN FACE, AND A LIST OF THE SAME.
+ *
+ * `font` was four chips because four fits in a strip. It offers the families
+ * the SITE declares now, and a block theme may declare thirty — so it takes
+ * the popover shape `ColourField` already has (ADR 0054 rule 5). Nothing here
+ * loads a face: every stack offered is one the site already serves.
+ *
+ * Rows rather than a `<select>`, for the reason the chips were chips: the whole
+ * value of this control is reading *Georgia* set in Georgia, and `font-family`
+ * on an `<option>` is unreliable.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-font {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: var(--control-height-xs);
+  padding-inline: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: start;
+}
+
+#wconvert-admin .wconvert-font:hover {
+  border-color: var(--ring);
+}
+
+.wconvert-font__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wconvert-font__chevron {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.wconvert-fonts {
+  display: grid;
+  gap: 0.125rem;
+  /* Thirty families is a list to scroll, which is the whole reason this is not
+     a strip. The height is the popover's, not the list's. */
+  max-block-size: 20rem;
+  overflow-y: auto;
+  min-inline-size: 14rem;
+}
+
+/*
+ * **No `#wconvert-admin` on these, and that is the opposite of the usual trap.**
+ * A Radix popover portals to `document.body`, so this content sits OUTSIDE the
+ * mount node — an id-scoped rule would simply never land, and wp-admin's own
+ * `p { margin: 1em 0 }` would decide the spacing. The class alone at (0,1,0)
+ * beats it, and the popover is the one place in this stylesheet where the id is
+ * wrong rather than merely optional.
+ */
+.wconvert-fonts__group {
+  margin: 0.375rem 0 0.125rem;
+}
+
+.wconvert-fonts__group:first-child {
+  margin-block-start: 0;
+}
+
+/*
+ * Under the scroller rather than inside it: a theme declaring thirty families
+ * would otherwise put the escape hatch thirty rows down.
+ */
+.wconvert-fonts__typed {
+  margin-block-start: 0.5rem;
+}
+
+.wconvert-fonts__typed > input {
+  inline-size: 100%;
+  margin: 0;
+}
+
+.wconvert-font-row {
+  display: block;
+  cursor: pointer;
+}
+
+.wconvert-font-row__name {
+  display: block;
+  padding: 0.3125rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: max(calc(var(--radius) - 2px), 0px);
+  color: var(--foreground);
+  /* The face is what a merchant is choosing, so it is drawn at a size they can
+     judge it at rather than at the register a label would take. */
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.wconvert-font-row:hover .wconvert-font-row__name {
+  background: var(--muted);
+}
+
+/* The same *selected* every one-of-N strip on this screen draws, hung off the
+   checked input for the reason the chips are (ADR 0042 rule 5). */
+.wconvert-font-row > input:checked + .wconvert-font-row__name {
+  background: var(--muted);
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+.wconvert-font-row > input:focus-visible + .wconvert-font-row__name {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+
+/* ---------------------------------------------------------------------------
+ * A SEGMENTED CONTROL, OVER NATIVE RADIOS.
+ *
+ * The input is `sr-only` rather than absent, so the browser keeps everything
+ * that makes a radio group a radio group — arrow keys between the options, one
+ * tab stop for the set, and the set announced as a set. What is drawn is the
+ * label beside it, and the focus ring is drawn from the input's own state so a
+ * keyboard user sees where they are.
+ *
+ * It was `font` that made this chips rather than a `<select>` — a chip set in
+ * the face it names is the whole value of a font picker, and `font-family` on
+ * an `<option>` is unreliable. `font` has since moved to a popover list, for
+ * the same reason at a bigger count (ADR 0055), and the reason came with it:
+ * the rows are drawn in their own faces there too.
+ *
+ * What is left here is every other one-of-N whose N the manifest controls, and
+ * the treatment is unchanged.
+ * ------------------------------------------------------------------------- */
+.wconvert-choice-set {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 2px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/*
+ * **`--control-height-xs` flat, not a `calc` off it, and that is the whole
+ * difference between this and the rule it replaces.**
+ *
+ * It read `calc(var(--control-height) - 4px)` — 32px inside a group whose 2px
+ * padding and 1px border make 38 — and the subtraction was there so the GROUP
+ * came out at a stated height. Carried down verbatim that arithmetic gives
+ * `24 - 4 = 20`, and 20px is under SC 2.5.8's 24 × 24 for a control a merchant
+ * presses. So the segment takes the height and the group is 24 + 4 + 2 = 30:
+ * the label is the pointer target, and it is the one that has to clear the bar.
+ *
+ * The size comes with it — these were 14px body, which is a chip set as large
+ * as the sentence above it.
+ */
+.wconvert-choice__label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height-xs);
+  padding-inline: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: max(calc(var(--radius) - 2px), 0px);
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  white-space: nowrap;
+}
+
+.wconvert-choice:hover .wconvert-choice__label {
+  color: var(--foreground);
+}
+
+/*
+ * The same *selected* the strips above use. It is spelled twice because this
+ * one hangs off a checked `<input>` rather than off `aria-pressed`, and a
+ * radio's state has no attribute on the element being painted — but the VALUES
+ * are the group's, so the two cannot drift on colour.
+ */
+.wconvert-choice > input:checked + .wconvert-choice__label {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.wconvert-choice > input:focus-visible + .wconvert-choice__label {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+
+/* ---------------------------------------------------------------------------
+ * A CHIP THAT IS A PICTURE AND A WORD, STACKED.
+ *
+ * `icon.name` offers six glyphs and the control offered six nouns, so a
+ * merchant picked *Delivery van* and found out what it drew by looking at the
+ * preview (ADR 0054 rule 3). The word stays under the picture: it is the
+ * accessible name, it is already translated, and its translator note says what
+ * the icon is FOR.
+ *
+ * The strip's own height is a `min-block-size` on the label, so a taller chip
+ * grows the row rather than overflowing it — nothing here has to be told the
+ * new height.
+ * ------------------------------------------------------------------------- */
+.wconvert-choice__label--pictured {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-block: 0.3125rem;
+  font-size: var(--text-micro);
+  line-height: 1.2;
+}
+
+.wconvert-choice__glyph {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  /* `currentColor` on the stroke, so a chip's own selected/hover colour carries
+     into the glyph and the two cannot disagree. */
+  color: inherit;
+}
+
+/* Spatial choices show the result, while preserving the native radio inputs. */
+.wconvert-choice-set--tiles {
+  display: grid;
+  inline-size: 100%;
+  gap: 4px;
+  padding: 4px;
+}
+
+.wconvert-choice-set--tiles .wconvert-choice {
+  position: relative;
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.wconvert-choice-set--tiles .wconvert-choice__label {
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 8px;
+  padding: 8px 4px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.wconvert-fit-preview {
+  display: block;
+  inline-size: 100%;
+  block-size: 56px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--action);
+}
+
+.wconvert-fit-preview :is(img, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+}
+
+.wconvert-split-preview {
+  display: flex;
+  gap: 3px;
+  inline-size: 100%;
+  block-size: 40px;
+}
+
+.wconvert-split-preview > span {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--text-micro);
+}
+
+.wconvert-split-preview > span:first-child {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--primary-foreground);
+}
+
+.wconvert-position {
+  min-inline-size: 0;
+}
+
+.wconvert-position__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wconvert-position__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  grid-template-rows: repeat(3, 28px);
+  flex: none;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  /* CSS image-position is physical, even in an RTL editor. */
+  direction: ltr;
+}
+
+.wconvert-position__target {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+
+.wconvert-position__target > span {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.wconvert-position__target > span > span {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.wconvert-position__target:hover > span {
+  background: var(--card);
+}
+
+.wconvert-position__target > input:checked + span {
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.wconvert-position__target > input:checked + span > span {
+  background: var(--primary-foreground);
+}
+
+.wconvert-position__target > input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.wconvert-position__summary {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-inline-size: 0;
+  font-size: var(--text-note);
+}
+
+.wconvert-position__adjust {
+  display: grid;
+  gap: 10px;
+}
+
+.wconvert-position__coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wconvert-position__coordinates label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-micro);
+}
+
+.wconvert-position__adjust input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.wconvert-position__css summary {
+  font-size: var(--text-micro);
+  cursor: pointer;
+  margin-block-end: 4px;
+}
+
+@media (pointer: coarse) {
+  .wconvert-position__row { flex-wrap: wrap; }
+  .wconvert-position__grid {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+  }
+}
+
+/*
+ * **The typed box stays, under the chips.** `choices` is what the panel offers
+ * and never what is allowed — token values are unvalidated on both sides of the
+ * boundary — so a fifth font stack or a fourth alignment has to remain
+ * expressible, and when one is typed no chip is checked, which is the honest
+ * picture rather than a control quietly disagreeing with the value.
+ */
+.wconvert-token__typed {
+  margin: 0;
+}
+
+/*
+ * **Present only where the value differs from the design's**, which is what
+ * makes "what have I actually changed?" answerable at a glance rather than by
+ * opening fifteen controls.
+ */
+.wconvert-token__reset {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * THE CONTRAST READOUT: A SAMPLE, A SENTENCE, A NUMBER, A VERDICT.
+ *
+ * The colour picker is the first control in this product that lets a merchant
+ * fail AA for a VISITOR rather than for themselves, so it is measured beside
+ * the control rather than discovered from a customer.
+ *
+ * **It only exists when something is wrong**, so every row on screen is a row
+ * to act on — see {@see Contrast}. What made the old one hard to read was not
+ * the styling but the census: three passing ratios printed as inline runs of
+ * text, wrapping into each other, with the one that mattered indistinguishable
+ * from the two that did not.
+ *
+ * `padding-inline-start: 0` is load-bearing rather than tidiness: this list
+ * sits inside `.wconvert-editor` on the tabs that still carry the class, whose
+ * prose-list rule gives every list `1.5em` of indent and a marker.
+ * ------------------------------------------------------------------------- */
+.wconvert-contrast {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+/*
+ * **`.wconvert-slot` and its `[data-selected]` rule are gone.** They drew a
+ * bordered box per slot in the old settings panel, which the block tree and the
+ * inspector replaced — the selection ring now lives on `.wconvert-block`, where
+ * ADR 0040's "one thing selected, legible in two places" is actually drawn.
+ * Nothing in this tree has carried the class since. `.wconvert-slot__key` and
+ * `.wconvert-slot__link` below are still real and are not the same rule.
+ */
+
+/*
+ * **The link is a part of the slot above it, not a second slot.** It was the
+ * same bordered box nested inside the slot's own, which drew boxes inside boxes
+ * three deep on a design with a fine-print link. A rule down its leading edge
+ * says "this belongs to that" with one line instead of four.
+ */
+.wconvert-slot__link {
+  margin-block: 0.75rem 0;
+  padding-inline-start: var(--wconvert-gutter);
+  border-inline-start: 2px solid var(--border);
+}
+
+/*
+ * **A field is its label above its control, at one width.**
+ *
+ * These were inline labels followed by a control, and wp-admin sizes a control
+ * from its own class — so the token list came out as a staircase: "Background"
+ * then a wide box, "Text" then a narrower one, thirteen rows each starting at a
+ * different x. A column of settings is read down its left edge, and there was
+ * no left edge to read.
+ */
+/*
+ * **The token keeps no margin and the slot key does**, and the difference is
+ * the rule above rather than an inconsistency: a token sits in
+ * `.wconvert-group`, which is a flex column with a gap, and a slot key sits in
+ * the inspector, which is not.
+ */
+.wconvert-slot__key,
+.wconvert-token {
+  display: grid;
+  /* Label to control: a deliberate tight pair, and not the panel's rhythm. */
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+}
+
+/*
+ * **The exclusion is spelled HERE, where the 100% is**, and not as a louder
+ * selector on the two controls it would otherwise flatten. A rule that claims
+ * every input in a row and an exception that fights it on specificity is a pair
+ * that only one reader at a time understands; a rule that states its own
+ * exception is one thing to read. See `.wconvert-token__slider` above for what
+ * this cost before it said so.
+ */
+.wconvert-slot__key > :is(input, select, textarea),
+.wconvert-token > :is(input, select, textarea),
+.wconvert-token__row
+  > :is(input, select, textarea):not(.wconvert-token__exact, .wconvert-token__slider) {
+  inline-size: 100%;
+  margin-inline-end: 0;
+  color: var(--foreground);
+}
+
+.wconvert-token__row > :is(.wconvert-token__exact, .wconvert-token__slider) {
+  margin-inline-end: 0;
+  color: var(--foreground);
+}
+
+/*
+ * An image address and the button that fills it from the media library. The
+ * address stays visible: a merchant pasting a CDN URL is a real case, and the
+ * picker is absent wherever `wp_enqueue_media()` was not asked for.
+ */
+.wconvert-slot__media {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wconvert-slot__media > input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE VERDICT: WHETHER THIS DESIGN WILL ACTUALLY WORK.
+ *
+ * In the toolbar because it is about the whole design, which is ADR 0039's own
+ * scope test — and beside Undo, because both are things a merchant reaches for
+ * after doing something rather than while doing it.
+ * ------------------------------------------------------------------------- */
+/*
+ * **The editable title, sized by what is in it.** `size` on the input is the
+ * width that actually lands; `field-sizing` refines it to the pixel where a
+ * browser has it, and where one does not the character count is already close.
+ * Both are needed: without them `Save changes` sits beside the input's EDGE
+ * rather than beside the words, which reads as a button floating in a band.
+ */
+.wconvert-optin-name {
+  field-sizing: content;
+  min-inline-size: 12ch;
+}
+
+/*
+ * Undo and Redo, in the page-header band with `Save changes`. Tight together,
+ * because they are one control with two directions, and spaced from the title
+ * by the band's own gap.
+ */
+.wconvert-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+/*
+ * **It sits UNDER the fields now**, so the space it needs is above it and the
+ * inspector's own `margin-block-start` rule already supplies that. The bottom
+ * margin it used to carry was the gap to the first field and is now a trailing
+ * gap inside the card.
+ */
+/* A control, so `note`, not the 11px furniture role (§4); the box sits beside its words (CheckRow). */
+#wconvert-admin .wconvert-slot__shown { display: flex; align-items: center; gap: 8px; font-size: var(--text-note); }
+.wconvert-slot__shown {
+  /*
+   * **The `<label>` wraps the checkbox, so the row is the target.** A 16px box
+   * beside an 11px word is under SC 2.5.8 on its own; the row it is in clears
+   * the 24px floor and is what a pointer actually hits.
+   */
+  min-block-size: var(--control-height-xs);
+}
+
+/* ---------------------------------------------------------------------------
+ * WHAT THIS BLOCK DEPENDS ON, AND THE DOOR TO IT.
+ *
+ * A `countdown` counts to the Optin's `ends_at` and carries no deadline of its
+ * own (ADR 0052), so its inspector is one switch and a sentence. The sentence
+ * and the button are one group rather than two stray children of the panel —
+ * the button is what the sentence is FOR (ADR 0054 rule 4).
+ *
+ * The margin carries the id, because `.wconvert-editor :is(p, …)` reaches the
+ * paragraph inside it and would otherwise decide this box's rhythm.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-slot__note {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+
+#wconvert-admin .wconvert-slot__note > p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * A LIST OF CONTROLS, WHOSE OWN SPACING WAS A LIE FOR AS LONG AS IT EXISTED.
+ *
+ * `margin: 0` here is (0,1,0) and loses to `.wconvert-editor :is(p, h2, h3,
+ * h4, table, ul, ol)` at (0,2,0), so the list rendered with WordPress's 12px
+ * prose rhythm above and below it while the stylesheet said zero. The gap
+ * looked deliberate and was not — which is the worst kind of wrong, because
+ * nothing about it looks wrong.
+ *
+ * Found by walking every element on every screen and comparing what each
+ * component DECLARED against what the browser computed; the rules panel was
+ * the only place in the admin where any declaration lost, because it is the
+ * only screen still built from hand-written CSS rather than from the shared
+ * components.
+ *
+ * The value it now takes is the one it wanted: the group below owns the gap.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE GAP BETWEEN TWO RULE CARDS, WHICH WAS ZERO.
+ *
+ * `.wconvert-rule { margin-block-end: 0.5rem }` is (0,1,0) and lost to
+ * `#wconvert-admin :not(.wconvert-editor) > ul > li` at (1,1,2) — the rule that
+ * zeroes wp-admin's 6px `li` margin, whose "not inside an editor" exclusion
+ * only reaches one level (see it, above). Measured on the built screen: two
+ * cards at `bottom: 535` and `top: 535`, borders touching, reading as one box
+ * with a line through it.
+ *
+ * `.wconvert-rules > .wconvert-rule` is (1,2,0), and a class outweighs any
+ * number of element selectors — so this wins without widening the reach of a
+ * rule the whole admin depends on.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-rules > .wconvert-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-block-end: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * ⓘ AND ✕ SIT AT THE END OF THE CONTROLS, ALWAYS — NOT WHEREVER THE FLOW
+ * LEFT THEM.
+ *
+ * The row was a block, so the button followed whatever came before it: after
+ * the last field on a plain rule, and on a line of its own under a rule that
+ * carries a note. Two rows in one list with the way out in two different
+ * places, and which one a merchant got depended on whether their rule happened
+ * to be substituted, locked, or behind another trigger.
+ *
+ * `order` puts it at the end of the FIRST line and pushes every note below,
+ * whatever order they arrive in the markup.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-rule > .wconvert-rule__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  order: 1;
+  margin-inline-start: auto;
+}
+
+#wconvert-admin .wconvert-rule > p.wconvert-rule__note {
+  order: 2;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+#wconvert-admin .wconvert-rules > .wconvert-rule:last-child {
+  margin-block-end: 0;
+}
+
+.wconvert-param {
+  display: inline-block;
+  margin-inline-start: 0.75rem;
+}
+
+/*
+ * A set is several controls, so its name is a `<span>` an `aria-labelledby`
+ * points at rather than a `<label>` pointing at one of them. It still has to
+ * read as a label.
+ */
+.wconvert-param__name {
+  color: var(--foreground);
+}
+
+/*
+ * The degradation note, and the upsell beside it. Persistent by construction —
+ * there is no dismiss control anywhere in this file, because a banner that is
+ * dismissed once leaves the Optin carrying an invisible substitution forever
+ * (ADR 0012).
+ */
+/*
+ * The way out of a row, quietly. See `RuleRows`: this was WordPress's delete
+ * red, which made it the loudest thing in every rule and left the amber
+ * caution above it competing with a control for the merchant's eye.
+ */
+#wconvert-admin .wconvert-rule__remove {
+  color: var(--muted-foreground);
+}
+
+#wconvert-admin .wconvert-rule__remove:hover,
+#wconvert-admin .wconvert-rule__remove:focus-visible {
+  color: var(--destructive);
+}
+
+#wconvert-admin .wconvert-rule__note {
+  margin: 0.375rem 0 0;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE HIERARCHY INSIDE A SECTION, WHICH WAS INVERTED.
+ *
+ * `.wconvert-editor :is(h2, h3, h4)` sets `--text-heading` (16px) for every
+ * heading in an editor, and it is right for the editors it was written for —
+ * their headings are direct children of the region. Inside a disclosure it is
+ * backwards: the section's own summary is body size, so an `<h4>` in its body
+ * rendered LARGER than the row that contains it and the child announced itself
+ * more loudly than the parent.
+ *
+ * The fix is not a smaller heading, it is that these were never headings.
+ * "Show it on" labels the list under it the way a field's label names its
+ * input, so it is a `micro` label — the register `Stat` and the table headers
+ * already use (ADR 0037).
+ * ------------------------------------------------------------------------- */
+/*
+ * ---------------------------------------------------------------------------
+ * "SHOW IT ON" AND "BUT NEVER ON" ARE TWO GROUPS, AND THEY READ AS ONE RUN.
+ *
+ * Label, card, Add, label, empty state, Add, and a field — seven rows down the
+ * left margin with nothing saying where the first list ended. The group is
+ * what carries "these three belong together"; the label alone was carrying it
+ * and could not.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-rules__group + .wconvert-rules__group {
+  margin-block-start: 1.25rem;
+}
+
+#wconvert-admin .wconvert-rules__label {
+  margin: 0 0 0.375rem;
+}
+
+/* The `Add` under a list belongs to it, not to the next thing down. */
+#wconvert-admin .wconvert-rules__group > p:last-child {
+  margin: 0.5rem 0 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE OBJECT PICKER — TARGETING A PAGE BY ITS NAME.
+ *
+ * The popup is `components/ui/popover.tsx`'s content with `role="listbox"`
+ * over it, so the positioning and collision handling are vendored and only the
+ * rows are ours. DOM focus never enters this list — the highlight is
+ * `aria-activedescendant` on the input — which is why the active row is styled
+ * off `data-active` rather than off `:focus`.
+ * ------------------------------------------------------------------------- */
+.wconvert-object-picker {
+  display: inline-block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.wconvert-object-picker__list {
+  inline-size: min(24rem, 90vw);
+  max-block-size: 16rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+}
+
+.wconvert-object-picker__option {
+  padding: 0.375rem 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+}
+
+.wconvert-object-picker__option[data-active] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/*
+ * Two pages genuinely do share a title, so the id is always shown — quietly,
+ * and a step down, because it is what tells two identical titles apart rather
+ * than something the merchant reads first.
+ */
+.wconvert-object-picker__id {
+  color: var(--muted-foreground);
+}
+
+.wconvert-object-picker__empty {
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+}
+
+.wconvert-option-set {
+  display: inline-flex;
+  gap: 0.75rem;
+}
+
+.wconvert-value-list {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * THE TRAFFIC SOURCES: ONE SET WITH A CLOSED HALF AND A TYPED HALF.
+ *
+ * `wconvert-option-set` alone is a single row, which is right for three device
+ * checkboxes and wrong the moment a column of text inputs joins them: the
+ * inputs stretched the row's height and pulled the checkboxes to its middle.
+ * Wrapping and a top alignment let the typed half fall below the closed one on
+ * a narrow screen and sit beside it on a wide one.
+ * ------------------------------------------------------------------------- */
+.wconvert-source-set {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.wconvert-source-set__sites {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * A DAILY WINDOW: TWO TIMES THAT READ AS ONE ANSWER.
+ *
+ * A row rather than a column, and each end carries its own visible word — the
+ * group's name is "Hours" and "From"/"To" are what tell the merchant which box
+ * is which. It wraps for the reason the traffic sources do: two time inputs
+ * plus two words is wider than a narrow rule row.
+ * ------------------------------------------------------------------------- */
+.wconvert-hours {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.wconvert-export {
+  margin-block-start: 1.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * FULL WIDTH: wp-admin's OWN CHROME, HIDDEN BY A CLASS ON <body>.
+ *
+ * ============================================================================
+ * THE MECHANISM IS GUTENBERG'S AND THE DEFAULT IS DELIBERATELY NOT.
+ * ============================================================================
+ * `FullscreenMode` toggles a class on `document.body` and the hiding is CSS
+ * elsewhere; this is that CSS, under a name of our own so the two stylesheets
+ * cannot hide each other's chrome on a screen where both are loaded.
+ *
+ * **Default off**, because it costs the merchant their navigation — the thing
+ * people install plugins to undo in the block editor. Three panes fit at ~1040px
+ * of container without it; this is what a merchant reaches for when they want
+ * more room, which is a different act from what they are given on arrival
+ * (ADR 0062). Escape exits, and the class is removed when the builder unmounts.
+ *
+ * ~192px: 160px of expanded admin menu plus the 32px toolbar.
+ *
+ * `!important` on the offsets, because wp-admin states them with high enough
+ * specificity in its own media queries that a plain declaration loses on the
+ * exact widths where it matters most (ADR 0035 already accepts this trade for
+ * the toolbar's own height).
+ * ------------------------------------------------------------------------- */
+body.wconvert-fullscreen #adminmenumain,
+body.wconvert-fullscreen #wpadminbar,
+body.wconvert-fullscreen #wpfooter {
+  display: none;
+}
+
+body.wconvert-fullscreen #wpcontent,
+body.wconvert-fullscreen #wpbody-content {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * COPY A LOOK, PASTE IT ONTO THE NEXT BOX.
+ *
+ * Two ghost buttons on one line, because they are one act split across two
+ * selections and neither is the panel's primary control — the token fields
+ * under them are.
+ * ------------------------------------------------------------------------- */
+/* Reset this element: the way back to the design for the device being edited (ADR 0135). */
+.wconvert-scope__reset {
+  justify-self: start;
+}
+
+/* ---------------------------------------------------------------------------
+ * WHAT THIS DESIGN COSTS A VISITOR.
+ *
+ * A label rather than a bar, because the number a merchant acts on is a share
+ * and the two figures behind it are a `title`. It turns amber over the budget
+ * and never red: nothing at runtime reads this and a design over it still
+ * renders, so it is a fact and not a refusal.
+ * ------------------------------------------------------------------------- */
+.wconvert-meter {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.wconvert-meter[data-over='true'] {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * A BUTTON THAT READS AS A LINK, BECAUSE WHAT IT DOES IS GO SOMEWHERE.
+ *
+ * *From Coloured box* and *Open that box* both move the selection, which is
+ * navigation inside one screen — an `<a>` with no `href` is the wrong element
+ * and a `Button` beside a sentence is a control where a phrase belongs.
+ * ------------------------------------------------------------------------- */
+#wconvert-admin .wconvert-linkish {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-align: start;
+  text-decoration-line: underline;
+  text-underline-offset: 0.125em;
+  cursor: pointer;
+}
+
+#wconvert-admin .wconvert-linkish:hover {
+  color: var(--foreground);
+}
+
+#wconvert-admin .wconvert-linkish:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+ * THE LOOK OF ONE BOX.
+ *
+ * The same column the design's own panel is, so switching between the two by
+ * selecting a different block does not reflow the inspector.
+ * ------------------------------------------------------------------------- */
+.wconvert-scope {
+  display: flex;
+  flex-direction: column;
+  /* The panel's one rhythm; `.wconvert-scope__token`'s 0.125rem stays, because
+   * a control and the note under it are one item rather than two. */
+  gap: 0.5rem;
+}
+
+/*
+ * A token and the sentence saying where its value came from, as one item. The
+ * gap is small on purpose: the note belongs to the control above it, and a
+ * gap the size of the group's would read as a row of its own.
+ *
+ * **A group that is not the palette is still a column**, so the item spacing
+ * is here rather than on a wrapper: the colour group's cells are grid children
+ * and the grid owns their gap, and everything else is a flex child of
+ * `.wconvert-group`.
+ */
+.wconvert-scope__token {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+/*
+ * `.wconvert-group` is a flex column with a gap, and a `<div>` wrapper around
+ * the non-colour groups would have collapsed all of it into one item. So the
+ * wrapper is drawn only for the palette, and the rest are direct children — a
+ * plain `display: contents` on the wrapper would do the same thing and is
+ * refused because a `contents` box takes its own children out of the
+ * accessibility tree in more than one shipping engine.
+ */
+.wconvert-scope > .wconvert-group > .wconvert-palette {
+  /* The grid the design panel already declares, inherited by class. */
+  grid-column: 1 / -1;
+}
+
+/*
+ * **It carries the id**, or `#wconvert-admin :is(p, li, td, th, …)` at (1,1,0)
+ * forces `font-size: inherit` over a bare class and the note renders at body
+ * size under a control it is a footnote to.
+ */
+#wconvert-admin .wconvert-scope__from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /*
+   * Two things on one line — where the value came from, and the press that
+   * makes it follow the palette — and without a gap they read as one word:
+   * *Set on this box→ Button*.
+   */
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  /*
+   * **`meta`, because *From Coloured box* is a provenance and not a sentence.**
+   * It is read once, on the one token in twenty-four where it appears at all,
+   * and its job is to be noticed rather than to be read at length — the press
+   * beside it is what a merchant actually acts on.
+   */
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.02em;
+}
+
+/*
+ * The one thing on this panel that is a warning. Same amber, same reason as
+ * the failing chip above: a pair too close to read is not an error — it
+ * renders, and it is unreadable for somebody else.
+ */
+#wconvert-admin .wconvert-scope__contrast {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-block: 0.5rem;
+  padding-inline: var(--wconvert-gutter);
+  border-radius: var(--radius);
+  background: var(--warning-surface);
+  color: var(--warning);
+  list-style: none;
+  text-wrap: pretty;
+}
+
+#wconvert-admin .wconvert-scope__contrast > li {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE SCOPE EDITOR'S FOUR NEW ROWS.
+ *
+ * A count on a row, a source on a chip, the mode banner, and the readout of
+ * what a box actually stores. All four exist because a scope is INVISIBLE
+ * otherwise: a restyled box looks exactly like an untouched one, and a check
+ * that cites nothing reads as an opinion (ADR 0062, ADR 0063, ADR 0064).
+ * ------------------------------------------------------------------------- */
+
+/*
+ * **Petrol and not amber or green**, which is the whole of what this chip
+ * means: it is neither a warning nor a pass, it is a FACT about the row — this
+ * box is where some of the design's look lives. `--ring` is the admin's own
+ * "this is the thing" colour, which the selected-block rail already uses.
+ */
+.wconvert-block__chip--sets {
+  background: var(--secondary);
+  color: var(--ring);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display settings stay readable inside the editor's settings column. */
+.wconvert-schedule-settings { display: flex; flex-direction: column; gap: 1.25rem; }
+.wconvert-site-limits-note { border: 1px solid var(--border); background: var(--muted); border-radius: .5rem; padding: .875rem; font-size: var(--text-note); }
+#wconvert-admin .wconvert-site-limits-note p { margin: .4rem 0 0; }
+.wconvert-site-limits-note a { text-decoration-line: underline; }
+
+.wconvert-design-detail__document { background: var(--card); }
+.wconvert-design-detail__document { padding: 0; }
+/* As in the setup preview: the preview column fills the body and the design scrolls inside its frame. */
+.wconvert-design-detail__preview { display: flex; flex-direction: column; min-inline-size: 0; }
+.wconvert-design-detail__preview > .wconvert-preview-frame__hint { padding-inline: 1.25rem; }
+.wconvert-design-detail__document .wconvert-design-detail__layout { align-items: stretch; min-block-size: 100%; overflow: visible; }
+.wconvert-design-detail__document .wconvert-design-detail__facts { overflow: visible; }
+.wconvert-design-detail__document .wconvert-preview-frame { flex: 1 1 auto; block-size: 0; min-block-size: 24rem; overflow: auto; }
+.wconvert-design-detail__document .wconvert-design-detail__actions { display: flex; }
+@media (max-width: 1023px) {
+  .wconvert-design-detail__document .wconvert-design-detail__layout { min-block-size: 0; }
+  .wconvert-design-detail__document .wconvert-preview-frame { flex: none; block-size: 24rem; }
+}
+@media (max-width: 639px) { .wconvert-design-detail__document .wconvert-preview-frame { block-size: 20rem; } }
+
+.wconvert-product-matches { list-style: none; padding: 0; display: grid; gap: 10px; }
+.wconvert-product-matches li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wconvert-product-matches img { object-fit: cover; border-radius: 4px; flex: none; }
+.wconvert-product-matches a { overflow-wrap: anywhere; }
+body.wconvert-fullscreen #wconvert-admin .wconvert-workspace {
+  block-size: 100dvh;
+}
+
+/*
+ * A measure's amount and unit are one value: joined, one height, the unit's
+ * chevron beside its word (ADR 0132). The slider keeps the row above.
+ */
+#wconvert-admin .wconvert-measure-input { display: flex; inline-size: 100%; min-inline-size: 0; }
+#wconvert-admin .wconvert-measure-input > input { flex: 1 1 auto; inline-size: auto; min-inline-size: 3rem; margin: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+@layer utilities {
+  /* The inspector's control rules are important utilities, so the joined unit states its own the same way. */
+  #wconvert-admin .wconvert-measure-input > select.wconvert-measure-input__unit { flex: none !important; inline-size: auto !important; block-size: var(--control-height-sm) !important; min-block-size: var(--control-height-sm) !important; margin-block: 0 !important; margin-inline: -1px 0 !important; padding-inline: 8px 24px !important; border-start-start-radius: 0 !important; border-end-start-radius: 0 !important; background-color: var(--surface) !important; background-position: right 6px center !important; }
+  #wconvert-admin .wconvert-measure-input > select.wconvert-measure-input__unit:dir(rtl) { background-position: left 6px center !important; }
+  /* Plain view: the unit is a word beside the amount, not a menu (ADR 0135). */
+  #wconvert-admin .wconvert-measure-input > span.wconvert-measure-input__unit { display: inline-flex; align-items: center; flex: none; padding-inline: 8px; border: 1px solid var(--input); border-inline-start: 0; border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); background: var(--surface); color: var(--muted-foreground); font-size: var(--text-note); }
+  #wconvert-admin .wconvert-measure-input > input { block-size: var(--control-height-sm) !important; min-block-size: var(--control-height-sm) !important; }
+}
+/* In a list-mode menu it is the footer, under a rule like any footer. */
+body .wconvert-option-menu__hint-line { padding-block: 10px 12px; padding-inline: 14px; border-block-start: 1px solid var(--border); }
+/*
+ * A value pill's control, under its presets or alone (ADR 0139). The column is
+ * pinned to the menu: an implicit track grows to its widest child, and
+ * WordPress's `.regular-text` is 25em, so a path input pushed Done past the
+ * 320px menu's clipped edge (#422). A text input fills its field rather than
+ * keep the 25em: as a percentage it no longer sizes the field's own grid track.
+ */
+body .wconvert-option-menu__control { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 8px 10px; padding-inline: 10px; }
+body .wconvert-option-menu__list + .wconvert-option-menu__control { border-block-start: 1px solid var(--border); }
+body .wconvert-option-menu__control .wconvert-param { display: grid; gap: 6px; margin: 0; font-size: var(--text-note); }
+body .wconvert-option-menu__control .wconvert-field-heading > :is(label, span:first-child), body .wconvert-option-menu__control .wconvert-param__name { font-size: var(--text-note); font-weight: 500; }
+body .wconvert-option-menu__control :is(input[type='text'], input[type='number'], input[type='time']) { min-block-size: 32px; max-inline-size: 100%; }
+body .wconvert-option-menu__control input[type='text'] { inline-size: 100%; }
+body .wconvert-option-menu__done { justify-self: end; min-block-size: 28px; margin: 0; padding-block: 2px; padding-inline: 12px; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--card); color: var(--foreground); font-size: var(--text-note); font-weight: 500; cursor: pointer; }
+body .wconvert-option-menu__done:is(:hover, :focus-visible) { background: var(--accent); }
+body .wconvert-rule-row__check { font-size: var(--text-note); }
+/* Add element's own header: a title and where the element goes. */
+body .wconvert-option-menu__head { display: grid; gap: 6px; flex: none; padding-block: 10px 4px; padding-inline: 10px; }
+body .wconvert-option-menu__head > strong { font-size: var(--text-body); font-weight: 600; }
+body .wconvert-option-menu__head > label { font-size: var(--text-note); font-weight: 500; }
 body.wconvert-editing #wconvert-admin { padding-block-end: 0; }
 .wconvert-campaign-actions { max-inline-size: min(28rem, calc(100vw - 16px)); }
 .wconvert-campaign-actions [data-slot='dropdown-menu-item'] { white-space: normal; overflow-wrap: anywhere; }
@@ -321,9 +2729,6 @@ body.wconvert-editing #wpfooter {
 #wconvert-admin .wconvert-workspace .wconvert-block__chip {
   font-size: var(--text-micro);
 }
-#wconvert-admin .wconvert-workspace .wconvert-block__sample {
-  display: none;
-}
 :is(#wconvert-admin, .wconvert-journey-test-dialog) .wconvert-canvas {
   display: flex;
   flex-direction: column;
@@ -394,13 +2799,6 @@ body.wconvert-editing #wpfooter {
   width: 12px;
   height: 12px;
 }
-#wconvert-admin .wconvert-preview-notice {
-  margin: 0;
-  padding: 8px 20px;
-  background: var(--secondary);
-  color: var(--action);
-  font-size: var(--text-micro);
-}
 /*
  * Display rules and Destinations: one centred column at the app's measure, so
  * switching between them never moves the page's edges. Neither changes the
@@ -420,16 +2818,6 @@ body.wconvert-editing #wpfooter {
   margin-inline: auto;
   padding: 1.25rem 1.5rem;
 }
-#wconvert-admin .wconvert-workspace__preview-action { display: flex; justify-content: flex-end; margin-block-end: 16px; }
-.wconvert-preview-dialog {
-  display: flex;
-  flex-direction: column;
-  width: min(80rem, calc(100vw - 32px));
-  height: min(60rem, calc(100dvh - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-}
-.wconvert-preview-dialog > .wconvert-canvas { min-height: 0; flex: 1; height: auto; }
 @media (max-width: 1350px) {
   #wconvert-admin input.wconvert-workspace__name {
     max-width: 22ch;
@@ -706,12 +3094,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 /* Reserve two label lines so paired sliders and inputs keep the same baseline. */
 .wconvert-fields__item[data-compact] .wconvert-field-heading { min-block-size: 32px; }
 
-/* The feature title is a control label, not the small field-caption style. */
-#wconvert-admin .wconvert-workspace .wconvert-inspector__body .wconvert-reopen-toggle {
-  font-size: var(--text-body);
-  font-weight: 400;
-}
-
 .wconvert-journey-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 26px 20px; flex: none; }
 .wconvert-journey-dialog__header [data-slot='dialog-description'] { margin-block-start: 10px; max-inline-size: 36rem; font-size: var(--text-note); line-height: 1.6; }
 .wconvert-journey-dialog__header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
@@ -731,11 +3113,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-journey-card__select strong { font-size: var(--text-note); font-weight: 600; overflow-wrap: anywhere; }
 .wconvert-journey-card__select span { font-size: var(--text-micro); color: var(--muted-foreground); }
 .wconvert-journey-dialog__details { overflow: auto; min-block-size: 0; padding: 22px 26px; }
-.wconvert-journey__field { display: flex; flex-direction: column; gap: 7px; min-inline-size: 0; font-size: var(--text-note); }
-.wconvert-journey-dialog__behavior { padding: 12px 14px; margin-block: 18px; background: var(--secondary); border: 1px solid var(--border); border-radius: 5px; font-size: var(--text-note); }
-.wconvert-journey-dialog__behavior p { font-size: var(--text-micro); line-height: 1.6; margin: 5px 0 0; color: var(--muted-foreground); }
-.wconvert-journey-dialog__actions-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.wconvert-journey__actions { display: flex; gap: 4px; }
 .wconvert-journey-dialog__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-block-start: 1px solid var(--border); padding: 12px 26px; flex: none; }
 .wconvert-journey-dialog__footer p { margin: 0; color: var(--muted-foreground); font-size: var(--text-micro); line-height: 1.5; }
 /* Manage screens: ordered previews beside the selected screen's settings. */
@@ -768,7 +3145,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-journey-pane__menu:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .wconvert-journey-pane__menu svg { inline-size: 16px; block-size: 16px; }
 .wconvert-journey-pane>.wconvert-journey-dialog__details { flex: 1; min-block-size: 0; padding: 20px 24px; overscroll-behavior: contain; }
-.wconvert-journey-pane>.wconvert-journey-dialog__actions-row { padding: 12px 24px; border-block-start: 1px solid var(--border); flex: none; }
 .wconvert-journey-settings { display: grid; gap: 12px; margin-block-start: 20px; padding-block-start: 20px; border-block-start: 1px solid var(--border); min-inline-size: 0; }
 .wconvert-journey-settings h4,.wconvert-journey-settings h5 { margin: 0; font-size: var(--text-body); }
 .wconvert-journey-settings p { margin: 0; font-size: var(--text-note); line-height: 1.5; color: var(--muted-foreground); }
@@ -781,33 +3157,9 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-journey-settings :where(button:not([data-slot])):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .wconvert-journey-settings__clause { display: grid; grid-template-columns: auto minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto; align-items: center; gap: 7px; }
 .wconvert-journey-settings__clause>span { color: var(--foreground); font-size: var(--text-note); font-weight: 600; }
-/* Never its own scroll box: the panel or dialog around it already scrolls, and a short inner one hid the third answer. */
-.wconvert-journey-settings__answers { display: grid; gap: 7px; min-inline-size: 0; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); }
-.wconvert-journey-settings__answers legend { padding-inline: 3px; color: var(--muted-foreground); font-size: var(--text-micro); }
-.wconvert-journey-settings__answers small { color: var(--destructive); }
 .wconvert-journey-settings__question,.wconvert-journey-settings__result { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-inline-size: 0; }
-.wconvert-journey-settings__result { border-block-start: 3px solid var(--action); }
-.wconvert-journey-results { display: grid; gap: 10px; }
-.wconvert-journey-result-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.wconvert-journey-settings .wconvert-journey-result-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; inline-size: 100%; padding: 12px; color: var(--foreground); background: var(--card); border: 0; text-align: start; }
-.wconvert-journey-result-chevron { grid-column: 2; grid-row: 1 / 3; align-self: center; inline-size: 16px; block-size: 16px; }
-.wconvert-journey-settings .wconvert-journey-result-summary[aria-expanded='true'] { background: var(--secondary); }
-.wconvert-journey-result-summary[aria-expanded='true'] .wconvert-journey-result-chevron { transform: rotate(180deg); }
-.wconvert-journey-result-summary strong { grid-column: 1; font-size: var(--text-body); line-height: 1.4; overflow-wrap: anywhere; }
-.wconvert-journey-result-summary span { grid-column: 1; font-size: var(--text-micro); line-height: 1.45; font-weight: 400; color: var(--muted-foreground); overflow-wrap: anywhere; }
-.wconvert-journey-result-card .wconvert-journey-settings__result { border: 0; border-block-start: 1px solid var(--border); border-radius: 0; background: var(--card); }
 .wconvert-journey-settings .wconvert-journey-settings__warning { padding: 10px 12px; border: 1px solid var(--border); border-inline-start: 3px solid var(--action); border-radius: var(--radius); background: var(--secondary); color: var(--foreground); }
-.wconvert-journey-settings__group { display: grid; gap: 10px; margin-block-start: 20px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); min-inline-size: 0; }
-.wconvert-journey-settings__group legend { padding-inline: 5px; font-weight: 650; }
-.wconvert-journey-settings__group label { display: flex; gap: 8px; }
-.wconvert-journey-settings__group p { margin: 0; color: var(--muted-foreground); font-size: var(--text-note); line-height: 1.5; }
-.wconvert-journey-settings__group button { border: 0; padding: 0; background: none; color: var(--link); cursor: pointer; text-decoration-line: underline; }
 .wconvert-journey-settings__choice { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-block-start: 8px; }
-.wconvert-journey-settings .wconvert-journey-settings__check { display: flex; align-items: flex-start; gap: 8px; }
-.wconvert-journey-settings__products { display: grid; gap: 8px; }
-.wconvert-journey-settings__products ul,.wconvert-journey-settings__products ol { margin: 0; padding: 0; list-style: none; }
-.wconvert-journey-settings__products li { display: flex; align-items: center; gap: 8px; padding-block: 6px; }
-.wconvert-journey-settings__products li span { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 /* The add, insert and remove dialogs' bodies; the shared dialog owns their
  * padding and scroll (ADR 0131). A remove is an AlertDialog, so its body
  * takes the scroll itself. */
@@ -820,7 +3172,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-graph-insert__summary { padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
 .wconvert-graph-insert__summary p { margin-block-start: 6px; }
 .wconvert-graph-insert__body ul { margin: 0; padding-inline-start: 20px; list-style: disc; overflow-wrap: anywhere; }
-.wconvert-journey-delete-reason { margin: 0; padding: 0 16px 12px; font-size: var(--text-note); line-height: 1.5; color: var(--muted-foreground); overflow-wrap: anywhere; }
 .wconvert-journey-consent-settings .wconvert-journey-consent + .wconvert-journey-consent { margin-block-start: 12px; }
 @media (max-width: 740px) {
   .wconvert-journey-settings__clause { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
@@ -859,10 +3210,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
   .wconvert-journey-dialog__details { padding: 18px; }
 }
 
-@layer utilities {
-  .wconvert-journey__delete:not([aria-disabled='true']):hover { color: var(--destructive) !important; }
-}
-
 @media (max-width: 1000px) {
   #wconvert-admin .wconvert-workspace__settings { padding: 16px; }
   :is(#wconvert-admin, .wconvert-journey-test-dialog) .wconvert-canvas__bar { flex-wrap: wrap; gap: 8px; padding: 10px; }
@@ -895,12 +3242,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 /* Journey flow: horizontal map plus an explicit, keyboard-usable path inspector. */
 .wconvert-journey-view { display: flex; gap: 4px; padding: 0 26px 12px; border-block-end: 1px solid var(--border); }
 .wconvert-journey-find { margin-inline-start: auto; min-inline-size: 190px; }
-.wconvert-journey-context { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 10px 26px; background: var(--surface); border-block-end: 1px solid var(--border); }
-.wconvert-journey-context>div { display: flex; align-items: baseline; gap: 8px; min-inline-size: 0; }
-.wconvert-journey-context small { flex: none; color: var(--muted-foreground); font-size: var(--text-label); }
-.wconvert-journey-context strong { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-micro); }
-.wconvert-journey-context button { flex: none; padding: 0; border: 0; background: none; color: var(--action); font-size: var(--text-micro); cursor: pointer; }
-.wconvert-journey-context button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .wconvert-journey-side:has(.wconvert-journey-map) { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
 .wconvert-journey-side[data-panel-open='false']:has(.wconvert-journey-map) { grid-template-columns: minmax(0, 1fr); }
 /* Canvas tools use the map width, including when an inspector is open. */
@@ -914,32 +3255,14 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-journey-arrival button span { color: var(--muted-foreground); }
 .wconvert-journey-arrival button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .wconvert-journey-arrival__entry { color: var(--muted-foreground); font-size: var(--text-micro); margin: 0 0 16px; }
-
-.wconvert-journey-routes__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.wconvert-journey-routes__list>li { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
-.wconvert-journey-routes__list>li.wconvert-journey-routes__disclosure { padding: 0; border: 0; background: none; }
-.wconvert-journey-routes__list + .wconvert-journey-next-actions { margin-block-start: 12px; }
-.wconvert-journey-routes__list>li>strong { font-size: var(--text-note); }
-.wconvert-journey-routes__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .wconvert-journey-routes .wconvert-journey-settings { margin: 0; padding: 0; border: 0; }
-.wconvert-journey-routes .wconvert-disclosure.wconvert-journey-routes__unfolded { border: 0; }
-.wconvert-journey-routes .wconvert-journey-routes__unfolded > summary { display: none; }
-.wconvert-journey-routes .wconvert-disclosure.wconvert-journey-routes__unfolded > .wconvert-disclosure__body { display: block; padding: 0; }
 .wconvert-journey-pane .wconvert-journey-settings__clause { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wconvert-journey-pane .wconvert-journey-settings__clause>span,
 .wconvert-journey-pane .wconvert-journey-settings__clause>select:first-of-type,
 .wconvert-journey-pane .wconvert-journey-settings__clause>button { grid-column: 1 / -1; }
 .wconvert-journey-pane__tabs { padding: 8px 20px; }
 .wconvert-option-strip.wconvert-journey-mobile-tabs { display: none; }
-.wconvert-journey-next-summary { display: grid; gap: 3px; inline-size: 100%; margin-block-start: 18px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-align: start; cursor: pointer; }
-.wconvert-journey-next-summary small { color: var(--muted-foreground); }
-.wconvert-journey-routes__insert { margin-block-start: 8px; padding: 6px 9px; border: 1px dashed var(--action); border-radius: var(--radius); background: var(--card); color: var(--action); cursor: pointer; }
 .wconvert-journey-settings__skip { padding: 9px 11px; border-inline-start: 3px solid var(--action); background: var(--surface); color: var(--muted-foreground); }
-.wconvert-journey-answer-repair { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--action); border-radius: var(--radius); background: var(--surface); }
-.wconvert-journey-answer-repair>div:not(.wconvert-journey-answer-repair__actions) { display: flex; flex-wrap: wrap; gap: 5px; }
-.wconvert-journey-answer-repair :where(button:not([data-slot])) { border: 0; background: none; color: var(--action); text-align: start; cursor: pointer; }
-.wconvert-journey-answer-repair__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wconvert-journey-answer-repair small { color: var(--muted-foreground); }
 #wconvert-admin .wconvert-workspace__journey { flex: 1; min-inline-size: 0; min-block-size: 0; margin: 0; }
 #wconvert-admin .wconvert-journey-workspace { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; background: var(--card); }
 #wconvert-admin .wconvert-journey-workspace .wconvert-journey-side { block-size: auto; min-block-size: 0; }
@@ -1102,7 +3425,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
    with its control at the end — the same card the stop settings use. */
 #wconvert-admin .wconvert-display .wconvert-inline-placement { gap: 1rem; }
 #wconvert-admin .wconvert-display .wconvert-placement-panel { gap: .75rem; }
-#wconvert-admin .wconvert-display .wconvert-placement-field { display: grid; gap: .5rem; }
 #wconvert-admin .wconvert-display .wconvert-placement-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: 12px; }
 #wconvert-admin .wconvert-display .wconvert-placement-row + .wconvert-placement-row { border-block-start: 1px solid var(--border); }
 #wconvert-admin .wconvert-display .wconvert-placement-row__text { display: grid; flex: 1 1 18rem; gap: 2px; min-inline-size: 0; }
@@ -1110,8 +3432,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 #wconvert-admin .wconvert-display .wconvert-placement-row .wconvert-placement__embed > label { margin: 0; color: var(--foreground); font-size: var(--text-body); font-weight: 600; }
 #wconvert-admin .wconvert-display .wconvert-placement-row .wconvert-placement__embed { display: grid; flex: 1 1 100%; gap: 6px; margin: 0; }
 #wconvert-admin .wconvert-display .wconvert-placement-row .wconvert-placement__copy [data-slot='input'] { flex: 1; }
-#wconvert-admin .wconvert-display .wconvert-placement-facts { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.1rem; color: var(--muted-foreground); font-size: var(--text-note); list-style: disc; }
-#wconvert-admin .wconvert-display .wconvert-placement-facts li { margin: 0; }
 #wconvert-admin .wconvert-display .wconvert-display-hint[data-attention] { color: var(--warning); font-weight: 500; }
 #wconvert-admin .wconvert-display .wconvert-display-hint .wconvert-display-link { font-size: inherit; }
 #wconvert-admin .wconvert-display .wconvert-display-fields select { inline-size: auto; max-inline-size: 100%; }
@@ -1194,18 +3514,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 
 /* Display choices explain the decision at the point where it is made. */
 .wconvert-display-rule-help { margin: .5rem 0 1rem; font-size: var(--text-note); line-height: 1.6; color: var(--muted-foreground); }
-
-.wconvert-graph-insert__intents { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
-.wconvert-graph-insert__intents legend { margin-block-end: 8px; font-weight: 600; }
-
-/* B's task hierarchy: context, content, then optional structural settings. */
-.wconvert-graph-insert__context { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 12px; border-radius: var(--radius); background: var(--secondary); font-size: var(--text-note); }
-.wconvert-graph-insert__context small { font-size: var(--text-micro); color: var(--muted-foreground); }
-.wconvert-graph-insert__context>div { display: grid; gap: 5px; flex: 1; min-inline-size: 0; }
-.wconvert-graph-insert__context span { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
-.wconvert-graph-insert__context span svg { flex: none; }
-.wconvert-graph-insert__context button { margin-inline-start: auto; color: var(--link); font-size: var(--text-micro); text-decoration-line: underline; }
-.wconvert-graph-insert__types { display: grid; gap: 8px; }
 .wconvert-graph-insert__summary>button { display: flex; align-items: center; gap: 8px; margin-block-start: 12px; color: var(--action); }
 .wconvert-journey-options,.wconvert-journey-copy-options { margin-block-start: 20px; border-block-start: 1px solid var(--border); padding-block-start: 14px; }
 
@@ -1213,24 +3521,12 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-journey-pane .wconvert-journey-pane__tabs { margin-block: 16px; padding: 0 0 8px; }
 .wconvert-journey-pane .wconvert-journey-settings__question { padding: 0; border: 0; background: none; }
 .wconvert-journey-pane .wconvert-journey-pane__tabs+.wconvert-journey-settings { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
-.wconvert-journey-path-disclosure .wconvert-disclosure__title { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; }
-.wconvert-journey-path-disclosure .wconvert-disclosure__title>span:nth-child(2) { display: grid; gap: 4px; min-inline-size: 0; overflow-wrap: anywhere; }
-.wconvert-journey-path-disclosure .wconvert-disclosure__title strong { font-size: var(--text-note); line-height: 1.45; font-weight: 600; }
-.wconvert-journey-path-disclosure__priority { display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: var(--radius); background: var(--secondary); }
-.wconvert-journey-path-disclosure small { color: var(--muted-foreground); font-size: var(--text-micro); line-height: 1.45; }
-.wconvert-journey-path-disclosure__body { gap: 12px; }
 
 /* Keep authoring tools contextual without resizing cards on selection. */
 
 .wconvert-journey-behavior-help { margin-block-start: 16px; font-size: var(--text-note); color: var(--muted-foreground); }
 
 .wconvert-journey-behavior-help p { margin-block: 8px 0; line-height: 1.5; }
-.wconvert-journey-route-destination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
-.wconvert-journey-route-destination button { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-note); }
-.wconvert-journey-settings .wconvert-journey-route-check { padding: 9px 11px; border-inline-start: 2px solid var(--action); background: var(--card); font-size: var(--text-note); }
-.wconvert-journey-path-disclosure__body>.wconvert-journey-settings { margin: 0; padding: 0; border: 0; }
-.wconvert-journey-used-by button,.wconvert-journey-answer-repair>div>button { display: grid; gap: 3px; inline-size: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-.wconvert-journey-used-by button small,.wconvert-journey-answer-repair>div>button small { color: var(--muted-foreground); font-weight: 400; }
 .wconvert-journey-capture-field { border: 1px solid var(--border); border-radius: var(--radius); }
 
 .wconvert-journey-capture-field label+label { margin-block-start: 10px; }
@@ -1261,25 +3557,13 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 
 /* Inspector tasks share one scroll area; secondary actions never cover the form. */
 .wconvert-journey-pane .wconvert-journey-appearance { inline-size: 100%; margin-block-start: 20px; justify-content: space-between; }
-.wconvert-journey-options .wconvert-journey-dialog__actions-row { margin-block-start: 16px; }
-.wconvert-journey-options .wconvert-journey-delete-reason { padding: 10px 0 0; }
 .wconvert-journey-pane .wconvert-journey-settings__choice { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; }
 .wconvert-journey-settings__choice>span { color: var(--muted-foreground); font-size: var(--text-label); text-align: center; }
-.wconvert-journey-used-by { display: grid; gap: 6px; }
-.wconvert-journey-used-by button { display: grid; min-inline-size: 0; text-align: start; overflow-wrap: anywhere; }
 .wconvert-journey-pane .wconvert-journey-visibility { margin-block-start: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 
 .wconvert-journey-pane .wconvert-journey-pane__tabs { padding: 0; margin-block: 20px; }
-
-.wconvert-graph-insert__intents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.wconvert-graph-insert__intents legend { grid-column: 1 / -1; }
-.wconvert-graph-insert__types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.wconvert-journey-next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wconvert-journey-settings .wconvert-journey-next-actions button { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
 .wconvert-journey-capture-fields { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius); }
 .wconvert-journey-capture-fields li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; }
-.wconvert-journey-handoff { display: grid; gap: 8px; padding-block: 16px; border-block-start: 1px solid var(--border); }
-@media(max-width: 600px) { .wconvert-graph-insert__intents,.wconvert-graph-insert__types { grid-template-columns: minmax(0, 1fr); } }
 
 .wconvert-journey-capture-fields { display: grid; gap: 8px; }
 
@@ -1337,14 +3621,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-campaign-canvas>.wconvert-canvas { flex: 1; min-inline-size: 0; }
 .wconvert-journey-side[data-editing='true'] .wconvert-journey-pane { border-inline-start: 1px solid var(--border); }
 .wconvert-journey-side[data-editing='true'] .wconvert-inspector__body { padding-inline: 0; }
-.wconvert-insert-condition { display: grid; gap: 8px; padding: 12px; background: var(--secondary); border-radius: 8px; }
-.wconvert-insert-condition strong { font-size: var(--text-note); font-weight: 500; }
-.wconvert-insert-condition button { justify-self: start; padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
-.wconvert-insert-routing { padding: 10px 0; }
-.wconvert-insert-routing fieldset { margin-block-start: 12px; }
-.wconvert-followup-continuation { display: grid; gap: 10px; padding: 12px; margin-block-end: 16px; border: 1px solid var(--border); border-radius: 8px; }
-.wconvert-followup-continuation>p { margin: 0; }
-.wconvert-followup-continuation>button { text-align: start; }
 /* Narrow, the Edit tab is three panes, one at a time: Screens · Preview · Edit (ADR 0134). */
 @media (max-width: 1000px) {
   .wconvert-journey-side[data-editing='true'] { display: flex; flex-direction: column; }
@@ -1355,9 +3631,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 }
 .wconvert-journey-side[data-editing='true'] .wconvert-journey-pane__tabs { margin-block: 0 16px; }
 .wconvert-journey-side[data-editing='true'] .wconvert-journey-pane>.wconvert-journey-dialog__details { padding: 14px 24px; }
-.wconvert-graph-insert__outcome>.wconvert-graph-insert__outcome-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
-.wconvert-graph-insert__outcome>.wconvert-graph-insert__outcome-heading>button { flex: none; justify-self: start; padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
-.wconvert-followup-continuation>button small { display: block; margin-block-start: 3px; color: var(--muted-foreground); }
 @media (min-width: 801px) {
   .wconvert-journey-side[data-wide-panel='true']:has(.wconvert-journey-map) { grid-template-columns: minmax(0, 1fr) minmax(400px, 540px); }
   .wconvert-journey-side[data-editing='true'][data-wide-panel='true'] { grid-template-columns: 200px minmax(0, 1fr) minmax(400px, 540px); }
@@ -1392,32 +3665,14 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-campaign-screens__row .wconvert-campaign-screens__answer { margin-block: 0 3px; color: var(--action); font-size: var(--text-micro); }
 .wconvert-campaign-screens__row .wconvert-campaign-screens__path { margin-block: 0 5px; border-inline-start: 2px solid var(--action); padding-inline-start: 6px; color: var(--action); }
 .wconvert-campaign-screens__items section { background: var(--action-surface); border-start-start-radius: 0; border-start-end-radius: 6px; border-end-end-radius: 6px; border-end-start-radius: 0; }
-.wconvert-campaign-screens__items .wconvert-campaign-screens__group-help { margin-block: 4px 8px; }
-
 
 .wconvert-campaign-screens__items section .wconvert-disclosure > summary { padding-inline: 8px; font-size: var(--text-micro); }
 
 .wconvert-journey-consent { display: grid; gap: 10px; }
-.wconvert-result-products { margin-block: 12px; }
-
-
-.wconvert-insert-existing { text-align: start; margin-block-start: 8px; text-decoration-line: underline; text-underline-offset: 3px; }
 
 /* Controls keep their own row; only the preview body may shrink and scroll. */
 .wconvert-journey-pane__tabs { flex-wrap: wrap; flex-shrink: 0; }
 .wconvert-journey-settings button:not([data-slot], .wconvert-journey-result-summary):not(:disabled):not([aria-disabled='true']):hover { text-decoration-line: underline; text-underline-offset: 3px; }
-.wconvert-journey-settings .wconvert-journey-result-summary:is(:hover, :focus-visible) { background: var(--accent); }
-.wconvert-journey-options .wconvert-journey-arrival { margin-block-start: 12px; }
-.wconvert-editor-help { display: flex; align-items: center; gap: 6px; }
-.wconvert-editor-help > :first-child { flex: 1; min-inline-size: 0; }
-.wconvert-editor-help .wconvert-info-trigger { flex: none; }
-
-/* Keep summaries distinct from text actions; supplementary help stays secondary. */
-#wconvert-admin .wconvert-editor-help p,
-[data-slot='dialog-content'] .wconvert-editor-help p { font-size: var(--text-micro); line-height: 1.45; }
-.wconvert-condition-settings { gap: 10px; }
-.wconvert-journey-result-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-block-start: 10px; border-block-start: 1px solid var(--border); }
-.wconvert-journey-settings .wconvert-journey-result-actions button { min-block-size: 30px; }
 .wconvert-journey-settings [data-destructive='true'] { border-radius: 4px; }
 @layer utilities {
   :is(#wconvert-admin, [data-slot='dialog-content'], [data-slot='dropdown-menu-content']) [data-destructive='true']:not(:disabled):not([aria-disabled='true']):not([data-disabled]):is(:hover, :focus-visible, [data-highlighted]) {
@@ -1454,19 +3709,11 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 #wconvert-admin .wconvert-workspace select:not(:disabled):hover {
   border-color: var(--action);
 }
-
-/* Merchant tasks share the same compact, readable controls in Edit and Flow. */
-.wconvert-answer-retirement { margin-block: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
-.wconvert-answer-retirement ul { list-style: disc; padding-inline-start: 20px; margin-block: 8px; }
 .wconvert-test-diagnostics { margin-block: 8px; }
 .wconvert-test-diagnostics > label { margin-block-start: 8px; font-size: var(--text-note); }
 .wconvert-graph-insert__body > label:has(input, select) { display: grid; gap: 6px; }
 .wconvert-graph-insert__body > label > input { inline-size: 100%; min-inline-size: 0; }
 .wconvert-journey-dialog__footer { flex-wrap: wrap; }
-
-/* Choice lists need the full dialog width, just as they do in the inspector. */
-.wconvert-graph-insert .wconvert-journey-settings__clause:has(.wconvert-journey-settings__answers) { grid-template-columns: minmax(0, 1fr); }
-.wconvert-graph-insert .wconvert-journey-settings__answers label { font-weight: 500; }
 
 /* Device guidance stays beside the selector. */
 .wconvert-device-controls { display: flex; align-items: center; gap: 4px; }
@@ -1547,24 +3794,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 :is(#wconvert-admin, .wconvert-sample-dialog) .wconvert-product-picker__results li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px; }
 :is(#wconvert-admin, .wconvert-sample-dialog) .wconvert-product-picker__results li + li { border-top: 1px solid var(--border); }
 
-.wconvert-journey-settings__products .wconvert-result-picker__selection { align-items: stretch; flex-direction: column; border-block-end: 1px solid var(--border); padding-block: 10px; }
-.wconvert-result-picker__actions { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.wconvert-result-filter { display: grid; gap: 12px; min-inline-size: 0; }
-.wconvert-result-filter small { color: var(--muted-foreground); font-size: var(--text-note); line-height: 1.5; }
-.wconvert-result-filter fieldset { display: grid; gap: 10px; min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
-.wconvert-result-filter legend { font-size: var(--text-note); font-weight: 600; padding-inline: 4px; }
-
-.wconvert-catalog-choice { display: grid; gap: 6px; min-inline-size: 0; }
-
-.wconvert-result-filter__body { display: grid; gap: 12px; padding-block-start: 8px; min-inline-size: 0; }
-.wconvert-result-products[open] { display: grid; gap: 12px; }
-.wconvert-result-products :is(select,input:not([type="checkbox"],[type="radio"])) { inline-size: 100%; min-inline-size: 0; }
-.wconvert-result-products > :is(label,p,.wconvert-result-filter) { margin: 0; }
-.wconvert-result-filter__body .wconvert-product-matches { margin: 0; }
-.wconvert-journey-settings__products > [data-slot='button'], .wconvert-result-filter > [data-slot='button'], .wconvert-result-filter fieldset > [data-slot='button'] { justify-self: start; }
-#wconvert-admin .wconvert-result-products select { font-size: var(--text-body); }
-
 /* ---------------------------------------------------------------------------
  * The Edit tab's panels (ADR 0134): the Look, the slim screen panel, the
  * question's paths, and the header's goal line and Preview menu.
@@ -1581,8 +3810,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-screen-form .wconvert-journey-capture-fields { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
 .wconvert-screen-form .wconvert-journey-capture-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
 .wconvert-screen-form__field { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.wconvert-question-next { display: grid; gap: 10px; margin-block-start: 16px; padding-block-start: 14px; border-block-start: 1px solid var(--border); }
-.wconvert-question-next h4 { margin: 0; font-size: var(--text-note); font-weight: 600; }
 .wconvert-screen-paths { margin-block-start: 12px; }
 /* The element panel scrolls under its own header, never through it. */
 #wconvert-admin .wconvert-journey-pane--element .wconvert-inspector__head { position: sticky; inset-block-start: 0; z-index: 2; flex: none; background: var(--card); }
@@ -1882,7 +4109,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 .wconvert-panel-warn > span { flex: 1; min-inline-size: 0; }
 .wconvert-panel-warn > button { flex: none; }
 .wconvert-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wconvert-panel-radios { display: grid; gap: 8px; }
 
 /* The Style tab's device row and readability line. */
 :is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-style-device {
@@ -1972,12 +4198,6 @@ body .wconvert-add-elements { inline-size: 280px; max-inline-size: calc(100vw - 
 
 /* Choices: number, words, ⋯; a follow-up as a tag under its row. */
 #wconvert-admin .wconvert-journey-pane .wconvert-journey-settings__choice { grid-template-columns: 18px minmax(0, 1fr) 32px; gap: 4px 6px; margin: 0; }
-#wconvert-admin .wconvert-journey-settings__choice-followups { display: flex; flex-wrap: wrap; grid-column: 2 / -1; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: var(--text-micro); }
-:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-tag { padding: 1px 6px; border: 0; border-radius: 4px; background: var(--surface); color: var(--foreground); font-size: var(--text-micro); cursor: pointer; }
-:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-choice-menu { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; min-block-size: 32px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted-foreground); cursor: pointer; }
-:is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-choice-menu:hover { background: var(--accent); color: var(--foreground); }
-.wconvert-choice-menu svg { inline-size: 16px; block-size: 16px; }
-.wconvert-journey-result-actions { display: flex; justify-content: flex-end; }
 
 /* Advanced: a pill at the panel's foot, ice while on. */
 :is(#wconvert-admin, [data-slot='dialog-content']) .wconvert-style-detail-toggle { block-size: 28px; min-block-size: 28px; padding-inline: 10px; border: 1px solid var(--input); border-radius: 999px; background: var(--card); color: var(--foreground); font-size: var(--text-note); text-decoration: none; }
@@ -2163,7 +4383,6 @@ button.wconvert-flow-pill__label:hover { background: var(--surface); }
 .wconvert-screen-answers .wconvert-flow-dot { align-self: center; }
 .wconvert-screen-answers__label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .wconvert-screen-answers__followups { display: grid; justify-items: end; gap: 2px; max-inline-size: 60%; text-align: end; }
-.wconvert-journey-path-disclosure .wconvert-disclosure__title .wconvert-flow-dot { margin-inline-end: 6px; vertical-align: middle; }
 .wconvert-screen-lines { display: grid; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--text-note); }
 .wconvert-screen-lines li, .wconvert-screen-lines button { display: flex; align-items: baseline; gap: 8px; }
 .wconvert-screen-lines button { inline-size: 100%; padding: 4px 6px; margin-inline: -6px; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }

@@ -78,10 +78,10 @@ export const A_DESIGNS_OWN_WIDTH = '28rem';
  */
 export const A_NARROW_DESIGN = '24rem';
 
-export const SHADOW_CSS = [
-  DECORATION_CSS,
-  `:host{all:initial!important;display:block!important}`,
-  `*,::before,::after{box-sizing:border-box}`,
+export const SHADOW_CSS = 
+  DECORATION_CSS +
+  `:host{all:initial!important;display:block!important}` +
+  `*,::before,::after{box-sizing:border-box}` +
 
   /*
    * One element in: this is where positioning, stacking and base typography
@@ -103,14 +103,17 @@ export const SHADOW_CSS = [
    *
    * `none` is a legal layer in the list, so the default costs no branch.
    */
-  `.wc-root{background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--wc-pad,1.5rem);container:wc/inline-size;inline-size:min(var(--wc-width,${A_DESIGNS_OWN_WIDTH}),100%);max-block-size:85dvh;overflow:auto;position:relative;box-shadow:var(--wc-shadow,0 10px 40px rgba(0,0,0,.18))}`,
+  `.wc-root,.wc-media,.wc-panel{background:var(--wc-bg,#fff);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem);padding:var(--wc-pad,1.5rem)}` +
+  `.wc-root,.wc-panel{background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none)}` +
+  `.wc-root{container:wc/inline-size;inline-size:min(var(--wc-width,${A_DESIGNS_OWN_WIDTH}),100%);max-block-size:85dvh;overflow:auto;position:relative;box-shadow:var(--wc-shadow,0 10px 40px rgba(0,0,0,.18))}` +
 
   // Resolve inherited typography at each scope, so a local bag changes its own text.
-  `.wc-root,.wc-stack,.wc-row,.wc-grid,.wc-split,.wc-panel,.wc-media,.wc-leaf{font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);line-height:var(--wc-leading,1.5);color:var(--wc-fg,#111827);text-align:var(--wc-align,start)}`,
+  `.wc-root,.wc-stack,.wc-row,.wc-grid,.wc-split,.wc-panel,.wc-media,.wc-leaf{font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);line-height:var(--wc-leading,1.5);color:var(--wc-fg,#111827);text-align:var(--wc-align,start)}` +
 
-  `.wc-leaf{min-inline-size:0;overflow-wrap:anywhere}`,
-  `.wc-stack{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem)}`,
-  `.wc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--wc-gap,.75rem)}`,
+  `.wc-leaf{min-inline-size:0;overflow-wrap:anywhere}` +
+  `.wc-stack,.wc-media,.wc-panel{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem)}` +
+  `.wc-panel{min-block-size:var(--wc-min,0)}` +
+  `.wc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:var(--wc-align,start);gap:var(--wc-gap,.75rem)}` +
 
   /*
    * ==========================================================================
@@ -125,7 +128,7 @@ export const SHADOW_CSS = [
    * It is the only route to a three-up: `split` is hard-coded to exactly two
    * panes, and a benefit list has three benefits.
    */
-  `.wc-grid{--wc-narrow_basis:initial;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--wc-basis,8rem)),1fr));gap:var(--wc-gap,.75rem)}`,
+  `.wc-grid{--wc-narrow_basis:initial;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--wc-basis,8rem)),1fr));gap:var(--wc-gap,.75rem)}` +
 
   /*
    * ==========================================================================
@@ -149,21 +152,8 @@ export const SHADOW_CSS = [
    * Without that, one `bg-image` on the design would be painted again, cover
    * and centred, inside every panel in it.
    */
-  `.wc-panel{display:flex;flex-direction:column;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);background:var(--wc-bg,#fff);background-image:linear-gradient(var(--wc-overlay,#0000),var(--wc-overlay,#0000)),var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
-  /*
-   * Two edge treatments, and the widths are different because the jobs are.
-   * `block-start` is a GRAPHIC — the accent rule over a result panel, which is
-   * the single most copied device in this genre — so it is thick enough to read
-   * as one. `all` is an OUTLINE, so it is a hairline; a card outlined at half a
-   * rem is a box with a frame around it.
-   *
-   * Logical on both axes, so an `fa_IR` site and a vertical writing mode each
-   * get the edge they actually have (ADR 0009). `none` is the default and adds
-   * no attribute, so a design that never heard of this param renders
-   * byte-identically to one that spells it.
-   */
-  `.wc-panel[data-edges=block-start]{border-block-start:.5rem solid var(--wc-border,#e5e7eb)}`,
-  `.wc-panel[data-edges=all]{border:1px solid var(--wc-border,#e5e7eb)}`,
+  `.wc-panel[data-edges=block-start]{border-block-start:.5rem solid var(--wc-border,#e5e7eb)}` +
+  `.wc-panel[data-edges=all]{border:1px solid var(--wc-border,#e5e7eb)}` +
 
   /*
    * ==========================================================================
@@ -191,7 +181,7 @@ export const SHADOW_CSS = [
    * The `-webkit-` pair is Safari before 15.4, and it costs almost nothing
    * compressed because it is the same string twice.
    */
-  `.wc-panel[data-notch=true]{-webkit-mask-image:radial-gradient(circle 10px at 0 0,#0000 10px,#000 10.5px),radial-gradient(circle 10px at 100% 0,#0000 10px,#000 10.5px);mask-image:radial-gradient(circle 10px at 0 0,#0000 10px,#000 10.5px),radial-gradient(circle 10px at 100% 0,#0000 10px,#000 10.5px);-webkit-mask-composite:source-in;mask-composite:intersect}`,
+  `.wc-panel[data-notch=true]{-webkit-mask-image:radial-gradient(circle 10px at 0 0,#0000 10px,#000 10.5px),radial-gradient(circle 10px at 100% 0,#0000 10px,#000 10.5px);mask-image:radial-gradient(circle 10px at 0 0,#0000 10px,#000 10.5px),radial-gradient(circle 10px at 100% 0,#0000 10px,#000 10.5px);-webkit-mask-composite:source-in;mask-composite:intersect}` +
 
   /*
    * ==========================================================================
@@ -215,14 +205,14 @@ export const SHADOW_CSS = [
    * pseudo-element sits between the two — no extra markup, and the children
    * take `position:relative` to clear it.
    */
-  `.wc-media{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:var(--wc-gap,.75rem);min-block-size:var(--wc-min,0);padding:var(--wc-pad,1.5rem);border-radius:var(--wc-radius,.5rem);overflow:hidden;background:var(--wc-bg,#fff);background-image:var(--wc-bg-image,none);background-size:var(--wc-bg-size,cover);background-repeat:no-repeat;background-position:var(--wc-image-position,center)}`,
-  `.wc-media::before{content:"";position:absolute;inset:0;background:var(--wc-overlay,#0000);pointer-events:none}`,
-  `.wc-media>*{position:relative}`,
+  `.wc-media{position:relative;justify-content:space-between;min-block-size:var(--wc-min,0);overflow:hidden;background-image:var(--wc-bg-image,none)}` +
+  `.wc-media::before{content:"";position:absolute;inset:0;background:var(--wc-overlay,#0000);pointer-events:none}` +
+  `.wc-media>*{position:relative}` +
   /*
    * A media alone in a pane fills it, exactly as an image alone in one does —
    * the rule below this one, for the same design and the same reason.
    */
-  `.wc-pane>.wc-media{block-size:100%;flex:1}`,
+  `.wc-pane>.wc-media{block-size:100%;flex:1}` +
 
   // `flex-basis` plus `wrap` is what stacks the two panes on a narrow screen,
   // with no media query and no container query to keep in step.
@@ -240,7 +230,7 @@ export const SHADOW_CSS = [
    * side" means. When the split WRAPS at a narrow width there is one item per
    * line, so this changes nothing there.
    */
-  `.wc-split{display:flex;flex-wrap:wrap;gap:var(--wc-gap,.75rem);align-items:stretch}`,
+  `.wc-split{display:flex;flex-wrap:wrap;gap:var(--wc-gap,.75rem);align-items:stretch}` +
   /*
    * A pane centres its own contents against the taller pane beside it.
    *
@@ -255,9 +245,9 @@ export const SHADOW_CSS = [
    * nothing but a picture is unaffected: the picture already fills it.
    */
   // Basis is set by the renderer; the two growth rules below fill each line.
-  `.wc-pane{min-inline-size:0;display:flex;flex-direction:column;justify-content:center}`,
+  `.wc-pane{min-inline-size:0;display:flex;flex-direction:column;justify-content:center}` +
   // A field includes its visible label; align adjacent submit controls to its input.
-  `.wc-split:has(>.wc-pane>.wc-field):has(>.wc-pane>.wc-button)>.wc-pane{justify-content:flex-end}`,
+  `.wc-split:has(>.wc-pane>.wc-field):has(>.wc-pane>.wc-button)>.wc-pane{justify-content:flex-end}` +
   /*
    * ==========================================================================
    * THE GROWS ARE SCALED BY TEN, AND THAT IS A BUG FIX RATHER THAN A STYLE.
@@ -280,8 +270,8 @@ export const SHADOW_CSS = [
    * design shipping a fraction below `.1`, which `choices` permits and no
    * shipped design uses (ADR 0054: an offer, not a limit).
    */
-  `.wc-pane:first-child{flex-grow:max(1,calc(var(--wc-ratio,.5)*10))}`,
-  `.wc-pane:last-child{flex-grow:max(1,calc((1 - var(--wc-ratio,.5))*10))}`,
+  `.wc-pane:first-child{flex-grow:max(1,calc(var(--wc-ratio,.5)*10))}` +
+  `.wc-pane:last-child{flex-grow:max(1,calc((1 - var(--wc-ratio,.5))*10))}` +
 
   /*
    * **A display face is the second thing a reference-class design decides**,
@@ -296,7 +286,8 @@ export const SHADOW_CSS = [
    * looks slack, and the bigger `heading-size` gets the worse it reads — which
    * is the direction both this token and the library moved.
    */
-  `.wc-heading{margin:0;font-family:var(--wc-heading-font,var(--wc-font,system-ui,sans-serif));font-size:var(--wc-heading-size,1.5rem);font-weight:var(--wc-heading-weight,700);letter-spacing:var(--wc-tracking,normal);line-height:var(--wc-heading-leading,1.12);font-style:var(--wc-heading-style,normal)}`,
+  `.wc-heading,.wc-text,.wc-eyebrow,.wc-divider,.wc-error{margin:0}` +
+  `.wc-heading{font-family:var(--wc-heading-font,var(--wc-font,system-ui,sans-serif));font-size:var(--wc-heading-size,1.5rem);font-weight:var(--wc-heading-weight,700);letter-spacing:var(--wc-tracking,normal);line-height:var(--wc-heading-leading,1.12);font-style:var(--wc-heading-style,normal)}` +
   /*
    * **A sub-heading is smaller, or `level` is a control that does nothing.**
    * `render.ts` draws an `h3` for `level: 2` and an `h2` otherwise, and both
@@ -311,12 +302,12 @@ export const SHADOW_CSS = [
    * heading role (1.5rem → 1rem is .67; .72 keeps a sub-heading clearly a
    * heading rather than body text at the default 1.5rem).
    */
-  `h3.wc-heading{font-size:calc(var(--wc-heading-size,1.5rem)*.72)}`,
-  `.wc-text{margin:0;font-weight:var(--wc-text-weight,400)}`,
-  `.wc-capture-note{font-size:max(.875rem,.875em);white-space:pre-wrap}`,
+  `h3.wc-heading{font-size:calc(var(--wc-heading-size,1.5rem)*.72)}` +
+  `.wc-text{font-weight:var(--wc-text-weight,400)}` +
+  `.wc-capture-note{font-size:max(.875rem,.875em);white-space:pre-wrap}` +
   // Secondary copy must remain readable, including when the design reduces
   // its body scale. Keep larger authored sizes; never shrink essential copy below 14px.
-  `[data-role=fine_print]{font-size:max(.875rem,.6875em);line-height:1.5;color:var(--wc-muted,#6b7280)}`,
+  `[data-role=fine_print]{font-size:max(.875rem,.6875em);line-height:1.5;color:var(--wc-muted,#6b7280)}` +
 
   /*
    * ==========================================================================
@@ -343,23 +334,23 @@ export const SHADOW_CSS = [
    * merchant who set a size: they said how big, not how much smaller than the
    * other thing.
    */
-  `.wc-heading.wc-3xl{font-size:calc(var(--wc-heading-size,1.5rem)*2.5)}`,
-  `.wc-heading.wc-2xl{font-size:calc(var(--wc-heading-size,1.5rem)*2)}`,
-  `.wc-heading.wc-xl{font-size:calc(var(--wc-heading-size,1.5rem)*1.5)}`,
-  `.wc-heading.wc-s{font-size:calc(var(--wc-heading-size,1.5rem)*.75)}`,
-  `.wc-heading.wc-xs{font-size:calc(var(--wc-heading-size,1.5rem)*.625)}`,
-  `.wc-text.wc-3xl{font-size:calc(var(--wc-text-size,1rem)*2.5)}`,
-  `.wc-text.wc-2xl{font-size:calc(var(--wc-text-size,1rem)*2)}`,
-  `.wc-text.wc-xl{font-size:calc(var(--wc-text-size,1rem)*1.5)}`,
-  `.wc-text.wc-s{font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.75))}`,
-  `.wc-text.wc-xs{font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.625))}`,
+  `.wc-heading.wc-3xl{font-size:calc(var(--wc-heading-size,1.5rem)*2.5)}` +
+  `.wc-heading.wc-2xl{font-size:calc(var(--wc-heading-size,1.5rem)*2)}` +
+  `.wc-heading.wc-xl{font-size:calc(var(--wc-heading-size,1.5rem)*1.5)}` +
+  `.wc-heading.wc-s{font-size:calc(var(--wc-heading-size,1.5rem)*.75)}` +
+  `.wc-heading.wc-xs{font-size:calc(var(--wc-heading-size,1.5rem)*.625)}` +
+  `.wc-text.wc-3xl{font-size:calc(var(--wc-text-size,1rem)*2.5)}` +
+  `.wc-text.wc-2xl{font-size:calc(var(--wc-text-size,1rem)*2)}` +
+  `.wc-text.wc-xl{font-size:calc(var(--wc-text-size,1rem)*1.5)}` +
+  `.wc-text.wc-s{font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.75))}` +
+  `.wc-text.wc-xs{font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.625))}` +
   /*
    * A display number is a number, and at 2.5× the base a heading's line box is
    * mostly air above and below it. `1.2` is right for a two-line headline and
    * wrong for *"15%"* on its own; the two big steps get a tighter one so the
    * thing sits on its own baseline rather than floating in a band.
    */
-  `.wc-3xl,.wc-2xl{line-height:1.05}`,
+  `.wc-3xl,.wc-2xl{line-height:1.05}` +
 
   /*
    * The eyebrow and the badge are the same short string wearing two jobs, and
@@ -372,8 +363,8 @@ export const SHADOW_CSS = [
    * the merchant's lever over HEADINGS, and an eyebrow set at a heading's
    * tracking stops being an eyebrow.
    */
-  `.wc-eyebrow{margin:0;font-size:.75em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--wc-muted,#6b7280)}`,
-  `.wc-badge{align-self:start;font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.75));font-weight:600;line-height:1.4;padding-block:.125rem;padding-inline:.5rem;border-radius:calc(var(--wc-radius,.5rem)/2);background:var(--wc-accent,#2563eb);color:var(--wc-accent-fg,#fff)}`,
+  `.wc-eyebrow{font-size:.75em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--wc-muted,#6b7280)}` +
+  `.wc-badge{align-self:start;font-size:max(.875rem,calc(var(--wc-text-size,1rem)*.75));font-weight:600;line-height:1.4;padding:.125rem .5rem;border-radius:calc(var(--wc-radius,.5rem)/2);background:var(--wc-accent,#2563eb);color:var(--wc-accent-fg,#fff)}` +
   /*
    * ==========================================================================
    * THE CORNER FLASH — THE ONE PLACEMENT NO TOKEN REACHES, AT ANY SCOPE.
@@ -392,17 +383,17 @@ export const SHADOW_CSS = [
    * page actually has with no second spelling (ADR 0009).
    */
   // Rows centre their content vertically; stacked badges keep start alignment.
-  `.wc-row>.wc-badge:not(.wc-badge-corner){align-self:center}`,
-  `.wc-badge-corner{position:absolute;inset-block-start:var(--wc-pad,1.5rem);inset-inline-end:var(--wc-pad,1.5rem)}`,
+  `.wc-row>.wc-badge:not(.wc-badge-corner){align-self:center}` +
+  `.wc-badge-corner{position:absolute;inset-block-start:var(--wc-pad,1.5rem);inset-inline-end:var(--wc-pad,1.5rem)}` +
   // `1px` and not a token: a rule the merchant can make 8px thick is a rule
   // that stops being a rule. Its COLOUR is the design's border colour, which is
   // the lever that matters.
-  `.wc-divider{margin:0;border:0;border-block-start:1px solid var(--wc-border,#e5e7eb)}`,
-  `.wc-divider[data-pattern=dashed]{border-block-start-style:dashed}`,
+  `.wc-divider{border:0;border-block-start:1px solid var(--wc-border,#e5e7eb)}` +
+  `.wc-divider[data-pattern=dashed]{border-block-start-style:dashed}` +
 
   // Tabular figures so the digits do not jitter as they tick — the one thing a
   // countdown does that nothing else in this vocabulary does.
-  `.wc-countdown{font-variant-numeric:tabular-nums;font-weight:var(--wc-heading-weight,700);letter-spacing:var(--wc-tracking,normal)}`,
+  `.wc-countdown{font-variant-numeric:tabular-nums;font-weight:var(--wc-heading-weight,700);letter-spacing:var(--wc-tracking,normal)}` +
   /*
    * The boxes layout: a unit per box, its word under it (ADR 0159). The boxes
    * are drawn from tokens a design already has — the field ground, the border
@@ -413,21 +404,21 @@ export const SHADOW_CSS = [
    * row. The digits and words are in `em`, so a bar's smaller type draws
    * smaller boxes; their padding is not.
    */
-  `.wc-countdown:not(.wc-boxes){font-size:var(--wc-countdown-size,var(--wc-text-size,1rem))}`,
-  `.wc-countdown.wc-boxes{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:var(--wc-align,start)}`,
-  `.wc-unit{flex:1 0 max(calc(25% - .375rem),min(calc(50% - .25rem),calc((16rem - 100%)*999)));max-inline-size:6em;display:grid;justify-items:center;padding:.5rem .25rem;background:var(--wc-input-bg,var(--wc-bg,#fff));border:1px solid var(--wc-border,#e5e7eb);border-radius:var(--wc-radius,.5rem)}`,
-  `.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.75em);line-height:1.1;white-space:nowrap}`,
-  `.wc-unit>small{font-size:max(.8125rem,.35em);font-weight:400;letter-spacing:normal;color:var(--wc-muted,#6b7280)}`,
-  `.wc-unit[hidden]{display:none}`,
-  `.wc-boxes:has(>.wc-unit[hidden])>.wc-unit{flex-basis:calc(33.33% - .34rem)}`,
-  `.wc-boxes.wc-compact{gap:.375rem;flex-wrap:nowrap}`,
-  `.wc-boxes.wc-stacked{flex-direction:column;align-items:center}`,
-  `@container (max-width:40rem){.wc-split[data-narrow-layout]{display:grid}.wc-split[data-narrow-layout=reverse]>.wc-pane:last-child{order:-1}.wc-split[data-narrow-layout]>.wc-pane>.wc-media{block-size:auto}}`,
-  `@container (max-width:${A_NARROW_DESIGN}){.wc-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--wc-narrow_basis,var(--wc-basis,8rem))),1fr))}.wc-boxes.wc-stacked{flex-direction:row;justify-content:center}}`,
-  `.wc-compact>.wc-unit{flex:0 0 auto!important;inline-size:max(2.1875rem,calc(var(--wc-countdown-size,2.166667rem)*1.5));max-inline-size:none;padding:.3rem .15rem;min-inline-size:0}`,
-  `.wc-compact>.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.35rem);line-height:1.15;letter-spacing:normal}`,
-  `.wc-compact>.wc-unit>small{font-size:.75rem;max-inline-size:100%;overflow-wrap:anywhere;text-align:center}`,
-  `@container (max-width:32rem){.wc-compact>.wc-unit{inline-size:max(2.1875rem,calc(var(--wc-countdown-size,1.458333rem)*1.5))}.wc-compact>.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.15rem)}}`,
+  `.wc-countdown:not(.wc-boxes){font-size:var(--wc-countdown-size,var(--wc-text-size,1rem))}` +
+  `.wc-countdown.wc-boxes{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:var(--wc-align,start)}` +
+  `.wc-unit{flex:1 0 max(calc(25% - .375rem),min(calc(50% - .25rem),calc((16rem - 100%)*999)));max-inline-size:6em;display:grid;justify-items:center;padding:.5rem .25rem;background:var(--wc-input-bg,var(--wc-bg,#fff));border:1px solid var(--wc-border,#e5e7eb);border-radius:var(--wc-radius,.5rem)}` +
+  `.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.75em);line-height:1.1;white-space:nowrap}` +
+  `.wc-unit>small{font-size:max(.8125rem,.35em);font-weight:400;letter-spacing:normal;color:var(--wc-muted,#6b7280)}` +
+  `.wc-unit[hidden]{display:none}` +
+  `.wc-boxes:has(>.wc-unit[hidden])>.wc-unit{flex-basis:calc(33.33% - .34rem)}` +
+  `.wc-boxes.wc-compact{gap:.375rem;flex-wrap:nowrap}` +
+  `.wc-boxes.wc-stacked{flex-direction:column;align-items:center}` +
+  `@container (max-width:40rem){.wc-split[data-narrow-layout]{display:grid}.wc-split[data-narrow-layout=reverse]>.wc-pane:last-child{order:-1}.wc-split[data-narrow-layout]>.wc-pane>.wc-media{block-size:auto}}` +
+  `@container (max-width:${A_NARROW_DESIGN}){.wc-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--wc-narrow_basis,var(--wc-basis,8rem))),1fr))}.wc-boxes.wc-stacked{flex-direction:row;justify-content:center}}` +
+  `.wc-compact>.wc-unit{flex:0 0 auto!important;inline-size:max(2.1875rem,calc(var(--wc-countdown-size,2.166667rem)*1.5));max-inline-size:none;padding:.3rem .15rem;min-inline-size:0}` +
+  `.wc-compact>.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.35rem);line-height:1.15;letter-spacing:normal}` +
+  `.wc-compact>.wc-unit>small{font-size:.75rem;max-inline-size:100%;overflow-wrap:anywhere;text-align:center}` +
+  `@container (max-width:32rem){.wc-compact>.wc-unit{inline-size:max(2.1875rem,calc(var(--wc-countdown-size,1.458333rem)*1.5))}.wc-compact>.wc-unit>.wc-count{font-size:var(--wc-countdown-size,1.15rem)}}` +
 
   /*
    * ==========================================================================
@@ -452,25 +443,26 @@ export const SHADOW_CSS = [
    * centring inside the box is what makes it sit right under both a
    * start-aligned and a centre-aligned design.
    */
-  `[role=status]:empty{display:none}`,
-  `.wc-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.125em;font-weight:700;letter-spacing:.12em;text-align:center;-webkit-user-select:all;user-select:all;padding-block:.625rem;padding-inline:1rem;border:1px dashed var(--wc-border,#e5e7eb);border-radius:calc(var(--wc-radius,.5rem)/2)}`,
+  `[role=status]:empty{display:none}` +
+  `.wc-code,.wc-code-inline{border:1px dashed var(--wc-border,#e5e7eb);border-radius:calc(var(--wc-radius,.5rem)/2)}` +
+  `.wc-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.125em;font-weight:700;letter-spacing:.12em;text-align:center;-webkit-user-select:all;user-select:all;padding:.625rem 1rem}` +
 
   // An inline coupon keeps Copy secondary to the campaign's converting CTA.
-  `.wc-code-inline{display:flex;flex-wrap:wrap;align-items:center;border:1px dashed var(--wc-border,#e5e7eb);border-radius:calc(var(--wc-radius,.5rem)/2);gap:.5rem;padding:.375rem}`,
-  `.wc-code-inline>.wc-code{flex:1 1 10ch;min-inline-size:min(100%,10ch);border:0;padding:.375rem;overflow-wrap:anywhere}`,
-  `.wc-code-inline>.wc-button{inline-size:auto;background:transparent;color:var(--wc-fg,#111827);border:0;padding:.625rem;box-shadow:none}`,
-  `.wc-code-inline>[role=status]{flex-basis:100%}.wc-code-inline>[role=status]:empty{display:none}`,
-  `.wc-code[data-appearance=plain],.wc-code-inline[data-appearance=plain]{border:0;padding:0;text-align:var(--wc-align,start)}`,
+  `.wc-code-inline{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.375rem}` +
+  `.wc-code-inline>.wc-code{flex:1 1 10ch;min-inline-size:min(100%,10ch);border:0;padding:.375rem;overflow-wrap:anywhere}` +
+  `.wc-code-inline>.wc-button{inline-size:auto;background:transparent;color:var(--wc-fg,#111827);border:0;padding:.625rem;box-shadow:none}` +
+  `.wc-code-inline>[role=status],.wc-consent>.wc-error{flex-basis:100%}` +
+  `.wc-code[data-appearance=plain],.wc-code-inline[data-appearance=plain]{border:0;padding:0;text-align:var(--wc-align,start)}` +
 
-  `.wc-rating{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem}`,
-  `.wc-stars{display:inline-flex;color:var(--wc-border,#e5e7eb)}`,
+  `.wc-rating{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem}` +
+  `.wc-stars{display:inline-flex;color:var(--wc-border,#e5e7eb)}` +
   // An unfilled star inherits `--wc-border` from the row above it, so the two
   // states are one declaration apart and neither needs a colour of its own.
-  `.wc-star{color:var(--wc-accent,#2563eb);fill:currentColor}`,
-  `.wc-rating-text{font-size:max(.875rem,.8125em);color:var(--wc-muted,#6b7280)}`,
+  `.wc-star{color:var(--wc-accent,#2563eb);fill:currentColor}` +
+  `.wc-rating-text,.wc-consent-text{font-size:max(.875rem,.8125em);color:var(--wc-muted,#6b7280)}` +
   // `em` throughout, so an icon beside body text is the size of body text and
   // one in a `grid` cell scales with whatever the design set.
-  `.wc-icon{display:inline-flex;color:var(--wc-accent,#2563eb)}`,
+  `.wc-icon{display:inline-flex;color:var(--wc-accent,#2563eb)}` +
   /*
    * ==========================================================================
    * A GLYPH IN A COLUMN FOLLOWS THE DESIGN'S OWN ALIGNMENT, OR IT SITS ALONE
@@ -493,9 +485,9 @@ export const SHADOW_CSS = [
    * The circular image has the same shape — a fixed size in a stretch
    * container — and is covered by the same rule.
    */
-  `.wc-stack>.wc-icon,.wc-stack>.wc-image-circle{align-self:var(--wc-align,start)}`,
-  `.wc-glyph{inline-size:1.25em;block-size:1.25em}`,
-  `.wc-link{color:inherit}`,
+  `.wc-stack>.wc-icon,.wc-stack>.wc-image-circle{align-self:var(--wc-align,start)}` +
+  `.wc-glyph{inline-size:1.25em;block-size:1.25em}` +
+  `.wc-link{color:inherit}` +
 
   /*
    * ==========================================================================
@@ -510,15 +502,15 @@ export const SHADOW_CSS = [
    * `inherit` on colour is therefore the feature rather than an omission: an
    * emphasised run is the sentence around it, said harder.
    */
-  `.wc-strong{font-weight:max(700,var(--wc-text-weight,700))}`,
-  `.wc-italic{font-style:italic}`,
+  `.wc-strong{font-weight:max(700,var(--wc-text-weight,700))}` +
+  `.wc-italic{font-style:italic}` +
   /*
    * Arabic script is joined handwriting. Letter-spacing pulls its letters apart,
    * and a slant is a machine's guess, because the fonts have no italic. After
    * every rule that sets either, so no `!important` is paid for.
    */
-  `:dir(rtl){letter-spacing:normal;font-style:normal}`,
-  `.wc-image{display:block;inline-size:100%;block-size:var(--wc-image-height,auto);object-fit:cover;object-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem)}`,
+  `:dir(rtl){letter-spacing:normal;font-style:normal}` +
+  `.wc-image{display:block;inline-size:100%;block-size:var(--wc-image-height,auto);object-fit:cover;object-position:var(--wc-image-position,center);border-radius:var(--wc-radius,.5rem)}` +
   /*
    * A picture that IS one side of a split fills that side.
    *
@@ -530,7 +522,7 @@ export const SHADOW_CSS = [
    *
    * `object-fit` is already `cover`, so filling crops rather than distorts.
    */
-  `.wc-pane>.wc-image:only-child{block-size:var(--wc-image-height,100%)}`,
+  `.wc-pane>.wc-image:only-child{block-size:var(--wc-image-height,100%)}` +
   /*
    * ==========================================================================
    * A CIRCLE, BECAUSE `--wc-radius` IS GLOBAL AND AN AVATAR IS NOT.
@@ -545,7 +537,7 @@ export const SHADOW_CSS = [
    * container is a portrait that is enormous in a `split` pane and a dot in a
    * `row`. `flex:0 0 auto` is what stops a `row` stretching it back out.
    */
-  `.wc-image-circle{inline-size:4.5rem;block-size:4.5rem;flex:0 0 auto;border-radius:50%}`,
+  `.wc-image-circle{inline-size:4.5rem;block-size:4.5rem;flex:0 0 auto;border-radius:50%}` +
 
   /*
    * ==========================================================================
@@ -567,8 +559,8 @@ export const SHADOW_CSS = [
    * `grid` cell or a `split` pane needs neither: neither parent is a flex
    * container, so the shorthand was already inert there.
    */
-  `.wc-field{display:flex;flex-direction:column;gap:.25rem;text-align:start;position:relative}`,
-  `.wc-row>.wc-field{flex:1 1 12rem}`,
+  `.wc-field{display:flex;flex-direction:column;gap:.25rem;text-align:start;position:relative}` +
+  `.wc-row>.wc-field{flex:1 1 12rem}` +
   /*
    * ==========================================================================
    * A WRAPPED ROW FOLLOWS THE DESIGN'S OWN ALIGNMENT.
@@ -586,14 +578,13 @@ export const SHADOW_CSS = [
    * values `justify-content` wants — so a centred design centres its wrapped
    * button and a bar, which aligns `start`, is untouched.
    */
-  `.wc-row{justify-content:var(--wc-align,start)}`,
-  `.wc-label{font-size:max(.875rem,.8125em);font-weight:500;color:var(--wc-muted,#6b7280)}`,
+  `.wc-label{font-size:max(.875rem,.8125em);font-weight:500;color:var(--wc-muted,#6b7280)}` +
   // Both controls use geometry, not font glyphs: text boxes can be centred
   // while their ink sits low. Anchor the chevron to the input, not its label.
-  `.wc-control-icon{display:block;inline-size:1.25rem;block-size:1.25rem;flex:none;pointer-events:none}`,
-  `.wc-select{display:grid;min-inline-size:0}`,
-  `.wc-select>select{appearance:none;padding-inline-end:2.75rem;grid-area:1/1}`,
-  `.wc-select>.wc-control-icon{grid-area:1/1;align-self:center;justify-self:end;margin-inline-end:.875rem}`,
+  `.wc-control-icon,.wc-action-icon{display:block;inline-size:1.25rem;block-size:1.25rem;flex:none;pointer-events:none}` +
+  `.wc-select{display:grid;min-inline-size:0}` +
+  `.wc-select>select{appearance:none;padding-inline-end:2.75rem;grid-area:1/1}` +
+  `.wc-select>.wc-control-icon{grid-area:1/1;align-self:center;justify-self:end;margin-inline-end:.875rem}` +
   /*
    * ==========================================================================
    * A compact field-and-button row can use its placeholder as the visible cue.
@@ -608,8 +599,8 @@ export const SHADOW_CSS = [
    * placeholder, and every narrow form where the controls wrap into a column.
    * The compact desktop label remains in the accessibility tree.
    */
-  `.wc-row:has(>.wc-button)>.wc-field:has(>input:not([placeholder=""]))>.wc-label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
-  `@container wc (max-width:24rem){.wc-row:has(>.wc-button)>.wc-field:has(>input:not([placeholder=""]))>.wc-label{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none;white-space:normal}.wc-row:has(>.wc-field)>.wc-button{align-self:flex-end}}`,
+  `.wc-row:has(>.wc-button)>.wc-field:has(>input:not([placeholder=""]))>.wc-label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}` +
+  `@container wc (max-width:24rem){.wc-row:has(>.wc-button)>.wc-field:has(>input:not([placeholder=""]))>.wc-label{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none;white-space:normal}.wc-row:has(>.wc-field)>.wc-button{align-self:flex-end}}` +
   /*
    * ==========================================================================
    * AN INSET RING RATHER THAN A BORDER, AND IT IS NOT A STYLISTIC PREFERENCE.
@@ -631,7 +622,7 @@ export const SHADOW_CSS = [
    * unknown ground — so it is a translucent black plus a translucent white,
    * one of which is always the visible one.
    */
-  `.wc-input{inline-size:100%;font:inherit;color:inherit;background:var(--wc-input-bg,var(--wc-bg,#fff));border:0;border-radius:var(--wc-radius,.5rem);box-shadow:inset 0 0 0 1px var(--wc-border,#e5e7eb);padding-block:.75rem;padding-inline:.875rem}`,
+  `.wc-input{inline-size:100%;font:inherit;color:inherit;background:var(--wc-input-bg,var(--wc-bg,#fff));border:0;border-radius:var(--wc-radius,.5rem);box-shadow:inset 0 0 0 1px var(--wc-border,#e5e7eb);padding:.75rem .875rem}` +
 
 
   /*
@@ -649,7 +640,7 @@ export const SHADOW_CSS = [
    * inline padding stays generous for the same reason it always was: a label
    * that says what happens ("Send my code") is longer than "Submit".
    */
-  `.wc-button{display:inline-block;font:inherit;font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);font-weight:700;text-align:center;text-decoration:none;cursor:pointer;border:0;border-radius:var(--wc-radius,.5rem);background:var(--wc-accent,#2563eb);color:var(--wc-accent-fg,#fff);padding-block:.8125rem;padding-inline:1.25rem;transition:opacity var(--wc-motion,200ms) ease}`,
+  `.wc-button{display:inline-block;font:inherit;font-family:var(--wc-font,system-ui,sans-serif);font-size:var(--wc-text-size,1rem);font-weight:700;text-align:center;text-decoration:none;cursor:pointer;border:0;border-radius:var(--wc-radius,.5rem);background:var(--wc-accent,#2563eb);color:var(--wc-accent-fg,#fff);padding:.8125rem 1.25rem;transition:opacity var(--wc-motion,200ms) ease}` +
   /*
    * ==========================================================================
    * THE ONLY MOTION INSIDE THE BOUNDARY, AND IT IS ON THE CONTROL THAT MATTERS.
@@ -667,18 +658,17 @@ export const SHADOW_CSS = [
    * `opacity` and not `background`, so a design whose accent is a gradient or a
    * `var()` still animates.
    */
-  `.wc-button-arrow{display:inline-flex;align-items:center;justify-content:space-between;gap:1rem;text-align:start}.wc-button-arrow>span{min-inline-size:0}.wc-action-icon{display:block;inline-size:1.25rem;block-size:1.25rem;flex:none;pointer-events:none}.wc-action-icon:dir(rtl){transform:scaleX(-1)}`,
-  `.wc-panel[data-notch=true][data-notch-position=sides]{-webkit-mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px);mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px)}`,
-  `.wc-button:hover{opacity:.88}`,
-  `.wc-button[aria-busy=true]{position:relative;cursor:wait;opacity:.7}`,
-  `.wc-button[aria-busy=true] .wc-action-icon{visibility:hidden}`,
-  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.5rem;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:wc-sending .8s linear infinite}`,
-  `@keyframes wc-sending{to{transform:rotate(360deg)}}`,
+  `.wc-button-arrow{display:inline-flex;align-items:center;justify-content:space-between;gap:1rem;text-align:start}.wc-button-arrow>span{min-inline-size:0}.wc-action-icon:dir(rtl){transform:scaleX(-1)}` +
+  `.wc-panel[data-notch=true][data-notch-position=sides]{-webkit-mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px);mask-image:radial-gradient(circle 12px at 0 50%,#0000 12px,#000 12.5px),radial-gradient(circle 12px at 100% 50%,#0000 12px,#000 12.5px)}` +
+  `.wc-button:hover{opacity:.88}` +
+  `.wc-button[aria-busy=true]{position:relative;cursor:wait;opacity:.7}` +
+  `.wc-button[aria-busy=true] .wc-action-icon{visibility:hidden}` +
+  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.5rem;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:wc-sending .8s linear infinite}` +
+  `@keyframes wc-sending{to{transform:rotate(360deg)}}` +
 
-  `.wc-consent{display:flex;flex-wrap:wrap;align-items:start;gap:.5rem;text-align:start}`,
-  `.wc-consent-text{flex:1;min-inline-size:0;font-size:max(.875rem,.8125em);color:var(--wc-muted,#6b7280)}`,
-  `.wc-consent>.wc-error{flex-basis:100%}`,
-  `.wc-checkbox{margin-block-start:.25em;accent-color:var(--wc-accent,#2563eb)}`,
+  `.wc-consent{display:flex;flex-wrap:wrap;align-items:start;gap:.5rem;text-align:start}` +
+  `.wc-consent-text{flex:1;min-inline-size:0}` +
+  `.wc-checkbox{margin-block-start:.25em;accent-color:var(--wc-accent,#2563eb)}` +
 
   // A refused capture, drawn by the loader rather than by the vocabulary — for
   // the same reason the close button is: a template must not be able to omit
@@ -686,33 +676,33 @@ export const SHADOW_CSS = [
   // need not carry a pink box, but cannot remove it; the editor's contrast
   // warning and the catalogue's 4.5:1 gate are what keep it readable
   // (ADR 0159). The fallbacks are the literals it had before it was a token.
-  `.wc-error{margin:0;color:var(--wc-error-fg,#991b1b);background:var(--wc-error-bg,#fef2f2);border-radius:.25rem;padding:.375rem .5rem;font-size:max(.875rem,.875em);font-weight:600;text-align:start}`,
+  `.wc-error{color:var(--wc-error-fg,#991b1b);background:var(--wc-error-bg,#fef2f2);border-radius:.25rem;padding:.375rem .5rem;font-size:max(.875rem,.875em);font-weight:600;text-align:start}` +
   // Form-wide refusals sit outside the template's stack and need their own gap.
   // Keep their focus visible without the template accent overlapping the CTA.
-  `.wc-root>.wc-error{margin-block-start:.75rem;outline-color:currentColor;outline-offset:0}`,
+  `.wc-root>.wc-error{margin-block-start:.75rem;outline-color:currentColor;outline-offset:0}` +
   // Follows the ring above. `border-color` styled a border this no longer
   // draws, so the invalid state was silently invisible the moment the field
   // changed shape — which is the one state that must not be. It follows the
   // design's error colour, so a dark card does not get a red ring it cannot
   // show; a design that sets none keeps the red it always had.
-  `.wc-input::placeholder{color:var(--wc-placeholder,revert);opacity:1}`,
+  `.wc-input::placeholder{color:var(--wc-placeholder,revert);opacity:1}` +
   /*
    * An address reads left to right in any language: right-to-left, its `@` and
    * dots jump to the wrong side as it is typed. A browser's own sheet does this
    * for `tel` and leaves `email` out.
    */
-  `.wc-input[type=email]{direction:ltr}`,
-  `.wc-input[aria-invalid]{box-shadow:inset 0 0 0 2px var(--wc-error-fg,#b91c1c)}`,
+  `.wc-input[type=email]{direction:ltr}` +
+  `.wc-input[aria-invalid]{box-shadow:inset 0 0 0 2px var(--wc-error-fg,#b91c1c)}` +
 
   // Container chrome, not vocabulary: a template cannot omit the way out. It
   // may colour and shape it from closed tokens — a bare × on a dark card, a
   // soft disc over a photograph — but its size, place, label and glyph stay
   // here (ADR 0155, ADR 0159). The fallbacks are today's literals, so a design
   // that sets none draws exactly what it always did.
-  `.wc-close{position:absolute;inset-block-start:var(--wc-close-inset,.5rem);inset-inline-end:var(--wc-close-inset,.5rem);inline-size:2rem;block-size:2rem;cursor:pointer;color:var(--wc-close-fg,#1f2937);background:var(--wc-close-bg,#ffffff);border:1px solid var(--wc-close-border,#64748b);border-radius:var(--wc-close-radius,50%);display:grid;place-items:center;padding:0;z-index:1}`,
+  `.wc-close{position:absolute;inset-block-start:var(--wc-close-inset,.5rem);inset-inline-end:var(--wc-close-inset,.5rem);inline-size:2rem;block-size:2rem;cursor:pointer;color:var(--wc-close-fg,#1f2937);background:var(--wc-close-bg,#ffffff);border:1px solid var(--wc-close-border,#64748b);border-radius:var(--wc-close-radius,50%);display:grid;place-items:center;padding:0;z-index:1}` +
   // A bare × has no edge of its own once forced colours drop its background.
   // The system's own ink draws one, so the way out is still a visible target.
-  `@media (forced-colors:active){.wc-close{border-color:CanvasText}}`,
+  `@media (forced-colors:active){.wc-close{border-color:CanvasText}}` +
   /*
    * ==========================================================================
    * 24×24 IS THE FLOOR. IT IS NOT THE TARGET SIZE FOR A THUMB.
@@ -729,21 +719,21 @@ export const SHADOW_CSS = [
    * not get. The glyph does not grow with the target — a bigger × is not a
    * more findable ×, it is a louder one.
    */
-  `@media (pointer:coarse){.wc-close{inline-size:2.75rem;block-size:2.75rem}}`,
+  `@media (pointer:coarse){.wc-close{inline-size:2.75rem;block-size:2.75rem}}` +
   /*
    * A bar wider than 24rem is one compact line, so its way out sits on that
    * line's centre rather than in its corner. Narrower, the bar stacks and the
    * control keeps the corner; `reserveBesideClose` (mount.ts) gives the lines
    * it would cover room beside it instead of a band above everything.
    */
-  `@container wc (min-width:24.0625rem){.wc-close[data-bar]{inset-block:0;margin-block:auto}}`,
+  `@container wc (min-width:24.0625rem){.wc-close[data-bar]{inset-block:0;margin-block:auto}}` +
 
   // One visible focus ring for everything focusable, so the keyboard path
   // `showModal()` supplies for free is actually followable.
-  `:focus-visible{outline:2px solid var(--wc-accent,#2563eb);outline-offset:2px}`,
+  `:focus-visible{outline:2px solid var(--wc-accent,#2563eb);outline-offset:2px}` +
   // A secondary button can override its accent with transparent. Its focus
   // ring must still contrast with the surrounding surface in any palette.
-  `.wc-button:focus-visible{outline-color:var(--wc-fg,#0f172a)}`,
+  `.wc-button:focus-visible{outline-color:var(--wc-fg,#0f172a)}` +
 
   /*
    * ==========================================================================
@@ -761,7 +751,7 @@ export const SHADOW_CSS = [
    * REMOVAL behind exactly that event. At `0` a reduced-motion visitor would
    * press Close on an overlay that never finishes closing.
    */
-  `@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.wc-button[aria-busy=true]::after{animation:none}}`,
+  `@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.wc-button[aria-busy=true]::after{animation:none}}` +
 
   /* ------------------------------------------------------------------------
    * A SECOND BAG PER BOX, AND ONE RULE IS THE WHOLE RUNTIME OF IT.
@@ -798,8 +788,7 @@ export const SHADOW_CSS = [
    * desktop, and the viewport would call it wide. `.wc-root` is the container,
    * declared above.
    * --------------------------------------------------------------------- */
-  `@container wc (max-width:24rem){[data-narrow]{${'bg fg muted placeholder accent accent-fg border input-bg font heading-font heading-size heading-weight heading-leading heading-style image-height bg-size countdown-size tracking text-size text-weight leading radius pad gap width align bg-image image-position overlay shadow motion backdrop close-fg close-bg close-border close-radius close-inset error-fg error-bg'.split(' ').map(name => `--wc-${name}:var(--wc-n-${name})!important`).join(';')}}}`,
-].join('');
+  `@container wc (max-width:24rem){[data-narrow]{${'bg fg muted placeholder accent accent-fg border input-bg font heading-font heading-size heading-weight heading-leading heading-style image-height bg-size countdown-size tracking text-size text-weight leading radius pad gap width align bg-image image-position overlay shadow motion backdrop close-fg close-bg close-border close-radius close-inset error-fg error-bg'.split(' ').map(name => `--wc-${name}:var(--wc-n-${name})!important`).join(';')}}}`;
 
 let premiumStyles = '', sharedSheet: CSSStyleSheet | undefined;
 export function registerJourneyStyles(css: string): void { premiumStyles = css; sharedSheet = undefined; }

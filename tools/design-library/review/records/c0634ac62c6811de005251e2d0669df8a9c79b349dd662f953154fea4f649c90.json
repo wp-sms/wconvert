@@ -1,0 +1,47 @@
+{
+  "id": "basket-product-help",
+  "revision": "da143e0205a01bf92b3e270697b9491c02d9f9bb444cda3c89ef448350432071",
+  "base_id": "f2e7081ba95e3281c798c376c6eda7d3c1a60b5ddf0adf8c0e62306750d9f52e",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-320.png",
+          "sha256": "ac5d892e76140c247094a949a9aa66e08c98ea9dbd0d68b55a3ad18070db77f6"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-1440.png",
+          "sha256": "a3d4b83b22f7cc7b0cd6cc0a28e6d4e9f78c18809126e7ab7fa013a76243b570"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/review.md",
+          "sha256": "438777d237ee10d12f22d764d859c4d671cd876f0b72e0bcaf0afc84d211265e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    }
+  },
+  "record_id": "c0634ac62c6811de005251e2d0669df8a9c79b349dd662f953154fea4f649c90"
+}

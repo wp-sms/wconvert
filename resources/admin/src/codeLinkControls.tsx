@@ -1,4 +1,5 @@
 import { Suspense, type ComponentType } from 'react';
+import { ChunkBoundary } from './shell/ChunkBoundary';
 
 /**
  * Pro's help for a code's apply link (ADR 0152): a WooCommerce store can fill
@@ -18,5 +19,5 @@ export const codeLinkControls: { component?: ComponentType<CodeLinkProps> } = {}
 
 export function CodeLinkSettings(props: CodeLinkProps) {
   const Control = codeLinkControls.component;
-  return Control ? <Suspense fallback={null}><Control {...props} /></Suspense> : null;
+  return Control ? <ChunkBoundary failed={null}><Suspense fallback={null}><Control {...props} /></Suspense></ChunkBoundary> : null;
 }

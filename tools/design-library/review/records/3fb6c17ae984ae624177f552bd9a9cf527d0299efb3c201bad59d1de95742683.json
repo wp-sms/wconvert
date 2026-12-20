@@ -1,0 +1,47 @@
+{
+  "id": "equipment-hire-enquiry",
+  "revision": "c8217c6a176fcddfd20168252455966764203eca84df0b821f4aca20fe531186",
+  "base_id": "c537a6de859fc646e015edb25ff41c07aa53e309fe55c4f1c0111aa6214fa054",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/equipment-hire-enquiry-320.png",
+          "sha256": "3593c7f2222459980ec6a91af14c6088fef5ae9046398d9b1e2ba9c29a6988d5"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/equipment-hire-enquiry-1440.png",
+          "sha256": "36089b61613076692e132403276fd6169b5e8d6eed45f0397af28aae7cd67374"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "3fb6c17ae984ae624177f552bd9a9cf527d0299efb3c201bad59d1de95742683"
+}

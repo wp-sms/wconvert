@@ -45,10 +45,20 @@ describe("Pro's admin entry", () => {
   /**
    * **And free's stylesheet, not a copy.** The admin's tokens, its frame and
    * its type are one design (ADR 0037); a Pro bundle building its own sheet
-   * from a fork would drift by exactly the amount nobody looks at.
+   * from a fork would drift by exactly the amount nobody looks at. Pro's
+   * entry sheet (`pro.css`) may only import free's `index.css` and declare
+   * Tailwind `@source` roots for Pro's own files.
    */
   it("builds free's stylesheet rather than a second one", () => {
-    expect(source).toContain("import '@/index.css'");
+    expect(source).toContain("import './pro.css'");
+    const proCss = readFileSync(resolve(import.meta.dirname, '../../resources/admin/src/pro.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .trim();
+    const lines = proCss.split('\n').map((line) => line.trim()).filter(Boolean);
+    expect(lines[0]).toBe("@import '../../../../resources/admin/src/index.css';");
+    for (const line of lines.slice(1)) {
+      expect(line).toMatch(/^@source\s+['"][^'"]+['"];$/);
+    }
   });
 
   /**

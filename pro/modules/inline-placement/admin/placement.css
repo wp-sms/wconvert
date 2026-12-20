@@ -18,7 +18,6 @@
 #wconvert-admin .wconvert-display .wconvert-placement-confirm__changes svg { flex: none; inline-size: 14px; block-size: 14px; color: var(--muted-foreground); }
 #wconvert-admin .wconvert-display .wconvert-placement-confirm__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-
 #wconvert-admin .wconvert-inline-placement {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -29,7 +28,6 @@
   gap: 12px;
   min-inline-size: 0;
 }
-
 
 :is(#wconvert-admin, .wconvert-journey-test-dialog) .wconvert-content-lock-controls {
   display: flex;
@@ -46,3 +44,7 @@
 :is(#wconvert-admin, .wconvert-journey-test-dialog) .wconvert-content-lock-controls span {
   color: var(--muted-foreground);
 }
+
+#wconvert-admin .wconvert-display .wconvert-placement-field { display: grid; gap: .5rem; }
+#wconvert-admin .wconvert-display .wconvert-placement-facts { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.1rem; color: var(--muted-foreground); font-size: var(--text-note); list-style: disc; }
+#wconvert-admin .wconvert-display .wconvert-placement-facts li { margin: 0; }

@@ -1,0 +1,47 @@
+{
+  "id": "contributor-guidelines",
+  "revision": "766820a178971c76c49532ab899dfc70c9e3aa6f359117a07b04342ab7c1cc0e",
+  "base_id": "41b483921b0c3f50665b11597d0220213ba3db1aa0390e3c50072665c672679a",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/contributor-guidelines-320.png",
+          "sha256": "0ff27ea165d44279bb48fe1e4b4da18df49b2efee9e596112b66f417b7176c17"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/contributor-guidelines-1440.png",
+          "sha256": "1440b08b1dc1ca7ba56465312db107bab667966d0481f6aa04ddbdd839f23185"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "344c99fb32e4517402b087410d73cb69ecc0e7bec8ef72bcf829335dc0fc3c2e"
+}

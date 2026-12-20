@@ -24,19 +24,24 @@ export const scrollDepth: LoaderModule = {
   consentCategory: null,
   create: (changed) => {
     let deepest = depth();
+    let target = Infinity;
 
     const onScroll = (): void => {
       const next = depth();
       if (next > deepest) {
         deepest = next;
-        changed();
+        if (deepest >= target) { target = Infinity; changed(); }
       }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return {
-      holds: (rule) => deepest >= Number(rule.percent),
+      holds: (rule) => {
+        const percent = Number(rule.percent);
+        if (percent > deepest && percent < target) target = percent;
+        return deepest >= percent;
+      },
       stop: () => window.removeEventListener('scroll', onScroll),
     };
   },

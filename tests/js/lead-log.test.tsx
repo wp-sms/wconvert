@@ -660,10 +660,48 @@ describe('capture history', () => {
     // Never stacked: the detail is gone before the confirm stands.
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const confirm = screen.getByRole('alertdialog', { name: /^Delete every submission from sarah@example\.com\s?\?$/ });
-    expect(log.readLog).toHaveBeenLastCalledWith({ identifier: 'sarah@example.com', grouped: false });
+    expect(log.readLog).toHaveBeenLastCalledWith({ identifier: 'sarah@example.com', grouped: false }, expect.any(AbortSignal));
     expect(await within(confirm).findByText(/all 7 submissions, from every campaign/)).toBeVisible();
     await userEvent.click(within(confirm).getByRole('button', { name: 'Delete permanently' }));
     await waitFor(() => expect(log.eraseIdentifier).toHaveBeenCalledWith('sarah@example.com'));
+  });
+
+  it('aborts a slow erasure preview and ignores stale counts when switching to another person', async () => {
+    const first = { ...CAPTURE, id: '01J0000000AAAAAAAAAAAAAAAA', email: 'alice@example.com' };
+    const second = { ...CAPTURE, id: '01J0000000BBBBBBBBBBBBBBBB', email: 'bob@example.com' };
+    let resolveAlice!: (value: unknown) => void;
+    let aliceSignal: AbortSignal | undefined;
+    log.readLog.mockImplementation((query: LeadPage, signal?: AbortSignal) => {
+      if (query.identifier === 'alice@example.com' && query.grouped === false) {
+        aliceSignal = signal;
+        return new Promise((resolve) => { resolveAlice = resolve; });
+      }
+      if (query.identifier === 'bob@example.com' && query.grouped === false) {
+        return Promise.resolve({ ...SEVEN, submissions: 2, optin_count: 1, leads: [second] });
+      }
+      return Promise.resolve({ ...SEVEN, leads: [first, second], grouped: query.grouped === true });
+    });
+
+    render(<LeadLog />);
+    const buttons = await screen.findAllByRole('button', { name: /^Open submission/ });
+    await userEvent.click(buttons[0]);
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'alice@example.com' })).getByRole('button', { name: 'Delete all from this email' }));
+    expect(aliceSignal?.aborted).toBe(false);
+    // Cancel Alice's confirm while her preview read is still in flight.
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
+    expect(aliceSignal?.aborted).toBe(true);
+
+    // Now open Bob's delete-all confirm.
+    await userEvent.click(screen.getAllByRole('button', { name: /^Open submission/ })[1]);
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'bob@example.com' })).getByRole('button', { name: 'Delete all from this email' }));
+    const confirm = screen.getByRole('alertdialog', { name: /^Delete every submission from bob@example\.com\s?\?$/ });
+    expect(await within(confirm).findByText(/all 2 submissions, from every campaign/)).toBeVisible();
+
+    // Even if Alice's old promise resolves late, Bob's preview and erasure target stay intact.
+    resolveAlice({ ...SEVEN, submissions: 99, optin_count: 9, leads: [first] });
+    await waitFor(() => expect(within(confirm).queryByText(/99/)).not.toBeInTheDocument());
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Delete permanently' }));
+    await waitFor(() => expect(log.eraseIdentifier).toHaveBeenCalledWith('bob@example.com'));
   });
 
   it('offers "See all" only when there is more than this one submission', async () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { routeFrom } from '../nav';
 
 const POSITION = 'wconvertNavigationPosition';
@@ -91,15 +91,17 @@ export function useAdminNavigation() {
   }, [ask, navigate]);
 
   const onEditingStateChange = useCallback((state: EditingState) => { editing.current = state; }, []);
+  const route = useMemo(() => routeFrom(entry.hash), [entry.hash]);
+  const discard = useCallback(() => { if (requested.current !== null) accept(requested.current); }, [accept]);
   return {
     returnFocusTo,
     hash: entry.hash,
-    route: routeFrom(entry.hash),
+    route,
     navigate,
     requestNavigation,
     onEditingStateChange,
     pending: pending !== null,
     stay: restore,
-    discard: () => { if (requested.current !== null) accept(requested.current); },
+    discard,
   };
 }

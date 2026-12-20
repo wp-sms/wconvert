@@ -2,6 +2,7 @@ import { decide, isOverlay, explicitBlock, type Decision } from '@loader/decide'
 import { audienceRules } from '@loader/display-rules';
 import { A_NARROW_DESIGN } from '@renderer/css';
 import type { Presenter, PresentationSession } from '@loader/types';
+import type { captureInto } from '@loader/present';
 import { familyOf, recoveryStore } from './recovery-state';
 import { unpack, showReopen, type Recoverable, type ReopenView } from './reopen';
 
@@ -16,7 +17,7 @@ export function recoveryBlock(entry: Recoverable, decision: Decision): string | 
 }
 export const recoveryAllowed = (entry: Recoverable, decision: Decision): boolean => recoveryBlock(entry, decision) === null;
 
-export function connectRecovery(base: Presenter, entries: readonly Recoverable[], changed: () => void): PresentationSession {
+export function connectRecovery(base: Presenter, entries: readonly Recoverable[], changed: () => void, bindCapture?: typeof captureInto): PresentationSession {
   entries = entries.map(unpack);
   const store = recoveryStore();
   if (!entries.some(supportsRecovery) && !store.active) return base;
@@ -80,11 +81,11 @@ export function connectRecovery(base: Presenter, entries: readonly Recoverable[]
       const hasInput = entry.template?.tree.steps.some(step => step.kind === 'input') ?? false;
       const result = showReopen(entry, controls, {
         restoring: wasRestoring,
-        allowed: (continuing = false) => { changed(); return (continuing || !recovering || store.active?.[0] === entry.id) && !store.stopped(entry) && recoveryAllowed(continuing && hasInput ? { ...entry, ends_at: undefined } : entry, latest); },
+        allowed: (continuing = false) => (continuing || !recovering || store.active?.[0] === entry.id) && !store.stopped(entry) && recoveryAllowed(continuing && hasInput ? { ...entry, ends_at: undefined } : entry, latest),
         minimized: () => { recovering = true; store.remember(entry); },
         stopped: () => { store.stop(entry); changed(); },
         opened: () => { if (!wasRestoring) store.clear(); },
-      });
+      }, bindCapture);
       if (result) { current = entry; view = result; }
       return result !== false;
     },

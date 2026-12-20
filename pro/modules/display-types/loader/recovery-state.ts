@@ -7,7 +7,8 @@ export const familyOf = (entry: PayloadEntry): string =>
 
 /** Tab-scoped choices, never identity, form values, or cached campaign content. */
 export function recoveryStore() {
-  const scope = new URL(captureEndpoint() ?? location.origin, location.href).href;
+  let scope = location.origin;
+  try { scope = new URL(captureEndpoint() ?? location.origin, location.href).href; } catch { /* malformed endpoint */ }
   const key = `wcv_teaser1:${scope}`;
   const id = (value: unknown): value is string => typeof value === 'string' && /^[0-9A-HJKMNP-TV-Z]{26}$/.test(value);
   let record: Record = { stopped: [] };

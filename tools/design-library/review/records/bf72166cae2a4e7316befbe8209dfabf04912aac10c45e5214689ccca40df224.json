@@ -1,0 +1,83 @@
+{
+  "id": "collection-black-friday-cyber-monday-2026",
+  "revision": "ec653b60c29d35f97743fb540f2071b14a357c707878e0f0de4772e2ced2ec3c",
+  "base_id": "47a6dc30483fca602ab2ce8a93922655ea93848e15f50bd022659d56dfda08e7",
+  "decision": "approved",
+  "reviewer": "Renderer carry (ADR 0156)",
+  "note": "Every setup in it pixel-identical under the new renderer and carried by templates:visual-diff; items, order and words unchanged; only setup revisions moved. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/collection.png",
+          "sha256": "c77b11ab24a2f50b0ab816fdab1518bf38bd25df6a7e77dd0877ae5ad4669e5e"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/collection-department.png",
+          "sha256": "da4caeb151d80591fc33ab2c873bb1d3c72a82764c813806879ba89b2490f895"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/department.png",
+          "sha256": "6ba48f888fff4cd987625084e0549adecf74c133c80616f006f736760f35bbd0"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-11-03/collections-carry-origin-main.md",
+          "sha256": "fd4edc92463995412f4afd2eb24efb648b1b7893a0f410bd5129d692068d1d47"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-16/collections-carry-3963d2aea7631d86f486556113ab3a0fb5d5b0e5.md",
+          "sha256": "ea1109bcde65b68cc7df6238a94481d2b05929213a172b89a2ef4d8eaf98bd62"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-20/collections-carry-becc3e7c3d252492d3fb3e4ad531878801371cf2.md",
+          "sha256": "1fc7c8f50344d1b54e7dd610938f256318a1de5d6c9edd4ae7feb253551e471d"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/wordpress.json",
+          "sha256": "2c55691166cef4ed792e2f76fa0926a61fefe01ff9ea47dcd6feb284c3ee3114"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/wordpress.json",
+          "sha256": "2c55691166cef4ed792e2f76fa0926a61fefe01ff9ea47dcd6feb284c3ee3114"
+        }
+      ]
+    }
+  },
+  "record_id": "bf72166cae2a4e7316befbe8209dfabf04912aac10c45e5214689ccca40df224"
+}

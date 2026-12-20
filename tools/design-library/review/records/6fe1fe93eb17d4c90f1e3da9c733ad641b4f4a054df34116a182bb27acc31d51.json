@@ -1,0 +1,47 @@
+{
+  "id": "project-planning-guide",
+  "revision": "4744b778a01969bfb15f7f42c5c8d2a50423b5e6fc019277d5b27e7995b8c216",
+  "base_id": "12a73df718792e7986f4da4a95d1a88106bab3799e664b88bfca5b1ccc58ffcc",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/project-planning-guide-320.png",
+          "sha256": "ba243d7cbb85cdbd756862874c0aa3cedc759fd5e1b5d81021112047f800ad4b"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/project-planning-guide-1440.png",
+          "sha256": "687e763f91557b5ca560286182fdab3d1f5e92350498bf874760e6dac2e0367a"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "6fe1fe93eb17d4c90f1e3da9c733ad641b4f4a054df34116a182bb27acc31d51"
+}

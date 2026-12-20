@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import type { Template } from '@renderer/types';
 import { DesignStage } from '../stage/DesignStage';
 
@@ -6,6 +7,9 @@ import { DesignStage } from '../stage/DesignStage';
  * `Preview` as the editor — coupon space, phone field and format surface
  * included. No loader, capture or tracking.
  */
-export default function CampaignDesign({ template, displayType }: { template: Template; displayType: string }) {
-  return <DesignStage size="thumb" displayType={displayType} source={{ live: { template } }} />;
-}
+const CampaignDesign = memo(function CampaignDesign({ template, displayType }: { template: Template; displayType: string }) {
+  const source = useMemo(() => ({ live: { template } }), [template]);
+  return <DesignStage size="thumb" displayType={displayType} source={source} />;
+});
+
+export default CampaignDesign;

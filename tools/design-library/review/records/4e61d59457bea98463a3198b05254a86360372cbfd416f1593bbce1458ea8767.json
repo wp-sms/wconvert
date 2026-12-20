@@ -1,0 +1,47 @@
+{
+  "id": "fit-checklist",
+  "revision": "5197d09440dadeeb6a419f061b57bbac859d2371344d3e5163d97a2eed7a79aa",
+  "base_id": "f5f12815d85fbf091675cd56f229de1e5c9a2f1b9b47417b2c290ef6d5b80891",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/fit-checklist-320.png",
+          "sha256": "2afa20d6659264a89c3a400009f68dfac0487fe0bea60ba24844d942a63146b8"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/fit-checklist-1440.png",
+          "sha256": "5e56e78fc43df291be06c6a1ebcb5d55ace10f81623b6242ad1b1a85bd38a9a7"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "4e61d59457bea98463a3198b05254a86360372cbfd416f1593bbce1458ea8767"
+}

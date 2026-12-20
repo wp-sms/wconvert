@@ -1,6 +1,7 @@
 import { journeyAuthoring } from '@/journeyAuthoring';
 import { QuestionSettings } from './JourneySettings';
 import { useJourneyAuthoring } from './useJourneyAuthoring';
+import './journeys.css';
 
 /**
  * Fills free's journey authoring seam (ADR 0147).

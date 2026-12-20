@@ -4,7 +4,7 @@ import { pickerData, saveOccasions, savePreferences, type PickerData, type Picke
 import { siteDay } from './model';
 
 /** Stale reads cannot overwrite a save. Errors preserve the usable local library. */
-export function usePicker() {
+export function usePicker(active = true) {
   const [data, setData] = useState<PickerData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -19,22 +19,26 @@ export function usePicker() {
     } }
     catch (cause) { if (mounted.current && request === operation.current) setError(messageOf(cause)); }
   }, []);
-  useEffect(() => { mounted.current = true; void reload();
+  useEffect(() => {
+    mounted.current = true;
+    const generation = operation;
+    if (!active) return () => { mounted.current = false; generation.current++; };
+    void reload();
     const resume = () => { if (document.visibilityState === 'visible') void reload(); };
     document.addEventListener('visibilitychange', resume);
-    const generation = operation;
     return () => { mounted.current = false; generation.current++; document.removeEventListener('visibilitychange', resume); };
-  }, [reload]);
+  }, [active, reload]);
   useEffect(() => {
+    if (!active) return;
     // No remote refresh. An open/offline picker expires placement at site midnight.
     const timer = window.setInterval(() => {
       const value = clock.current;
       if (!value || document.visibilityState !== 'visible') return;
       const today = siteDay(value.server + performance.now() - value.received, value.timezone, value.offset);
       setData(previous => previous && previous.today !== today ? { ...previous, today } : previous);
-    }, 1000);
+    }, 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [active]);
   const preferences = async (next: PickerPreferences) => {
     if (writing.current) return;
     writing.current = true; const request = ++operation.current; setSaving(true); setError(null);

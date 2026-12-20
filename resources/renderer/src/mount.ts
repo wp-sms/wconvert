@@ -2,7 +2,7 @@ import { loadGoogleFonts } from './fonts';
 import { controlIcon } from './stroke-icon';
 import type { Template } from './types';
 import { A_DESIGNS_OWN_WIDTH, DOCUMENT_CSS, SHADOW_CSS, attachMountedStyles } from './css';
-import { COUNTDOWN_SLOT, render } from './render';
+import { COUNTDOWN_SLOT, el, render } from './render';
 import { pageLabel } from './page-labels';
 
 export { render, SHADOW_CSS };
@@ -194,7 +194,7 @@ export function documentStyle(): void {
     return;
   }
 
-  const style = document.createElement('style');
+  const style = el('style');
 
   style.id = DOCUMENT_STYLE_ID;
   style.textContent = DOCUMENT_CSS;
@@ -224,7 +224,7 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
   stop: () => void;
   resume: () => void;
 } {
-  const host = document.createElement('div');
+  const host = el('div');
   const shadow = host.attachShadow({ mode: options.shadowMode ?? 'closed' });
   attachMountedStyles(shadow);
 
@@ -334,6 +334,7 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
   let motionCleanup: (() => void) | undefined;
   const watchMotion = () => {
     motionCleanup?.();
+    motionCleanup = undefined;
     if (!root.querySelector('.wc-decorations,.wc-artwork-motion')) return;
     let visible = true;
     const update = () => { root.dataset.motion = active && visible && !document.hidden ? 'running' : 'paused'; };
@@ -348,7 +349,10 @@ export function shell(template: Template, chrome: HTMLElement | null, options: M
   let ticking: ReturnType<typeof setInterval> | undefined;
   const syncClock = () => {
     clearInterval(ticking);
-    ticking = options.endsAt !== undefined && root.querySelector(`.${COUNTDOWN_SLOT}`) ? setInterval(() => paint(root), 1000) : undefined;
+    const end = options.endsAt;
+    ticking = end && end > Date.now() && root.querySelector(`.${COUNTDOWN_SLOT}`)
+      ? setInterval(() => { if (!document.hidden) { paint(root); if (end <= Date.now()) clearInterval(ticking); } }, 1000)
+      : undefined;
   };
 
   return {
@@ -436,7 +440,7 @@ function popup(options: MountOptions): Mounted {
 }
 
 export function mountModal(options: MountOptions, surface: ModalSurface = {}): Mounted {
-  const dialog = document.createElement('dialog');
+  const dialog = el('dialog', 'wconvert-dialog');
 
   // `<dialog>` and `showModal()` are Baseline since March 2022, so this is the
   // long tail rather than a supported configuration — and every fallback is
@@ -458,7 +462,6 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
     options,
   );
 
-  dialog.className = 'wconvert-dialog';
   dialog.appendChild(parts.host);
 
   for (const [property, value] of Object.entries({ ...DIALOG_ARMOUR, ...surface.styles })) {
@@ -522,14 +525,13 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
       if (dialog.open) return;
       closed();
       dismissible = true;
-      parts.resume();
       const target = heading() ?? parts.root;
       target.tabIndex = -1;
       target.setAttribute('autofocus', '');
       surface.prepare?.(parts.root);
       label();
       documentStyle();
-      document.body.appendChild(dialog);
+      if (!dialog.isConnected) document.body.appendChild(dialog);
       dialog.style.setProperty('display', 'block', 'important');
       try {
         dialog.showModal();
@@ -540,6 +542,7 @@ export function mountModal(options: MountOptions, surface: ModalSurface = {}): M
         dialog.remove();
         throw error;
       }
+      parts.resume();
       opened = true;
       options.onOpened?.();
     },
@@ -602,10 +605,9 @@ function inline(options: MountOptions, anchor: Element): Mounted {
  * to the same act, so a visitor is never trapped by it.
  */
 export function closeButton(onClick: () => void): HTMLElement {
-  const button = document.createElement('button');
+  const button = el('button', 'wc-close');
 
   button.type = 'button';
-  button.className = 'wc-close';
   button.append(controlIcon('close'));
   button.setAttribute('aria-label', pageLabel(0, 'Close'));
   button.addEventListener('click', onClick);

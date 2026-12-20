@@ -252,20 +252,6 @@ export const Preview = memo(function Preview({ template, displayType = 'inline',
   /** What the next press would take, drawn dashed under the pointer. */
   const [hint, setHint] = useState<SlotKey | null>(null);
   /*
-   * **The selection, readable from a listener that must not be rebound.**
-   *
-   * The press handler is delegated precisely so it survives a tree that is
-   * rebuilt on every keystroke; putting `selected` in its dependencies would
-   * rebind it on every selection instead, which is the cost the delegation was
-   * paying to avoid. A ref is the selection at press time and nothing else.
-   */
-  const selectedAt = useRef<SlotKey | null>(selected);
-
-  useEffect(() => {
-    selectedAt.current = selected;
-  }, [selected]);
-
-  /*
    * **The site's own privacy policy, filled in at the render** (#77).
    *
    * Here rather than on the way out of the server, because the builder PATCHes
