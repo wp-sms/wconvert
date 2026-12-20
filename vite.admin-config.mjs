@@ -223,16 +223,24 @@ export function preserveTranslatorComments() {
  * second boundary added later reports itself without this being edited.
  */
 const GETTEXT_CALL = /\b(?:__|_x|_n|_nx)\s*\(/;
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Emit `i18n-chunks.json` naming only the JS files that contain gettext calls.
+ * Emit `i18n-chunks.json` naming only the JS files that contain gettext calls
+ * for this bundle's text domain.
  *
  * `ViteHelper::inlineCatalogues()` reads this manifest so PHP only registers
  * and calls `load_script_textdomain()` for chunks that actually carry
- * translatable strings, instead of probing disk for icon/vendor chunks that
- * have none. Falls back to `glob()` when the manifest is absent.
+ * translatable strings in this bundle's domain, instead of probing disk for
+ * icon/vendor chunks — or, in Pro's bundle, for free-only chunks whose
+ * `'wconvert'` strings come from free's own catalogues. Falls back to `glob()`
+ * when the manifest is absent.
+ *
+ * @param {string | undefined} textDomain
  */
-function i18nChunksManifest() {
+function i18nChunksManifest(textDomain) {
+  const domainLiteral = textDomain ? new RegExp(`['"]${escapeRegExp(textDomain)}['"]`) : null;
+
   return {
     name: 'wconvert:i18n-chunks-manifest',
     apply: 'build',
@@ -242,6 +250,9 @@ function i18nChunksManifest() {
 
       for (const item of Object.values(bundle)) {
         if (item.type !== 'chunk' || !GETTEXT_CALL.test(item.code)) {
+          continue;
+        }
+        if (domainLiteral !== null && !domainLiteral.test(item.code)) {
           continue;
         }
         if (item.isEntry) {
@@ -337,16 +348,16 @@ function reportBundleSize() {
  * that a Pro install runs ONE React app, which is the only shape that cannot
  * fail on load order.
  *
- * @param {{ entry: string, outDir: string }} options
+ * @param {{ entry: string, outDir: string, textDomain?: string }} options
  */
-export function adminConfig({ entry, outDir }) {
+export function adminConfig({ entry, outDir, textDomain }) {
   return defineConfig({
     plugins: [
       preserveTranslatorComments(),
       react(),
       tailwindcss(),
       wordpressGlobals(),
-      i18nChunksManifest(),
+      i18nChunksManifest(textDomain),
       reportBundleSize(),
       {
         name: 'wconvert:font-license',

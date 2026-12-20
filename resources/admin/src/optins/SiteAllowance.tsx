@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { ALLOWANCE_LABELS, allowanceLines } from './allowanceSummary';
 import { Input } from '../components/ui/input';
@@ -22,13 +22,8 @@ import { SettingsRegionSkeleton } from '../settings-page/SettingsSkeleton';
 import { CheckRow } from '../shell/CheckRow';
 import { Field } from '../shell/Field';
 import { SaveStatus, useSaveStatus } from '../shell/SaveStatus';
-import {
-  LOADING,
-  failed,
-  messageOf,
-  ready,
-  type Loadable,
-} from '../shell/loadable';
+import { useLoadable } from '../hooks/useLoadable';
+import { messageOf } from '../shell/loadable';
 import {
   useSettingsEditing,
   type SettingsEditing,
@@ -63,31 +58,17 @@ export function SiteAllowance({
   onEditingStateChange,
 }: { onEditingStateChange?: SettingsEditing } = {}) {
   const id = useId();
-  const [allowance, setAllowance] = useState<Loadable<Allowance>>(LOADING);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const [retry, setRetry] = useState(0);
   const status = useSaveStatus();
   const saveButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    let active = true;
-    setAllowance(LOADING);
-    readSiteAllowance()
-      .then((value) => {
-        if (!active) return;
-        setAllowance(ready(value));
-        setDraft(draftOf(value));
-      })
-      .catch((cause: unknown) => {
-        if (active) setAllowance(failed(cause));
-      });
-    return () => {
-      active = false;
-    };
-  }, [retry]);
+  const { state: allowance, retry, setData: setAllowance } = useLoadable(
+    (signal) => readSiteAllowance(signal),
+    { onSuccess: (value) => setDraft(draftOf(value)) },
+  );
   const current = allowance.status === 'ready' ? allowance.data : null;
   const dirty =
     current !== null &&
@@ -116,7 +97,7 @@ export function SiteAllowance({
     setError(null);
     try {
       const next = await saveSiteAllowance(allowanceOf(draft));
-      setAllowance(ready(next));
+      setAllowance(next);
       setDraft(draftOf(next));
       setChecked(false);
       setReviewing(false);
@@ -136,7 +117,7 @@ export function SiteAllowance({
         <RegionHeader title={title} />
         <RegionErrorState
           message={allowance.message}
-          onRetry={() => setRetry((value) => value + 1)}
+          onRetry={retry}
         />
       </Region>
     );

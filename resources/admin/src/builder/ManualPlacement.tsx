@@ -1,8 +1,9 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { useCopy } from '../hooks/useCopy';
 import { adminSettings } from '../settings';
 
 /** Kept in parity with InlineOptinShortcode::TAG by the placement contract test. */
@@ -49,23 +50,7 @@ export function Shortcode({ optinId }: { readonly optinId: string }) {
 export function ShortcodeCopy({ value, label, help }: { value: string; label: string; help: string }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [result, setResult] = useState<{ value: string; status: 'copying' | 'copied' | 'failed' } | null>(null);
-  const status = result?.value === value ? result.status : null;
-
-  const copy = async () => {
-    setResult({ value, status: 'copying' });
-    try {
-      if (navigator.clipboard?.writeText === undefined) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(value);
-      setResult({ value, status: 'copied' });
-    } catch {
-      setResult({ value, status: 'failed' });
-      if (input.current?.value === value) {
-        input.current.focus();
-        input.current.select();
-      }
-    }
-  };
+  const { status, copy } = useCopy(value, { fallbackInputRef: input });
 
   return <div className="wconvert-placement__embed">
     <label htmlFor={id}>{label}</label>

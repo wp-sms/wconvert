@@ -1,9 +1,10 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Copy, Info } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { useCopy } from '../hooks/useCopy';
 import { GuideLink } from '../shell/GuideLink';
 import type { DestinationType } from './api';
 
@@ -26,31 +27,19 @@ export function RevealedSecret({ type, revealed }: { type: DestinationType; reve
 function SecretField({ label, value, description, guide }: { label: string; value: string; description?: string; guide?: string }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const run = async () => {
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(value);
-      setCopy('copied');
-    } catch {
-      // Selected, so Ctrl+C is one key away.
-      setCopy('failed');
-      input.current?.focus();
-      input.current?.select();
-    }
-  };
+  const { status, copy } = useCopy(value, { fallbackInputRef: input });
   return <div className="flex min-w-0 flex-col gap-3">
     <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="wconvert-toolbar flex flex-wrap items-center gap-2">
         <Input ref={input} id={id} value={value} readOnly dir="ltr" className="min-w-0 flex-[1_1_14rem] font-mono"
           aria-describedby={`${id}-note`} onFocus={(event) => event.currentTarget.select()} />
-        <Button type="button" variant="outline" onClick={() => void run()}>
-          <Copy aria-hidden="true" />{copy === 'copied' ? __('Copied', 'wconvert') : __('Copy', 'wconvert')}
+        <Button type="button" variant="outline" onClick={() => void copy()}>
+          <Copy aria-hidden="true" />{status === 'copied' ? __('Copied', 'wconvert') : __('Copy', 'wconvert')}
         </Button>
       </div>
       <p role="status" className="m-0 text-note empty:hidden">
-        {copy === 'failed' ? __('Could not copy. It is selected: press Ctrl+C or ⌘C.', 'wconvert') : ''}
+        {status === 'failed' ? __('Could not copy. It is selected: press Ctrl+C or ⌘C.', 'wconvert') : ''}
       </p>
     </div>
     <div id={`${id}-note`} className="flex items-start gap-2 rounded-md bg-info-surface p-3 text-note text-foreground">

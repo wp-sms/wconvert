@@ -5,7 +5,8 @@ import type { Occasion, Occasions } from '../discovery/api';
  * The occasion routes (ADR 0153). Every campaign they create is a draft made
  * through `POST /optins`, so nothing here can publish.
  */
-export const readOccasions = () => apiFetch<Occasions>({ path: '/wconvert/v1/occasions' });
+export const readOccasions = (signal?: AbortSignal) =>
+  apiFetch<Occasions>({ path: '/wconvert/v1/occasions', ...(signal ? { signal } : {}) });
 
 export interface CopyResult {
   occasion: Occasion;

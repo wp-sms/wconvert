@@ -3,6 +3,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, CalendarDays, Check, Copy, Globe, Mail, Megaphone, Phone, ShieldCheck, Target, Trash2 } from 'lucide-react';
 import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
 import { Button } from '../components/ui/button';
+import { useCopy } from '../hooks/useCopy';
 import { Disclosure } from '../shell/Disclosure';
 import { FactList, type Fact as IconFact } from '../shell/FactList';
 import { InfoTip } from '../shell/InfoTip';
@@ -298,20 +299,11 @@ export function LeadDetail({
 }
 
 function ContactActions({ email, phone, contact }: { email: string | null; phone: string | null; contact: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  const copy = () => {
-    void navigator.clipboard?.writeText(contact).then(() => setCopied(true)).catch(() => undefined);
-  };
+  const { copied, copy } = useCopy(contact, { resetAfterMs: 2000 });
 
   return (
     <div className="wconvert-toolbar mt-2 flex flex-wrap items-center gap-2">
-      <Button type="button" variant="outline" onClick={copy}>
+      <Button type="button" variant="outline" onClick={() => { void copy(); }}>
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         {copied ? __('Copied', 'wconvert') : __('Copy', 'wconvert')}
       </Button>

@@ -25,6 +25,7 @@ import { decisionCopy } from './decisionCopy';
 import { StatusBadge } from './StatusBadge';
 import { LazyCampaignDetails as Facts } from './designChunks';
 import { ChunkBoundary } from '../shell/ChunkBoundary';
+import { useCopy } from '../hooks/useCopy';
 
 
 
@@ -219,19 +220,7 @@ export function CampaignDetailsDialog({
 export function ForDevelopers({ value, variant }: { value: string; variant: boolean }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [copy, setCopy] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
-  const run = async () => {
-    setCopy('copying');
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(value);
-      setCopy('copied');
-    } catch {
-      setCopy('failed');
-      input.current?.focus();
-      input.current?.select();
-    }
-  };
+  const { status: copy, copy: run } = useCopy(value, { fallbackInputRef: input });
   return (
     <Disclosure variant="inline" title={__('For developers', 'wconvert')}>
       <p id={`${id}-hint`} className="m-0 text-note text-muted-foreground">

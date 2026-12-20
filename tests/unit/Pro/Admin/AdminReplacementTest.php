@@ -409,4 +409,92 @@ final class AdminReplacementTest extends TestCase
         $this->assertSame([], self::enqueued());
         $this->assertTrue(wp_script_is(AdminMenu::SCRIPT_HANDLE, 'registered'), 'free\'s registration was taken away from it');
     }
+
+    /**
+     * Free's `AdminMenu` defers chunk catalogues and inline settings until
+     * `AdminMenu::PRIORITY + 20` (after Pro's replacement at `PRIORITY + 10`),
+     * so a Pro screen never registers free's chunk handles or serialises
+     * settings onto the discarded free handle.
+     */
+    public function testFreesDeferredFinalizationSkipsDiscardedHandleWhenProReplacesIt(): void
+    {
+        $freeTree = __DIR__ . '/../../../fixtures/admin-replacement/free/';
+        $notices = new AdminNotices(new PublishedSet(new FakeOptionStore()));
+        $menu = new AdminMenu($notices);
+        (new \ReflectionProperty(AdminMenu::class, 'screenId'))->setValue($menu, 'toplevel_page_' . AdminMenu::SLUG);
+
+        add_action(
+            'admin_enqueue_scripts',
+            static function () use ($freeTree, $notices): void {
+                \WConvert\Assets\ViteHelper::enqueueAdminFrom(
+                    AdminMenu::SCRIPT_HANDLE,
+                    $freeTree . 'public/admin/',
+                    self::FREE_URL . 'public/admin/',
+                    'wconvert',
+                    '',
+                    $notices,
+                    false
+                );
+            },
+            AdminMenu::PRIORITY
+        );
+        add_action('admin_enqueue_scripts', [$menu, 'finalizeAssets'], AdminMenu::PRIORITY + 20);
+        self::pro()->hooks();
+
+        do_action('admin_enqueue_scripts', 'toplevel_page_' . AdminMenu::SLUG);
+
+        $this->assertSame([ProAdminEnqueue::HANDLE], self::enqueued());
+        $this->assertArrayNotHasKey(
+            AdminMenu::SCRIPT_HANDLE,
+            $GLOBALS['wconvertTestInlineScripts'],
+            'discarded free handle should receive neither inline settings nor chunk catalogues'
+        );
+
+        $orphanFreeChunks = array_filter(
+            array_keys($GLOBALS['wconvertTestScripts']['registered']),
+            static fn (int|string $handle): bool => str_starts_with((string) $handle, AdminMenu::SCRIPT_HANDLE . '-wconvert-')
+        );
+        $this->assertSame([], array_values($orphanFreeChunks));
+    }
+
+    /**
+     * When Pro's build is missing and it degrades to free, free's deferred
+     * finalization still runs at `PRIORITY + 20` and attaches
+     * `window.wconvertAdmin` so free's admin screen boots normally.
+     */
+    public function testFreesDeferredFinalizationStillRunsWhenProDegradesToFree(): void
+    {
+        $freeTree = __DIR__ . '/../../../fixtures/admin-replacement/free/';
+        $notices = new AdminNotices(new PublishedSet(new FakeOptionStore()));
+        $menu = new AdminMenu($notices);
+        (new \ReflectionProperty(AdminMenu::class, 'screenId'))->setValue($menu, 'toplevel_page_' . AdminMenu::SLUG);
+
+        add_action(
+            'admin_enqueue_scripts',
+            static function () use ($freeTree, $notices): void {
+                \WConvert\Assets\ViteHelper::enqueueAdminFrom(
+                    AdminMenu::SCRIPT_HANDLE,
+                    $freeTree . 'public/admin/',
+                    self::FREE_URL . 'public/admin/',
+                    'wconvert',
+                    '',
+                    $notices,
+                    false
+                );
+            },
+            AdminMenu::PRIORITY
+        );
+        add_action('admin_enqueue_scripts', [$menu, 'finalizeAssets'], AdminMenu::PRIORITY + 20);
+        (new ProAdminEnqueue(self::PRO_TREE_WITHOUT_A_BUILD, self::PRO_URL, $notices))->hooks();
+
+        do_action('admin_enqueue_scripts', 'toplevel_page_' . AdminMenu::SLUG);
+
+        $this->assertSame([AdminMenu::SCRIPT_HANDLE], self::enqueued());
+        $inline = $GLOBALS['wconvertTestInlineScripts'][AdminMenu::SCRIPT_HANDLE] ?? [];
+        $settings = array_values(array_filter(
+            $inline,
+            static fn (array $script): bool => str_contains($script['data'], 'window.wconvertAdmin')
+        ));
+        $this->assertCount(1, $settings, 'degraded free screen still receives window.wconvertAdmin');
+    }
 }

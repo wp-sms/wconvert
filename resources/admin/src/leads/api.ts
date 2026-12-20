@@ -94,7 +94,8 @@ export const readLog = (filter: LeadPage = {}, signal?: AbortSignal) =>
     },
   });
 
-export const readRetention = () => apiFetch<Retention>({ path: '/wconvert/v1/leads/retention' });
+export const readRetention = (signal?: AbortSignal) =>
+  apiFetch<Retention>({ path: '/wconvert/v1/leads/retention', ...(signal ? { signal } : {}) });
 
 export const saveRetention = (days: number | null) =>
   apiFetch<Retention>({ path: '/wconvert/v1/leads/retention', method: 'POST', data: { days } });

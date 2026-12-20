@@ -46,8 +46,9 @@ export interface PrivacyGuidance {
   enabled: boolean;
 }
 
-export const readDataMap = () => apiFetch<PrivacyDataMap>({
+export const readDataMap = (signal?: AbortSignal) => apiFetch<PrivacyDataMap>({
   path: '/wconvert/v1/privacy/data-map',
+  ...(signal ? { signal } : {}),
 });
 
 export const readPrivacyGuidance = () => apiFetch<PrivacyGuidance>({
