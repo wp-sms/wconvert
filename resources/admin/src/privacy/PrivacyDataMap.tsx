@@ -1,14 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowRight } from 'lucide-react';
 import { settingsHref } from '../nav';
 import { formatCount, labelOf } from '../lib/format';
+import { useLoadable } from '../hooks/useLoadable';
 import { DataTable, DataTableBody, DataTableCell, DataTableColumn, DataTableHead, DataTableRow } from '../shell/DataTable';
 import { Description } from '../shell/Description';
 import { Disclosure } from '../shell/Disclosure';
 import { Region, RegionBody, RegionErrorState, RegionHeader } from '../shell/Region';
 import { SettingsRegionSkeleton } from '../settings-page/SettingsSkeleton';
-import { failed, LOADING, ready, type Loadable } from '../shell/loadable';
 import { GuideLink } from '../shell/GuideLink';
 import { GUIDES, docsUrl } from '../shell/docs';
 import { readDataMap, type PrivacyDataMap as DataMap } from './api';
@@ -220,18 +220,8 @@ function recipientRows(data: DataMap): Recipient[] {
 
 /** A read-only account of this install's actual personal-data boundaries. */
 export function PrivacyDataMap() {
-  const [state, setState] = useState<Loadable<DataMap>>(LOADING);
-  const [retry, setRetry] = useState(0);
+  const { state, retry } = useLoadable((signal) => readDataMap(signal));
   const title = __('What visitor data is stored', 'wconvert');
-
-  useEffect(() => {
-    let active = true;
-    setState(LOADING);
-    void readDataMap()
-      .then((data) => { if (active) setState(ready(data)); })
-      .catch((cause) => { if (active) setState(failed(cause)); });
-    return () => { active = false; };
-  }, [retry]);
 
   if (state.status === 'loading') return <SettingsRegionSkeleton region="dataMap" />;
 
@@ -239,7 +229,7 @@ export function PrivacyDataMap() {
     return (
       <Region>
         <RegionHeader title={title} />
-        <RegionErrorState message={state.message} onRetry={() => setRetry((value) => value + 1)} />
+        <RegionErrorState message={state.message} onRetry={retry} />
       </Region>
     );
   }

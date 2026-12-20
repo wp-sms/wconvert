@@ -12,12 +12,13 @@ import {
 } from '../components/ui/alert-dialog';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { useLoadable } from '../hooks/useLoadable';
 import { Field } from '../shell/Field';
 import { OptionStrip } from '../shell/OptionStrip';
 import { Region, RegionBody, RegionErrorState, RegionFooter, RegionHeader } from '../shell/Region';
 import { SettingsRegionSkeleton } from '../settings-page/SettingsSkeleton';
 import { SaveStatus, useSaveStatus } from '../shell/SaveStatus';
-import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
+import { messageOf } from '../shell/loadable';
 import { readRetention, saveRetention, type Retention } from './api';
 import { formatCount } from '../lib/format';
 import { GuideLink } from '../shell/GuideLink';
@@ -47,9 +48,7 @@ const draftOf = (period: Retention): Draft => {
  * the controls are a separate, explicit draft.
  */
 export function LeadRetention({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing } = {}) {
-  const [retention, setRetention] = useState<Loadable<Retention>>(LOADING);
   const [draft, setDraft] = useState<Draft>({ automatic: false, days: '', custom: true });
-  const [retry, setRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [validation, setValidation] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -63,18 +62,10 @@ export function LeadRetention({ onEditingStateChange }: { onEditingStateChange?:
   const focusDays = useRef(false);
   const id = useId();
 
-  useEffect(() => {
-    let active = true;
-    setRetention(LOADING);
-    readRetention().then((period) => {
-      if (!active) return;
-      setRetention(ready(period));
-      setDraft(draftOf(period));
-    }).catch((cause: unknown) => {
-      if (active) setRetention(failed(cause));
-    });
-    return () => { active = false; };
-  }, [retry]);
+  const { state: retention, retry, setData: setRetention } = useLoadable(
+    (signal) => readRetention(signal),
+    { onSuccess: (period) => setDraft(draftOf(period)) },
+  );
 
   useEffect(() => {
     if (saved && !saving && !draft.automatic) foreverRadio.current?.focus();
@@ -111,7 +102,7 @@ export function LeadRetention({ onEditingStateChange }: { onEditingStateChange?:
     setError(null);
     try {
       const current = await saveRetention(days);
-      setRetention(ready(current));
+      setRetention(current);
       setDraft(draftOf(current));
       markSaved();
       returnToSavedPolicy.current = true;
@@ -148,7 +139,7 @@ export function LeadRetention({ onEditingStateChange }: { onEditingStateChange?:
     return (
       <Region>
         <RegionHeader title={title} />
-        <RegionErrorState message={retention.message} onRetry={() => setRetry((value) => value + 1)} />
+        <RegionErrorState message={retention.message} onRetry={retry} />
       </Region>
     );
   }

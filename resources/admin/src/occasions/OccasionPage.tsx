@@ -6,7 +6,8 @@ import { Input } from '../components/ui/input';
 import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { OptionGroup, OptionItem, OptionMenuContent, OptionSeparator } from '../components/ui/option-menu';
-import { saveOccasions, type Occasion, type Occasions } from '../discovery/api';
+import { saveOccasions, type Occasion } from '../discovery/api';
+import { useLoadable } from '../hooks/useLoadable';
 import { displayTypeLabel } from '../displayTypes';
 import { formatCount, formatRange, formatRate, siteDay } from '../lib/format';
 import { spanOf } from './span';
@@ -23,20 +24,17 @@ import { DateRangePicker, type DateRange } from '../shell/DateRangePicker';
 import { EmptyState } from '../shell/EmptyState';
 import { Field } from '../shell/Field';
 import { ListFoot } from '../shell/ListFoot';
-import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
+import { messageOf } from '../shell/loadable';
 import { PageError, Region, RegionBody, RegionError, RegionErrorState, RegionHeader } from '../shell/Region';
 import { Shell } from '../shell/Shell';
 import { Stat, StatRow, StatRowSkeleton } from '../shell/Stat';
-import { readReport, type DashboardPayload, type PeriodQuery } from '../stats/api';
+import { readReport, type PeriodQuery } from '../stats/api';
 import { copyOccasion, download, exportOccasion, readOccasions, type OccasionNotice } from './api';
 import { DateLine } from './DateLine';
 import { OccasionNoticeView } from './Notice';
 import { OccasionBack, OccasionSkeleton } from './OccasionSkeleton';
 import { CampaignThumbnail } from '../optins/designChunks';
 import '../optins/campaigns.css';
-
-/** A re-read over what is on screen keeps it; only what has nothing to show goes back to loading (§13). */
-const rereading = <T,>(current: Loadable<T>): Loadable<T> => (current.status === 'ready' ? current : LOADING);
 
 /**
  * One occasion's own screen, at `#occasions/<id>` (#277, layout B of the
@@ -56,17 +54,21 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   navigate: (hash: string) => void;
   onEdit: (campaignId: string) => void;
 }) {
-  const [occasions, setOccasions] = useState<Loadable<Occasions>>(LOADING);
-  const [list, setList] = useState<Loadable<OptinSummary[]>>(LOADING);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    state: occasions,
+    refreshError: occasionsError,
+    retry: retryOccasions,
+    setData: setOccasions,
+  } = useLoadable((signal) => readOccasions(signal), { key: id, keepDataOnReload: true });
+  const {
+    state: list,
+    refreshError: listError,
+    retry: retryList,
+  } = useLoadable(() => listOptins(), { key: id, keepDataOnReload: true });
   const [range, setRange] = useState<DateRange>({ preset: 'occasion' });
-  const [report, setReport] = useState<Loadable<DashboardPayload> | null>(null);
-  const [reportStale, setReportStale] = useState(false);
-  const [reportUpdating, setReportUpdating] = useState(false);
   const [previews, setPreviews] = useState<Record<string, CampaignPreview>>({});
   const [previewFailed, setPreviewFailed] = useState(false);
   const [previewAttempt, setPreviewAttempt] = useState(0);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
   const [asking, setAsking] = useState<'copy' | 'delete' | 'edit' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,19 +76,6 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   const menu = useRef<HTMLButtonElement>(null);
   const rowFocus = useRef<HTMLElement | null>(null);
   const today = siteDay();
-
-  useEffect(() => {
-    let active = true;
-    // `OccasionSection` keys this page by occasion, so a re-read here is always this occasion's.
-    setOccasions(rereading); setList(rereading); setRefreshError(null);
-    readOccasions().then((data) => { if (active) setOccasions(ready(data)); }, (cause) => {
-      if (active) { setRefreshError(messageOf(cause)); setOccasions((current) => (current.status === 'ready' ? current : failed(cause))); }
-    });
-    listOptins().then((data) => { if (active) setList(ready(data)); }, (cause) => {
-      if (active) { setRefreshError(messageOf(cause)); setList((current) => (current.status === 'ready' ? current : failed(cause))); }
-    });
-    return () => { active = false; };
-  }, [id, attempt]);
 
   const occasion = occasions.status === 'ready' ? occasions.data.items.find((item) => item.id === id) : undefined;
   const campaigns = useMemo(
@@ -101,18 +90,20 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
       : range.preset === 'custom' ? { from: range.from, to: range.to }
         : range.preset === '7' || range.preset === '30' ? { days: Number(range.preset) } : null;
   const queryKey = query === null ? '' : JSON.stringify(query);
-  useEffect(() => {
-    if (queryKey === '' || ids === '') { setReport(null); return; }
-    let active = true;
-    setReport((current) => (current === null ? LOADING : rereading(current)));
-    setReportStale(false); setReportUpdating(true);
-    readReport(JSON.parse(queryKey) as PeriodQuery)
-      .then((data) => { if (active) setReport(ready(data)); }, (cause) => {
-        if (active) { setReportStale(true); setReport((current) => (current?.status === 'ready' ? current : failed(cause))); }
-      })
-      .finally(() => { if (active) setReportUpdating(false); });
-    return () => { active = false; };
-  }, [queryKey, ids, attempt]);
+  const reportEnabled = queryKey !== '' && ids !== '';
+  const {
+    state: reportState,
+    refreshError: reportError,
+    updating: reportUpdating,
+    retry: retryReport,
+  } = useLoadable(
+    () => readReport(JSON.parse(queryKey) as PeriodQuery),
+    { key: `${queryKey}|${ids}`, enabled: reportEnabled, keepDataOnReload: true, resetWhenDisabled: true },
+  );
+  const report = reportEnabled ? reportState : null;
+  const reportStale = reportError !== null;
+  const refreshError = occasionsError ?? listError;
+  const reloadAll = () => { retryOccasions(); retryList(); retryReport(); };
 
   useEffect(() => {
     if (ids === '') return;
@@ -138,7 +129,7 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
     const message = occasions.status === 'failed' ? occasions.message : list.status === 'failed' ? list.message : '';
     return <Shell section="optins" pageTitle={__('Occasion', 'wconvert')} hideDescription>
       {back}
-      <Region><RegionErrorState message={message} onRetry={() => setAttempt((n) => n + 1)} /></Region>
+      <Region><RegionErrorState message={message} onRetry={reloadAll} /></Region>
     </Shell>;
   }
   if (occasions.status === 'loading' || list.status === 'loading') return <OccasionSkeleton />;
@@ -157,7 +148,7 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   const items = occasions.status === 'ready' ? occasions.data : { schema: 1 as const, revision: 0, items: [] };
   const save = async (next: Occasion[]) => {
     setBusy(true); setError(null);
-    try { setOccasions(ready(await saveOccasions({ ...items, items: next }))); return true; }
+    try { setOccasions(await saveOccasions({ ...items, items: next })); return true; }
     catch (cause) { setError(messageOf(cause)); return false; }
     finally { setBusy(false); }
   };
@@ -181,7 +172,7 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   // A row's action, then the page reads its list again: the same routes the Campaigns screen uses.
   const act = async (work: () => Promise<unknown>, name: string) => {
     setBusy(true); setError(null);
-    try { await work(); setAttempt((n) => n + 1); }
+    try { await work(); reloadAll(); }
     catch (cause) { setError(sprintf(/* translators: 1: a campaign's name, 2: why an action on it failed. */ __('%1$s: %2$s', 'wconvert'), name, messageOf(cause))); }
     finally { setBusy(false); }
   };
@@ -232,7 +223,7 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
       <div className="flex flex-col gap-5">
         {notice && <OccasionNoticeView notice={notice} onDismiss={onDismissNotice} />}
         {error && <PageError message={error} />}
-        {refreshError && <PageError message={sprintf(/* translators: %s: the reason reading the occasion again failed, as the server gave it. */ __('This page could not refresh. Showing what was read before. %s', 'wconvert'), refreshError)} onRetry={() => setAttempt((n) => n + 1)} />}
+        {refreshError && <PageError message={sprintf(/* translators: %s: the reason reading the occasion again failed, as the server gave it. */ __('This page could not refresh. Showing what was read before. %s', 'wconvert'), refreshError)} onRetry={reloadAll} />}
         {campaigns.length === 0 ? (
           <Region>
             <EmptyState icon={Megaphone} title={sprintf(/* translators: %s: an occasion's name. */ __('No campaigns in %s yet', 'wconvert'), occasion.name)} action={newCampaign}>
@@ -244,8 +235,8 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
             <RegionHeader title={__('Results', 'wconvert')} trailing={
               <DateRangePicker label={__('Results period', 'wconvert')} value={range} presets={['occasion', '7', '30']} summary={summary} today={today} maxDays={366} onChange={setRange} />
             } />
-            {reportStale && report?.status === 'ready' && <RegionError message={__('Results could not refresh. The previous period and results remain below.', 'wconvert')} onRetry={() => setAttempt((n) => n + 1)} />}
-            {report?.status === 'failed' ? <RegionErrorState message={report.message} onRetry={() => setAttempt((n) => n + 1)} /> : <RegionBody>
+            {reportStale && report?.status === 'ready' && <RegionError message={__('Results could not refresh. The previous period and results remain below.', 'wconvert')} onRetry={reloadAll} />}
+            {report?.status === 'failed' ? <RegionErrorState message={report.message} onRetry={reloadAll} /> : <RegionBody>
               {reportUpdating && report?.status === 'ready' && <p role="status" className="sr-only">{__('Updating results…', 'wconvert')}</p>}
               <div aria-busy={reportUpdating || undefined} className={reportUpdating && report?.status === 'ready' ? 'opacity-60' : undefined}>
               {(report?.status === 'loading' || (report === null && queryKey !== '')) ? <StatRowSkeleton stats={3} status={__('Loading results…', 'wconvert')} />

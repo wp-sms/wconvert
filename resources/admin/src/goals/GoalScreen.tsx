@@ -7,15 +7,16 @@ import { PinnedDesignNotice, usePinnedDesign } from '../templates/PinnedDesign';
 import { installSetup, refreshCatalog } from '../templates/catalog';
 import { fitsOutcome } from './outcome';
 import { Button } from '../components/ui/button';
+import { useLoadable } from '../hooks/useLoadable';
 import { ChoiceGrid } from '../shell/ChoiceGrid';
 import { GoalStepSkeleton, Step } from './GoalStepSkeleton';
 import { EmptyState } from '../shell/EmptyState';
 import { Region, RegionBody, RegionError, RegionErrorState, RegionFooter, RegionHeader } from '../shell/Region';
-import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
+import { messageOf } from '../shell/loadable';
 import { createOptin } from '../optins/api';
 import { occasionSchedule } from '../lib/occasion';
 import { GoalCard, offerableGoals } from './GoalCard';
-import { listGoals, prefill, readGoalGallery, type GoalEntry, type GoalGallery } from './api';
+import { listGoals, prefill, readGoalGallery, type GoalEntry } from './api';
 import { usePicker } from '../discovery/usePicker';
 import { useSetupPreviews } from '../discovery/useSetupPreviews';
 import { preferredStage } from '../discovery/model';
@@ -55,9 +56,18 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
   const { pinned: pinnedState, reload: reloadPinned } = usePinnedDesign(unpinned ? undefined : design);
   // The local design a new campaign starts from, once it is on this site.
   const pinned = pinnedState?.state === 'ready' ? pinnedState.entry : null;
-  const [goals, setGoals] = useState<Loadable<GoalEntry[]>>(LOADING);
   const [goal, setGoal] = useState<GoalEntry | null>(null);
-  const [gallery, setGallery] = useState<Loadable<GoalGallery>>(LOADING);
+  const { state: goals, retry: retryGoals } = useLoadable(() => listGoals());
+  const {
+    state: gallery,
+    refreshError,
+    retry: retryGallery,
+    reset: resetGallery,
+  } = useLoadable(() => readGoalGallery(goal!.id), {
+    key: goal?.id ?? null,
+    enabled: goal !== null,
+    keepDataOnReload: true,
+  });
   const [choices, setChoices] = useState<GalleryChoices>(NO_CHOICES);
   const [collectionId, setCollectionId] = useState<string | null>(null);
   const [stage, setStage] = useState('any');
@@ -67,8 +77,6 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
   const picker = usePicker();
   const setups = useMemo(() => gallery.status === 'ready' ? gallery.data.setups : [], [gallery]);
   const previews = useSetupPreviews(goal?.id ?? '', setups);
-  const [goalsRetry, setGoalsRetry] = useState(0);
-  const [galleryRetry, setGalleryRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [createUnconfirmed, setCreateUnconfirmed] = useState(false);
   // A setup that changed or left the library since it was previewed can only be reloaded, never retried.
@@ -77,7 +85,6 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
   /** The card being added from the library, and the card whose install failed. */
   const [adding, setAdding] = useState<string | null>(null);
   const [installFailed, setInstallFailed] = useState<{ key: string; message: string } | null>(null);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
   const lastStart = useRef<string | undefined>(undefined);
   const preselected = useRef(false);
   const active = useRef(false);
@@ -103,28 +110,6 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
     return () => window.removeEventListener('beforeunload', warn);
   }, [starting, adding]);
 
-  useEffect(() => {
-    let current = true;
-    setGoals(LOADING);
-    void listGoals().then((entries) => { if (current) setGoals(ready(entries)); })
-      .catch((cause: unknown) => { if (current) setGoals(failed(cause)); });
-    return () => { current = false; };
-  }, [goalsRetry]);
-
-  useEffect(() => {
-    if (goal === null) return;
-    let current = true;
-    setRefreshError(null);
-    void readGoalGallery(goal.id).then((answer) => { if (current) setGallery(ready(answer)); })
-      // A refresh that fails keeps what is on screen (GUIDELINES §13); a first read says it failed.
-      .catch((cause: unknown) => {
-        if (!current) return;
-        setGallery((held) => held.status === 'ready' ? held : failed(cause));
-        setRefreshError(messageOf(cause));
-      });
-    return () => { current = false; };
-  }, [goal, galleryRetry]);
-
   /*
    * Step 2 is a moment the library may check for new templates, as the
    * editor's Change template is, and the server holds it to twice a day
@@ -143,9 +128,9 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
     if (checked.current || library === null || !library.configured || library.consent !== 'yes') return;
     checked.current = true;
     void refreshCatalog(true).then((status) => {
-      if (active.current && status.checked_at !== library.checked_at) setGalleryRetry(value => value + 1);
+      if (active.current && status.checked_at !== library.checked_at) retryGallery();
     }).catch(() => undefined);
-  }, [library]);
+  }, [library, retryGallery]);
 
   const choose = (chosen: GoalEntry) => {
     if (busy.current) return;
@@ -154,7 +139,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
     setChoices(NO_CHOICES); setCollectionId(null); setStage('any'); setPage(0); setInspected(null);
     // A new goal's gallery opens at the occasion's collection again.
     preselected.current = false;
-    setGallery(LOADING);
+    resetGallery();
     setError(null);
     setCreateUnconfirmed(false);
     setInstallFailed(null);
@@ -238,7 +223,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
     setAdding(card.key); setInstallFailed(null);
     try {
       await installSetup(card.newerRevision.id, card.newerRevision.sha256);
-      if (active.current) { previews.reset(); setGalleryRetry(value => value + 1); }
+      if (active.current) { previews.reset(); retryGallery(); }
     } catch (cause) {
       if (active.current) setInstallFailed({ key: card.key, message: __('Could not add this template.', 'wconvert') + ' ' + messageOf(cause) });
     } finally {
@@ -306,7 +291,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
       <Step at={1} />
       <RegionHeader title={__('What do you want to achieve?', 'wconvert')} />
       {notice}
-      {goals.status === 'failed' ? <RegionErrorState message={goals.message} onRetry={() => setGoalsRetry((value) => value + 1)} />
+      {goals.status === 'failed' ? <RegionErrorState message={goals.message} onRetry={retryGoals} />
         : <RegionBody className="wconvert-creation__goals">{shown.length === 0 ?
         <EmptyState icon={Sparkles} title={__('No goals available', 'wconvert')}
           action={onCheckOptins && <Button variant="outline" onClick={onCheckOptins}>{__('Back to campaigns', 'wconvert')}</Button>}>
@@ -333,7 +318,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
   const checkCampaigns = onCheckOptins
     ? <Button variant="outline" onClick={onCheckOptins}>{__('Check campaigns', 'wconvert')}</Button>
     : <Button variant="outline" asChild><a href="#optins">{__('Check campaigns', 'wconvert')}</a></Button>;
-  const reload = () => { previews.reset(); setGalleryRetry(value => value + 1); setError(null); };
+  const reload = () => { previews.reset(); retryGallery(); setError(null); };
 
   return <Region className="wconvert-creation wconvert-gallery-scope">
     <div className="wconvert-gallery-head">
@@ -362,7 +347,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
       </div>}
     </div>
     {picker.error && <RegionError message={picker.error} onRetry={() => { void picker.reload(); }} />}
-    {refreshError && gallery.status === 'ready' && <RegionError message={refreshError} onRetry={() => setGalleryRetry(value => value + 1)} />}
+    {refreshError && gallery.status === 'ready' && <RegionError message={refreshError} onRetry={retryGallery} />}
     {!inspected && error !== null && (createUnconfirmed
       ? <RegionError message={unconfirmed} action={checkCampaigns} />
       : staleSetup ? <RegionError message={error} action={<Button variant="outline" disabled={working} onClick={reload}>{__('Reload templates', 'wconvert')}</Button>} />
@@ -377,7 +362,7 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
           onRestore={() => prefer({ hidden: [] })}
           onHideAll={() => { prefer({ show_featured: false }); setCollectionId(null); }} />
         : <ShelfOff disabled={picker.saving} onShow={() => prefer({ show_featured: true })} />)}
-      {gallery.status === 'failed' ? <RegionErrorState message={gallery.message} onRetry={() => setGalleryRetry((value) => value + 1)} />
+      {gallery.status === 'failed' ? <RegionErrorState message={gallery.message} onRetry={retryGallery} />
         : gallery.status === 'loading' ? <GallerySkeleton cards={3} wait={galleryShown.current} />
           : <>
             <GalleryToolbar cards={cards} filters={filters} choices={choices} onChange={change} onClear={clear} shown={shown.length} disabled={working}

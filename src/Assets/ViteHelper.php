@@ -53,8 +53,13 @@ final class ViteHelper
     /**
      * @param AdminNotices $notices where a broken build is reported, since
      *                              `admin_notices` is emptied on this screen.
+     * @param bool $inlineChunks    Whether to register and inline lazy chunk
+     *                              catalogues immediately. Pass false when a
+     *                              later hook will call
+     *                              {@see self::inlineAdminChunkTranslations()}
+     *                              only if this handle stays enqueued.
      */
-    public static function enqueueAdmin(string $handle, AdminNotices $notices): void
+    public static function enqueueAdmin(string $handle, AdminNotices $notices, bool $inlineChunks = true): void
     {
         self::enqueueAdminFrom(
             $handle,
@@ -62,7 +67,8 @@ final class ViteHelper
             WCONVERT_URL . self::ADMIN_DIST,
             self::TEXT_DOMAIN,
             '',
-            $notices
+            $notices,
+            $inlineChunks
         );
     }
 
@@ -97,6 +103,8 @@ final class ViteHelper
      *                           free's case, since wp.org's packs land there.
      * @param AdminNotices|null $notices Where a broken build is reported, or
      *                           null where the caller reports it itself.
+     * @param bool $inlineChunks Whether to register and inline lazy chunk
+     *                           catalogues immediately.
      * @return bool Whether a usable build was found and enqueued.
      */
     public static function enqueueAdminFrom(
@@ -105,7 +113,8 @@ final class ViteHelper
         string $distUrl,
         string $textDomain,
         string $languagesDir,
-        ?AdminNotices $notices
+        ?AdminNotices $notices,
+        bool $inlineChunks = true
     ): bool {
         $entry = self::built($distDir, self::ENTRY);
 
@@ -163,9 +172,38 @@ final class ViteHelper
         self::serveAsModule($handle);
 
         wp_set_script_translations($handle, $textDomain, $languagesDir);
-        self::inlineCatalogues($handle, $distDir, $distUrl, [self::CHUNK], $textDomain, $languagesDir);
+
+        if ($inlineChunks) {
+            self::inlineCatalogues($handle, $distDir, $distUrl, [self::CHUNK], $textDomain, $languagesDir);
+        }
 
         return true;
+    }
+
+    /**
+     * Free's lazy chunk catalogues, attached to free's own admin handle once
+     * the screen is known to be keeping it.
+     *
+     * Separating chunk catalogues from {@see self::enqueueAdmin()} avoids
+     * registering and probing every free chunk twice on screens where a
+     * replacement bundle dequeues free's handle before printing.
+     *
+     * @param string $freeDir Free's plugin directory, trailing slash.
+     * @param string $freeUrl Free's plugin URL, trailing slash.
+     */
+    public static function inlineAdminChunkTranslations(
+        string $handle,
+        string $freeDir = WCONVERT_DIR,
+        string $freeUrl = WCONVERT_URL
+    ): void {
+        self::inlineCatalogues(
+            $handle,
+            $freeDir . self::ADMIN_DIST,
+            $freeUrl . self::ADMIN_DIST,
+            [self::CHUNK],
+            self::TEXT_DOMAIN,
+            ''
+        );
     }
 
     /**

@@ -125,7 +125,45 @@ final class ViteHelperTest extends TestCase
         } finally {
             array_map('unlink', glob($tree . 'public/admin/*') ?: []);
             rmdir($tree . 'public/admin');
+            rmdir($tree . 'public');
             rmdir($tree);
         }
+    }
+
+    public function testDeferringChunkCataloguesSkipsRegistrationUntilExplicitlyInlined(): void
+    {
+        $GLOBALS['wconvertTestScriptCatalogues'][self::HANDLE . '-wconvert-chunk-5678efgh|wconvert'] =
+            self::catalogue('Close button', 'Knopf zum Schliessen');
+
+        $enqueued = ViteHelper::enqueueAdminFrom(
+            self::HANDLE,
+            self::FREE_TREE . 'public/admin/',
+            self::FREE_URL . 'public/admin/',
+            'wconvert',
+            '',
+            null,
+            false
+        );
+
+        $this->assertTrue($enqueued);
+        $this->assertArrayNotHasKey(
+            self::HANDLE . '-wconvert-chunk-5678efgh',
+            $GLOBALS['wconvertTestScripts']['registered'],
+            'deferred chunk catalogues should not register during enqueueAdminFrom'
+        );
+        $this->assertSame([], self::inlined());
+
+        ViteHelper::inlineAdminChunkTranslations(self::HANDLE, self::FREE_TREE, self::FREE_URL);
+
+        $this->assertArrayHasKey(
+            self::HANDLE . '-wconvert-chunk-5678efgh',
+            $GLOBALS['wconvertTestScripts']['registered']
+        );
+        $this->assertArrayNotHasKey(
+            self::HANDLE . '-wconvert-main-1234abcd',
+            $GLOBALS['wconvertTestScripts']['registered'],
+            'chunk-only inlining should not re-register the entry'
+        );
+        $this->assertStringContainsString('Knopf zum Schliessen', implode("\n", self::inlined()));
     }
 }

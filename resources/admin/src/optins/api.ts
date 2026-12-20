@@ -279,7 +279,8 @@ export interface SiteAllowance {
   stopAfterConversion: boolean;
 }
 
-export const readSiteAllowance = () => apiFetch<SiteAllowance>({ path: path('/frequency') });
+export const readSiteAllowance = (signal?: AbortSignal) =>
+  apiFetch<SiteAllowance>({ path: path('/frequency'), ...(signal ? { signal } : {}) });
 
 export const saveSiteAllowance = (allowance: SiteAllowance) =>
   apiFetch<SiteAllowance>({ path: path('/frequency'), method: 'POST', data: allowance });

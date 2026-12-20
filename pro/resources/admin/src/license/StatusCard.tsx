@@ -4,6 +4,7 @@ import { tierProductName } from '@/goals/availability';
 import { AlertTriangle, CalendarClock, CircleAlert, CircleCheck, Clock, Copy, Check, Download, Globe, Info, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useCopy } from '@/hooks/useCopy';
 import { Disclosure } from '@/shell/Disclosure';
 import { GuideLink } from '@/shell/GuideLink';
 import { Region, RegionBody, RegionFooter, RegionHeader, TryAgain } from '@/shell/Region';
@@ -114,27 +115,25 @@ function doorsOf(door: Door | null, license: LicensePayload, actions: StatusActi
 }
 
 function Coupon({ code, percent, until }: { code: string; percent: number | null; until: string | null }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => void navigator.clipboard?.writeText(code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }, () => undefined);
+  const { copied, copy } = useCopy(code, { resetAfterMs: 2000 });
 
   return (
     <div className="wconvert-license-coupon wconvert-toolbar">
       <span>{percent !== null ? sprintf(/* translators: %s: a discount percentage, e.g. “20%”. A coupon code follows the sentence. */ __('%s off your renewal with', 'wconvert-pro'), formatRate(percent / 100)) : __('Your renewal coupon', 'wconvert-pro')}</span>
       <code>{code}</code>
-      <Button variant="outline" onClick={copy}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? __('Copied', 'wconvert-pro') : __('Copy', 'wconvert-pro')}</Button>
+      <Button variant="outline" onClick={() => { void copy(); }}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? __('Copied', 'wconvert-pro') : __('Copy', 'wconvert-pro')}</Button>
       {until && <span className="wconvert-license-muted">{sprintf(/* translators: %s: the day the coupon ends, e.g. “Oct 12”. */ __('until %s', 'wconvert-pro'), formatShortDay(until))}</span>}
     </div>
   );
 }
 
 function Contact({ email }: { email: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => void navigator.clipboard?.writeText(email).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }, () => undefined);
+  const { copied, copy } = useCopy(email, { resetAfterMs: 2000 });
 
   return (
     <span className="wconvert-license-contact wconvert-toolbar">
       <a href={`mailto:${email}`}>{email}</a>
-      <Button variant="outline" onClick={copy}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? __('Copied', 'wconvert-pro') : __('Copy', 'wconvert-pro')}</Button>
+      <Button variant="outline" onClick={() => { void copy(); }}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? __('Copied', 'wconvert-pro') : __('Copy', 'wconvert-pro')}</Button>
     </span>
   );
 }

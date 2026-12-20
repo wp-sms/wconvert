@@ -1,12 +1,13 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
+import { useLoadable } from '../hooks/useLoadable';
 import { Region, RegionBody, RegionErrorState, RegionFooter, RegionHeader } from '../shell/Region';
 import { SettingsRegionSkeleton } from './SettingsSkeleton';
 import { Description } from '../shell/Description';
 import { SaveStatus, useSaveStatus } from '../shell/SaveStatus';
-import { failed, LOADING, messageOf, ready, type Loadable } from '../shell/loadable';
+import { messageOf } from '../shell/loadable';
 import { setPhoneSiteCountry } from '../phoneSiteCountry';
 import { PhoneCountryPicker, type Country } from '../PhoneCountryPicker';
 import { useSettingsEditing, type SettingsEditing } from './useSettingsEditing';
@@ -26,23 +27,19 @@ const path = '/wconvert/v1/optins/phone-country';
  */
 export function SitePhoneCountry({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing } = {}) {
   const id = useId();
-  const [state, setState] = useState<Loadable<Response>>(LOADING);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [retry, setRetry] = useState(0);
   const status = useSaveStatus();
-  useEffect(() => {
-    let active = true;
-    setState(LOADING);
-    apiFetch<Response>({ path }).then(value => {
-      if (!active) return;
-      setState(ready(value));
-      setDraft(value.country);
-      setPhoneSiteCountry(value.country);
-    }).catch((cause: unknown) => { if (active) setState(failed(cause)); });
-    return () => { active = false; };
-  }, [retry]);
+  const { state, retry, setData } = useLoadable(
+    (signal) => apiFetch<Response>({ path, signal }),
+    {
+      onSuccess: (value) => {
+        setDraft(value.country);
+        setPhoneSiteCountry(value.country);
+      },
+    },
+  );
   const saved = state.status === 'ready' ? state.data.country : null;
   const dirty = saved !== null && draft !== saved;
   useSettingsEditing(dirty, saving, onEditingStateChange);
@@ -52,7 +49,7 @@ export function SitePhoneCountry({ onEditingStateChange }: { onEditingStateChang
     setError(null);
     try {
       const result = await apiFetch<Response>({ path, method: 'POST', data: { country: draft } });
-      setState(ready({ ...state.data, ...result }));
+      setData({ ...state.data, ...result });
       setDraft(result.country);
       setPhoneSiteCountry(result.country);
       status.markSaved();
@@ -64,7 +61,7 @@ export function SitePhoneCountry({ onEditingStateChange }: { onEditingStateChang
   if (state.status === 'loading') return <SettingsRegionSkeleton region="phone" />;
   if (state.status === 'failed') return <Region>
     <RegionHeader title={title} />
-    <RegionErrorState message={state.message} onRetry={() => setRetry(value => value + 1)} />
+    <RegionErrorState message={state.message} onRetry={retry} />
   </Region>;
   const choose = (country: string) => { setDraft(country); setError(null); status.clear(); };
   // A suggestion is offered only while nothing is saved or drafted: it is a

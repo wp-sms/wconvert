@@ -3,14 +3,14 @@ import { useCompactEditor } from '../hooks/useCompactEditor';
 import { RowsSkeleton } from '../shell/RowsSkeleton';
 import { BlockInspector } from './BlockInspector';
 import { JourneyEditor, loadJourneyTest } from './JourneyEditor';
-import { asksQuestionsIn, referencedJourney, submissionScreen } from './structure/journey';
+import { asksQuestionsIn, submissionScreen } from './structure/journey';
 import { isResultFirst } from '../../../loader/src/journey-mode';
 import type { JourneyRepair } from './structure/journeyReadiness';
 import { contentLockDesignCompatible } from '../inlinePlacement';
 import { draftPreviewUrl } from '../siteLinks';
 import './editor.css';
 import './preview-test.css';
-import { Activity, Suspense, lazy, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Activity, Suspense, lazy, useCallback, useDeferredValue, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Blocks } from 'lucide-react';
@@ -33,7 +33,7 @@ import { type CampaignResults } from '../optins/CampaignSummary';
 import { CountsNothing } from './countsNothing';
 import { CaptureRequest, CaptureSwitch, type CaptureChoice } from './CaptureSwitch';
 import { captureState, captureSwitch, convertCapture, type CaptureTarget, type Conversion } from './structure/captureConversion';
-import { fieldMappingsKept, hintIn, primaryMappings, type FieldMappings } from './destinations';
+import { hintIn, primaryMappings } from './destinations';
 import { planFrom } from './rules/plan';
 import { summarise, summaryOf, type DisplayRulesValue } from './rules/summaries';
 import { ScopeStyle } from './ScopeStyle';
@@ -45,7 +45,8 @@ import { ScreenElements } from './BlockEditing';
 import { formatWordOf, lookColors, lookSummary } from './EditTree';
 import { Fullscreen } from './Fullscreen';
 import { draftHistoryLabels, type DraftSnapshot } from './structure/draftEditLabel';
-import { canRedo, canUndo, historyOf, redo, remember, undo, type History } from './structure/history';
+import { draftReducer, INITIAL_DRAFT } from './structure/draftReducer';
+import { canRedo, canUndo, redo, undo, type History } from './structure/history';
 import { nearestTo, samePath } from './structure/tree';
 import { convertingActOf } from './structure/guards';
 import type { ConvertingAct } from './structure/catalogue';
@@ -126,11 +127,15 @@ type Width = 'own' | 'narrow';
 const CANVAS_VIEW = <Fullscreen />;
 
 export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStateChange, onCreated }: OptinBuilderProps) {
-  const [name, setName] = useState('');
-  const [config, setConfig] = useState<Config | null>(null);
+  const [draft, dispatchDraft] = useReducer(draftReducer, INITIAL_DRAFT);
+  const present = draft.history?.present ?? null;
+  const name = present?.name ?? '';
+  const config = present?.config ?? null;
   // The draft's Goal, which Undo restores with the design (ADR 0163), and the
   // one the row holds: a save sends the Goal only when the two differ.
-  const [goal, setGoal] = useState<string | null>(null);
+  const goal = present?.goal ?? null;
+  const past = draft.history;
+  const { saved, imported, baseline, savedSnapshot } = draft;
   const [savedGoal, setSavedGoal] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const [analyticsParent, setAnalyticsParent] = useState<string | null>(null);
@@ -159,22 +164,18 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const [saved, setSaved] = useState(false);
-  const [baseline, setBaseline] = useState('');
-  const savedSnapshotRef = useRef<{ name: string; config: Config; goal: string | null } | null>(null);
   const dirty = useMemo(() => {
-    if (config === null) return false;
-    const savedSnapshot = savedSnapshotRef.current;
+    if (present === null) return false;
     if (
       savedSnapshot !== null
-      && savedSnapshot.name === name
-      && savedSnapshot.config === config
-      && savedSnapshot.goal === goal
+      && savedSnapshot.name === present.name
+      && savedSnapshot.config === present.config
+      && savedSnapshot.goal === present.goal
     ) {
       return false;
     }
-    return baseline !== JSON.stringify({ name, config, goal });
-  }, [baseline, name, config, goal]);
+    return baseline !== JSON.stringify(present);
+  }, [baseline, savedSnapshot, present]);
   useEffect(() => { onEditingStateChange?.({ dirty, busy }); }, [dirty, busy, onEditingStateChange]);
   const small = useCompactEditor(640);
   const sitePreview = draftPreviewUrl(id);
@@ -224,8 +225,6 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [statsRead, setStatsRead] = useState(0);
 
   const [transfer, setTransfer] = useState<{ action: 'import' | 'export'; config: Config; name: string } | null>(null);
-  const [imported, setImported] = useState(false);
-  const [past, setPast] = useState<History<DraftSnapshot> | null>(null);
 
   const [goals, setGoals] = useState<Loadable<GoalEntry[]>>(LOADING);
 
@@ -253,8 +252,6 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const back = useRef<HTMLButtonElement>(null);
   const destinationsTab = useRef<HTMLButtonElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
-
-  const coalescing = useRef<string | null>(null);
 
   const report = useCallback((cause: unknown) => setError(messageOf(cause)), []);
 
@@ -378,11 +375,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     getOptin(id)
       .then((optin) => {
         if (!active) return;
-        setName(optin.name);
-        setConfig(optin.config);
-        savedSnapshotRef.current = { name: optin.name, config: optin.config, goal: optin.goal };
-        setBaseline(JSON.stringify({ name: optin.name, config: optin.config, goal: optin.goal }));
-        setGoal(optin.goal);
+        dispatchDraft({ type: 'load', snapshot: { name: optin.name, config: optin.config, goal: optin.goal } });
         setSavedGoal(optin.goal);
         setPublishedAt(optin.published_at);
         setCanChangeGoal(optin.can_change_goal);
@@ -450,23 +443,6 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   }, []);
 
   useEffect(() => {
-    if (config === null) return;
-
-    const key = coalescing.current;
-
-    coalescing.current = null;
-
-    const into = key === null ? null : { key, at: Date.now() };
-
-    setPast((current) => {
-      const snapshot = { name, config, goal };
-      if (current === null) return historyOf(snapshot);
-      if (current.present.name === name && current.present.config === config && current.present.goal === goal) return current;
-      return remember(current, snapshot, into);
-    });
-  }, [name, config, goal]);
-
-  useEffect(() => {
     if (template === undefined) {
       return;
     }
@@ -502,25 +478,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   }, [detailsLoaded, id, goal, publishedAt, statsRead]);
 
   const edit = useCallback((changes: Config, coalesce?: string) => {
-    coalescing.current = coalesce ?? null;
-    // Gallery metadata is display-only; edits store the renderer's document.
-    const changedTemplate = changes.template as Template | undefined;
-    if (changedTemplate) changes = { ...changes, template: { tree: referencedJourney(changedTemplate.tree), tokens: changedTemplate.tokens } };
-
-    setConfig((current) => {
-      if (current === null) return current;
-      const next = { ...current, ...changes };
-      if (changedTemplate && next.submission_settings && typeof next.submission_settings === 'object') {
-        const kept = new Set(changedTemplate.tree.submissions.map(sub => sub.id));
-        next.submission_settings = Object.fromEntries(Object.entries(next.submission_settings).filter(([id]) => kept.has(id)));
-      }
-      if (changedTemplate && next.integration_mappings && typeof next.integration_mappings === 'object') {
-        // One rule for what a new design keeps, shared with the swap note that warns about it.
-        next.integration_mappings = fieldMappingsKept(next.integration_mappings as FieldMappings, changedTemplate.tree);
-      }
-      return next;
-    });
-    setSaved(false);
+    dispatchDraft({ type: 'editConfig', changes, coalesce, at: Date.now() });
   }, []);
 
   const persistDraft = (next: Config = config ?? {}, nextGoal?: string) => {
@@ -541,28 +499,18 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         // The server's copy wins: it normalises against both vocabularies on
         // the way in, and a screen that kept its own would show a rule or a
         // node that was dropped at the boundary.
-        setName(optin.name);
-        setConfig(optin.config);
+        dispatchDraft({
+          type: 'saved',
+          snapshot: { name: optin.name, config: optin.config, goal: optin.goal },
+          resetHistory: nextGoal !== undefined,
+        });
         setUnpublishedChanges(optin.has_unpublished_changes);
-        // Normalization accepts this edit; it is not another user action.
-        // Changing an unpublished Goal saves immediately, so
-        // that explicit save starts a new local history rather than offering
-        // an Undo that would silently need another server write.
-        const present = { name: optin.name, config: optin.config, goal: optin.goal };
-        coalescing.current = null;
-        setPast((current) => current === null || nextGoal !== undefined
-          ? historyOf(present) : { ...current, present, merged: null });
         // And its copy of the Goal wins for the same reason. It is the column
         // the save actually wrote, so a refused correction leaves the band
         // saying what the Optin still holds rather than what was asked for.
-        setGoal(optin.goal);
         setSavedGoal(optin.goal);
         setCanChangeGoal(optin.can_change_goal);
         setAnalyticsParent(optin.parent_id ?? null);
-        setSaved(true);
-        setImported(false);
-        savedSnapshotRef.current = { name: optin.name, config: optin.config, goal: optin.goal };
-        setBaseline(JSON.stringify({ name: optin.name, config: optin.config, goal: optin.goal }));
       });
   };
 
@@ -591,7 +539,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
       setSuspended(accepted.suspended);
       setSuspendedNeeds(accepted.suspended_needs ?? null);
       setDeletedAt(accepted.deleted_at);
-      setSaved(false);
+      dispatchDraft({ type: 'clearSaved' });
     } finally {
       setBusy(false);
       setPublishing(false);
@@ -625,27 +573,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
 
   const stepping = useCallback(
     (move: (held: History<DraftSnapshot>) => History<DraftSnapshot>) => () => {
-      if (past === null || busy) {
+      if (busy) {
         return;
       }
-
-      const next = move(past);
-
-      // Once the Goal is fixed, Undo stops at a step that changed it: the
-      // design and its Goal travel together, and the Goal cannot go back.
-      if (next === past || (!canChangeGoal && next.present.goal !== goal)) {
-        return;
-      }
-
-      setPast(next);
-      setImported(false);
-      coalescing.current = null;
-      setName(next.present.name);
-      setConfig(next.present.config);
-      setGoal(next.present.goal);
-      setSaved(false);
+      dispatchDraft({ type: 'step', move, canChangeGoal });
     },
-    [past, busy, canChangeGoal, goal],
+    [busy, canChangeGoal],
   );
 
   useBuilderKeyboard({ dirty, busy, saveRef, stepping });
@@ -698,10 +631,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     return tree !== undefined && ['email', 'phone'].includes(captureState(tree));
   });
   const applyCapture = (result: Conversion) => {
-    coalescing.current = null;
-    setConfig(result.config);
-    setGoal(result.goal);
-    setSaved(false);
+    dispatchDraft({ type: 'applyCapture', config: result.config, goal: result.goal });
     const after = captureState((result.config.template as Template).tree);
     const done = after === 'none' ? __('Form removed.', 'wconvert')
       : formState === 'none' ? (after === 'phone' ? __('Phone form added.', 'wconvert') : __('Email form added.', 'wconvert'))
@@ -763,9 +693,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const preloadPreview = useCallback(() => { void loadJourneyTest().catch(() => undefined); }, []);
   const preloadDetails = useCallback(() => { void loadBuilderDetailsDialog().catch(() => undefined); }, []);
   const handleNameChange = useCallback((value: string) => {
-    coalescing.current = 'name';
-    setName(value);
-    setSaved(false);
+    dispatchDraft({ type: 'editName', name: value, at: Date.now() });
   }, []);
   const handleSave = useCallback(() => { void saveRef.current(); }, []);
   const handleOpenDetails = useCallback(() => {
@@ -1228,7 +1156,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
           onClose={() => { setTransfer(null); campaignActions.current?.focus(); }}
           onApply={patch => {
             if (config !== transfer.config) return __('Your draft changed during import. Close this and review the file again.', 'wconvert');
-            edit(patch); setSelection(null); setStep(0); setImported(true); setTransfer(null); campaignActions.current?.focus();
+            dispatchDraft({ type: 'editConfig', changes: patch, at: Date.now(), imported: true });
+            setSelection(null); setStep(0); setTransfer(null); campaignActions.current?.focus();
           }} />
       </DialogChunk>}
 

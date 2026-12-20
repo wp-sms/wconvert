@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Skeleton } from '../components/ui/skeleton';
+import { useLoadable } from '../hooks/useLoadable';
 import { PageError } from '../shell/Region';
-import { readRetention, type Retention } from './api';
+import { readRetention } from './api';
 import { formatCount } from '../lib/format';
 import { settingsHref } from '../nav';
 import { canAdminister } from '../settings';
-import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
 
 /**
  * A saved-policy summary, never a destructive control beside the submission log.
@@ -15,28 +14,10 @@ import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loada
  * one, and a `RegionError` band would draw a rule above a sentence.
  */
 export function RetentionSummary({ refreshKey = 0 }: { refreshKey?: number }) {
-  const [period, setPeriod] = useState<Loadable<Retention>>(LOADING);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setRefreshError(null);
-    setPeriod((current) => (current.status === 'ready' ? current : LOADING));
-    readRetention()
-      .then((next) => {
-        if (active) setPeriod(ready(next));
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-        setRefreshError(messageOf(cause));
-        setPeriod((current) => (current.status === 'ready' ? current : failed(cause)));
-      });
-    return () => {
-      active = false;
-    };
-  }, [refreshKey, retry]);
-
-  const tryAgain = () => setRetry((value) => value + 1);
+  const { state: period, refreshError, retry: tryAgain } = useLoadable(
+    (signal) => readRetention(signal),
+    { key: refreshKey, keepDataOnReload: true },
+  );
 
   if (period.status === 'failed') {
     return <PageError message={sprintf(/* translators: %s: the error message explaining why it failed to load. */ __('How long submissions are kept could not be loaded: %s', 'wconvert'), period.message)} onRetry={tryAgain} />;

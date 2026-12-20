@@ -126,6 +126,10 @@ final class AdminMenu
         // After `register_admin_color_schemes`, which WordPress runs on admin_init at 1.
         add_action('admin_init', [$this, 'paintMenuIcon'], 20);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets'], self::PRIORITY);
+        // After any replacement at PRIORITY + 10 has had a chance to dequeue
+        // free's handle, attach free's chunk catalogues and settings only when
+        // free's bundle is actually staying on the screen.
+        add_action('admin_enqueue_scripts', [$this, 'finalizeAssets'], self::PRIORITY + 20);
     }
 
     public function registerMenu(): void
@@ -258,7 +262,7 @@ final class AdminMenu
             return;
         }
 
-        ViteHelper::enqueueAdmin(self::SCRIPT_HANDLE, $this->notices);
+        ViteHelper::enqueueAdmin(self::SCRIPT_HANDLE, $this->notices, false);
 
         // **WordPress's own media picker, for the builder's image slot.** An
         // `image`'s `src` was a text box asking a merchant to type a URL for a
@@ -288,6 +292,19 @@ final class AdminMenu
          */
         add_action('admin_print_styles', 'wp_print_font_faces');
         add_action('admin_print_styles', [\WConvert\Template\BundledFonts::class, 'printAdminFaces'], 30);
+    }
+
+    /**
+     * Attach free's lazy chunk catalogues and inline settings once it is known
+     * that free's handle was not replaced by another bundle.
+     */
+    public function finalizeAssets(string $hookSuffix): void
+    {
+        if ($this->screenId === '' || $hookSuffix !== $this->screenId || !wp_script_is(self::SCRIPT_HANDLE, 'enqueued')) {
+            return;
+        }
+
+        ViteHelper::inlineAdminChunkTranslations(self::SCRIPT_HANDLE);
 
         // `wp_add_inline_script()` rather than `wp_localize_script()`, and the
         // difference is not stylistic: `localize` casts every value to a

@@ -3,56 +3,42 @@ import { protectionField } from './protection';
 import { pageLabel } from '@renderer/page-labels';
 import { journeyNotice } from '@renderer/journey-notice';
 import type { Mounted } from '@renderer/mount';
-import type { TemplateNode } from '@renderer/types';
 import type { PayloadEntry } from './types';
-import { beaconEndpoint } from './payload';
-import { sharedBeacon, type BeaconKind } from './beacon';
 import { clear, bindValidation, noResponse, pending, refuse } from './capture';
-import { journeyNodes } from './journey-nodes';
+import {
+  bindStepVisibility,
+  collectFields,
+  controlsOf,
+  focusStep,
+  hydrateControls,
+  indexNodes,
+  nonEmpty,
+  saveControls,
+  screenReporter,
+  submitScreenOf,
+} from './journey-shared';
 import { fillReward } from './reward';
-import { whenInViewport } from './viewport';
 
-type Input = HTMLInputElement | HTMLSelectElement;
-type PhoneControl = HTMLInputElement & { __p?: (value: string) => void; __r?: () => void };
-const isCheck = (el: Input): boolean => el instanceof HTMLInputElement && el.type === 'checkbox';
-const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
-type AnyNode = TemplateNode & { id?: string; name?: string; action?: string; submission?: string };
 interface Options { onLeadAccepted?(): void; onCaptured(): void; onDismiss?(): void; onRefused?(kind: 'correctable' | 'unconfirmed'): void; }
 
 /** One mounted page owns unsaved answers and the expiring request capability. */
 export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Options): void {
   const tree = entry.template?.tree;
   if (!tree || tree.submissions.length === 0) return;
-  const beacon = sharedBeacon(beaconEndpoint());
-  const counted = new Set<string>();
-  const report = (kind: BeaconKind, index = step) => {
-    const screen = tree.steps[index]; const key = `${screen.id}:${kind}`;
-    if (counted.has(key) || !entry.capture_contract) return;
-    counted.add(key); beacon.report(entry.id, kind, `screen:${entry.capture_contract}:${screen.id}`); beacon.flush();
-  };
   let step = 0;
   let grant: string | undefined;
   let busy = false;
+  const [, sendReport] = screenReporter(entry.id, entry.capture_contract, tree);
+  const report = (kind: Parameters<typeof sendReport>[0], index = step) => sendReport(kind, index);
   const answers = new Map<string, string | boolean>();
   const accepted = new Set<string>();
   const fixed = new Set<string>();
   const cleared = new Set<string>();
-  const nodes = new Map<string, { node: AnyNode; screen: number }>();
-  tree.steps.forEach((screen, i) => journeyNodes(screen.content).forEach(raw => {
-    const node = raw as AnyNode;
-    if (typeof node.id === 'string') nodes.set(node.id, { node, screen: i });
-  }));
-  const submitScreen = (id: string) => [...nodes.values()].find(({ node }) => node.type === 'button' && node.submission === id && node.action === 'submit')?.screen ?? -1;
-  const controls = () => [...(mounted.root?.querySelectorAll<Input>('[data-capture-id]') ?? [])];
-  const save = () => { for (const input of controls()) if (!fixed.has(input.dataset.captureId!)) answers.set(input.dataset.captureId!, isCheck(input) ? (input as HTMLInputElement).checked : input.dataset.e164 ?? input.value); };
+  const nodes = indexNodes(tree);
+  const save = () => saveControls(mounted.root, answers, fixed);
   function show(index: number) {
     if (index < 0 || index >= tree!.steps.length) return;
-    step = index; mounted.showStep(index); bind();
-    const root = mounted.root;
-    if (root?.getClientRects().length) {
-      const target = root.querySelector<HTMLElement>('h1,h2,h3,[role="heading"]') ?? root;
-      target.tabIndex = -1; target.focus({ preventScroll: true });
-    }
+    step = index; mounted.showStep(index); bind(); focusStep(mounted.root);
   }
   function bind() {
     const root = mounted.root;
@@ -61,39 +47,9 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
     bindValidation(root);
     root.setAttribute('aria-label', tree!.steps[step].name);
     const index = step;
-    let stopObserve: (() => void) | undefined;
-    const visible = () => {
-      stopObserve?.();
-      stopObserve = whenInViewport(root, () => { if (root.isConnected) report('screen_shown', index); });
-    };
-    visible();
-    root.addEventListener('wconvert:shown', visible);
-    root.addEventListener('wconvert:closed', () => stopObserve?.());
-    root.addEventListener('wconvert:dismissed', () => report('screen_dismissed'));
-    let reviewing = false;
-    for (const input of controls()) {
-      const id = input.dataset.captureId!;
-      const value = answers.get(id);
-      if (isCheck(input)) (input as HTMLInputElement).checked = value === true;
-      else if (typeof value === 'string') {
-        if ((input as PhoneControl).__p) (input as PhoneControl).__p!(value);
-        else input.value = value;
-      }
-      else if (cleared.delete(id)) (input as PhoneControl).__r?.();
-      if (fixed.has(id)) {
-        reviewing = true;
-        input.required = false;
-        if (input instanceof HTMLSelectElement || isCheck(input)) input.disabled = true;
-        else input.readOnly = true;
-      }
-    }
-    if (reviewing) journeyNotice(root, pageLabel(19, 'Already saved. You can review these details, but cannot change them.'));
-    for (const button of root.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
-      const d = button.dataset;
-      if (accepted.has(d.submission!)) {
-        if (d.action === 'submit') { d.action = 'next'; button.textContent = pageLabel(17, 'Continue'); }
-        if (d.action === 'skip') button.hidden = button.disabled = true;
-      }
+    bindStepVisibility(root, () => report('screen_shown', index), () => report('screen_dismissed'));
+    if (hydrateControls(root, answers, fixed, cleared, accepted)) {
+      journeyNotice(root, pageLabel(19, 'Already saved. You can review these details, but cannot change them.'));
     }
     root.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button[data-action]');
@@ -102,7 +58,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       event.preventDefault();
       if (busy) return;
       if (action === 'next') {
-        const invalid = controls().find(input => !input.checkValidity());
+        const invalid = controlsOf(root).find(input => !input.checkValidity());
         if (invalid) { invalid.reportValidity(); return; }
       }
       save();
@@ -113,7 +69,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
         const submission = tree!.submissions.find(s => s.id === button.dataset.submission && !s.required);
         if (!submission || accepted.has(submission.id)) return;
         [...submission.fields, ...submission.consents].forEach(id => { answers.delete(id); cleared.add(id); });
-        report('screen_skipped'); show(submitScreen(submission.id) + 1);
+        report('screen_skipped'); show(submitScreenOf(nodes, submission.id) + 1);
       }
     });
     root.addEventListener('submit', event => {
@@ -129,11 +85,7 @@ export function bindJourney(mounted: Mounted, entry: PayloadEntry, options: Opti
       if (action !== 'submit') return;
       const submission = tree!.submissions.find(s => s.id === button.dataset.submission);
       if (!submission || accepted.has(submission.id)) return;
-      const fields: Record<string, string> = {};
-      for (const id of submission.fields) {
-      const node = nodes.get(id)?.node;
-      if (typeof node?.name === 'string' && typeof answers.get(id) === 'string') fields[node.name] = answers.get(id) as string;
-      }
+      const fields = collectFields(submission, nodes, answers);
       busy = true; clear(root); const release = pending(root, button);
       void (async () => {
         try {
