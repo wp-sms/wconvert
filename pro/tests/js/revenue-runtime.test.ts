@@ -22,13 +22,14 @@ it('records only a consented converting click or quiz result link and preserves 
   document.dispatchEvent(new Event('wp_listen_for_consent_change'));
   expect(send.mock.calls[2][1].body.get('clear')).toBe('1');
 });
-it('unknown consent creates no attribution and avoids cold-load AJAX requests', () => {
+it('unknown consent creates no attribution and clears any stale pending attribution on startup and withdrawal', () => {
   const send = vi.fn().mockResolvedValue({}); vi.stubGlobal('fetch', send);
   startRevenue({ endpoint: '/tracking', campaigns: { quiz: { campaign: 'quiz', outcome: 'quiz', label: 'Quiz', goal: 'find_match' } } });
-  window.__wcvRevenueResult!('quiz');
-  expect(send).not.toHaveBeenCalled();
-  document.dispatchEvent(new Event('wp_listen_for_consent_change'));
   expect(send).toHaveBeenCalledOnce(); expect(send.mock.calls[0][1].body.get('clear')).toBe('1');
+  window.__wcvRevenueResult!('quiz');
+  expect(send).toHaveBeenCalledOnce();
+  document.dispatchEvent(new Event('wp_listen_for_consent_change'));
+  expect(send).toHaveBeenCalledTimes(2); expect(send.mock.calls[1][1].body.get('clear')).toBe('1');
 });
 
 it('generates a one-use event on HTTP sites without randomUUID', () => {

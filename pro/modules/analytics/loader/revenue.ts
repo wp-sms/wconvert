@@ -39,10 +39,12 @@ export function startRevenue(config: RevenueConfig) {
   } });
   window.__wcvRevenueResult = id => remember(id, 'quiz');
   window.dispatchEvent(new Event('wconvert:revenue-ready'));
-  // Unknown consent does not create a session. A withdrawal clears only our pending value;
-  // server-side wp_loaded and checkout binding enforce consent without firing an AJAX POST on cold visits.
+  // Unknown or denied consent does not create a session; clear any prior
+  // pending attribution on startup (covers full-page cached hits and
+  // withdrawals before this listener attached) and on consent changes.
   const clear = () => { if (!permitted()) send(new URLSearchParams({ clear: '1' })); };
   if (config.consent !== 'site') {
+    clear();
     document.addEventListener('wp_listen_for_consent_change', clear);
     stopConsent = () => document.removeEventListener('wp_listen_for_consent_change', clear);
   }
