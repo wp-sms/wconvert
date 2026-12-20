@@ -7,7 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
 import { Description } from '../shell/Description';
 import { ProviderMark } from '../destinations/ProviderMark';
 import { targetShown } from '../destinations/settings';

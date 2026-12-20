@@ -26,13 +26,13 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
 import { canAdminister } from '../settings';
 import { AddDestinationDialog } from './AddDestinationDialog';
 import { AccountEditor } from './AccountEditor';

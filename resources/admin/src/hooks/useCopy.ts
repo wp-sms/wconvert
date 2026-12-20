@@ -48,9 +48,11 @@ export function useCopy(value: string, options: UseCopyOptions = {}): UseCopyRes
     };
   }, [clearTimer]);
 
-  // Cancel any pending reset timer when the target value changes.
+  // Invalidate any pending copy attempt, reset timer, and stored result when the target value changes.
   useEffect(() => {
+    attemptRef.current += 1;
     clearTimer();
+    setResult(null);
   }, [value, clearTimer]);
 
   const reset = useCallback(() => {

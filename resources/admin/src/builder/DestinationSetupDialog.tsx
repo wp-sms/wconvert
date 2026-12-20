@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter } from '../shell/AdminDialog';
 import { DialogDescription, DialogTitle } from '../components/ui/dialog';
 import { DestinationSettingsForm } from '../destinations/DestinationSettingsForm';
 import { saveDestination, type Connection, type Destination, type DestinationType } from '../destinations/api';

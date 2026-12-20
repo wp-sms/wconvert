@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
-import { OptionItem, OptionMenuContent } from '../components/ui/option-menu';
+import { OptionItem, OptionMenuContent } from '../shell/OptionMenu';
 import { PinnedDesignNotice, usePinnedDesign } from '../templates/PinnedDesign';
 import { installSetup, refreshCatalog } from '../templates/catalog';
 import { fitsOutcome } from './outcome';

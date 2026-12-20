@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, Code, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/shell/AdminDialog';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/shell/Field';
 import { GuideLink } from '@/shell/GuideLink';

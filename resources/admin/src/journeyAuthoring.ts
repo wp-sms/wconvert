@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode, RefObject } from 'react';
 import type { QuestionNode, TemplateScreen, TemplateTree } from '@renderer/types';
 import type { JourneyRepair } from './builder/structure/journeyReadiness';
-import type { Refusal } from './components/ui/option-menu';
+import type { Refusal } from './shell/OptionMenu';
 
 /**
  * Journey authoring — questions, results, "Only if…" and answer lines — as

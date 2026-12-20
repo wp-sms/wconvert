@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Input } from '../components/ui/input';
 import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { Field } from '../shell/Field';

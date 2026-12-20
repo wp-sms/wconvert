@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import type { TemplateTree } from '@renderer/types';
 import { Button } from '@/components/ui/button';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '@/shell/AdminDialog';
 import { graphCaptureInsertion } from './structure/graphCaptureInsertion';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Field } from '@/shell/Field';

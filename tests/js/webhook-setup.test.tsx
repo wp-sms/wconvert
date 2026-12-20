@@ -38,7 +38,7 @@ const { SendTestDialog } = await import('../../resources/admin/src/destinations/
 const { TestReportAlert } = await import('../../resources/admin/src/destinations/status');
 const { Destinations } = await import('../../resources/admin/src/destinations/Destinations');
 const { sampleQuestions } = await import('../../resources/admin/src/builder/answerSources');
-const { AdminDialog, AdminDialogContent } = await import('../../resources/admin/src/components/ui/admin-dialog');
+const { AdminDialog, AdminDialogContent } = await import('../../resources/admin/src/shell/AdminDialog');
 
 const SECRET = 'whsec_rH3Ymw8NA4FiOXzaj7bQrk9Sl3guOjN1QiCfZUxNYy0=';
 

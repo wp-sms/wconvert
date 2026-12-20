@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { ChartNoAxesCombined, Copy, EyeOff, Inbox, Info, MonitorPlay, MoreHorizontal, Split, Trash2, Trophy, Upload } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
-import { OptionGroup, OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../components/ui/option-menu';
+import { OptionGroup, OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
 import { renderingFor, tierProductName } from '../goals/availability';
 import { adminSettings } from '../settings';
 import { leadsHref, reportHref } from '../nav';

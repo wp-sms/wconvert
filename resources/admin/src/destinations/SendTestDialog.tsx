@@ -7,7 +7,7 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import { Input } from '../components/ui/input';
 import { Field } from '../shell/Field';
 import { messageOf } from '../shell/loadable';

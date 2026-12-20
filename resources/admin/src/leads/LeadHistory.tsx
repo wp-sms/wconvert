@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Inbox } from 'lucide-react';
-import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import { DataTable } from '../shell/DataTable';
 import { EmptyState } from '../shell/EmptyState';

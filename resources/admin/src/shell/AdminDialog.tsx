@@ -2,9 +2,9 @@ import { forwardRef, useEffect, useId, useRef, useState, type ComponentProps, ty
 import { __ } from '@wordpress/i18n';
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { Button } from './button';
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from './dialog';
-import { cn } from '../../lib/utils';
+import { Button } from '../components/ui/button';
+import { DialogClose, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog';
+import { cn } from '../lib/utils';
 
 /**
  * **The one modal layout, in three sizes** (ADR 0131, GUIDELINES §9).
@@ -178,4 +178,4 @@ export function AdminDialogFooter({
   );
 }
 
-export { Dialog as AdminDialog, DialogTrigger as AdminDialogTrigger, DialogClose as AdminDialogClose } from './dialog';
+export { Dialog as AdminDialog, DialogTrigger as AdminDialogTrigger, DialogClose as AdminDialogClose } from '../components/ui/dialog';

@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentProps } from 'react';
 import { DialogHeader } from '../components/ui/dialog';
-import { AdminDialogBody, AdminDialogContent } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogContent } from '../shell/AdminDialog';
 import { cn } from '../lib/utils';
 
 /**

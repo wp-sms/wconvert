@@ -58,16 +58,38 @@ describe('useCopy', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('resets status immediately when value changes and ignores stale async completions', async () => {
-    let resolveFirst!: () => void;
-    const writeText = vi.fn(() => new Promise<void>((resolve) => { resolveFirst = resolve; }));
+  it('resets status immediately when value changes, stays idle on A→B→A, and ignores stale async completions', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-    const { rerender } = render(<Harness value="first" />);
+    const { rerender } = render(<Harness value="A" resetAfterMs={2000} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    });
+    expect(screen.getByTestId('status').textContent).toBe('copied');
+
+    // Switching A -> B -> A clears stored result instead of resurrecting stale "copied" forever.
+    rerender(<Harness value="B" resetAfterMs={2000} />);
+    expect(screen.getByTestId('status').textContent).toBe('idle');
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    rerender(<Harness value="A" resetAfterMs={2000} />);
+    expect(screen.getByTestId('status').textContent).toBe('idle');
+
+    // In-flight copy of A invalidated by A -> B -> A must not apply once it resolves.
+    vi.useRealTimers();
+    let resolveFirst!: () => void;
+    const slowWrite = vi.fn(() => new Promise<void>((resolve) => { resolveFirst = resolve; }));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: slowWrite }, configurable: true });
+
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     expect(screen.getByTestId('status').textContent).toBe('copying');
 
-    rerender(<Harness value="second" />);
+    rerender(<Harness value="B" />);
+    expect(screen.getByTestId('status').textContent).toBe('idle');
+    rerender(<Harness value="A" />);
     expect(screen.getByTestId('status').textContent).toBe('idle');
 
     await act(async () => {

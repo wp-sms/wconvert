@@ -14,7 +14,7 @@ vi.mock('@/destinations/api', () => api);
 const { WebhookConnectionForm, credentialsFor } = await import('../../modules/destinations/admin/WebhookConnectionForm');
 const { registerProviderMarks, toolOfHost, toolMarks } = await import('../../modules/destinations/admin/marks');
 const { connectionSetup } = await import('@/destinations/connectionSetup');
-const { AdminDialog, AdminDialogContent } = await import('@/components/ui/admin-dialog');
+const { AdminDialog, AdminDialogContent } = await import('@/shell/AdminDialog');
 
 const SECRET = 'whsec_rH3Ymw8NA4FiOXzaj7bQrk9Sl3guOjN1QiCfZUxNYy0=';
 const WEBHOOK = {

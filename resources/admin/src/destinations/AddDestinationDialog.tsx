@@ -9,7 +9,7 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import { ProviderTiles } from './ProviderTiles';
 import { DestinationSettingsForm } from './DestinationSettingsForm';
 import { ProviderMark } from './ProviderMark';

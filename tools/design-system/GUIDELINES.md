@@ -221,7 +221,7 @@ The dispatch rule, in order:
    of components.
 2. **One-of-N is chips while N is small, a popover list once it is not.** The
    switch happens at a count the manifest does not control. The popover list is
-   the **option menu** (`components/ui/option-menu`, ADR 0139) — list mode for a
+   the **option menu** (`shell/OptionMenu`, ADR 0139) — list mode for a
    searchable list, menu mode inside a ⋯ — and a choice of two or three words
    inside a sentence is a `NativeSelect` drawn as a `word` or `pill`.
 3. **A measure is a slider** — one or two components. Anything a slider cannot
@@ -340,7 +340,7 @@ admin layers and overrides retained vendored animation classes. Focus, keyboard
 behavior and dismissal semantics remain unchanged. Verify computed styles in the
 browser, since a class-name test cannot establish the final cascade.
 
-**One modal layout, three sizes** (`components/ui/admin-dialog`, ADR 0131):
+**One modal layout, three sizes** (`shell/AdminDialog`, ADR 0131):
 
 | Size | Width | For |
 |---|---|---|

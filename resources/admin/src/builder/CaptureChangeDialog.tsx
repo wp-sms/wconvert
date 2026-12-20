@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Template } from '@renderer/types';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialog, AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { adminSettings } from '../settings';
 import { listWithAnd } from './rules/sentence';
 import { DesignStage } from '../stage/DesignStage';

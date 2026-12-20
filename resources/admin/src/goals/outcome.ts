@@ -3,7 +3,7 @@ import { capturedFields, settingsProblems } from '../destinations/requirements';
 import { convertingActOf } from '../builder/structure/guards';
 import type { Destination } from '../destinations/api';
 import type { Template } from '@renderer/types';
-import { childKeysOf } from '../builder/panel';
+import { childEntriesOf, childListsOf } from '../builder/structure/nodeChildren';
 import type { TemplateNode } from '@renderer/types';
 import type { CaptureMode } from '../builder/captureMode';
 import { countsNothing } from './countsNothing';
@@ -41,8 +41,7 @@ function hasLink(node: TemplateNode | undefined): boolean {
   if (node.type === 'button' && 'action' in node && node.action === 'link') {
     return 'href' in node && typeof node.href === 'string' && node.href.trim() !== '' && node.href.trim() !== '#';
   }
-  const branches = node as unknown as Record<string, readonly TemplateNode[]>;
-  return childKeysOf(node.type).some((key) => (branches[key] ?? []).some(hasLink));
+  return childListsOf(node).some((list) => list.some(hasLink));
 }
 
 /**
@@ -59,8 +58,7 @@ export function addresslessLinks(template: Template): { label: string; path: rea
       if (href === '' || href === '#') found.push({ label: ('label' in node && typeof node.label === 'string' ? node.label : '').trim(), path });
       return;
     }
-    const branches = node as unknown as Record<string, readonly TemplateNode[]>;
-    for (const key of childKeysOf(node.type)) (branches[key] ?? []).forEach((child, index) => walk(child, [...path, key, index]));
+    for (const [key, children] of childEntriesOf(node)) children.forEach((child, index) => walk(child, [...path, key, index]));
   };
   walk(template.tree.steps[0]?.content, [0]);
   return found;

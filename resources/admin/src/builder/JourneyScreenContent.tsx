@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Disclosure } from '../shell/Disclosure';
 import type { TemplateTree } from '@renderer/types';
 import { nodesOf, nodeAt } from './structure/tree';
+import { nodeString } from './structure/nodeChildren';
 import { withValue } from './panel';
 import { Textarea } from '../components/ui/textarea';
 import { formatCount } from '../lib/format';
@@ -28,7 +29,7 @@ export function JourneyScreenContent({ tree, step, onChange }: {
         : node.type === 'heading' ? __('Heading', 'wconvert') : __('Message', 'wconvert');
       const count = (counts.get(label) ?? 0) + 1; counts.set(label, count);
       const key = button ? 'label' : 'text';
-      const value = key in node ? String((node as unknown as Record<string, unknown>)[key] ?? '') : '';
+      const value = nodeString(node, key);
       return <label key={block.path.join('.')}>{count > 1 ? sprintf(/* translators: 1: a text field's label, e.g. “Heading” or “Button text”, 2: which one of that kind it is on the screen, e.g. 2. */ __('%1$s %2$s', 'wconvert'), label, formatCount(count)) : label}
         <Textarea rows={button ? 1 : node.type === 'heading' ? 2 : 3} value={value}
           onChange={event => onChange(withValue(tree, block.path, key, event.target.value), `journey:${tree.steps[step].id}:copy:${block.path.join('.')}`)} />

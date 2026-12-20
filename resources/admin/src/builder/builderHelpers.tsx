@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Dialog } from '../components/ui/dialog';
-import { AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogContent, AdminDialogFooter, AdminDialogHeader } from '../shell/AdminDialog';
 import { PickerDialogBody } from '../discovery/PickerDialog';
 import { ChunkBoundary } from '../shell/ChunkBoundary';
 import { RegionErrorState } from '../shell/Region';

@@ -10,7 +10,7 @@ import {
   AdminDialogContent,
   AdminDialogFooter,
   AdminDialogHeader,
-} from '../components/ui/admin-dialog';
+} from '../shell/AdminDialog';
 import { EmptyState } from '../shell/EmptyState';
 import { Field } from '../shell/Field';
 import { PageError, Region, RegionErrorState } from '../shell/Region';

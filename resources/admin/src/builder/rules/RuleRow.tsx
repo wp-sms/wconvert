@@ -4,7 +4,7 @@ import { ParamControl, ParamField } from '../controls';
 import { NativeSelect } from '../../components/ui/native-select';
 import { Popover } from '../../components/ui/popover';
 import { PILL_MENU, PillTrigger, ValuePill } from './ValuePill';
-import { OptionItem, OptionList, OptionListContent, OptionSeparator } from '../../components/ui/option-menu';
+import { OptionItem, OptionList, OptionListContent, OptionSeparator } from '../../shell/OptionMenu';
 import { fromRule, toRule } from '../presets';
 import type { Rule, RuleParam, RulePreset, RuleType } from '../api';
 import { isFreeInstall, tierProductName } from '../../goals/availability';

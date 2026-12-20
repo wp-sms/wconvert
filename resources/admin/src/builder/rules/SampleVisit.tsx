@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Check as CheckIcon, CheckCircle2, CircleAlert, Dot, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
-import { AdminDialogBody, AdminDialogFooter } from '../../components/ui/admin-dialog';
+import { AdminDialogBody, AdminDialogFooter } from '../../shell/AdminDialog';
 import { labelOf } from '../../lib/format';
 import { audienceRules, type Answer } from '../../../../loader/src/display-rules';
 import { phraseOf } from './sentence';
