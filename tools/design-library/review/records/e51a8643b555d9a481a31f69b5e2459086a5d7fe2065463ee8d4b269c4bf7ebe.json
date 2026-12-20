@@ -1,0 +1,47 @@
+{
+  "id": "venue-hire-checklist",
+  "revision": "b26435106f7143851324d447b13bccaef32600b51b352bed2fcfba4d6e87e4ec",
+  "base_id": "3d9d3cd196c6fccfa606e547983f240ee7387381e80799726b5c6a98fa805fa5",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/venue-hire-checklist-320.png",
+          "sha256": "479684e6b6a3c2b809399106a1dbe5c711a06693b1241501f722cc05bc12305e"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/venue-hire-checklist-1440.png",
+          "sha256": "8da218c53841e9a26c447561842559a2208e6f56ede8159196b1e03d5a63ea77"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "e51a8643b555d9a481a31f69b5e2459086a5d7fe2065463ee8d4b269c4bf7ebe"
+}

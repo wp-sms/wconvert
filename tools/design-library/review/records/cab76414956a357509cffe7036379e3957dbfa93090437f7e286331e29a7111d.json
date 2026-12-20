@@ -1,0 +1,47 @@
+{
+  "id": "edition-sample-signup",
+  "revision": "21b2b28d61b2e3780af8868c9311c12341cb227456b2ade08d8fba7d2ea1196c",
+  "base_id": "74b1e86621078f93321924d839475310e71d88da458a6e5236355a72b39bb000",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/edition-sample-signup-320.png",
+          "sha256": "e233f969017025ec5aa0fe1434e845ffc15173bfbbd16f188afb6240b00a850d"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/edition-sample-signup-1440.png",
+          "sha256": "0f4a33a6ad4c31d2769442170ec4b34f427fbf7a14cfa7d0ea8f4717ecdd74b2"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "cab76414956a357509cffe7036379e3957dbfa93090437f7e286331e29a7111d"
+}

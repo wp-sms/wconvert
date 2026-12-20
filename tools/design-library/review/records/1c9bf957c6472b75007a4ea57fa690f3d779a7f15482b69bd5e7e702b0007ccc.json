@@ -1,0 +1,99 @@
+{
+  "id": "thoughtful-gift-direction",
+  "revision": "b8af16396f3d7ff39bfa3e1c64eb19af0972abef3f0f7b56c5fdcaca19b84206",
+  "base_id": "bf24a72c897d9e76a559a26937b7fdf82a06fc9920274818c5141a1fe4a12a25",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/review.md",
+          "sha256": "525fa3cd6b7a7609cb50d218ffc4db454a6edb4dde273785819a8702bf6663d9"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/proof.json",
+          "sha256": "3cbb564eb2620dbface85f8f843fde5bbfad4db5e4617a4db85f4f7ececa9ff8"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/layout.json",
+          "sha256": "7ee45391c3025d59b14626f41d3631da0d39b89633fa977c100005423cffc2c4"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-results.json",
+          "sha256": "d6b8dc46c563658cf5fc2a1a01cf6ce9049c4bea734a74a60b8659937d2f3944"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/simulated-journeys.json",
+          "sha256": "dc825e2fba8583c6f5c7a79d94c5f4cbdda21a482a789e5c9083b0e1483b1822"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-links.json",
+          "sha256": "35a998aa8a13affc777159d902127674252295270c08b0ad8de05220f7ffd055"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/review.md",
+          "sha256": "525fa3cd6b7a7609cb50d218ffc4db454a6edb4dde273785819a8702bf6663d9"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/proof.json",
+          "sha256": "3cbb564eb2620dbface85f8f843fde5bbfad4db5e4617a4db85f4f7ececa9ff8"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/layout.json",
+          "sha256": "7ee45391c3025d59b14626f41d3631da0d39b89633fa977c100005423cffc2c4"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-results.json",
+          "sha256": "d6b8dc46c563658cf5fc2a1a01cf6ce9049c4bea734a74a60b8659937d2f3944"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/simulated-journeys.json",
+          "sha256": "dc825e2fba8583c6f5c7a79d94c5f4cbdda21a482a789e5c9083b0e1483b1822"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-links.json",
+          "sha256": "35a998aa8a13affc777159d902127674252295270c08b0ad8de05220f7ffd055"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/review.md",
+          "sha256": "525fa3cd6b7a7609cb50d218ffc4db454a6edb4dde273785819a8702bf6663d9"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/proof.json",
+          "sha256": "3cbb564eb2620dbface85f8f843fde5bbfad4db5e4617a4db85f4f7ececa9ff8"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/layout.json",
+          "sha256": "7ee45391c3025d59b14626f41d3631da0d39b89633fa977c100005423cffc2c4"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-results.json",
+          "sha256": "d6b8dc46c563658cf5fc2a1a01cf6ce9049c4bea734a74a60b8659937d2f3944"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/simulated-journeys.json",
+          "sha256": "dc825e2fba8583c6f5c7a79d94c5f4cbdda21a482a789e5c9083b0e1483b1822"
+        },
+        {
+          "path": "docs/reviews/expressive-directions-2026-10-20/native-links.json",
+          "sha256": "35a998aa8a13affc777159d902127674252295270c08b0ad8de05220f7ffd055"
+        }
+      ]
+    }
+  },
+  "record_id": "1c9bf957c6472b75007a4ea57fa690f3d779a7f15482b69bd5e7e702b0007ccc"
+}

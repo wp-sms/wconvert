@@ -1,0 +1,47 @@
+{
+  "id": "local-class-news",
+  "revision": "d5d452d7bf85abe2f6fccbe187495e7b2c5009d334921b89a2d1d50b5004b3bf",
+  "base_id": "dba3d9259ee58d058262e861b9c3b4b4608ad3519402ae4b51fb9f85c93414fa",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer becc3e7c3d252492d3fb3e4ad531878801371cf2 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-20T09:00:36Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/local-class-news-320.png",
+          "sha256": "4a3f530035f678e19fd505469e09b365501b3a6c0aa7e2c9afad36a0e91cf25e"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/local-class-news-1440.png",
+          "sha256": "c82bf51f01737aac2b525a118123f694b67c267be4af8484a111dddaa1c49793"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "1a7e28dc08c03789ef059d31da3496fbb91c4b153ee6bd9da72ae596a348dce5"
+}
