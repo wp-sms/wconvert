@@ -3,6 +3,7 @@
 namespace WConvert\Frontend;
 
 use WConvert\Assets\BuiltAsset;
+use WConvert\Goal\Goal;
 use WConvert\Optin\DisplayType;
 use WConvert\Optin\OptinRepository;
 use WConvert\Optin\PublishedOptin;
@@ -249,7 +250,7 @@ final class InlineOptinBlock
      * link would be a door that opens onto "Sorry, you are not allowed". Null
      * tells the editor to say who can instead.
      *
-     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string}>, manageUrl: ?string, createUrl: ?string}
+     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string, goalLabel: ?string, headline: ?string, fields: list<string>, cta: ?string}>, manageUrl: ?string, createUrl: ?string}
      */
     public function choices(): array
     {
@@ -260,15 +261,30 @@ final class InlineOptinBlock
         $campaigns = [];
 
         foreach ($this->publishedInlineOptins() as $optin) {
-            $campaigns[] = ['id' => $optin['id'], 'name' => $optin['name'], 'status' => 'published', 'editUrl' => $editUrl($optin['id'])];
+            $summary = self::summarizeTemplate($optin['goal'], $optin['template']);
+            $campaigns[] = [
+                'id' => $optin['id'],
+                'name' => $optin['name'],
+                'status' => 'published',
+                'editUrl' => $editUrl($optin['id']),
+                'goalLabel' => $summary['goalLabel'],
+                'headline' => $summary['headline'],
+                'fields' => $summary['fields'],
+                'cta' => $summary['cta'],
+            ];
         }
 
-        foreach (($this->optins)()->draftsOfType(DisplayType::Inline) as $draft) {
+        foreach (($this->optins)()->draftDetailsOfType(DisplayType::Inline) as $draft) {
+            $summary = self::summarizeTemplate($draft['goal'], $draft['template']);
             $campaigns[] = [
                 'id' => $draft['id'],
                 'name' => $draft['name'],
                 'status' => 'draft',
                 'editUrl' => $editUrl($draft['id']),
+                'goalLabel' => $summary['goalLabel'],
+                'headline' => $summary['headline'],
+                'fields' => $summary['fields'],
+                'cta' => $summary['cta'],
             ];
         }
 
@@ -276,6 +292,100 @@ final class InlineOptinBlock
             'campaigns' => $campaigns,
             'manageUrl' => $manage ? admin_url('admin.php?page=wconvert#optins') : null,
             'createUrl' => $manage ? admin_url('admin.php?page=wconvert#optins?new=1') : null,
+        ];
+    }
+
+    /**
+     * Extract lightweight preview metadata (goal, headline, form fields, CTA)
+     * from a stored template tree without shipping the builder/renderer into
+     * the post editor.
+     *
+     * @return array{goalLabel: ?string, headline: ?string, fields: list<string>, cta: ?string}
+     */
+    private static function summarizeTemplate(?Goal $goal, mixed $template): array
+    {
+        $headline = null;
+        $cta = null;
+        $fields = [];
+
+        if (is_array($template)) {
+            $tree = $template['tree'] ?? null;
+            $steps = is_array($tree) && isset($tree['steps']) && is_array($tree['steps']) ? $tree['steps'] : [];
+
+            $walk = static function (mixed $node) use (&$walk, &$headline, &$cta, &$fields): void {
+                if (!is_array($node) || ($node['hidden'] ?? false) === true) {
+                    return;
+                }
+
+                $type = $node['type'] ?? null;
+
+                if ($type === 'heading' && $headline === null && isset($node['text']) && is_string($node['text'])) {
+                    $clean = trim((string) preg_replace('/\s+/', ' ', $node['text']));
+                    if ($clean !== '') {
+                        $headline = mb_strlen($clean) > 120 ? rtrim(mb_substr($clean, 0, 119)) . '…' : $clean;
+                    }
+                } elseif ($type === 'field') {
+                    $field = is_string($node['name'] ?? null) ? $node['name'] : '';
+                    $label = match ($field) {
+                        'email' => __('Email', 'wconvert'),
+                        'phone' => __('Phone', 'wconvert'),
+                        'name' => __('Name', 'wconvert'),
+                        'interest' => is_string($node['label'] ?? null) && trim($node['label']) !== ''
+                            ? trim($node['label'])
+                            : __('Interest', 'wconvert'),
+                        default => is_string($node['label'] ?? null) && trim($node['label']) !== ''
+                            ? trim($node['label'])
+                            : null,
+                    };
+                    if ($label !== null && !in_array($label, $fields, true)) {
+                        $fields[] = $label;
+                    }
+                } elseif ($type === 'followup') {
+                    $followupLabel = is_string($node['label'] ?? null) && trim($node['label']) !== ''
+                        ? trim($node['label'])
+                        : __('Message', 'wconvert');
+                    if (!in_array($followupLabel, $fields, true)) {
+                        $fields[] = $followupLabel;
+                    }
+                } elseif ($type === 'consent') {
+                    $consentLabel = __('Consent', 'wconvert');
+                    if (!in_array($consentLabel, $fields, true)) {
+                        $fields[] = $consentLabel;
+                    }
+                } elseif ($type === 'question') {
+                    $qLabel = __('Questions', 'wconvert');
+                    if (!in_array($qLabel, $fields, true)) {
+                        $fields[] = $qLabel;
+                    }
+                } elseif ($type === 'button' && $cta === null) {
+                    $action = $node['action'] ?? null;
+                    if (($action === 'submit' || $action === 'link') && isset($node['label']) && is_string($node['label'])) {
+                        $clean = trim((string) preg_replace('/\s+/', ' ', $node['label']));
+                        if ($clean !== '') {
+                            $cta = $clean;
+                        }
+                    }
+                }
+
+                if (isset($node['children']) && is_array($node['children'])) {
+                    foreach ($node['children'] as $child) {
+                        $walk($child);
+                    }
+                }
+            };
+
+            foreach ($steps as $step) {
+                if (is_array($step) && isset($step['content'])) {
+                    $walk($step['content']);
+                }
+            }
+        }
+
+        return [
+            'goalLabel' => $goal?->label(),
+            'headline' => $headline,
+            'fields' => $fields,
+            'cta' => $cta,
         ];
     }
 
@@ -309,7 +419,7 @@ final class InlineOptinBlock
      * Newest first — the id is a ULID, so ordering by it is ordering by the
      * moment it was created, which is the order the Optins list already shows.
      *
-     * @return list<array{id: string, name: string}>
+     * @return list<array{id: string, name: string, goal: ?Goal, template: mixed}>
      */
     private function publishedInlineOptins(): array
     {
@@ -336,6 +446,8 @@ final class InlineOptinBlock
                 // It goes out nameless and the editor says "Unnamed campaign":
                 // no ID on screen (ADR 0131 decision 4).
                 'name' => $names[$optin->id] ?? '',
+                'goal' => $optin->goal,
+                'template' => $optin->payload['template'] ?? null,
             ];
         }
 

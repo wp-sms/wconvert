@@ -48,6 +48,11 @@ export interface ReadinessDialogProps {
   readonly inlinePlacement?: unknown;
   readonly bound: readonly string[];
   readonly template: Template | undefined;
+  /** Unmodified library template for strict pre-publish sample placeholder reminders. */
+  readonly sampleTemplate?: Template;
+  /** Current draft config, paired with publishedConfig to summarize changes on live campaigns. */
+  readonly draftConfig?: Record<string, unknown> | null;
+  readonly publishedConfig?: Record<string, unknown> | null;
   readonly destinations: readonly Destination[] | null;
   /** The first signup's field mappings: a mapped field is sent, not "saved only" (#365). */
   readonly mappings?: MappingsByDestination;
@@ -77,6 +82,7 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [session, setSession] = useState(0);
+  const [dismissedReminders, setDismissedReminders] = useState<ReadonlySet<string>>(() => new Set());
   // After jumping to fix a blocker or to change a row, the way back stays on
   // screen: until the blockers are fixed, or until the review is reopened.
   const [resume, setResume] = useState<'blocker' | 'row' | false>(false);
@@ -145,6 +151,8 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
             {...props}
             open={open}
             session={session}
+            dismissedReminders={dismissedReminders}
+            onDismissReminder={(key) => setDismissedReminders((prev) => new Set([...prev, key]))}
             onOpenChange={setOpen}
             onResumeChange={setResume}
             triggerRef={trigger}

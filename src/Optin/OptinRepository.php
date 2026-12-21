@@ -911,6 +911,47 @@ final class OptinRepository
     }
 
     /**
+     * Draft campaigns of one [[Display Type]] with lightweight preview context
+     * (`goal` and `template`) for block-editor pickers, keeping {@see self::draftsOfType()}
+     * contract unchanged.
+     *
+     * @return list<array{id: string, name: string, goal: ?Goal, template: mixed}>
+     */
+    public function draftDetailsOfType(DisplayType $type, int $limit = 50): array
+    {
+        $rows = $this->db->results(
+            Connection::TABLE_OPTINS,
+            'SELECT id, name, goal, config, published_at, deleted_at, parent_id FROM %i'
+            . ' WHERE published_at IS NULL AND deleted_at IS NULL AND parent_id IS NULL AND config LIKE %s'
+            . ' ORDER BY id DESC LIMIT %d',
+            '%"display_type":"' . $type->value . '"%',
+            $limit
+        );
+        $drafts = [];
+
+        foreach ($rows as $row) {
+            if (($row['published_at'] ?? null) !== null || ($row['deleted_at'] ?? null) !== null || ($row['parent_id'] ?? null) !== null) {
+                continue;
+            }
+
+            $config = json_decode((string) ($row['config'] ?? ''), true);
+
+            if (!is_array($config) || DisplayType::of($config['display_type'] ?? 'popup') !== $type) {
+                continue;
+            }
+
+            $drafts[] = [
+                'id' => (string) $row['id'],
+                'name' => (string) ($row['name'] ?? ''),
+                'goal' => Goal::tryFrom((string) ($row['goal'] ?? '')),
+                'template' => $config['template'] ?? null,
+            ];
+        }
+
+        return array_slice($drafts, 0, $limit);
+    }
+
+    /**
      * Every Optin's published config, by id — **soft-deleted and unpublished
      * ones included.**
      *

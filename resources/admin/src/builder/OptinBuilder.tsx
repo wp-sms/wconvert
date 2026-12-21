@@ -139,6 +139,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, initialReview
   const { saved, imported, baseline, savedSnapshot } = draft;
   const [savedGoal, setSavedGoal] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
+  const [publishedConfig, setPublishedConfig] = useState<Record<string, unknown> | null>(null);
   const [analyticsParent, setAnalyticsParent] = useState<string | null>(null);
   const [canChangeGoal, setCanChangeGoal] = useState(true);
   const [unpublishedChanges, setUnpublishedChanges] = useState(false);
@@ -384,6 +385,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, initialReview
         dispatchDraft({ type: 'load', snapshot: { name: optin.name, config: optin.config, goal: optin.goal } });
         setSavedGoal(optin.goal);
         setPublishedAt(optin.published_at);
+        setPublishedConfig(optin.published_config ?? null);
         setCanChangeGoal(optin.can_change_goal);
         setAnalyticsParent(optin.parent_id ?? null);
         setUnpublishedChanges(optin.has_unpublished_changes);
@@ -575,6 +577,11 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, initialReview
       notePublished();
       setFirstCampaign(false);
       setPublishedAt(accepted.published_at);
+      setPublishedConfig(
+        'published_config' in accepted && accepted.published_config && typeof accepted.published_config === 'object'
+          ? (accepted.published_config as Record<string, unknown>)
+          : config,
+      );
       setCanChangeGoal(false);
       setUnpublishedChanges(accepted.has_unpublished_changes);
       setSuspended(accepted.suspended);
@@ -1056,6 +1063,9 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, initialReview
             inlinePlacement={config.inline_placement}
             bound={bound}
             template={template}
+            sampleTemplate={templateId !== undefined ? trees.get(templateId) : undefined}
+            draftConfig={config}
+            publishedConfig={publishedConfig}
             destinations={read(destinations)?.destinations ?? null}
             mappings={primaryMappings(config.integration_mappings, template)}
             fieldLabels={gallery.labels.fields}

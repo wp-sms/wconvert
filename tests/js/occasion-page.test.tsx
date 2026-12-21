@@ -17,8 +17,13 @@ vi.mock('../../resources/admin/src/optins/api', async (importOriginal) => ({
   ...optins,
 }));
 const stats = vi.hoisted(() => ({ readReport: vi.fn(), readDashboard: vi.fn() }));
-vi.mock('../../resources/admin/src/stats/api', () => stats);
+vi.mock('../../resources/admin/src/stats/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../resources/admin/src/stats/api')>()),
+  ...stats,
+}));
+vi.mock('../../resources/admin/src/goals/api', () => ({ listGoals: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../resources/admin/src/optins/CampaignDesign', () => ({ default: () => null }));
+vi.mock('../../resources/admin/src/optins/CampaignDetails', () => ({ default: () => null }));
 
 const { OccasionPage } = await import('../../resources/admin/src/occasions/OccasionPage');
 
@@ -48,15 +53,14 @@ it('names the occasion in its edit dialog', async () => {
   expect(await screen.findByRole('dialog', { name: BLACK_FRIDAY.name })).toBeInTheDocument();
 });
 
-it('gives each campaign the list’s row menu, without Details or A/B tests', async () => {
+it('gives each campaign the list’s row menu with Details, without A/B tests', async () => {
   page();
   await userEvent.click(await screen.findByRole('button', { name: 'More actions for Black Friday bar' }));
 
   const menu = screen.getByRole('menu', { name: 'More actions for Black Friday bar' });
-  for (const item of ['Preview on site', 'View report', 'Duplicate as draft', 'Unpublish campaign', 'Delete campaign']) {
+  for (const item of ['Details', 'Preview on site', 'View report', 'Duplicate as draft', 'Unpublish campaign', 'Delete campaign']) {
     expect(within(menu).getByRole('menuitem', { name: new RegExp(item) })).toBeInTheDocument();
   }
-  expect(within(menu).queryByRole('menuitem', { name: /Details/ })).not.toBeInTheDocument();
   expect(within(menu).queryByRole('menuitem', { name: /A\/B test/ })).not.toBeInTheDocument();
 });
 

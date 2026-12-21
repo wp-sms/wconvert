@@ -292,6 +292,8 @@ export interface OptinDraft extends OptinState {
   name: string;
   goal: string;
   config: Record<string, unknown>;
+  /** Currently live published snapshot, or null for drafts never published. */
+  published_config?: Record<string, unknown> | null;
   /**
    * What the other arms of this Optin's A/B test convert on, or null where it
    * is not part of one.

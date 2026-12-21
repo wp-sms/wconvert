@@ -83,19 +83,35 @@ describe('an occasion’s totals', () => {
   });
   const goal = (action: GoalReport['action'], optins: OptinReport[]) => ({ action, optins } as unknown as GoalReport);
 
-  it('adds shown and dismissed across campaigns, and counts clicks only from click goals', () => {
+  it('adds shown and dismissed across campaigns, and tracks submissions and clicks separately without mixing acts', () => {
     const report = { goals: [
       goal('click', [numbers('bar', 9000, 600, 1400), numbers('popup', 5000, 500, 1300), numbers('arm', 1000, 100, 100, 'popup'), numbers('elsewhere', 999, 99, 9)]),
       goal('submit', [numbers('teaser', 3000, 200, 500)]),
     ] } as Pick<DashboardPayload, 'goals'>;
     const totals = occasionTotals(report, new Set(['bar', 'popup', 'teaser']));
-    expect(totals).toEqual({ shown: 18000, clicks: 1200, clickRate: 1200 / 15000, dismissed: 3300, counted: true });
+    expect(totals).toEqual({
+      shown: 18000,
+      outcomes: [
+        { key: 'submit', label: 'Submissions', count: 200, rate: 200 / 3000 },
+        { key: 'click', label: 'Clicks', count: 1200, rate: 1200 / 15000 },
+      ],
+      submissions: 200,
+      submissionRate: 200 / 3000,
+      hasSubmissions: true,
+      clicks: 1200,
+      clickRate: 1200 / 15000,
+      dismissed: 3300,
+      counted: true,
+    });
   });
 
-  it('says when nothing here converts on a click', () => {
+  it('says when nothing here converts on a click while keeping submissions counted', () => {
     const totals = occasionTotals({ goals: [goal('submit', [numbers('teaser', 10, 1, 1)])] }, new Set(['teaser']));
     expect(totals.counted).toBe(false);
     expect(totals.clicks).toBe(0);
+    expect(totals.hasSubmissions).toBe(true);
+    expect(totals.submissions).toBe(1);
+    expect(totals.submissionRate).toBe(0.1);
   });
 });
 

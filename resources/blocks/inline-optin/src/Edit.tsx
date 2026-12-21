@@ -142,9 +142,44 @@ export function Edit({
           comment here weighed — permission, fallback, success state — is
           WordPress's, and what is left is the "Copied" state.
         */}
+        {selected !== undefined && <CampaignPreviewSummary campaign={selected} />}
         {resolved !== undefined && <PlacedCampaign campaign={resolved} />}
         </div>
       </Placeholder>
+    </div>
+  );
+}
+
+/** Lightweight preview summary card so authors confirm which inline campaign is embedded without loading the builder. */
+function CampaignPreviewSummary({ campaign }: { campaign: InlineCampaign }): React.JSX.Element {
+  const isPublished = campaign.status === 'published';
+  const fields = campaign.fields ?? [];
+
+  return (
+    <div className="wconvert-inline-block__summary" aria-label={__('Selected campaign preview', 'wconvert')}>
+      <div className="wconvert-inline-block__summary-head">
+        <span className={`wconvert-inline-block__status ${isPublished ? 'is-published' : 'is-draft'}`}>
+          {isPublished ? __('Published', 'wconvert') : __('Draft', 'wconvert')}
+        </span>
+        {campaign.goalLabel && <span className="wconvert-inline-block__meta">{campaign.goalLabel}</span>}
+      </div>
+      {campaign.headline && <p className="wconvert-inline-block__headline"><bdi>{campaign.headline}</bdi></p>}
+      {(fields.length > 0 || campaign.cta) && (
+        <dl className="wconvert-inline-block__facts">
+          {fields.length > 0 && (
+            <div>
+              <dt>{__('Fields', 'wconvert')}</dt>
+              <dd>{fields.join(' · ')}</dd>
+            </div>
+          )}
+          {campaign.cta && (
+            <div>
+              <dt>{__('Button', 'wconvert')}</dt>
+              <dd><bdi>{campaign.cta}</bdi></dd>
+            </div>
+          )}
+        </dl>
+      )}
     </div>
   );
 }

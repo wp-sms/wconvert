@@ -1,6 +1,6 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Search, Split } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Megaphone, Search, Split } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { NativeSelect } from '../components/ui/native-select';
 import { PickerSearch } from '../discovery/PickerSearch';
@@ -24,7 +24,9 @@ import {
   reportHref,
   type ReportQuery,
 } from '../nav';
-import { publishOptin, unpublishOptin, declareWinner } from '../optins/api';
+import { publishOptin, unpublishOptin, declareWinner, readCampaignPreviews, type CampaignPreview } from '../optins/api';
+import { CampaignThumbnail } from '../optins/designChunks';
+import type { Template } from '@renderer/types';
 import { adminSettings, canAdminister } from '../settings';
 import { periodOf, type DashboardPayload, type GoalReport, type Numbers, type OptinReport } from './api';
 import { formatCount, formatRate } from './format';
@@ -686,6 +688,46 @@ function CampaignActions({
     </>
   );
 }
+/** Extract a concise human-readable difference cue between the original arm and a variant. */
+function findFirstText(template: Template, type: 'heading' | 'button'): string {
+  const walk = (node: unknown): string | null => {
+    if (!node || typeof node !== 'object') return null;
+    const rec = node as Record<string, unknown>;
+    if (rec.hidden === true) return null;
+    if (rec.type === type) {
+      const value = type === 'button' ? rec.label : rec.text;
+      if (typeof value === 'string' && value.trim() !== '') return value.trim();
+    }
+    if (Array.isArray(rec.children)) {
+      for (const child of rec.children) {
+        const hit = walk(child);
+        if (hit !== null) return hit;
+      }
+    }
+    return null;
+  };
+  for (const step of template.tree.steps) {
+    const hit = walk(step.content);
+    if (hit !== null) return hit;
+  }
+  return '';
+}
+
+function describeArmDifference(base: CampaignPreview | undefined, variant: CampaignPreview | undefined): string | null {
+  if (!base?.template || !variant?.template) return null;
+  if (base.display_type !== variant.display_type) return __('Different format', 'wconvert');
+  const diffs: string[] = [];
+  if (findFirstText(base.template, 'heading') !== findFirstText(variant.template, 'heading')) diffs.push(__('Headline', 'wconvert'));
+  if (findFirstText(base.template, 'button') !== findFirstText(variant.template, 'button')) diffs.push(__('Button', 'wconvert'));
+  if (JSON.stringify(base.template.tokens ?? {}) !== JSON.stringify(variant.template.tokens ?? {})) diffs.push(__('Look & colors', 'wconvert'));
+  if (base.template.tree.steps.length !== variant.template.tree.steps.length) diffs.push(__('Screens', 'wconvert'));
+  if (diffs.length > 0) {
+    return sprintf(/* translators: %s: list of differences, e.g. “Headline · Look & colors”. */ __('Differs in: %s', 'wconvert'), diffs.join(' · '));
+  }
+  if (JSON.stringify(base.template.tree) !== JSON.stringify(variant.template.tree)) return __('Different content', 'wconvert');
+  return null;
+}
+
 export function Experiment({
   card,
   optin,
@@ -701,8 +743,26 @@ export function Experiment({
   const [chosen, setChosen] = useState<OptinReport | null>(null),
     [busy, setBusy] = useState(false),
     // Which variant's choice failed: the failure is drawn on that variant's card.
-    [failure, setFailure] = useState<{ arm: OptinReport; message: string } | null>(null);
+    [failure, setFailure] = useState<{ arm: OptinReport; message: string } | null>(null),
+    [previews, setPreviews] = useState<Record<string, CampaignPreview>>({});
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const armIdsKey = useMemo(() => (family ? family.arms.map((arm) => arm.id).join(',') : ''), [family]);
+
+  useEffect(() => {
+    if (!armIdsKey || typeof readCampaignPreviews !== 'function') return;
+    const controller = new AbortController();
+    let active = true;
+    const ids = armIdsKey.split(',');
+    void Promise.resolve(readCampaignPreviews(ids, controller.signal))
+      .then((rows) => {
+        if (active && Array.isArray(rows)) {
+          setPreviews(Object.fromEntries(rows.map((row) => [row.id, row])));
+        }
+      })
+      .catch(() => { /* Previews are an enhancement; metrics remain readable if unavailable. */ });
+    return () => { active = false; controller.abort(); };
+  }, [armIdsKey]);
+
   if (!family || family.arms.length < 2)
     return (
       <>
@@ -716,6 +776,7 @@ export function Experiment({
       </>
     );
   const arms = bestFirst(family.arms);
+  const rootPreview = previews[family.root.id];
   const live = family.arms.filter((a) => a.status !== 'historical');
   const canChoose =
     adminSettings()?.variants?.availability === 'ready' &&
@@ -749,12 +810,26 @@ export function Experiment({
       />
       <VariantDifference arms={arms} />
       <div className="wa-experiment-grid">
-        {arms.map((arm) => (
+        {arms.map((arm) => {
+          const preview = previews[arm.id];
+          const isRoot = arm.id === family.root.id;
+          const diff = isRoot ? __('Original design', 'wconvert') : describeArmDifference(rootPreview, preview);
+          return (
           <div className="wa-panel wa-arm" key={arm.id}>
             {failure?.arm.id === arm.id && <RegionError message={failure.message} action={<TryAgain busy={busy} onClick={() => void choose(arm)} />} />}
-            <div className="wa-detail-heading">
-              <h2><bdi>{arm.name}</bdi></h2>
-              <Status value={arm.status} />
+            <div className="wa-arm-head">
+              <div className="wa-arm-thumbnail" aria-hidden="true">
+                {preview?.template
+                  ? <CampaignThumbnail template={preview.template} displayType={preview.display_type} />
+                  : <div className="wconvert-preview-placeholder"><Megaphone aria-hidden="true" /></div>}
+              </div>
+              <div className="wa-arm-identity">
+                <div className="wa-detail-heading">
+                  <h2><bdi>{arm.name}</bdi></h2>
+                  <Status value={arm.status} />
+                </div>
+                {diff && <p className="wa-arm-diff">{diff}</p>}
+              </div>
             </div>
             <Totals
               card={card}
@@ -788,7 +863,8 @@ export function Experiment({
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
       <ConfirmDialog
         open={chosen !== null}

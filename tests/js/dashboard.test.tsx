@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
   publishOptin: vi.fn(),
   unpublishOptin: vi.fn(),
   declareWinner: vi.fn(),
+  readCampaignPreviews: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../../resources/admin/src/stats/api', async (actual) => ({
   ...(await actual<typeof import('../../resources/admin/src/stats/api')>()),
@@ -42,6 +43,10 @@ vi.mock('../../resources/admin/src/optins/api', () => ({
   publishOptin: api.publishOptin,
   unpublishOptin: api.unpublishOptin,
   declareWinner: api.declareWinner,
+  readCampaignPreviews: api.readCampaignPreviews,
+}));
+vi.mock('../../resources/admin/src/optins/CampaignDesign', () => ({
+  default: ({ displayType }: { displayType: string }) => <div data-testid="arm-thumbnail" data-display-type={displayType} />,
 }));
 import { Dashboard } from '../../resources/admin/src/stats/Dashboard';
 import { Change, changeOf, rateChange } from '../../resources/admin/src/stats/ReportDetails';
@@ -1067,6 +1072,34 @@ describe('A/B comparison', () => {
     api.readReport.mockResolvedValue({ ...payload(), goals: [arms(1000)] });
     render(<Dashboard query={{ experiment: 'email' }} />);
     expect(await screen.findByText(/enough traffic to compare; this is still not proof\.$/)).toBeInTheDocument();
+  });
+
+  it('WC-018: renders arm thumbnails and a concise difference cue on variant cards', async () => {
+    const baseTemplate = {
+      tokens: { accent: '#111111' },
+      tree: {
+        v: 2,
+        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'stack', children: [{ type: 'heading', text: 'Join our list' }] } }],
+        submissions: [],
+      },
+    };
+    const variantTemplate = {
+      tokens: { accent: '#2255cc' },
+      tree: {
+        v: 2,
+        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'stack', children: [{ type: 'heading', text: 'Get 15% off today' }] } }],
+        submissions: [],
+      },
+    };
+    api.readReport.mockResolvedValue({ ...payload(), goals: [arms(1000)] });
+    api.readCampaignPreviews.mockResolvedValueOnce([
+      { id: 'email', display_type: 'popup', template: baseTemplate },
+      { id: 'arm', display_type: 'popup', template: variantTemplate },
+    ]);
+    render(<Dashboard query={{ experiment: 'email' }} />);
+    expect(await screen.findByText('Original design')).toBeInTheDocument();
+    expect(await screen.findByText('Differs in: Headline · Look & colors')).toBeInTheDocument();
+    expect(await screen.findAllByTestId('arm-thumbnail')).toHaveLength(2);
   });
 });
 

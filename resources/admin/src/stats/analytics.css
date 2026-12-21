@@ -329,6 +329,37 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
+.wa-arm-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 18px 0;
+  padding-inline: 22px;
+  min-inline-size: 0;
+}
+.wa-arm-thumbnail {
+  inline-size: 112px;
+  block-size: 84px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.wa-arm-identity {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.wa-arm-identity > .wa-detail-heading {
+  margin: 0;
+  padding: 0;
+}
+.wa-arm-diff {
+  margin-block: 4px 0;
+  font-size: var(--text-micro);
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
 .wa-arm > .wa-detail-heading {
   padding: 0 22px;
 }

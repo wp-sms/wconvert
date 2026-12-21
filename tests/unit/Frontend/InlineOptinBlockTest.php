@@ -367,6 +367,82 @@ final class InlineOptinBlockTest extends TestCase
         return $id;
     }
 
+    public function testItSummarizesPublishedAndDraftInlineTemplatesForBlockPreview(): void
+    {
+        $template = [
+            'id' => 'inline-form',
+            'tree' => [
+                'v' => 2,
+                'steps' => [[
+                    'id' => 's1',
+                    'name' => 'Form',
+                    'kind' => 'input',
+                    'content' => [
+                        'type' => 'stack',
+                        'children' => [
+                            ['type' => 'heading', 'text' => 'Join our weekly studio notes'],
+                            ['type' => 'field', 'name' => 'name', 'label' => 'Your name'],
+                            ['type' => 'field', 'name' => 'email', 'label' => 'Email address'],
+                            ['type' => 'consent', 'text' => 'Send me emails'],
+                            ['type' => 'button', 'action' => 'submit', 'label' => 'Subscribe now'],
+                        ],
+                    ],
+                ]],
+                'submissions' => [],
+            ],
+        ];
+
+        $published = $this->optins->create('Studio Notes Inline', 'grow_email_list', [
+            'display_type' => 'inline',
+            'display_rules' => \WConvert\Rules\DisplayPlan::immediate(),
+            'template' => $template,
+        ]);
+        $this->optins->publish($published->id);
+
+        $draft = $this->optins->create('Consultation Draft', 'collect_enquiries', [
+            'display_type' => 'inline',
+            'display_rules' => \WConvert\Rules\DisplayPlan::immediate(),
+            'template' => [
+                'id' => 'inline-enquiry',
+                'tree' => [
+                    'v' => 2,
+                    'steps' => [[
+                        'id' => 's1',
+                        'name' => 'Ask',
+                        'kind' => 'input',
+                        'content' => [
+                            'type' => 'stack',
+                            'children' => [
+                                ['type' => 'heading', 'text' => 'Request a quote'],
+                                ['type' => 'field', 'name' => 'email', 'label' => 'Email'],
+                                ['type' => 'followup', 'label' => 'Project details'],
+                                ['type' => 'button', 'action' => 'submit', 'label' => 'Send enquiry'],
+                            ],
+                        ],
+                    ]],
+                    'submissions' => [],
+                ],
+            ],
+        ]);
+
+        $campaigns = $this->payload()['campaigns'];
+        $byId = [];
+        foreach ($campaigns as $campaign) {
+            $byId[$campaign['id']] = $campaign;
+        }
+
+        $this->assertSame('Grow my email list', $byId[$published->id]['goalLabel']);
+        $this->assertSame('Join our weekly studio notes', $byId[$published->id]['headline']);
+        $this->assertSame(['Name', 'Email', 'Consent'], $byId[$published->id]['fields']);
+        $this->assertSame('Subscribe now', $byId[$published->id]['cta']);
+
+        $this->assertSame('draft', $byId[$draft->id]['status']);
+        $this->assertSame('Collect enquiries', $byId[$draft->id]['goalLabel']);
+        $this->assertSame('Request a quote', $byId[$draft->id]['headline']);
+        $this->assertSame(['Email', 'Project details'], $byId[$draft->id]['fields']);
+        $this->assertSame('Send enquiry', $byId[$draft->id]['cta']);
+    }
+
     /**
      * What `provideTheOptinList()` put on `window`, decoded.
      *
@@ -374,7 +450,7 @@ final class InlineOptinBlockTest extends TestCase
      * the editor gets is the JSON, and a shape that survives `wp_json_encode`
      * is the thing worth asserting.
      *
-     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string}>, manageUrl: ?string, createUrl: ?string}
+     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string, goalLabel: ?string, headline: ?string, fields: list<string>, cta: ?string}>, manageUrl: ?string, createUrl: ?string}
      */
     private function payload(): array
     {

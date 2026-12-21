@@ -24,6 +24,7 @@ import { type JourneyRepair } from './structure/journeyReadiness';
 import { capturesTaken } from './structure/tree';
 import { summarise, summaryOf } from './rules/summaries';
 import { ISSUE, consentIn, followIssue, type CampaignIssue, type IssueRoutes } from './readiness/campaignIssues';
+import { placeholderReminders, summarizeDraftChanges } from './readiness/publishChanges';
 import { PlacementGuidance } from './PlacementGuidance';
 import { inlinePlacementLabel } from '../inlinePlacement';
 import { physicalPlacementLabel, resolvedPlacement } from './PlacementControl';
@@ -48,6 +49,8 @@ function fixLabel(issue: CampaignIssue): string {
 export interface ReadinessReviewDialogProps extends ReadinessDialogProps {
   readonly open: boolean;
   readonly session: number;
+  readonly dismissedReminders?: ReadonlySet<string>;
+  readonly onDismissReminder?: (key: string) => void;
   readonly onOpenChange: (open: boolean) => void;
   readonly onResumeChange: (resume: 'blocker' | 'row' | false) => void;
   readonly triggerRef: RefObject<HTMLButtonElement | null>;
@@ -57,6 +60,8 @@ export interface ReadinessReviewDialogProps extends ReadinessDialogProps {
 export function ReadinessReviewDialog({
   open,
   session,
+  dismissedReminders,
+  onDismissReminder,
   onOpenChange,
   onResumeChange,
   triggerRef,
@@ -78,6 +83,9 @@ export function ReadinessReviewDialog({
   inlinePlacement,
   bound,
   template,
+  sampleTemplate,
+  draftConfig,
+  publishedConfig,
   destinations,
   mappings,
   fieldLabels,
@@ -151,7 +159,15 @@ export function ReadinessReviewDialog({
     const expectsConsent = reviewsPrivacy && outcome?.audience_channel != null;
     const blocking = issues.filter(issue => issue.blocks);
     // Privacy's own problems are review items now; its one fact line is Consent (ADR 0138).
-    const warnings = issues.filter(issue => !issue.blocks && (issue.section === undefined || issue.section === 'privacy'));
+    const reminders = placeholderReminders(template, sampleTemplate)
+      .filter(reminder => !dismissedReminders?.has(reminder.key));
+    const warnings: Array<CampaignIssue & { readonly dismissible?: boolean }> = [
+      ...issues.filter(issue => !issue.blocks && (issue.section === undefined || issue.section === 'privacy')),
+      ...reminders,
+    ];
+    const draftChanges = optin.published_at !== null && (dirty || optin.has_unpublished_changes)
+      ? summarizeDraftChanges(draftConfig, publishedConfig)
+      : [];
     const unchecked = bound.length > 0 && destinations === null ? [__('Destination details could not be checked. Open Destinations to refresh them.', 'wconvert')] : [];
     const forwarding = captureMode === 'local' || bound.length === 0
       ? {
@@ -265,6 +281,15 @@ export function ReadinessReviewDialog({
                   <GoalMeasure goal={goal} />
                 </CampaignOverview>
               </section>
+              {draftChanges.length > 0 && (
+                <ReviewSection title={__('Changes since live', 'wconvert')}>
+                  <ul className="wconvert-launch-review__changes">
+                    {draftChanges.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </ReviewSection>
+              )}
               <ReviewSection title={__('How it runs', 'wconvert')}>
                 <FactList facts={facts} />
                 {displayType === 'fullscreen' && (
@@ -292,7 +317,12 @@ export function ReadinessReviewDialog({
                       <li key={problem.key}>
                         {problem.key === ISSUE.policyPage
                           ? <>{problem.said}{' '}<a href="options-privacy.php" target="_blank" rel="noreferrer">{__('Set the Privacy Policy page', 'wconvert')}</a></>
-                          : <button type="button" className="wconvert-readiness__go" onClick={() => fix(problem)}>{problem.said}</button>}
+                          : problem.dismissible && onDismissReminder
+                            ? <span className="wconvert-launch-review__reminder-row">
+                                <button type="button" className="wconvert-readiness__go" onClick={() => fix(problem)}>{problem.said}</button>
+                                <button type="button" className="wconvert-launch-review__dismiss" onClick={() => onDismissReminder(problem.key)}>{__('Dismiss', 'wconvert')}</button>
+                              </span>
+                            : <button type="button" className="wconvert-readiness__go" onClick={() => fix(problem)}>{problem.said}</button>}
                       </li>
                     ))}
                   </ul>

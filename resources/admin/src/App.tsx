@@ -57,6 +57,7 @@ export function App() {
   const [campaignBusy, setCampaignBusy] = useState(false);
   // Null until the list is in, so the header's occasion menu never flashes on an empty site.
   const [campaignsEmpty, setCampaignsEmpty] = useState<boolean | null>(null);
+  const [occasionsCount, setOccasionsCount] = useState<number | null>(null);
   const campaignBusyRef = useRef(false);
   const onCampaignEditingStateChange = useCallback((state: EditingState) => {
     campaignBusyRef.current = state.busy;
@@ -178,7 +179,7 @@ export function App() {
         {/* Import is here even before the site has an occasion (#280), but
             not before its first campaign: a new site's only door is the
             getting-started card (ADR 0176). */}
-        {campaignsEmpty === false && <ImportOccasionMenu disabled={campaignBusy} onImported={(imported) => { setNotice(imported); setListVersion((n) => n + 1); }}
+        {campaignsEmpty === false && <ImportOccasionMenu disabled={campaignBusy} prominent={occasionsCount === 0} onImported={(imported) => { setNotice(imported); setListVersion((n) => n + 1); }}
           onCreated={(occasion) => navigate(occasionHref(occasion))} />}
         {!campaignsEmpty && createButton}
       </> : isAdmin && section === 'leads' && leadsView !== 'issues' && sendingCount !== null && sendingCount > 0
@@ -206,6 +207,7 @@ export function App() {
           onEditingStateChange={onCampaignEditingStateChange}
           onCreate={startCreating}
           onEmptyChange={setCampaignsEmpty}
+          onOccasionsCountChange={setOccasionsCount}
           onCancelCreate={() => navigate(optinsHref({ occasion: route.occasion }))}
           // A new campaign's editor returns to the list, never back into creation.
           onEdit={(id) => navigation.requestNavigation(editorHref(id, creating ? hashFor('optins') : navigation.hash || hashFor('optins')))}
@@ -250,6 +252,7 @@ function OptinsSection({
   onEditingStateChange,
   onCreate,
   onEmptyChange,
+  onOccasionsCountChange,
   onCancelCreate,
   onEdit,
   onReview,
@@ -266,6 +269,7 @@ function OptinsSection({
   onEditingStateChange: (state: EditingState) => void;
   onCreate: () => void;
   onEmptyChange: (empty: boolean | null) => void;
+  onOccasionsCountChange: (count: number | null) => void;
   onCancelCreate: () => void;
   onEdit: (id: string) => void;
   onReview: (id: string) => void;
@@ -284,6 +288,7 @@ function OptinsSection({
   return (
     <div className="flex flex-col gap-5">
       <OptinList onEdit={onEdit} onReview={onReview} onCreate={onCreate} onBusyChange={onListBusyChange} onEmptyChange={onEmptyChange}
+        onOccasionsCountChange={onOccasionsCountChange}
         occasion={occasion} notice={notice} onDismissNotice={onDismissNotice} onOccasionChange={onOccasionChange}
         onOpenOccasion={onOpenOccasion} onCreateInOccasion={onCreateInOccasion} />
     </div>

@@ -16,8 +16,10 @@ import { formatCount } from '../lib/format';
  * when an agency's file arrives. Imported campaigns land as drafts and the
  * list says which did not.
  */
-export function ImportOccasionMenu({ disabled = false, onImported, onCreated }: {
+export function ImportOccasionMenu({ disabled = false, prominent = false, onImported, onCreated }: {
   disabled?: boolean;
+  /** Surface a direct outline CTA on sites that have campaigns but no occasions yet. */
+  prominent?: boolean;
   onImported: (notice: OccasionNotice) => void;
   /** A new occasion was saved: its page is where campaigns are made for it. */
   onCreated: (id: string) => void;
@@ -25,7 +27,23 @@ export function ImportOccasionMenu({ disabled = false, onImported, onCreated }: 
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const planTrigger = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
   return <>
+    {prominent && (
+      <Button
+        ref={planTrigger}
+        variant="outline"
+        disabled={disabled}
+        onClick={() => {
+          returnFocus.current = planTrigger.current;
+          setCreating(true);
+        }}
+      >
+        <CalendarPlus aria-hidden="true" />
+        {__('Plan an occasion', 'wconvert')}
+      </Button>
+    )}
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button ref={trigger} variant="outline" size="icon" disabled={disabled} aria-label={__('More campaign actions', 'wconvert')}>
@@ -34,12 +52,12 @@ export function ImportOccasionMenu({ disabled = false, onImported, onCreated }: 
       </DropdownMenuTrigger>
       <OptionMenuContent align="end" sideOffset={5} aria-label={__('More campaign actions', 'wconvert')}>
         <OptionGroup>
-          <OptionItem icon={CalendarPlus} name={__('New occasion', 'wconvert')} onSelect={() => setCreating(true)} />
+          <OptionItem icon={CalendarPlus} name={__('New occasion', 'wconvert')} onSelect={() => { returnFocus.current = trigger.current; setCreating(true); }} />
           <OptionItem icon={Upload} name={__('Import occasion', 'wconvert')} onSelect={() => setOpen(true)} />
         </OptionGroup>
       </OptionMenuContent>
     </DropdownMenu>
-    {creating && <NewOccasionDialog returnFocusTo={trigger} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); onCreated(id); }} />}
+    {creating && <NewOccasionDialog returnFocusTo={returnFocus} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); onCreated(id); }} />}
     {open && <ImportDialog returnFocusTo={trigger} onClose={() => setOpen(false)} onImported={(notice) => { setOpen(false); onImported(notice); }} />}
   </>;
 }

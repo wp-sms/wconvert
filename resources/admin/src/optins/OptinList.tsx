@@ -85,6 +85,7 @@ export function OptinList({
   onCreate,
   onBusyChange,
   onEmptyChange,
+  onOccasionsCountChange,
   occasion,
   notice = null,
   onDismissNotice,
@@ -98,6 +99,8 @@ export function OptinList({
   onBusyChange?: (busy: boolean) => void;
   /** An empty list carries the one Create button, so the header drops its own. Null until the list is in. */
   onEmptyChange?: (empty: boolean | null) => void;
+  /** How many occasions exist on this site, or null until loaded. */
+  onOccasionsCountChange?: (count: number | null) => void;
   /** The Occasion filter, from the address so it survives a reload (ADR 0149). */
   occasion?: string;
   /** What an import did, kept above the rows it added. */
@@ -165,6 +168,7 @@ export function OptinList({
     readOccasions().then((data) => { if (active) setOccasions(data.items); }, () => { if (active) setOccasions([]); });
     return () => { active = false; };
   }, [refreshKey]);
+  useEffect(() => onOccasionsCountChange?.(occasions === null ? null : occasions.length), [occasions, onOccasionsCountChange]);
   const returnFocus = useRef<HTMLElement | null>(null);
   const createFocus = useRef<HTMLButtonElement>(null);
   const refresh = useCallback(async () => {
