@@ -172,6 +172,7 @@ export function LeadDetail({
   onBack,
   backRef,
   onSeeAll,
+  onDelete,
   onErase,
   notSent = [],
 }: {
@@ -184,6 +185,8 @@ export function LeadDetail({
   onBack: () => void;
   backRef?: Ref<HTMLButtonElement>;
   onSeeAll?: (contact: string) => void;
+  /** Permanently deletes only this single submission (non-GDPR cleanup). */
+  onDelete?: (lead: Lead) => void;
   onErase?: (contact: string) => void;
   notSent?: readonly NotSent[];
 }) {
@@ -218,7 +221,7 @@ export function LeadDetail({
   const cameFrom: IconFact[] = [
     { icon: Megaphone, label: __('Campaign', 'wconvert'), text: asWritten(<CampaignLink id={lead.optin_id} name={campaign} returnTo={returnTo} />) },
     ...(goal ? [{ icon: Target, label: __('Goal', 'wconvert'), text: asWritten(goal) }] : []),
-    ...(fields.page_url ? [{ icon: Globe, label: __('Page', 'wconvert'), text: <bdi dir="ltr" className="break-all">{fields.page_url}</bdi> }] : []),
+    ...(fields.page_url ? [{ icon: Globe, label: __('Page', 'wconvert'), text: <bdi dir="ltr" className="[overflow-wrap:anywhere]">{fields.page_url}</bdi> }] : []),
     { icon: CalendarDays, label: __('When', 'wconvert'), text: <time dateTime={lead.created_at.replace(' ', 'T')}>{submitted}</time> },
   ];
 
@@ -271,18 +274,28 @@ export function LeadDetail({
             <Facts facts={other} />
           </Disclosure>
         )}
+        {(onDelete || (contact !== null && onErase)) && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            {onDelete && (
+              <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onDelete(lead)}>
+                <Trash2 aria-hidden="true" />
+                {__('Delete this submission', 'wconvert')}
+              </Button>
+            )}
+            {contact !== null && onErase && (
+              <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onErase(contact)}>
+                <Trash2 aria-hidden="true" />
+                {lead.email ? __('Delete all from this email', 'wconvert') : __('Delete all from this phone', 'wconvert')}
+              </Button>
+            )}
+          </div>
+        )}
       </AdminDialogBody>
       <AdminDialogFooter
         back={<Button ref={backRef} variant="outline" onClick={onBack}>
           {closes ? __('Done', 'wconvert') : <><ArrowLeft aria-hidden="true" className="rtl:-scale-x-100" />{__('Back', 'wconvert')}</>}
         </Button>}
       >
-        {contact !== null && onErase && (
-          <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onErase(contact)}>
-            <Trash2 aria-hidden="true" />
-            {lead.email ? __('Delete all from this email', 'wconvert') : __('Delete all from this phone', 'wconvert')}
-          </Button>
-        )}
         {contact !== null && onSeeAll && count !== null && count > 1 && (
           <Button onClick={() => onSeeAll(contact)}>
             {framed(

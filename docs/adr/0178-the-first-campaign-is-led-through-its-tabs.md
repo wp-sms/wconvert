@@ -35,7 +35,11 @@ WConvert's starting settings.
    primary button reads "Next: Display rules", then "Next: Destinations", then
    "Review & publish", skipping any tab already opened for that draft — by a
    click, an issue's link or `?tab=rules`. The tabs stay free; Next only
-   changes where the button goes. The fact is the existing `first_publish`
+   changes where the button goes. *(Clarified 2026-12-21: `Next:` buttons carry
+   no warning icon or blocker count so site-level advisories do not alarm
+   beginners before they reach `Review & publish`, and Step 2 of Getting Started
+   deep-links with `?review=1` directly into the Review & publish dialog.)* The
+   fact is the existing `first_publish`
    milestone, handed to the page as `firstPublished` and set in the page after
    a publish; no new option. The milestone is never cleared, so deleting every
    campaign later does not bring Next back.

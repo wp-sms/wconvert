@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChevronRight, Download, Inbox, Plus, Search, Trash2 } from 'lucide-react';
 import { InfoTip } from '../shell/InfoTip';
+import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { NativeSelect } from '../components/ui/native-select';
 import { AdminDialog, AdminDialogContent } from '../shell/AdminDialog';
@@ -13,14 +14,14 @@ import { EmptyState } from '../shell/EmptyState';
 import { OptionStrip } from '../shell/OptionStrip';
 import { Region, RegionBody, RegionError, RegionErrorState } from '../shell/Region';
 import { ListFoot, PageSteps } from '../shell/ListFoot';
-import { Toolbar } from '../shell/Toolbar';
+import { Toolbar, ToolbarCount } from '../shell/Toolbar';
 import { LineSkeleton } from '../shell/LineSkeleton';
 import { LOADING, failed, messageOf, ready, type Loadable } from '../shell/loadable';
 import { formatCount, formatDay, formatRange, formatWhen } from '../lib/format';
 import { PickerSearch } from '../discovery/PickerSearch';
 import { canAdminister } from '../settings';
-import { canExport, eraseIdentifier, exportLeads, readLog, type Lead, type LeadGroup, type LeadLog as LeadLogPayload, type LeadPage, type LeadQuery } from './api';
-import { EventTable } from './EventTable';
+import { canExport, deleteLeads, eraseIdentifier, exportLeads, readLog, type Lead, type LeadGroup, type LeadLog as LeadLogPayload, type LeadPage, type LeadQuery } from './api';
+import { EventTable, LeadAvatar } from './EventTable';
 import { ExportMenu } from './ExportMenu';
 import { useNotSent, type NotSent } from './notSent';
 import { LeadDetail, framed, submissionCount, type CampaignName } from './LeadDetail';
@@ -95,6 +96,15 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
   const [erasing, setErasing] = useState(false);
   const [erasureError, setErasureError] = useState<string | null>(null);
   const [erasureNotice, setErasureNotice] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [pendingDelete, setPendingDelete] = useState<readonly string[] | null>(null);
+  const deleteReturn = useRef<HTMLElement | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [scope, cursor]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +195,26 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
     setOpened(null);
     startErasure(contact, trigger.current);
   };
+  const deleteFrom = (lead: Lead) => {
+    setOpened(null);
+    deleteReturn.current = trigger.current;
+    setDeleteError(null);
+    setPendingDelete([lead.id]);
+  };
+  const toggleSelect = (id: string) => {
+    setSelectedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const toggleAllOnPage = (checked: boolean) => {
+    setSelectedIds(checked && data ? new Set(data.leads.map((lead) => lead.id)) : new Set());
+  };
+  const visibleSelected = !shownGrouped && data ? data.leads.filter((lead) => selectedIds.has(lead.id)).map((lead) => lead.id) : [];
+  const otherLabel = journeysSupported() ? __('Lead magnets & quizzes', 'wconvert') : __('Lead magnets', 'wconvert');
+  const showOtherTab = (data?.purpose_counts?.other ?? 0) > 0 || requested.purpose === 'other';
   const oldestFirst = applied.query.order === 'oldest';
   const next = () => {
     if (!data?.next_cursor) return;
@@ -247,8 +277,9 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
             { value: 'all', label: __('All submissions', 'wconvert'), count: data?.purpose_counts?.all },
             { value: 'subscribers', label: __('Subscribers', 'wconvert'), count: data?.purpose_counts?.subscribers },
             { value: 'enquiries', label: __('Enquiries', 'wconvert'), count: data?.purpose_counts?.enquiries },
+            ...(showOtherTab ? [{ value: 'other', label: otherLabel, count: data?.purpose_counts?.other }] : []),
           ]}
-          onChange={(value) => changeQuery({ ...requested, purpose: value === 'subscribers' || value === 'enquiries' ? value : undefined })}
+          onChange={(value) => changeQuery({ ...requested, purpose: value === 'subscribers' || value === 'enquiries' || value === 'other' ? value : undefined })}
         />
         <HistoryFilters query={requested} optins={optins} onApply={changeQuery} />
       </RegionBody>}
@@ -301,25 +332,72 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
           </EmptyState>
       ) : shownGrouped ? <DataTable>
         <DataTableHead><DataTableColumn>{__('Email or phone', 'wconvert')}</DataTableColumn><DataTableColumn numeric>{__('Submissions', 'wconvert')}</DataTableColumn><DataTableColumn>{__('Last submitted', 'wconvert')}</DataTableColumn><DataTableActionsColumn>{__('Actions', 'wconvert')}</DataTableActionsColumn></DataTableHead>
-        <DataTableBody>{data.groups.map((group) => <DataTableRow key={group.identifier}>
-          <DataTableCell label={__('Email or phone', 'wconvert')} heading>
-            <button
-              type="button"
-              className="w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}
-            >
-              <bdi dir="ltr" className="break-all">{group.identifier}</bdi>
-            </button>
-          </DataTableCell>
-          <DataTableCell label={__('Submissions', 'wconvert')} numeric>{formatCount(group.submissions)}</DataTableCell>
-          <DataTableCell label={__('Last submitted', 'wconvert')}>{group.latest_at === null ? '—' : <time className="text-note" dateTime={group.latest_at.replace(' ', 'T')} title={formatWhen(group.latest_at, 'detail')}>{formatWhen(group.latest_at, 'list')}</time>}</DataTableCell>
-          <DataTableActions><Button variant="ghost" size="icon-sm" aria-label={sprintf(/* translators: %s: an email address or phone number. */ __('Open submissions from %s', 'wconvert'), group.identifier)} onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}>
-            <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </Button></DataTableActions>
-        </DataTableRow>)}</DataTableBody>
-      </DataTable> : <EventTable leads={data.leads} nameOf={nameOf} notSentOf={notSentOf} returnTo={leadsHref(applied.query)} onOpen={(lead, button) => open({ kind: 'submission', lead }, button)} />}
+        <DataTableBody>{data.groups.map((group) => {
+          const groupName = group.latest_name?.trim() || null;
+          const groupNotSent = notSentOf(group.latest_id).length > 0;
+          return <DataTableRow key={group.identifier}>
+            <DataTableCell label={__('Email or phone', 'wconvert')} heading>
+              <button
+                type="button"
+                className="w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}
+              >
+                <span className="flex items-center gap-3">
+                  <LeadAvatar name={groupName} />
+                  <span className="min-w-0">
+                    {groupName !== null && <span className="block text-start font-medium break-words"><bdi>{groupName}</bdi></span>}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <bdi dir="ltr" className={groupName !== null ? 'break-all text-note text-muted-foreground' : 'break-all font-medium'}>{group.identifier}</bdi>
+                      {groupNotSent && <Badge variant="warning">{__('Not sent', 'wconvert')}</Badge>}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            </DataTableCell>
+            <DataTableCell label={__('Submissions', 'wconvert')} numeric>{formatCount(group.submissions)}</DataTableCell>
+            <DataTableCell label={__('Last submitted', 'wconvert')}>{group.latest_at === null ? '—' : <time className="text-note" dateTime={group.latest_at.replace(' ', 'T')} title={formatWhen(group.latest_at, 'detail')}>{formatWhen(group.latest_at, 'list')}</time>}</DataTableCell>
+            <DataTableActions><Button variant="ghost" size="icon-sm" aria-label={sprintf(/* translators: %s: an email address or phone number. */ __('Open submissions from %s', 'wconvert'), group.identifier)} onClick={(event) => open({ kind: 'history', group, query: applied.query }, event.currentTarget)}>
+              <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+            </Button></DataTableActions>
+          </DataTableRow>;
+        })}</DataTableBody>
+      </DataTable> : <EventTable
+        leads={data.leads}
+        nameOf={nameOf}
+        notSentOf={notSentOf}
+        returnTo={leadsHref(applied.query)}
+        onOpen={(lead, button) => open({ kind: 'submission', lead }, button)}
+        selected={canAdminister() ? selectedIds : undefined}
+        onToggleSelect={canAdminister() ? toggleSelect : undefined}
+        onToggleAll={canAdminister() ? toggleAllOnPage : undefined}
+        selectionDisabled={deleting || updating}
+      />}
       </div>
+      {canAdminister() && visibleSelected.length > 0 && (
+        <aside className="wconvert-comparison-tray wconvert-toolbar" aria-label={__('Selected submissions', 'wconvert')}>
+          <div className="wconvert-comparison-tray__selection">
+            <ToolbarCount live>
+              {sprintf(/* translators: %s: how many submissions are selected. */ _n('%s submission selected', '%s submissions selected', visibleSelected.length, 'wconvert'), formatCount(visibleSelected.length))}
+            </ToolbarCount>
+          </div>
+          <Button variant="outline" disabled={deleting} onClick={() => setSelectedIds(new Set())}>{__('Clear', 'wconvert')}</Button>
+          <Button
+            variant="destructive"
+            disabled={deleting}
+            onClick={(event) => {
+              deleteReturn.current = event.currentTarget;
+              setDeleteError(null);
+              setPendingDelete(visibleSelected);
+            }}
+          >
+            <Trash2 aria-hidden="true" />{__('Delete selected', 'wconvert')}
+          </Button>
+        </aside>
+      )}
       {data !== null && rows > 0 && <ListFoot
+        prefix={shownGrouped ? (applied.page > 1 || data.next_cursor !== null
+          ? sprintf(/* translators: %s: number of emails or phones shown on this page when grouped results span multiple pages. */ _n('%s email or phone on this page', '%s emails or phones on this page', data.groups.length, 'wconvert'), formatCount(data.groups.length))
+          : sprintf(/* translators: %s: number of matching emails or phones. */ _n('%s email or phone', '%s emails or phones', data.groups.length, 'wconvert'), formatCount(data.groups.length))) : null}
         count={submissionCount(data.submissions)}
         hint={__('The total counts submissions, never people.', 'wconvert')}
         dates={windowSummary(applied.query)}
@@ -345,11 +423,66 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
         else document.getElementById('wconvert-lead-search')?.focus();
       }}>
         {opened?.kind === 'submission' && <LeadDetail lead={opened.lead} campaign={nameOf(opened.lead.optin_id)} goal={goalOf(opened.lead.optin_id)}
-          returnTo={leadsHref(applied.query)} closes onBack={() => setOpened(null)} onSeeAll={seeAll} onErase={canAdminister() ? eraseFrom : undefined} notSent={notSentOf(opened.lead.id)} />}
+          returnTo={leadsHref(applied.query)} closes onBack={() => setOpened(null)} onSeeAll={seeAll} onDelete={canAdminister() ? deleteFrom : undefined} onErase={canAdminister() ? eraseFrom : undefined} notSent={notSentOf(opened.lead.id)} />}
         {opened?.kind === 'history' && <LeadHistory key={`${opened.group.identifier}:${opened.query.snapshot}`} group={opened.group} query={opened.query}
-          filtered={queryKeyOf(opened.query) !== '{}'} nameOf={nameOf} goalOf={goalOf} notSentOf={notSentOf} onClose={() => setOpened(null)} onSeeAll={seeAll} onErase={canAdminister() ? eraseFrom : undefined} />}
+          filtered={queryKeyOf(opened.query) !== '{}'} nameOf={nameOf} goalOf={goalOf} notSentOf={notSentOf} onClose={() => setOpened(null)} onSeeAll={seeAll} onDelete={canAdminister() ? deleteFrom : undefined} onErase={canAdminister() ? eraseFrom : undefined} />}
       </AdminDialogContent>
     </AdminDialog>
+    <AlertDialog open={pendingDelete !== null} onOpenChange={(isOpen) => {
+      if (!deleting && !isOpen) {
+        setPendingDelete(null);
+        setDeleteError(null);
+      }
+    }}>
+      <AlertDialogContent onCloseAutoFocus={(event) => {
+        event.preventDefault();
+        if (deleteReturn.current?.isConnected) deleteReturn.current.focus();
+        else document.getElementById('wconvert-lead-search')?.focus();
+      }}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {pendingDelete !== null && pendingDelete.length > 1
+              ? sprintf(/* translators: %s: how many submissions will be deleted. */ __('Delete %s selected submissions?', 'wconvert'), formatCount(pendingDelete.length))
+              : __('Delete this submission?', 'wconvert')}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {pendingDelete !== null && pendingDelete.length > 1
+              ? sprintf(/* translators: %s: how many submissions will be deleted. */ __('This permanently deletes the %s selected submissions and their recorded consent snapshots. Other submissions from the same email or phone stay.', 'wconvert'), formatCount(pendingDelete.length))
+              : __('This permanently deletes only this submission and its recorded consent snapshot. Other submissions from the same email or phone stay.', 'wconvert')}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <p className="m-0 text-note text-muted-foreground">{__('Campaign totals in analytics stay. Copies already sent to destinations, exported files and backups aren’t touched.', 'wconvert')}</p>
+        <AlertDialogFooter>
+          {deleteError !== null && <p role="alert" className="m-0 text-note text-destructive sm:flex-1 sm:self-center">{deleteError}</p>}
+          <AlertDialogCancel disabled={deleting}>{__('Cancel', 'wconvert')}</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={deleting || pendingDelete === null || pendingDelete.length === 0}
+            onClick={(event) => {
+              event.preventDefault();
+              if (!pendingDelete || pendingDelete.length === 0) return;
+              setDeleting(true);
+              setDeleteError(null);
+              void deleteLeads(pendingDelete).then((result) => {
+                setPendingDelete(null);
+                setSelectedIds(new Set());
+                setErasureNotice(sprintf(
+                  /* translators: %s: how many submissions were deleted. */
+                  _n('%s submission deleted.', '%s submissions deleted.', result.removed, 'wconvert'),
+                  formatCount(result.removed),
+                ));
+                setPaging({ scope, previous: [] });
+                retryLog();
+                setSendingKey((value) => value + 1);
+                onRefresh?.();
+              }).catch((cause: unknown) => setDeleteError(messageOf(cause))).finally(() => setDeleting(false));
+            }}
+          >
+            {deleting ? __('Deleting…', 'wconvert') : __('Delete permanently', 'wconvert')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     <AlertDialog open={erasureTarget !== null} onOpenChange={(isOpen) => {
       if (!erasing && !isOpen) {
         erasureController.current?.abort();
@@ -524,7 +657,10 @@ function periodOf(query: LeadQuery): string {
 function scopeDescription(query: LeadQuery, nameOf: (id: string) => CampaignName): string {
   const campaign = query.optinId ? nameOf(query.optinId) : __('All campaigns', 'wconvert');
   const parts = [campaign === null ? __('Deleted campaign', 'wconvert') : campaign ?? __('Selected campaign', 'wconvert'),
-    query.purpose === 'subscribers' ? __('Subscribers', 'wconvert') : query.purpose === 'enquiries' ? __('Enquiries', 'wconvert') : undefined,
+    query.purpose === 'subscribers' ? __('Subscribers', 'wconvert')
+      : query.purpose === 'enquiries' ? __('Enquiries', 'wconvert')
+      : query.purpose === 'other' ? (journeysSupported() ? __('Lead magnets & quizzes', 'wconvert') : __('Lead magnets', 'wconvert'))
+      : undefined,
     query.leadId ? __('One submission', 'wconvert') : query.identifier || query.search,
     periodOf(query)];
   return sprintf(/* translators: %s: the filters in use, joined by “ · ”, e.g. “All campaigns · Subscribers · Last 30 days”. */ __('Showing: %s', 'wconvert'), parts.filter(Boolean).join(' · '));

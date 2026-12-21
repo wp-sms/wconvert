@@ -5,6 +5,7 @@ namespace WConvert\Privacy;
 use WConvert\Destination\DeliveryFailures;
 use WConvert\Lead\Identifier;
 use WConvert\Lead\LeadRepository;
+use WConvert\Support\Ulid;
 
 defined('ABSPATH') || exit;
 
@@ -53,6 +54,26 @@ final class LeadErasure
         $this->failures->forgetLeads($failureLeadIds);
 
         return ['identifier' => $canonical, 'removed' => $removed];
+    }
+
+    /**
+     * Permanently delete specific Leads by ID (e.g. test or spam rows) and scrub
+     * any delivery failure records referencing them.
+     *
+     * @param list<string> $ids
+     * @return array{removed: int}
+     */
+    public function deleteIds(array $ids): array
+    {
+        $valid = array_values(array_unique(array_filter($ids, static fn (string $id): bool => Ulid::isOne($id))));
+        if ($valid === []) {
+            return ['removed' => 0];
+        }
+
+        $removed = $this->leads->deleteByIds($valid);
+        $this->failures->forgetLeads($valid);
+
+        return ['removed' => $removed];
     }
 
     public static function canonical(string $identifier): ?string

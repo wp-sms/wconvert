@@ -82,6 +82,7 @@ export function DesignSettings({
         template={template}
         labels={labels}
         design={design}
+        displayType={displayType}
         pictureStep={pictureStep}
         pictureWidth={pictureWidth}
         openToken={openToken}

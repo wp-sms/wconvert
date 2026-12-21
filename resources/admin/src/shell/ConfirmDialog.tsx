@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { __ } from '@wordpress/i18n';
+import { Button } from '../components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,8 +56,14 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   variant = 'default',
+  confirmDisabled = false,
+  keepOpenOnConfirm = false,
   cancelLabel,
   onConfirm,
+  secondaryLabel,
+  secondaryVariant = 'outline',
+  secondaryDisabled = false,
+  onSecondary,
   returnFocusTo,
 }: {
   open: boolean;
@@ -65,8 +72,15 @@ export function ConfirmDialog({
   description: ReactNode;
   confirmLabel: string;
   variant?: 'default' | 'destructive';
+  confirmDisabled?: boolean;
+  /** Keep the dialog controlled-open when Confirm starts async work that will close it on completion. */
+  keepOpenOnConfirm?: boolean;
   cancelLabel?: string;
   onConfirm: () => void;
+  secondaryLabel?: string;
+  secondaryVariant?: 'default' | 'outline' | 'destructive';
+  secondaryDisabled?: boolean;
+  onSecondary?: () => void;
   returnFocusTo?: RefObject<HTMLElement | null>;
 }) {
   return (
@@ -86,8 +100,20 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel ?? __('Cancel', 'wconvert')}</AlertDialogCancel>
-          <AlertDialogAction variant={variant} onClick={onConfirm}>
+          <AlertDialogCancel disabled={confirmDisabled && secondaryDisabled}>{cancelLabel ?? __('Cancel', 'wconvert')}</AlertDialogCancel>
+          {secondaryLabel && onSecondary && (
+            <Button type="button" variant={secondaryVariant} disabled={secondaryDisabled} onClick={onSecondary}>
+              {secondaryLabel}
+            </Button>
+          )}
+          <AlertDialogAction
+            variant={variant}
+            disabled={confirmDisabled}
+            onClick={(event) => {
+              if (keepOpenOnConfirm) event.preventDefault();
+              onConfirm();
+            }}
+          >
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

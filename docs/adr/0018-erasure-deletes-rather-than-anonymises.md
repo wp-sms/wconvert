@@ -53,6 +53,12 @@ whole erasure surface. A verified exact phone can now delete every Lead whose
 neither email nor phone erasure follows the other identifier to additional
 rows, so the grouping relationship is still never treated as asserted identity.*
 
+*Amended 2026-12-21: administrators may also delete specific submission rows by
+primary key (`DELETE /wconvert/v1/leads/selected`) for everyday test/spam cleanup without
+erasing other submissions sharing the same identifier. Like privacy erasure, it
+issues a strict `DELETE` (never an `UPDATE`), leaves `wconvert_stats` totals
+untouched, and scrubs referenced delivery-failure ring entries.*
+
 ## Consequences
 
 - **The export includes the [[Consent Record]]** — the consent text exactly as it

@@ -74,7 +74,7 @@ final class TemplateLabels
              * the merchant types theirs in.
              */
             /* translators: the shop or publication's own name, shown above the offer. */
-            'wordmark' => __('Your name', 'wconvert'),
+            'wordmark' => __('Brand name', 'wconvert'),
             'email_label' => __('Email label', 'wconvert'),
             'email_placeholder' => __('Email placeholder', 'wconvert'),
             'name_label' => __('Name label', 'wconvert'),
@@ -1036,6 +1036,12 @@ final class TemplateLabels
             'leading.1.5' => _x('Normal', 'line spacing', 'wconvert'),
             /* translators: lines of text set further apart, which reads as airier. */
             'leading.1.7' => __('Airy', 'wconvert'),
+            /* translators: heading lines set close together. */
+            'heading-leading.1.05' => _x('Tight', 'line spacing', 'wconvert'),
+            /* translators: the usual space between lines of a heading. */
+            'heading-leading.1.12' => _x('Normal', 'line spacing', 'wconvert'),
+            /* translators: heading lines set further apart. */
+            'heading-leading.1.3' => _x('Relaxed', 'line spacing', 'wconvert'),
 
             /*
              * **`0ms` is offered, and it is the honest way to turn animation

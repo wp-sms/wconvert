@@ -352,7 +352,7 @@ describe('the goal in Optin details', () => {
 // THE DIALOG, AND THE FOUR STATES A CARD IS IN.
 // =============================================================================
 
-const cardFor = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
+const cardFor = (name: string) => within(screen.getByRole('dialog')).getByText(name).closest('li') as HTMLElement;
 
 describe('the goal picker', () => {
   /** The header holds no goal (ADR 0136): Change goal is reached through Campaign details, so focus returns to Campaign actions. */
@@ -627,7 +627,7 @@ describe('confirming the change', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to goals' }));
 
     expect(builder.saveOptin).not.toHaveBeenCalled();
-    expect(screen.getByText('Grow my email list')).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).getByText('Grow my email list')).toBeInTheDocument();
   });
 
   /*

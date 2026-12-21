@@ -193,7 +193,8 @@ final class LeadControllerTest extends TestCase
 
             foreach ($handlers as $handler) {
                 $adminOnly = ($route['route'] === '/leads/retention' && $handler['methods'] === 'POST')
-                    || $route['route'] === '/leads/identifier';
+                    || $route['route'] === '/leads/identifier'
+                    || $route['route'] === '/leads/selected';
                 $this->assertSame(
                     [Routes::class, $adminOnly ? 'canAdminister' : 'canManage'],
                     $handler['permission_callback']
@@ -257,6 +258,33 @@ final class LeadControllerTest extends TestCase
         $this->assertNotInstanceOf(WP_Error::class, $response);
         $this->assertSame(['identifier' => '+96899123456', 'removed' => 4], $response->get_data());
         $this->assertSame('DELETE FROM %i WHERE phone = %s', $db->deletes[0]['sql']);
+    }
+
+    public function testSelectedLeadDeletionIsASeparateAdminOnlyDestructiveRoute(): void
+    {
+        $this->assertSame(['DELETE'], self::methodsOn('/leads/selected'));
+
+        $db = new FakeConnection();
+        $db->removes = 2;
+        $controller = self::controller($db);
+
+        $bad = new WP_REST_Request('DELETE', '/wconvert/v1/leads/selected');
+        $bad->set_param('ids', ['not-a-ulid']);
+        $badResponse = $controller->deleteLeads($bad);
+        $this->assertInstanceOf(WP_Error::class, $badResponse);
+        $this->assertSame('wconvert_invalid_lead_ids', $badResponse->get_error_code());
+        $this->assertSame([], $db->deletes);
+
+        $goodDb = new FakeConnection();
+        $goodDb->removes = 2;
+        $good = new WP_REST_Request('DELETE', '/wconvert/v1/leads/selected');
+        $ids = ['01J0000000AAAAAAAAAAAAAAAA', '01J0000000BBBBBBBBBBBBBBBB'];
+        $good->set_param('ids', $ids);
+        $goodResponse = self::controller($goodDb)->deleteLeads($good);
+        $this->assertNotInstanceOf(WP_Error::class, $goodResponse);
+        $this->assertSame(['removed' => 2], $goodResponse->get_data());
+        $this->assertSame('DELETE FROM %i WHERE id IN (%s, %s)', $goodDb->deletes[0]['sql']);
+        $this->assertSame($ids, $goodDb->deletes[0]['params']);
     }
 
 }

@@ -493,12 +493,16 @@ describe('what this save point needs before publishing', () => {
     expect(screen.getByRole('button', { name: 'Add destination' })).toBeVisible();
   });
 
-  /** Kept local, a service stays one choice away: choosing one connects (ADR 0133). */
-  it('says nothing is forwarded while leads stay in WConvert, and keeps services one choice away', () => {
-    editor(ready([destination({ id: 'a', label: 'Newsletter' })]), [], [], { outcome: CAPTURE_OUTCOME, local: true });
+  /** Kept local, provider tiles and empty-destination prompts stay hidden so they never contradict the chosen radio (WC-009). */
+  it('says nothing is forwarded while leads stay in WConvert, and hides service setup until switching modes', async () => {
+    const onConnect = vi.fn();
+    editor(ready([destination({ id: 'a', label: 'Newsletter' })]), [], [], { outcome: CAPTURE_OUTCOME, local: true, onConnect });
     expect(screen.getByText('Kept for review or export. Nothing is sent to another service.')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Add destination' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Add destination' })).toBeNull();
+    expect(screen.queryByText('Choose a service to set up')).toBeNull();
     expect(screen.queryByText(/Before you can publish/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to Send to a service' }));
+    expect(onConnect).toHaveBeenCalledOnce();
   });
 });
 

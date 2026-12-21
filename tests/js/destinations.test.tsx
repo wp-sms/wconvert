@@ -1877,4 +1877,23 @@ describe('a route that needs setup', () => {
     await userEvent.click(add);
     expect(api.saveDestination).not.toHaveBeenCalled();
   });
+
+  it('WC-009: promotes Fix sending setup ahead of Send again on failing issues and hides it on working destinations with isolated bounces', async () => {
+    const failing = { ...HEALTHY, id: 'd-fail', label: 'Winter Lookbook PDF', health: { ...HEALTHY.health, consecutive_failures: 3, last_error: 'File missing' } };
+    const workingBounce = { ...HEALTHY, id: 'd-ok', label: 'Newsletter ESP' };
+    api.readDestinations.mockResolvedValue({
+      ...NEEDS,
+      destinations: [failing, workingBounce],
+      failures: [{ destination: 'd-ok', lead: '01J0000000AAAAAAAAAAAAAAAA', error: 'Mailbox does not exist', at: '2026-10-08 09:00:00' }],
+    });
+    render(<Destinations mode="issues" />);
+    const failCard = (await screen.findByRole('heading', { name: 'Winter Lookbook PDF' })).closest('[data-destination-id]') as HTMLElement;
+    const fix = within(failCard).getByRole('link', { name: 'Fix sending setup' });
+    const replay = within(failCard).getByRole('button', { name: 'Send again' });
+    expect(fix.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(failCard).getByText('Fix sending setup first, then send again.')).toBeVisible();
+
+    const okCard = (await screen.findByRole('heading', { name: 'Newsletter ESP' })).closest('[data-destination-id]') as HTMLElement;
+    expect(within(okCard).queryByRole('link', { name: 'Fix sending setup' })).toBeNull();
+  });
 });

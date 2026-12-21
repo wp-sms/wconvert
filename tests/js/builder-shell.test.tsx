@@ -287,7 +287,7 @@ describe('the builder shell', () => {
     expect(within(design).queryByRole('button', { name: 'Use manual placement' })).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: 'Display rules' }));
     const rules = screen.getByRole('tabpanel', { name: 'Display rules' });
-    await userEvent.click(within(await screen.findByRole('navigation', { name: 'Display rules' })).getByRole('button', { name: /^Where does it show\?/ }));
+    await userEvent.click(within(await screen.findByRole('navigation', { name: 'Display rules' }, { timeout: 5000 })).getByRole('button', { name: /^Where does it show\?/ }));
     expect(within(rules).getByRole('heading', { name: 'Placement' })).toBeVisible();
     await userEvent.click(within(rules).getByRole('button', { name: 'Use manual placement' }));
     await userEvent.click(screen.getByRole('tab', { name: 'Edit' }));
@@ -654,7 +654,7 @@ describe('the builder shell', () => {
     expect(preview.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Try the form', 'Who sees it']);
     expect(preview.getByRole('tab', { name: 'Try the form' })).toHaveAttribute('aria-selected', 'true');
     await userEvent.click(preview.getByRole('tab', { name: 'Who sees it' }));
-    expect(await preview.findByRole('group', { name: 'Where' })).toBeInTheDocument();
+    expect(await preview.findByRole('group', { name: 'Who' })).toBeInTheDocument();
     expect(preview.getByRole('status')).toHaveTextContent(/Opens|Doesn’t open/);
     // The button that asked is still there; focus returns to it.
     await userEvent.keyboard('{Escape}');
@@ -1254,6 +1254,7 @@ describe('the summary', () => {
     await open();
 
     await userEvent.click(await screen.findByRole('tab', { name: 'Destinations' }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Send to a service/ }));
 
     // Named where the install has the type; `email_service_provider` is the id
     // of no registered type on any install, and an unresolved key is our own
@@ -1330,6 +1331,7 @@ describe('the summary', () => {
     builder.getOptin.mockResolvedValue(optin());
     await open();
     await userEvent.click(await screen.findByRole('tab', { name: 'Destinations' }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Send to a service/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Add destination' }));
     expect(destinations.readDestinations).toHaveBeenCalledTimes(2);
     expect(within(screen.getByRole('dialog', { name: 'Add a destination' })).getByRole('button', { name: /MailPoet subscribers/ })).toBeVisible();
@@ -1346,6 +1348,7 @@ describe('the summary', () => {
     builder.getOptin.mockResolvedValue(optin({ config: { ...optin().config, destinations: ['d1'] } }));
     await open();
     await userEvent.click(await screen.findByRole('tab', { name: 'Destinations' }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Send to a service/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Add destination' }));
     await userEvent.keyboard('{Escape}');
     expect(await screen.findByText('The site did not answer.')).toBeVisible();

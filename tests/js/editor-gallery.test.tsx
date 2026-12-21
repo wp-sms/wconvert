@@ -82,7 +82,7 @@ describe('the gallery it opens on', () => {
   it('is titled for what it does and says what stays', async () => {
     render(<Editor entries={[CENTRED]} />);
     const dialog = await screen.findByRole('dialog', { name: 'Change template' });
-    expect(dialog).toHaveAccessibleDescription('Your words, rules and placement stay. Only the design changes.');
+    expect(dialog).toHaveAccessibleDescription('Your words and rules stay. Switching formats resets placement settings.');
   });
 
   it('shows what fits the goal, with every template one choice away and the form switch’s chip on those it converts', async () => {

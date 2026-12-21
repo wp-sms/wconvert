@@ -50,8 +50,8 @@ function TestCartAction() {
 }
 
 /** The real renderer, with in-memory answers and no capture or analytics calls. */
-export function JourneyTest({ template, onEdit, onShowPath, deliveryMode = 'none', destinationSummary, changeToCheck, onClose, active: visible = true }: {
-  onClose?(): void; active?: boolean;
+export function JourneyTest({ template, onEdit, onShowPath, deliveryMode = 'none', destinationSummary, changeToCheck, onClose, active: visible = true, dirty = false }: {
+  onClose?(): void; active?: boolean; dirty?: boolean;
   template: Template; onEdit(step: number, focus?: 'condition'): void; onShowPath?(screens: readonly number[], edges: readonly string[]): void; deliveryMode?: 'local' | 'connected' | 'none'; destinationSummary?: string; changeToCheck?: JourneyChange;
 }) {
   const { deadline, mode: deadlineMode } = usePreviewDeadline();
@@ -378,7 +378,7 @@ export function JourneyTest({ template, onEdit, onShowPath, deliveryMode = 'none
         /* translators: %s: where this campaign's leads go, e.g. “Mailchimp”. */
         __('Checks screens, answers and required fields. Destination setup: %s; delivery is simulated.', 'wconvert'), destinationSummary) : __('Checks screens, answers and required fields. Nothing is saved, sent or counted.', 'wconvert')}</p>
     </aside>
-    <AdminDialogFooter className="wconvert-preview-test__footer" note={__('Uses your unsaved draft.', 'wconvert')}
+    <AdminDialogFooter className="wconvert-preview-test__footer" note={dirty ? __('Previewing unsaved changes.', 'wconvert') : __('Previewing current draft.', 'wconvert')}
       back={onClose && <Button variant="outline" onClick={onClose}>{__('Done', 'wconvert')}</Button>}>
       <Button variant="outline" onClick={reset}><RotateCcw aria-hidden="true" />{__('Start over', 'wconvert')}</Button>
     </AdminDialogFooter>

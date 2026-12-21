@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogDescription, DialogTitle } from '../components/ui/dialog';
-import { PickerDialogBody, PickerDialogContent, PickerDialogHeader } from '../discovery/PickerDialog';
+import { PickerDialogBody, PickerDialogContent, PickerDialogFooter, PickerDialogHeader } from '../discovery/PickerDialog';
 import { RegionError } from '../shell/Region';
 import { installDesign, refreshCatalog } from '../templates/catalog';
 import { messageOf } from '../shell/loadable';
@@ -81,7 +81,7 @@ export function TemplatePickerDialog(props: TemplatePickerDialogProps) {
   );
 }
 
-function TemplatePickerDialogInner({ open, onClosed, onLibraryChanged, index, trees, displayType, chosen, hasCurrentDesign = true, contentLock = false, fit, goalLabel, busy: pickerBusy, onChoose, onPrepare, onNear, failed, onRetry, fieldMappings, asksQuestions, checked }: TemplatePickerDialogProps & { checked: { current: boolean } }) {
+function TemplatePickerDialogInner({ open, onOpenChange, onClosed, onLibraryChanged, index, trees, displayType, chosen, hasCurrentDesign = true, contentLock = false, fit, goalLabel, busy: pickerBusy, onChoose, onPrepare, onNear, failed, onRetry, fieldMappings, asksQuestions, checked }: TemplatePickerDialogProps & { checked: { current: boolean } }) {
   const catalog = index.catalog;
   const picker = usePicker(open);
   const [choices, setChoices] = useState<GalleryChoices>(NO_CHOICES);
@@ -212,7 +212,7 @@ function TemplatePickerDialogInner({ open, onClosed, onLibraryChanged, index, tr
           </div>
           {inspected ? <InspectDescription card={inspected} /> : <DialogDescription>{reviewed
             ? designMeta(asConverted(reviewed, fit, trees.get(reviewed.id)), index.labels)
-            : __('Your words, rules and placement stay. Only the design changes.', 'wconvert')}</DialogDescription>}
+            : __('Your words and rules stay. Switching formats resets placement settings.', 'wconvert')}</DialogDescription>}
         </PickerDialogHeader>
         {/* The grid stays mounted under a view, so Back returns to the card and the scroll it left. */}
         {reviewed && (
@@ -266,6 +266,11 @@ function TemplatePickerDialogInner({ open, onClosed, onLibraryChanged, index, tr
             </GalleryGrid>
           </div>
         </PickerDialogBody>
+        <PickerDialogFooter hidden={reviewed !== undefined || inspected !== null}>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
+            {__('Cancel', 'wconvert')}
+          </Button>
+        </PickerDialogFooter>
       </PickerDialogContent>
   );
 }

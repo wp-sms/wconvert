@@ -216,7 +216,7 @@ export const publishOptin = (id: string) =>
   apiFetch<OptinState>({ path: path(`/${id}/publish`), method: 'POST' });
 
 export const unpublishOptin = (id: string) =>
-  apiFetch<unknown>({ path: path(`/${id}/unpublish`), method: 'POST' });
+  apiFetch<OptinState & { can_change_goal?: boolean }>({ path: path(`/${id}/unpublish`), method: 'POST' });
 
 // A soft delete. The Optin keeps its row, because analytics interprets its
 // conversion counts by joining it at read.

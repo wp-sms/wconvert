@@ -94,6 +94,19 @@ final class LeadRepository
     {
         if ($query->purpose === null) return $query->constraints();
         if (isset($this->scopes[$query])) return $this->scopes[$query];
+        if ($query->purpose === 'other') {
+            $rows = $this->db->results(
+                Connection::TABLE_OPTINS,
+                'SELECT id FROM %i WHERE goal IN (%s, %s, %s)',
+                Goal::GrowEmailList->value,
+                Goal::GrowSmsList->value,
+                Goal::CollectEnquiries->value
+            );
+            return $this->scopes[$query] = $query->constraints(
+                array_map(static fn (array $row): string => (string) $row['id'], $rows),
+                true
+            );
+        }
         $rows = $query->purpose === 'enquiries'
             ? $this->db->results(Connection::TABLE_OPTINS, 'SELECT id FROM %i WHERE goal = %s', Goal::CollectEnquiries->value)
             : $this->db->results(Connection::TABLE_OPTINS, 'SELECT id FROM %i WHERE goal IN (%s, %s)', Goal::GrowEmailList->value, Goal::GrowSmsList->value);
@@ -252,13 +265,49 @@ final class LeadRepository
                 . 'SELECT ' . $hint . 'phone AS identifier, COUNT(*) AS submissions, MAX(id) AS latest_id FROM %i AS l WHERE '
                 . $filter['sql'] . ' AND email IS NULL AND phone IS NOT NULL GROUP BY phone' . $having
                 . ($query->order === 'oldest' ? ' ORDER BY latest_id ASC LIMIT %d' : ' ORDER BY latest_id DESC LIMIT %d'), ...[...$params, ...$params, $limit]);
-            return array_map(static fn (array $row): LeadGroup => LeadGroup::fromRow($row), $rows);
+            return $this->hydrateGroups($rows);
         }
         $rows = $optinId === null
             ? $this->db->results(Connection::TABLE_LEADS, self::GROUPED, $limit)
             : $this->db->results(Connection::TABLE_LEADS, self::GROUPED_FOR_OPTIN, $optinId, $optinId, $limit);
 
-        return array_map(static fn (array $row): LeadGroup => LeadGroup::fromRow($row), $rows);
+        return $this->hydrateGroups($rows);
+    }
+
+    /**
+     * Attach each group's latest captured name via one bounded primary-key
+     * lookup so the grouped table stays on its covering aggregate indexes.
+     *
+     * @param list<array<string, string|null>> $rows
+     * @return list<LeadGroup>
+     */
+    private function hydrateGroups(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map(static fn (array $row): string => (string) ($row['latest_id'] ?? ''), $rows),
+            static fn (string $id): bool => $id !== ''
+        )));
+        $names = [];
+        if ($ids !== []) {
+            $sql = 'SELECT id, fields FROM %i WHERE id IN (';
+            foreach ($ids as $index => $_id) {
+                $sql .= $index === 0 ? '%s' : ', %s';
+            }
+            $sql .= ')';
+            foreach ($this->db->results(Connection::TABLE_LEADS, $sql, ...$ids) as $row) {
+                $decoded = json_decode((string) ($row['fields'] ?? '{}'), true);
+                if (!is_array($decoded)) continue;
+                $name = trim(Lead::derivedAnswers($decoded)['name'] ?? '');
+                if ($name !== '') {
+                    $names[(string) ($row['id'] ?? '')] = $name;
+                }
+            }
+        }
+
+        return array_map(
+            static fn (array $row): LeadGroup => LeadGroup::fromRow($row, $names[(string) ($row['latest_id'] ?? '')] ?? null),
+            $rows
+        );
     }
 
     /**
@@ -349,6 +398,31 @@ final class LeadRepository
     public function eraseByEmail(string $email): int
     {
         return $this->eraseByIdentifier($email);
+    }
+
+    /**
+     * Permanently delete specific Leads by primary key (e.g. spam or test rows)
+     * without touching other submissions sharing the same email or phone.
+     *
+     * Uses `DELETE` strictly (ADR 0002, ADR 0018); never updates a Lead row and
+     * leaves `wconvert_stats` counters untouched.
+     *
+     * @param list<string> $ids
+     */
+    public function deleteByIds(array $ids): int
+    {
+        $valid = array_values(array_unique(array_filter($ids, static fn (string $id): bool => Ulid::isOne($id))));
+        if ($valid === []) {
+            return 0;
+        }
+
+        $sql = 'DELETE FROM %i WHERE id IN (';
+        foreach ($valid as $index => $_id) {
+            $sql .= $index === 0 ? '%s' : ', %s';
+        }
+        $sql .= ')';
+
+        return $this->db->delete(Connection::TABLE_LEADS, $sql, ...$valid);
     }
 
     /**

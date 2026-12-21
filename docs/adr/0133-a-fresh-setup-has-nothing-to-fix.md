@@ -27,8 +27,12 @@ should not meet a list of things the setup itself created.
    nothing is `local`. Choosing a destination writes `connected`; removing the
    last one writes `local`. Creation no longer writes the mode (the
    `keepLocallyUntilConnected` step of 0132 §11 is gone), and every design that
-   saves a lead shows the choice, whatever its Goal. The services stay one
-   choice away while local.
+   saves a lead shows the choice, whatever its Goal. ~~The services stay one
+   choice away while local.~~
+   *(Amended 2026-12-21: while `Keep in WConvert only` is selected, the provider
+   tile grid and empty-destination picker are hidden so they do not contradict
+   the selected mode; a calm inline link offers switching to `Send to a
+   service`.)*
 
    *Why derived rather than "absent means local":* `PUT /optins/{id}` takes a
    whole config and is scriptable, and a config that binds Destinations without

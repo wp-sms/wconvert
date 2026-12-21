@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import type { LeadPage } from '../../resources/admin/src/leads/api';
 
-const log = vi.hoisted(() => ({ readLog: vi.fn(), readRetention: vi.fn(), saveRetention: vi.fn(), eraseIdentifier: vi.fn(), canExport: vi.fn(), exportLeads: vi.fn() }));
+const log = vi.hoisted(() => ({ readLog: vi.fn(), readRetention: vi.fn(), saveRetention: vi.fn(), eraseIdentifier: vi.fn(), deleteLeads: vi.fn(), canExport: vi.fn(), exportLeads: vi.fn() }));
 const optins = vi.hoisted(() => ({ listOptins: vi.fn() }));
 // One spy for both: these tests are about what the log draws, not which read served it (#395).
 const destinations = vi.hoisted(() => { const readDestinations = vi.fn(); return { readDestinations, recentDestinations: readDestinations, destinationsAfter: () => readDestinations() }; });
@@ -29,6 +29,7 @@ describe('capture history', () => {
     log.readLog.mockImplementation((query: LeadPage) => Promise.resolve({ ...SEVEN, grouped: query.grouped === true }));
     log.readRetention.mockResolvedValue({ days: null, max_days: 3650 });
     log.eraseIdentifier.mockResolvedValue({ identifier: '+96899123456', removed: 7 });
+    log.deleteLeads.mockResolvedValue({ removed: 1 });
     log.canExport.mockReturnValue(true);
     log.exportLeads.mockReturnValue(true);
     optins.listOptins.mockResolvedValue([OPTIN]);
@@ -713,5 +714,78 @@ describe('capture history', () => {
     await waitFor(() => expect(log.readLog).toHaveBeenCalledWith({ identifier: 'sarah@example.com' }));
     expect(dialog).not.toHaveAccessibleDescription(/submission/);
     expect(within(dialog).queryByRole('button', { name: /See all/ })).not.toBeInTheDocument();
+  });
+
+  it('WC-013: partitions remaining purposes into a dynamic tab, supports single/bulk non-GDPR deletion, and shows name/status in Grouped view', async () => {
+    const second = { ...CAPTURE, id: '01J0000000BBBBBBBBBBBBBBBB', email: 'bob@example.com', fields: { name: 'Bob' } };
+    log.readLog.mockImplementation((query: LeadPage) => Promise.resolve({
+      ...SEVEN,
+      grouped: query.grouped === true,
+      purpose_counts: { all: 7, subscribers: 4, enquiries: 1, other: 2 },
+      leads: [CAPTURE, second],
+      groups: [{ identifier: 'sarah@example.com', submissions: 2, latest_id: CAPTURE.id, latest_at: CAPTURE.created_at, latest_name: 'Sarah Jones' }],
+    }));
+    destinations.readDestinations.mockResolvedValue({
+      types: [], connections: [],
+      destinations: [{ id: 'R1', label: 'Mailchimp' }],
+      failures: [{ destination: 'R1', lead: CAPTURE.id, error: 'Bounced', at: '2026-08-01 09:35:00' }],
+    });
+    log.deleteLeads.mockResolvedValue({ removed: 2 });
+
+    render(<LeadLog />);
+    const purpose = await screen.findByRole('group', { name: 'Submission purpose' });
+    await userEvent.click(within(purpose).getByRole('radio', { name: 'Lead magnets' }));
+    await waitFor(() => expect(log.readLog).toHaveBeenLastCalledWith(expect.objectContaining({ purpose: 'other' })));
+
+    // Bulk select both rows and delete via sticky tray (distinct from GDPR eraseIdentifier).
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all submissions on this page' }));
+    const tray = screen.getByRole('complementary', { name: 'Selected submissions' });
+    expect(within(tray).getByText('2 submissions selected')).toBeVisible();
+    await userEvent.click(within(tray).getByRole('button', { name: 'Delete selected' }));
+    const confirm = screen.getByRole('alertdialog', { name: 'Delete 2 selected submissions?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Delete permanently' }));
+    await waitFor(() => expect(log.deleteLeads).toHaveBeenCalledExactlyOnceWith([CAPTURE.id, second.id]));
+    expect(log.eraseIdentifier).not.toHaveBeenCalled();
+
+    // Grouped view displays latest_name, Not sent badge, and email/phone + submission counts.
+    await userEvent.click(screen.getByLabelText('Group by email or phone'));
+    expect(await screen.findByText('Sarah Jones')).toBeVisible();
+    expect(screen.getByText('Not sent')).toBeVisible();
+    expect(screen.getByText(/1 email or phone/)).toBeVisible();
+    expect(screen.getByText('7 submissions')).toBeVisible();
+  });
+
+  it('WC-013: qualifies grouped footer counts as page-local across paginated pages including the final page', async () => {
+    const secondGroup = { identifier: 'bob@example.com', submissions: 1, latest_id: '01J0000000BBBBBBBBBBBBBBBB', latest_at: CAPTURE.created_at, latest_name: 'Bob' };
+    log.readLog.mockImplementation((query: LeadPage) => {
+      if (query.cursor === 'page-2') {
+        return Promise.resolve({
+          ...SEVEN,
+          grouped: true,
+          submissions: 75,
+          next_cursor: null,
+          leads: [],
+          groups: [secondGroup],
+        });
+      }
+      return Promise.resolve({
+        ...SEVEN,
+        grouped: query.grouped === true,
+        submissions: 75,
+        next_cursor: query.grouped ? 'page-2' : null,
+        leads: [CAPTURE],
+        groups: [
+          { identifier: 'sarah@example.com', submissions: 2, latest_id: CAPTURE.id, latest_at: CAPTURE.created_at, latest_name: 'Sarah Jones' },
+          secondGroup,
+        ],
+      });
+    });
+
+    render(<LeadLog />);
+    await userEvent.click(await screen.findByLabelText('Group by email or phone'));
+    expect(await screen.findByText(/2 emails or phones on this page/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Older' }));
+    expect(await screen.findByText(/1 email or phone on this page/)).toBeVisible();
+    expect(screen.queryByText(/^1 email or phone$/)).not.toBeInTheDocument();
   });
 });

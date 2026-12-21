@@ -16,6 +16,7 @@ import { PositionField } from './PositionField';
 import { Button } from '../components/ui/button';
 import { ChevronDown, CodeXml, RotateCcw, TriangleAlert } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
+import { Disclosure } from '../shell/Disclosure';
 import { AlignmentPreview } from './ChoicePreview';
 import { CHOICES, TOKENS, groupsOf, paintOf, resolvedToken, withToken, type TokenGroupId } from './panel';
 import { getThemeTokens, type SiteFont } from './api';
@@ -186,6 +187,7 @@ export function Tokens({
   template,
   labels,
   design = {},
+  displayType = 'popup',
   pictureStep,
   pictureWidth = 'tokens',
   openToken,
@@ -213,6 +215,8 @@ export function Tokens({
    * somewhere else.
    */
   design?: TokenMap;
+  /** Campaign format, so overlay-only tokens like backdrop stay hidden on inline campaigns. */
+  displayType?: string;
   /** The visible screen may own artwork independently of the shared look. */
   pictureStep?: number;
   pictureWidth?: WidthBag;
@@ -258,6 +262,12 @@ export function Tokens({
   // The Look panel's one Advanced switch is at its foot (ADR 0136); every field reads it.
   const advanced = useAdvanced();
   const groups = useMemo(() => groupsOf(styleTokens(template, null)), [template]);
+  const hasForm = useMemo(() => nodesOf(template.tree).some(node => node.type === 'field' || node.type === 'consent'), [template]);
+  const colorApplicable = (name: string) => {
+    if (name === 'backdrop' && displayType === 'inline') return false;
+    if (!hasForm && FORM_ONLY_COLORS.includes(name)) return false;
+    return true;
+  };
   const hasDesign = Object.keys(design).length > 0;
   const pictureChain = pictureStep === undefined ? [] : scopeChainOf(template.tree, [pictureStep]);
   const pictureScope = pictureChain[0];
@@ -327,7 +337,7 @@ export function Tokens({
             template={template}
             labels={labels}
             design={design}
-            tokens={group.tokens}
+            tokens={group.tokens.filter(token => colorApplicable(token.name))}
             openToken={openToken}
             onOpenChange={onOpenToken}
             onChange={onChange}
@@ -359,6 +369,11 @@ export function Tokens({
 
 /** What the plain Look shows; everything else is Advanced's (ADR 0135, 0136). */
 const PLAIN_TOKENS: readonly string[] = ['font', 'heading-font', 'heading-size', 'text-size', 'width', 'pad', 'gap', 'radius', 'align', 'bg-image', 'shadow', 'close-radius'];
+
+/** Colors shown directly in the plain Look before "More colors"; form/detail colors fold away until needed. */
+const PRIMARY_COLORS: readonly string[] = ['bg', 'fg', 'accent', 'accent-fg'];
+/** Colors that only paint form fields or validation errors, hidden on form-less campaigns. */
+const FORM_ONLY_COLORS: readonly string[] = ['input-bg', 'placeholder', 'error-fg', 'error-bg'];
 
 /** The two grounds a bare × is made of, and the only colours that offer None (ADR 0159). */
 const CLEARABLE: readonly string[] = ['close-bg', 'close-border'];
@@ -464,17 +479,25 @@ function Palette({
     />
   );
 
+  const advanced = useAdvanced();
   // The translucent ones are the wide rows; everything else is a grid cell.
   // Read off the value rather than off the name `backdrop`, so a second
   // translucent token added to the manifest lands in the right place.
   const solid = tokens.filter((token) => !isTranslucent(design[token.name] ?? token.fallback));
   const wide = tokens.filter((token) => isTranslucent(design[token.name] ?? token.fallback));
+  const primary = advanced ? solid : solid.filter((token) => PRIMARY_COLORS.includes(token.name));
+  const extra = advanced ? [] : solid.filter((token) => !PRIMARY_COLORS.includes(token.name));
 
   return (
     <>
-      <div className="wconvert-palette">{solid.map(field)}</div>
+      <div className="wconvert-palette">{primary.map(field)}</div>
       <Contrast template={template} labels={labels} onChange={onChange} />
       {wide.map(field)}
+      {extra.length > 0 && (
+        <Disclosure variant="inline" title={__('More colors', 'wconvert')}>
+          <div className="wconvert-palette">{extra.map(field)}</div>
+        </Disclosure>
+      )}
     </>
   );
 }

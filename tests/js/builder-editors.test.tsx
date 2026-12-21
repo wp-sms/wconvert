@@ -282,7 +282,8 @@ describe('Who', () => {
   it('adds a different group of visitors on demand, joined by “or”', async () => {
     setup(simple); await section('Who sees it?');
     await userEvent.click(pick('Who sees it?', 'Custom…'));
-    expect(draft().display_rules!.audience).toMatchObject({ mode: 'groups', groups: [{ rules: [] }] });
+    // Opening Custom… previews an empty group without mutating the draft until a rule or second group is added (WC-014).
+    expect(draft().display_rules!.audience).toEqual({ mode: 'everyone' });
     await userEvent.click(screen.getByRole('button', { name: '+ Add another group' }));
     const audience = draft().display_rules!.audience;
     expect(audience.mode === 'groups' && audience.groups.length).toBe(2);

@@ -11,7 +11,7 @@ import { AdminDialogContent } from '../shell/AdminDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { AlertDialog, AlertDialogContent } from '../components/ui/alert-dialog';
 import { EditTree, screenIconOf, type EditTreeLook, type EditTreeRow } from './EditTree';
-import { FactList, FactRow, PanelHeader, PanelSection } from './PanelSection';
+import { FactList, FactRow, PanelHeader, PanelHint, PanelSection } from './PanelSection';
 import { QuestionPanelContext, ScreenAnswers, ScreenChips, ScreenIssues, ScreenThen } from './ScreenPanel';
 import { contactWording, privacyLink } from './structure/captureWording';
 import { stripNodeId } from './structure/nodeChildren';
@@ -63,7 +63,7 @@ function holdsMainForm(tree: TemplateTree, index: number): boolean {
     || (node.type === 'button' && 'submission' in node && node.submission === main.id));
 }
 
-export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = EMPTY_TOKENS, step, primaryChannel, issues = NO_ISSUES, onIssue, look, formSwitch, announce, lookPanel, elements, extraRows, editingScreen = true, onSelectElement, onChange, onSelect, displaySummary, destinationSummary, deliveryMode, onGoToRules, onGoToDestinations, onGoToDesign, openRequest, repairRequest: requestedRepair, embedded = false, focusActions, editorCanvas, elementPanel, elementSelection, onClearElement, testRequest, testReturnFocus, onTestClose, onTestExit, previewTitle, whoSeesIt, displayType }: {
+export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = EMPTY_TOKENS, step, primaryChannel, issues = NO_ISSUES, onIssue, look, formSwitch, announce, lookPanel, elements, extraRows, editingScreen = true, onSelectElement, onChange, onSelect, displaySummary, destinationSummary, deliveryMode, onGoToRules, onGoToDestinations, onGoToDesign, openRequest, repairRequest: requestedRepair, embedded = false, focusActions, editorCanvas, elementPanel, elementSelection, onClearElement, testRequest, testReturnFocus, onTestClose, onTestExit, previewTitle, whoSeesIt, displayType, dirty = false, view: controlledView, onViewChange }: {
   onUndo?(): void; labels?: TemplateLabels; onResultSelect?(id: string | undefined): void; tokens?: Tokens; primaryChannel?: string | null; tree: TemplateTree;
   /** The campaign's one issue list (ADR 0133); the screens and the map show the ones about a screen. */
   issues?: readonly CampaignIssue[];
@@ -95,6 +95,11 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
   /** Where focus returns when a requested test closes: the menu item that asked is gone by then. */
   testReturnFocus?: RefObject<HTMLElement | null>;
   focusActions?: ReactNode;
+  /** Whether the draft currently holds unsaved changes, for Preview footer truthfulness. */
+  dirty?: boolean;
+  /** Controlled Canvas/Flow view when the outer header menu can toggle it on narrow screens. */
+  view?: 'edit' | 'flow';
+  onViewChange?(view: 'edit' | 'flow'): void;
 }) {
   const id = useId();
   // Questions, results, screen conditions and answer paths are Pro's editors,
@@ -140,7 +145,12 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
   const findTrigger = useRef<HTMLButtonElement>(null);
   const [finding, setFinding] = useState(false);
   const returnToTestTrigger = useRef(true);
-  const [view, setView] = useState<'edit' | 'flow' | 'screens'>(editorCanvas ? 'edit' : 'flow');
+  const [internalView, setInternalView] = useState<'edit' | 'flow' | 'screens'>(editorCanvas ? 'edit' : 'flow');
+  const view: 'edit' | 'flow' | 'screens' = editorCanvas && controlledView ? controlledView : internalView;
+  const setView = (next: 'edit' | 'flow' | 'screens') => {
+    setInternalView(next);
+    if (next === 'edit' || next === 'flow') onViewChange?.(next);
+  };
   // Flow is always offered, a straight campaign too (ADR 0142).
   const externalTestTrigger = useRef<HTMLElement | null>(null);
   const handledTestRequest = useRef(0);
@@ -597,7 +607,7 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
                 } } : undefined}
                 icon={<ScreenIcon />}
                 title={<><h3 ref={settingsHeading} tabIndex={-1} className="sr-only"><bdi>{current.name}</bdi></h3>
-                  <input className="wconvert-journey-pane__name" type="text" maxLength={120} aria-label={__('Screen name', 'wconvert')} value={current.name}
+                  <input className="wconvert-journey-pane__name" type="text" maxLength={120} aria-label={__('Screen name', 'wconvert')} title={__('Click to rename this screen', 'wconvert')} value={current.name}
                     onChange={e => onChange({ ...tree, steps: tree.steps.map((s, i) => i === step ? { ...s, name: e.target.value } : s) }, `journey:${current.id}:name`)} /></>}
                 caption={kindWord}
                 actions={<>
@@ -683,7 +693,8 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
           {authoring.route && slim && tree.graph && !questionPath && (tree.graph.edges.some(edge => edge.from === current.id && edge.kind !== 'default') || !!current.when) && <PanelSection><Disclosure variant="inline" className="wconvert-screen-paths"
             open={panelSection === 'paths' || undefined} title={__('Lines', 'wconvert')} summary={sprintf(/* translators: %s: how many paths leave this screen. */ _n('%s line', '%s lines', tree.graph.edges.filter(edge => edge.from === current.id && edge.kind !== 'hidden').length, 'wconvert'), formatCount(tree.graph.edges.filter(edge => edge.from === current.id && edge.kind !== 'hidden').length))}>{authoring.route}</Disclosure></PanelSection>}
           {slim && tree.graph && <ScreenAnswers tree={tree} step={step} onSelect={select} followup={authoring.followup} />}
-          {slim && <ScreenChips tree={tree} step={step} labels={labels} onSelect={onSelectElement} />}
+          {slim && !onCanvas && <ScreenChips tree={tree} step={step} labels={labels} onSelect={onSelectElement} />}
+          {slim && onCanvas && <PanelSection><PanelHint>{__('Select any element on the canvas or in the Screens list to edit it.', 'wconvert')}</PanelHint></PanelSection>}
 
           </> : authoring.route}
             {!onCanvas && <PanelSection><Button type="button" variant="outline" className="wconvert-journey-appearance" onClick={() => { if (editorCanvas) setView('edit'); else if (embedded) onGoToDesign?.(); else setOpen(false); }}>{editorCanvas ? __('Edit on the canvas', 'wconvert') : __('Edit design', 'wconvert')}<ArrowRight aria-hidden="true" className="rtl:-scale-x-100" /></Button></PanelSection>}
@@ -750,7 +761,7 @@ export function JourneyEditor({ labels, onResultSelect, onUndo, tree, tokens = E
             {testOpen && (
               <ChunkBoundary>
                 <Suspense fallback={<RowsSkeleton rows={5} status={__('Loading preview…', 'wconvert')} />}>
-                  <JourneyTest onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
+                  <JourneyTest dirty={dirty} onClose={closeTest} active={previewMode === 'journey'} changeToCheck={testChange} onShowPath={(screens, edges) => { setSamplePath(screens); setSampleEdges(edges); setInspecting(false); setMobilePane('map'); setView('flow'); leaveTest(); setOpen(true); setSaid(__('Your test’s screens and lines are highlighted. Future screens are not predicted.', 'wconvert')); }} template={testTemplate} deliveryMode={deliveryMode} destinationSummary={destinationSummary}
                     onEdit={(index, focus) => { returnToTestTrigger.current = false; select(index); leaveTest(); setOpen(true); if (focus === 'condition') setReferenceRequest({ screenId: tree.steps[index].id, section: 'content', serial: --referenceSerial.current }); }} />
                 </Suspense>
               </ChunkBoundary>
