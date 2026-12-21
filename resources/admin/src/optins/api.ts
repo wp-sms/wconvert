@@ -22,9 +22,14 @@ export const readProductHealth = (ids: string[], signal?: AbortSignal) => {
 };
 
 /** Only visible designs are fetched; the list response remains small. */
-export const readCampaignPreviews = (ids: string[], signal?: AbortSignal) => {
+export const readCampaignPreviews = (
+  ids: string[],
+  signal?: AbortSignal,
+  options?: { snapshot?: 'draft' | 'published' },
+) => {
   const query = new URLSearchParams();
   for (const id of ids) query.append('ids[]', id);
+  if (options?.snapshot === 'published') query.set('snapshot', 'published');
   return apiFetch<CampaignPreview[]>({ path: `/wconvert/v1/optins/previews?${query}`, signal });
 };
 

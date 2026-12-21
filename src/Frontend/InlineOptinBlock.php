@@ -340,13 +340,6 @@ final class InlineOptinBlock
                     if ($label !== null && !in_array($label, $fields, true)) {
                         $fields[] = $label;
                     }
-                } elseif ($type === 'followup') {
-                    $followupLabel = is_string($node['label'] ?? null) && trim($node['label']) !== ''
-                        ? trim($node['label'])
-                        : __('Message', 'wconvert');
-                    if (!in_array($followupLabel, $fields, true)) {
-                        $fields[] = $followupLabel;
-                    }
                 } elseif ($type === 'consent') {
                     $consentLabel = __('Consent', 'wconvert');
                     if (!in_array($consentLabel, $fields, true)) {
@@ -367,9 +360,11 @@ final class InlineOptinBlock
                     }
                 }
 
-                if (isset($node['children']) && is_array($node['children'])) {
-                    foreach ($node['children'] as $child) {
-                        $walk($child);
+                foreach (['children', 'start', 'end'] as $branch) {
+                    if (isset($node[$branch]) && is_array($node[$branch])) {
+                        foreach ($node[$branch] as $child) {
+                            $walk($child);
+                        }
                     }
                 }
             };

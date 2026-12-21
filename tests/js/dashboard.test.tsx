@@ -1074,12 +1074,12 @@ describe('A/B comparison', () => {
     expect(await screen.findByText(/enough traffic to compare; this is still not proof\.$/)).toBeInTheDocument();
   });
 
-  it('WC-018: renders arm thumbnails and a concise difference cue on variant cards', async () => {
+  it('WC-018: renders arm thumbnails from published snapshots and detects split-pane differences', async () => {
     const baseTemplate = {
       tokens: { accent: '#111111' },
       tree: {
         v: 2,
-        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'stack', children: [{ type: 'heading', text: 'Join our list' }] } }],
+        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'split', start: [], end: [{ type: 'heading', text: 'Join our list' }] } }],
         submissions: [],
       },
     };
@@ -1087,7 +1087,7 @@ describe('A/B comparison', () => {
       tokens: { accent: '#2255cc' },
       tree: {
         v: 2,
-        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'stack', children: [{ type: 'heading', text: 'Get 15% off today' }] } }],
+        steps: [{ id: 's1', name: 'Main', kind: 'input', content: { type: 'split', start: [], end: [{ type: 'heading', text: 'Get 15% off today' }] } }],
         submissions: [],
       },
     };
@@ -1100,6 +1100,11 @@ describe('A/B comparison', () => {
     expect(await screen.findByText('Original design')).toBeInTheDocument();
     expect(await screen.findByText('Differs in: Headline · Look & colors')).toBeInTheDocument();
     expect(await screen.findAllByTestId('arm-thumbnail')).toHaveLength(2);
+    expect(api.readCampaignPreviews).toHaveBeenCalledWith(
+      ['email', 'arm'],
+      expect.any(AbortSignal),
+      { snapshot: 'published' },
+    );
   });
 });
 

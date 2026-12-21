@@ -321,26 +321,43 @@ final class OptinRepository
 
     /**
      * Bounded design read for one visible Campaigns page, never the full list.
+     *
+     * When `$published` is true (e.g. A/B experiment comparison), reads the
+     * `published_config` snapshot that visitors actually saw — including paused
+     * and retired historical arms that retain a published snapshot — so
+     * unpublished draft edits are never shown beside measured results.
+     *
      * @param list<string> $ids
      * @return list<array<string, mixed>>
      */
-    public function designs(array $ids): array
+    public function designs(array $ids, bool $published = false): array
     {
         $ids = array_slice(array_values(array_unique($ids)), 0, 12);
         if ($ids === []) {
             return [];
         }
-        $rows = $this->db->results(
-            Connection::TABLE_OPTINS,
-            'SELECT id, config, deleted_at FROM %i WHERE deleted_at IS NULL AND id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
-            ...array_pad($ids, 12, '')
-        );
+        $rows = $published
+            ? $this->db->results(
+                Connection::TABLE_OPTINS,
+                'SELECT id, published_config FROM %i WHERE id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                ...array_pad($ids, 12, '')
+            )
+            : $this->db->results(
+                Connection::TABLE_OPTINS,
+                'SELECT id, config, deleted_at FROM %i WHERE deleted_at IS NULL AND id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                ...array_pad($ids, 12, '')
+            );
         $result = [];
         foreach ($rows as $row) {
-            if (!in_array($row['id'] ?? '', $ids, true) || ($row['deleted_at'] ?? null) !== null) {
+            if (!in_array($row['id'] ?? '', $ids, true)) {
                 continue;
             }
-            $config = json_decode($row['config'] ?? '{}', true);
+            if (!$published && ($row['deleted_at'] ?? null) !== null) {
+                continue;
+            }
+            $raw = $published ? ($row['published_config'] ?? null) : ($row['config'] ?? '{}');
+            $config = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+            $config = is_array($config) ? $config : [];
             $result[] = [
                 'id' => $row['id'],
                 'template' => is_array($config['template'] ?? null) ? $config['template'] : null,

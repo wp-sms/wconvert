@@ -190,6 +190,24 @@ describe('Phase 4 strategic UX improvements (WC-005, WC-017, WC-018, WC-021)', (
     expect(changes).toEqual(['Look & colors', 'Display rules (Audience)']);
     expect(summarizeDraftChanges(liveConfig, liveConfig)).toEqual([]);
 
+    // Split layouts (start/end panes) are also traversed for headline and field diffs.
+    const splitLive = {
+      template_id: 'inline-split',
+      display_type: 'inline',
+      template: {
+        tokens: {},
+        tree: { v: 2, steps: [{ id: 's1', name: 'Details', kind: 'input', content: { type: 'split', start: [], end: [{ type: 'heading', text: 'Original split heading' }] } }], submissions: [] },
+      },
+    };
+    const splitDraft = {
+      ...structuredClone(splitLive),
+      template: {
+        tokens: {},
+        tree: { v: 2, steps: [{ id: 's1', name: 'Details', kind: 'input', content: { type: 'split', start: [], end: [{ type: 'heading', text: 'Updated split heading' }] } }], submissions: [] },
+      },
+    };
+    expect(summarizeDraftChanges(splitDraft, splitLive)).toEqual(['Headline text']);
+
     render(
       <ReadinessDialog
         name="Live Offer"

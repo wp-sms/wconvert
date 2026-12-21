@@ -369,25 +369,47 @@ final class InlineOptinBlockTest extends TestCase
 
     public function testItSummarizesPublishedAndDraftInlineTemplatesForBlockPreview(): void
     {
-        $template = [
-            'id' => 'inline-form',
+        $splitTemplate = [
+            'id' => 'inline-split',
             'tree' => [
                 'v' => 2,
-                'steps' => [[
-                    'id' => 's1',
-                    'name' => 'Form',
-                    'kind' => 'input',
-                    'content' => [
-                        'type' => 'stack',
-                        'children' => [
-                            ['type' => 'heading', 'text' => 'Join our weekly studio notes'],
-                            ['type' => 'field', 'name' => 'name', 'label' => 'Your name'],
-                            ['type' => 'field', 'name' => 'email', 'label' => 'Email address'],
-                            ['type' => 'consent', 'text' => 'Send me emails'],
-                            ['type' => 'button', 'action' => 'submit', 'label' => 'Subscribe now'],
+                'steps' => [
+                    [
+                        'id' => 's1',
+                        'name' => 'Details',
+                        'kind' => 'input',
+                        'content' => [
+                            'type' => 'split',
+                            'start' => [
+                                ['type' => 'image', 'src' => 'data:image/svg+xml,...', 'alt' => 'Guide'],
+                            ],
+                            'end' => [
+                                [
+                                    'type' => 'stack',
+                                    'children' => [
+                                        ['type' => 'heading', 'text' => 'A clearer start. One useful guide.'],
+                                        ['type' => 'field', 'name' => 'name', 'label' => 'Your name'],
+                                        ['type' => 'field', 'name' => 'email', 'label' => 'Email address'],
+                                        ['type' => 'consent', 'text' => 'Send me emails'],
+                                        ['type' => 'button', 'action' => 'submit', 'label' => 'Request the guide'],
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
-                ]],
+                    [
+                        'id' => 's2',
+                        'name' => 'Received',
+                        'kind' => 'acknowledgement',
+                        'content' => [
+                            'type' => 'stack',
+                            'children' => [
+                                ['type' => 'heading', 'text' => 'Request received'],
+                                ['type' => 'followup', 'label' => 'Open the guide', 'href' => 'https://example.test/guide'],
+                            ],
+                        ],
+                    ],
+                ],
                 'submissions' => [],
             ],
         ];
@@ -395,7 +417,7 @@ final class InlineOptinBlockTest extends TestCase
         $published = $this->optins->create('Studio Notes Inline', 'grow_email_list', [
             'display_type' => 'inline',
             'display_rules' => \WConvert\Rules\DisplayPlan::immediate(),
-            'template' => $template,
+            'template' => $splitTemplate,
         ]);
         $this->optins->publish($published->id);
 
@@ -415,7 +437,7 @@ final class InlineOptinBlockTest extends TestCase
                             'children' => [
                                 ['type' => 'heading', 'text' => 'Request a quote'],
                                 ['type' => 'field', 'name' => 'email', 'label' => 'Email'],
-                                ['type' => 'followup', 'label' => 'Project details'],
+                                ['type' => 'field', 'name' => 'interest', 'label' => 'Project topic'],
                                 ['type' => 'button', 'action' => 'submit', 'label' => 'Send enquiry'],
                             ],
                         ],
@@ -432,14 +454,14 @@ final class InlineOptinBlockTest extends TestCase
         }
 
         $this->assertSame('Grow my email list', $byId[$published->id]['goalLabel']);
-        $this->assertSame('Join our weekly studio notes', $byId[$published->id]['headline']);
+        $this->assertSame('A clearer start. One useful guide.', $byId[$published->id]['headline']);
         $this->assertSame(['Name', 'Email', 'Consent'], $byId[$published->id]['fields']);
-        $this->assertSame('Subscribe now', $byId[$published->id]['cta']);
+        $this->assertSame('Request the guide', $byId[$published->id]['cta']);
 
         $this->assertSame('draft', $byId[$draft->id]['status']);
         $this->assertSame('Collect enquiries', $byId[$draft->id]['goalLabel']);
         $this->assertSame('Request a quote', $byId[$draft->id]['headline']);
-        $this->assertSame(['Email', 'Project details'], $byId[$draft->id]['fields']);
+        $this->assertSame(['Email', 'Project topic'], $byId[$draft->id]['fields']);
         $this->assertSame('Send enquiry', $byId[$draft->id]['cta']);
     }
 

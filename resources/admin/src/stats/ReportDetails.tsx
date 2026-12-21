@@ -698,10 +698,13 @@ function findFirstText(template: Template, type: 'heading' | 'button'): string {
       const value = type === 'button' ? rec.label : rec.text;
       if (typeof value === 'string' && value.trim() !== '') return value.trim();
     }
-    if (Array.isArray(rec.children)) {
-      for (const child of rec.children) {
-        const hit = walk(child);
-        if (hit !== null) return hit;
+    for (const branch of ['children', 'start', 'end'] as const) {
+      const items = rec[branch];
+      if (Array.isArray(items)) {
+        for (const child of items) {
+          const hit = walk(child);
+          if (hit !== null) return hit;
+        }
       }
     }
     return null;
@@ -753,7 +756,7 @@ export function Experiment({
     const controller = new AbortController();
     let active = true;
     const ids = armIdsKey.split(',');
-    void Promise.resolve(readCampaignPreviews(ids, controller.signal))
+    void Promise.resolve(readCampaignPreviews(ids, controller.signal, { snapshot: 'published' }))
       .then((rows) => {
         if (active && Array.isArray(rows)) {
           setPreviews(Object.fromEntries(rows.map((row) => [row.id, row])));

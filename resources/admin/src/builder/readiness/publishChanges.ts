@@ -122,8 +122,11 @@ function collectNodeSlice(template: unknown, predicate: (node: Record<string, un
     if (!node || typeof node !== 'object') return;
     const rec = node as Record<string, unknown>;
     if (predicate(rec)) result.push(rec);
-    if (Array.isArray(rec.children)) {
-      for (const child of rec.children) walk(child);
+    for (const branch of ['children', 'start', 'end'] as const) {
+      const items = rec[branch];
+      if (Array.isArray(items)) {
+        for (const child of items) walk(child);
+      }
     }
   };
   for (const step of steps) walk(step?.content);
