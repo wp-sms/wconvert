@@ -1,0 +1,47 @@
+{
+  "id": "showroom-information",
+  "revision": "eabd6118bf6d61a3e195627b6bb7ce256ba3fcc052306ab24376278989a5a5d8",
+  "base_id": "907e2406235d9be10fa3cace8e6f690abf34ea6d72493bac0f190bbab35b2928",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/showroom-information-320.png",
+          "sha256": "28a340e1fc05eb6612b5d3a21e581f1ca48659ec0135e1a92b59116d5b79b217"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/showroom-information-1440.png",
+          "sha256": "7a08f8501c5573b04948c5ce173da42ffcbfca44564580ad7f6a19d29bd4eaba"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "95d1f46ee0ad36dea640aff43a4aa8ddc484d3c9868765a197e11f2c787c9b31"
+}

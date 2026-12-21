@@ -1,0 +1,47 @@
+{
+  "id": "reader-format-choice",
+  "revision": "3f69b90e17dbb78ffa3c94d7a1002ecea875f9e3c9599d9b8414fd46d2413770",
+  "base_id": "67e6e72e088f21a42b2657715e8956b6e7e007fc3c9cfe4de77a2912e359108c",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reader-format-choice-320.png",
+          "sha256": "4afc309d46c90c03770d145feb7e7965c62a40350c3ab299a098db391b38efd4"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/reader-format-choice-1440.png",
+          "sha256": "2dca5fddbb87e72ba261f5c8a65eba6dc532a7356f468342f64ea24fa9fbfe04"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "3de384961ad4be38f1eff79db0201dbdd45959b30cc4c1c9fbce6d22b3ca51bf"
+}

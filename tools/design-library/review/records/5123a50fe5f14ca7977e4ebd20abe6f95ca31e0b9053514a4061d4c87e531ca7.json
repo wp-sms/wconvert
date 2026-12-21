@@ -1,0 +1,47 @@
+{
+  "id": "care-clinic-request",
+  "revision": "998751ae2acb312d7ab7e270129b8067b9ba6ead2564f7f6b11d1cb8f5d1f149",
+  "base_id": "89e290dd19a959447400d675b0ab7b97e4ec660cd417957421d005a33a21dce4",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/care-clinic-request-320.png",
+          "sha256": "281fb0e5c9ab0148913ec7ed9b3db17fdec072ba410e5e577cf6258fb50b1041"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/care-clinic-request-1440.png",
+          "sha256": "dcb437d5e05d2bdb9b7e236ec81a2d9edc871d3c4e4234adbae44138da99de9a"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/review.md",
+          "sha256": "438777d237ee10d12f22d764d859c4d671cd876f0b72e0bcaf0afc84d211265e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    }
+  },
+  "record_id": "5123a50fe5f14ca7977e4ebd20abe6f95ca31e0b9053514a4061d4c87e531ca7"
+}

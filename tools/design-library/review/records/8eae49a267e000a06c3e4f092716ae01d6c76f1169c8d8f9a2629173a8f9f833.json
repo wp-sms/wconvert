@@ -1,0 +1,47 @@
+{
+  "id": "winter-first-page",
+  "revision": "b3b4ea5c8cfa346a13a5a748bfe67b736bbc4c3944e52edfa847bcccbe1c8e34",
+  "base_id": "39a52b86d35cb4d3b011daa148cbd10736aa6aa51a4650ae28525d0e36020c14",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/README.md",
+          "sha256": "e32164865c0bf6712dde1d154a928fe71d5d18b69171fbc1ea8e41c201bf60cf"
+        },
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/entry-320-8.jpg",
+          "sha256": "38da9d3ac2a78456aac97b9066b95563c57f1d56cc6161fa71cc04e01d40d732"
+        },
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/entry-1000-8.jpg",
+          "sha256": "ac19bed9a382dced9ee763f904f88e8b499ffdb0e15cc05a6aa6b61fd0b18848"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/results.json",
+          "sha256": "22179880a5d572da92f785741537bbdc6a3600f66915047cd1e9e053ba3e9cac"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/winter-fidelity-2026-10-23/results.json",
+          "sha256": "22179880a5d572da92f785741537bbdc6a3600f66915047cd1e9e053ba3e9cac"
+        }
+      ]
+    }
+  },
+  "record_id": "8eae49a267e000a06c3e4f092716ae01d6c76f1169c8d8f9a2629173a8f9f833"
+}

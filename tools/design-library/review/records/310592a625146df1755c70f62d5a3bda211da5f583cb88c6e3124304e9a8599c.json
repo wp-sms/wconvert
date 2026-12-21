@@ -1,0 +1,47 @@
+{
+  "id": "equipment-hire-enquiry",
+  "revision": "d24edd4fe168d8879a3bc4c4237bd4920248617efe17cdecf79e4b19baefb280",
+  "base_id": "6781663b2bd30e7c2deabc0a6d3db87320c39067ecfe058d63ac52be26edf59f",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/equipment-hire-enquiry-320.png",
+          "sha256": "3593c7f2222459980ec6a91af14c6088fef5ae9046398d9b1e2ba9c29a6988d5"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/equipment-hire-enquiry-1440.png",
+          "sha256": "36089b61613076692e132403276fd6169b5e8d6eed45f0397af28aae7cd67374"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "310592a625146df1755c70f62d5a3bda211da5f583cb88c6e3124304e9a8599c"
+}

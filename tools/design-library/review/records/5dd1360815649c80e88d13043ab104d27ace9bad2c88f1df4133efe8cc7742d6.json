@@ -1,0 +1,47 @@
+{
+  "id": "tutoring-introduction",
+  "revision": "a67a5945e876a7c788e4ab5c6f28f3575d6241d0417856fe790d6ccc211eeade",
+  "base_id": "f8e07a44715ecbe9a58d72e28ca242432e94436064efac8ac6fbd1b961fb4d01",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/tutoring-introduction-320.png",
+          "sha256": "9e57af66f601c16fde8783fc17776aa2b736b0ef7c5ef18f3cefc7244733237b"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/tutoring-introduction-1440.png",
+          "sha256": "ebeadda84db0ba8cd6e0489a2302aa60491333ed848cc53b2355c800591873fb"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "5dd1360815649c80e88d13043ab104d27ace9bad2c88f1df4133efe8cc7742d6"
+}

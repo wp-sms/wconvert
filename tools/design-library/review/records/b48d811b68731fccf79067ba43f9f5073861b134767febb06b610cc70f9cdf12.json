@@ -1,0 +1,47 @@
+{
+  "id": "fitness-introduction",
+  "revision": "71f34e5e7ec9adbc7566782cad4a176d919582f560acad29188f044aace176c6",
+  "base_id": "c4562eb6bc8f85a18048c1044592d6352f4ede21eedc930a2fec2f12c58484c9",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/fitness-introduction-320.png",
+          "sha256": "18978a7368585a0a1c4e36974cf95e6e9beb997e8a9663250e5d1093e46658ff"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/fitness-introduction-1440.png",
+          "sha256": "811c41fe502b793e5ed30d7b05a26478e52d47daf5b147b8c01012b87148dbd3"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "b48d811b68731fccf79067ba43f9f5073861b134767febb06b610cc70f9cdf12"
+}

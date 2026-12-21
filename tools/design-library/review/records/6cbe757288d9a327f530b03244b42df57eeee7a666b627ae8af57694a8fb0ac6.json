@@ -1,0 +1,47 @@
+{
+  "id": "bulk-gift-enquiry",
+  "revision": "4d8b425a902bec0fa7f2294b13cfe21ebf6d40dff0d3f8cd7e21668c2a2f43b3",
+  "base_id": "a60cedbffbb9eb15740b2c48dbac85b2702473d3abfda9835becea7ee6a21025",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/bulk-gift-enquiry-320.png",
+          "sha256": "6a192f5900f990324c9269fe01d8f1ba6d827cf0337fee808d014b587f65a5f0"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/bulk-gift-enquiry-1440.png",
+          "sha256": "91f7091de4d8308741a0ff14b8f1602731eea014b42c81e26927d6e4abf182a4"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "6cbe757288d9a327f530b03244b42df57eeee7a666b627ae8af57694a8fb0ac6"
+}
