@@ -1,0 +1,47 @@
+{
+  "id": "delivery-announcement",
+  "revision": "808834fbbc84f6af954eb23264a43e8457fa047b4dfdc0db70f73a5da76c2c45",
+  "base_id": "786a7be642c36094e4dd65a405ac6ca3c8e1557d514b4ee6839335dbc8057ba2",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/delivery-announcement-320.png",
+          "sha256": "4ac22a7e852a1ccffba06b0ab1ee3cf464e4ae9fc61bffa455eb1f48b6a9659a"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/delivery-announcement-1440.png",
+          "sha256": "1da2d627b4c470264d6abad8e4c776d6e85b9375a991440d4216e9083ffa638f"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "4eda59b46abdc8800529571d103385d28b8eb004b55ce5cb0abc8db0027e4ab3"
+}

@@ -123,4 +123,29 @@ final class MonthlyTargetsTest extends TestCase
         self::assertCount(1, $db->reads);
         self::assertStringNotContainsString('wconvert_stats', $db->reads[0]['table']);
     }
+
+    public function testQuizCompletionsDoNotInflateOfferMonthlyTarget(): void
+    {
+        $db = new FakeConnection();
+        $options = new FakeOptionStore();
+        $targets = new MonthlyTargets($options, new Dashboard(new StatsRepository($db), new OptinRepository(
+            $db, new PublishedSet($options), RuleVocabulary::fromManifest(__DIR__ . '/../../..'), new MilestoneStore($options)
+        )));
+        $targets->save('2026-09', ['offers' => 100], '2026-09-14');
+        $db->answers = [
+            [
+                ['optin_id' => 'offer-1', 'stat_date' => '2026-09-13', 'kind' => 'conversion', 'count' => '45'],
+                ['optin_id' => 'quiz-1', 'stat_date' => '2026-09-13', 'kind' => 'conversion', 'count' => '90'],
+            ],
+            [
+                ['id' => 'offer-1', 'goal' => 'promote_offer', 'was_published' => '1', 'deleted_at' => null],
+                ['id' => 'quiz-1', 'goal' => 'find_match', 'was_published' => '1', 'deleted_at' => null],
+            ],
+        ];
+        $report = $targets->read('2026-09-14');
+        $metrics = array_column($report['metrics'], null, 'id');
+        self::assertSame(45, $metrics['offers']['actual']);
+        self::assertSame(100, $metrics['offers']['target']);
+        self::assertArrayNotHasKey('matches', $metrics);
+    }
 }

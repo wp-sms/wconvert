@@ -179,7 +179,7 @@ be cached.
   warning inside a panel that did not render is one nobody can read. **Amended by
   [0132](0132-every-screen-answers-its-first-question.md):** the Campaigns
   list no longer has a "Check visibility" dialog (the owner removed it); the
-  inspector is reached from the admin bar's "Why no popup?" on the page itself
+  inspector is reached from the admin bar's ~~"Why no popup?"~~ "Inspect campaigns" on the page itself
   and from Review & publish's site check, whose note carries what it covers.
 - **`tests/unit/Database/SchemaTest.php` passes untouched.** Nothing here stores
   anything.

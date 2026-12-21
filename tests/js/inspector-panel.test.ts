@@ -28,7 +28,7 @@ const ARRIVAL: Arrival = {
 };
 
 const LABELS: Labels = {
-  title: 'Why each popup did or did not show',
+  title: 'Why each campaign did or did not show',
   intro: 'This page only.',
   guide: { label: 'Troubleshooting guide', url: 'https://wconvert.io/docs/popup-not-showing/#common-causes' },
   close: 'Close',
@@ -240,6 +240,8 @@ describe('the panel', () => {
 
     expect(css).toMatch(/max-block-size:\s*60vh/);
     expect(css).toMatch(/\.body\s*\{[^}]*overflow:\s*auto/);
+    expect(css).toMatch(/\.check,\s*\.recheck\s*\{[^}]*border:\s*1px solid/);
+    expect(css).toMatch(/\.check:focus-visible,\s*\.recheck:focus-visible\s*\{[^}]*outline:\s*2px solid/);
     // Logical properties, so it lands on the correct side of a Persian page.
     expect(css).toMatch(/inset-inline-end/);
     expect(css).not.toMatch(/\bright:\s/);

@@ -1,0 +1,55 @@
+{
+  "id": "halloween-midnight-flight-offer",
+  "revision": "cbc771787562d1a60e73955409c3214648b4f6abf8e807f5005e63ebc219f476",
+  "base_id": "f2bff4bfbae632a4f9dd6855527d4d05995b8d55c35d15cdf3899b24e5d568e7",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/halloween-collection-2026-10-21/halloween-midnight-flight-offer-320.png",
+          "sha256": "a72b694a4775279f05257a452a36f2ce9a527e5bd4f4d54d08cb05924023821d"
+        },
+        {
+          "path": "docs/reviews/halloween-collection-2026-10-21/halloween-midnight-flight-offer-1440.png",
+          "sha256": "45f7c1606a592c5b6fa5fd13db4875f08094fc5bf4d6dfec20a946a0c7cdf6e2"
+        },
+        {
+          "path": "docs/reviews/halloween-collection-2026-10-21/review.md",
+          "sha256": "ef35ba6c37ecb334228f59a65f5a6cc2b9d0288a28c7be3ebfbbd1b6c712aa4d"
+        },
+        {
+          "path": "docs/reviews/artwork-files-2026-10-25/review.md",
+          "sha256": "0e54364a8329f533e5cd2b242eaaea66efa597708b966208ca8fbbf4c0e84fd8"
+        },
+        {
+          "path": "docs/reviews/artwork-files-2026-10-25/metrics.json",
+          "sha256": "e904c4ea78c22461814a39d6aed271846adca8012074b2587b150456078c3809"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/halloween-collection-2026-10-21/results.json",
+          "sha256": "402c3d44b9b37fac483320a2b09b33b4ddf782431f7e7095c4f478614447b64b"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/halloween-collection-2026-10-21/results.json",
+          "sha256": "402c3d44b9b37fac483320a2b09b33b4ddf782431f7e7095c4f478614447b64b"
+        }
+      ]
+    }
+  },
+  "record_id": "884921acb59a1b1c299843bf32dc41a1898418a0dcb0c8e76b0f95d222303daf"
+}

@@ -141,6 +141,7 @@ final class Dashboard
         $groups = [
             'leads' => ['label' => __('Submissions', 'wconvert'), 'note' => __('Form fills across all capture goals, including repeats', 'wconvert')],
             'offers' => ['label' => __('Offer link clicks', 'wconvert'), 'note' => __('Clicks to linked offers or content', 'wconvert')],
+            'matches' => ['label' => __('Quiz completions', 'wconvert'), 'note' => __('Completed quizzes that reached a result', 'wconvert')],
             'carts' => ['label' => __('Cart return clicks', 'wconvert'), 'note' => __('Clicks back to a shopping basket, not orders', 'wconvert')],
             'additions' => ['label' => __('Basket additions', 'wconvert'), 'note' => __('Campaigns shown with a confirmed addition, not purchases', 'wconvert')],
             'impressions' => ['label' => __('Shown', 'wconvert'), 'note' => __('Every time a campaign was shown, including repeats', 'wconvert')],
@@ -152,7 +153,13 @@ final class Dashboard
             $action = $goal->outcome()->action;
             // A message converts on nothing; it adds its Impressions and no result (ADR 0163).
             if (!$goal->outcome()->countsNothing()) {
-                $key = $action === 'add_to_cart' ? 'additions' : ($action === 'submit' ? 'leads' : ($goal === Goal::RecoverCart ? 'carts' : 'offers'));
+                $key = match (true) {
+                    $action === 'add_to_cart' => 'additions',
+                    $action === 'submit' => 'leads',
+                    $action === 'match' => 'matches',
+                    $goal === Goal::RecoverCart => 'carts',
+                    default => 'offers',
+                };
                 $impact[$key]['count'] += $card['conversions'];
                 $impact[$key]['goals'][] = $card['goal'];
             }

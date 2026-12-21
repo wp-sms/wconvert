@@ -1,0 +1,47 @@
+{
+  "id": "basket-product-help",
+  "revision": "c03f5807ec992d39d125448d4567a3fb5d46f473969cd84cbd96551b34fab4ac",
+  "base_id": "2a95074cc003e995718a67b1f7e437b825837ab49b6b0e3b9a377288bf0bebde",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-320.png",
+          "sha256": "ac5d892e76140c247094a949a9aa66e08c98ea9dbd0d68b55a3ad18070db77f6"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/basket-product-help-1440.png",
+          "sha256": "a3d4b83b22f7cc7b0cd6cc0a28e6d4e9f78c18809126e7ab7fa013a76243b570"
+        },
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/review.md",
+          "sha256": "438777d237ee10d12f22d764d859c4d671cd876f0b72e0bcaf0afc84d211265e"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/held-designs-2026-10-25/results.json",
+          "sha256": "30c7764d8e1a150bdc7441c3911f7e8da31476cf95a1c628e9b2f5185d21b79a"
+        }
+      ]
+    }
+  },
+  "record_id": "c7799de4b67eb79111b13feae3c0463afc14baebe728d42b61215af79f614559"
+}

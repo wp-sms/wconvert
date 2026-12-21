@@ -43,7 +43,7 @@ final class InspectorLabels
             'consent-blocked' => __('Waiting for functional consent.', 'wconvert'),
         ];
         $labels = [
-            'title' => __('Why each popup did or did not show', 'wconvert'),
+            'title' => __('Why each campaign did or did not show', 'wconvert'),
             'intro' => __(
                 'Published rules on this page, with browser allowances as the page began. Unsaved draft changes are not included. Only you can see this report.',
                 'wconvert'

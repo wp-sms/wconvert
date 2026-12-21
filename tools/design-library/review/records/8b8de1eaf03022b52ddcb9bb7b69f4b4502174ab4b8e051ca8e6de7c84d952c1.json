@@ -1,0 +1,55 @@
+{
+  "id": "campaign-fifty-fifty-poster",
+  "revision": "7ea39bcf9fbfb323fa8fbf8dde53b7dbd31f1933ccc67b67fa4dd89a36ce7367",
+  "base_id": "109b0bb4bf7ef1192d24187134cd469187e8ae9b2d27675ff2616b3547b32d45",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-wordpress/33-1440-wordpress.png",
+          "sha256": "fd1031b9c8a50a2b528626f7f4f92ac89fd5906a92529169724ecffb7c51900c"
+        },
+        {
+          "path": "docs/reviews/black-friday-wordpress/33-390-wordpress.png",
+          "sha256": "41f56aafefb58beb30b956497cdfed5b20a3d6e6d8443848ee2fd2511d3a992f"
+        },
+        {
+          "path": "docs/reviews/black-friday-wordpress/visual.json",
+          "sha256": "6971bb699c10eca1742ee6ec2c05373859e80c8b460d2fbf15763ea4fdd438f6"
+        },
+        {
+          "path": "docs/reviews/black-friday-wordpress/review.md",
+          "sha256": "347aa3eac38fafe65d2c0cbd2677a59113a1933b21b62e439b07ff99b6a66cb8"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-wordpress/results.json",
+          "sha256": "0fde3cf92e4202aedef1518e9d09d5b08ace291aa56c104048d238bab76e26f4"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-wordpress/results.json",
+          "sha256": "0fde3cf92e4202aedef1518e9d09d5b08ace291aa56c104048d238bab76e26f4"
+        },
+        {
+          "path": "docs/reviews/black-friday-wordpress/visual.json",
+          "sha256": "6971bb699c10eca1742ee6ec2c05373859e80c8b460d2fbf15763ea4fdd438f6"
+        }
+      ]
+    }
+  },
+  "record_id": "8b8de1eaf03022b52ddcb9bb7b69f4b4502174ab4b8e051ca8e6de7c84d952c1"
+}

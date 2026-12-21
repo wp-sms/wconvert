@@ -58,6 +58,7 @@ final class InspectorBarTest extends TestCase
         $nodes = $this->nodes();
 
         $this->assertCount(1, $nodes);
+        $this->assertSame('Inspect campaigns', $nodes[0]['title']);
         $this->assertSame('https://example.test/pricing?wconvert-inspect=1', $nodes[0]['href']);
     }
 

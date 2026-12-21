@@ -1,0 +1,83 @@
+{
+  "id": "collection-sale-planning",
+  "revision": "87c62ad4cff0576cb7c1646ed2bdb43e1f1734e41bb433ddb657aef1c85c613e",
+  "base_id": "b937db49221f9ec40c0a0f722099b9741a4628bed0d43c6ad58bc05f67919387",
+  "decision": "approved",
+  "reviewer": "Renderer carry (ADR 0156)",
+  "note": "Every setup in it pixel-identical under the new renderer and carried by templates:visual-diff; items, order and words unchanged; only setup revisions moved. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/README.md",
+          "sha256": "8fc43e91e2224ce3ed9c2b9381d11d50ca0095daeb5371659c32011943e76a72"
+        },
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/manifest.json",
+          "sha256": "4c4aeb18167dd8ea7eb63da3f396094cb154ecc802af79e7a907109d2d3cbbfd"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-10-24/collections-carry-031e66237b8265ce7bc935d28e5eb45786fc894c.md",
+          "sha256": "e241e1ab27138e90b7291748e2fa876e7c1e4fb8776493a24bc60dac59951e19"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-10-24/collections-carry-d7688edf.md",
+          "sha256": "38ade91c10201b60b4309c8376b30c292ac272397f33071d839ee9ac86cc681d"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-10-24/collections-carry-dc915bdc.md",
+          "sha256": "8a39fd64cf89b9af6826a794b4a4b162218fa9717eb334158c22e15411775608"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-11-03/collections-carry-origin-main.md",
+          "sha256": "fd4edc92463995412f4afd2eb24efb648b1b7893a0f410bd5129d692068d1d47"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-16/collections-carry-3963d2aea7631d86f486556113ab3a0fb5d5b0e5.md",
+          "sha256": "ea1109bcde65b68cc7df6238a94481d2b05929213a172b89a2ef4d8eaf98bd62"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-20/collections-carry-becc3e7c3d252492d3fb3e4ad531878801371cf2.md",
+          "sha256": "1fc7c8f50344d1b54e7dd610938f256318a1de5d6c9edd4ae7feb253551e471d"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-20/collections-carry-1489597147c0c9db404fb964f088a610abde804c.md",
+          "sha256": "b4a1f6e1daf1f7e487031c3af24d87db7e5c5a6bedf1aa30c4c8c284ed80a1ee"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-21/collections-carry-cb924ed591a95f131c34d579978e007c46db8f41.md",
+          "sha256": "0571dc5e457ded8dfb02da446a1eb0c12760563531174665ec29c4cfd3555918"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/README.md",
+          "sha256": "8fc43e91e2224ce3ed9c2b9381d11d50ca0095daeb5371659c32011943e76a72"
+        },
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/manifest.json",
+          "sha256": "4c4aeb18167dd8ea7eb63da3f396094cb154ecc802af79e7a907109d2d3cbbfd"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/README.md",
+          "sha256": "8fc43e91e2224ce3ed9c2b9381d11d50ca0095daeb5371659c32011943e76a72"
+        },
+        {
+          "path": "docs/reviews/i18n-domain-2026-10-23/manifest.json",
+          "sha256": "4c4aeb18167dd8ea7eb63da3f396094cb154ecc802af79e7a907109d2d3cbbfd"
+        }
+      ]
+    }
+  },
+  "record_id": "53c721906c45403a1a62f053a1ae87b9ba81994e6699c88ac220c86c238d58de"
+}

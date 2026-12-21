@@ -1,0 +1,91 @@
+{
+  "id": "collection-black-friday-cyber-monday-2026",
+  "revision": "c3e31eb0cfa9abc126ae4905dc5da59fb41aeabfe5a0a1753982b03c2c3bac2d",
+  "base_id": "47f57c2c27b66ebd8c197a15cb1f16100ccce066592ba38561bed68a8350ed97",
+  "decision": "approved",
+  "reviewer": "Renderer carry (ADR 0156)",
+  "note": "Every setup in it pixel-identical under the new renderer and carried by templates:visual-diff; items, order and words unchanged; only setup revisions moved. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/collection.png",
+          "sha256": "c77b11ab24a2f50b0ab816fdab1518bf38bd25df6a7e77dd0877ae5ad4669e5e"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/collection-department.png",
+          "sha256": "da4caeb151d80591fc33ab2c873bb1d3c72a82764c813806879ba89b2490f895"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/department.png",
+          "sha256": "6ba48f888fff4cd987625084e0549adecf74c133c80616f006f736760f35bbd0"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-11-03/collections-carry-origin-main.md",
+          "sha256": "fd4edc92463995412f4afd2eb24efb648b1b7893a0f410bd5129d692068d1d47"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-16/collections-carry-3963d2aea7631d86f486556113ab3a0fb5d5b0e5.md",
+          "sha256": "ea1109bcde65b68cc7df6238a94481d2b05929213a172b89a2ef4d8eaf98bd62"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-20/collections-carry-becc3e7c3d252492d3fb3e4ad531878801371cf2.md",
+          "sha256": "1fc7c8f50344d1b54e7dd610938f256318a1de5d6c9edd4ae7feb253551e471d"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-20/collections-carry-1489597147c0c9db404fb964f088a610abde804c.md",
+          "sha256": "b4a1f6e1daf1f7e487031c3af24d87db7e5c5a6bedf1aa30c4c8c284ed80a1ee"
+        },
+        {
+          "path": "docs/reviews/visual-diff-2026-12-21/collections-carry-cb924ed591a95f131c34d579978e007c46db8f41.md",
+          "sha256": "0571dc5e457ded8dfb02da446a1eb0c12760563531174665ec29c4cfd3555918"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/wordpress.json",
+          "sha256": "2c55691166cef4ed792e2f76fa0926a61fefe01ff9ea47dcd6feb284c3ee3114"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/review.md",
+          "sha256": "7edd7a107cb18d72fe6ee197002177c4dccd8eefb8951ddc4b8db07b86dcc085"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/members.json",
+          "sha256": "3493dd0fdfbfe1c5345ec2dc4044828157153610146cd9c8e77f8386b04f7342"
+        },
+        {
+          "path": "docs/reviews/black-friday-membership-2026-10-26/wordpress.json",
+          "sha256": "2c55691166cef4ed792e2f76fa0926a61fefe01ff9ea47dcd6feb284c3ee3114"
+        }
+      ]
+    }
+  },
+  "record_id": "cc73d14970b384708540c92f8993c197a1e9d4b3198ae2e47c5e3c5f7b815f36"
+}

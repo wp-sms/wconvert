@@ -1,0 +1,47 @@
+{
+  "id": "opening-hours-signpost",
+  "revision": "9d1d4fbd46c7947c48955f96fbbb6e572af37fae5d0c14ff9bbdc13639d0c1c1",
+  "base_id": "382744000a43158c35cc194eee5667e8df46f87e1231225bf87f6a1c93460fd6",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/opening-hours-signpost-320.png",
+          "sha256": "b254c8b59a565394d092466d127b90d50759dd5714c39388bd84923cff23f7ef"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/opening-hours-signpost-1440.png",
+          "sha256": "b42a47eb51673e1edace853ef4ea4e9fddac936ccb42231e72db98f4885355d4"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "7e402b11f0d29ac86f64313be0110e502e799546a6cc598186cd91e2f4feca97"
+}

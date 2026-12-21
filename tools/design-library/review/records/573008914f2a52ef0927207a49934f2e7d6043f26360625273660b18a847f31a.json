@@ -1,0 +1,47 @@
+{
+  "id": "everyday-the-useful-checklist",
+  "revision": "477c8a2f9309164a7b17d6919804a418df5cf7bb00281d15114facd3dcf15b1e",
+  "base_id": "967c5d78d238497b515eb950c964caec1e2a17e69a1d15bd2bd84e62b1b20c2a",
+  "decision": "approved",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/review.md",
+          "sha256": "2140efcabc4dee5cc2d05ce1fb7f20b46657d2e4ae6100cf69c6be21ef3e5563"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/everyday-the-useful-checklist-320.png",
+          "sha256": "1be745e986384c88006cdd799657b3150132dc5edccb5f82f57f99f92eda6e25"
+        },
+        {
+          "path": "docs/reviews/everyday-2026-10-24/everyday-the-useful-checklist-1440.png",
+          "sha256": "5799cd5d39bb9e43196b245fcc197471fcfc35586e50b70dc65abb32c910f52f"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/results.json",
+          "sha256": "cc7ccb4050bfcf7985d270710cfedd362fc187b7213597526d8fb39c3791ce98"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/everyday-2026-10-24/results.json",
+          "sha256": "cc7ccb4050bfcf7985d270710cfedd362fc187b7213597526d8fb39c3791ce98"
+        }
+      ]
+    }
+  },
+  "record_id": "573008914f2a52ef0927207a49934f2e7d6043f26360625273660b18a847f31a"
+}

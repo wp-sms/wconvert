@@ -43,6 +43,28 @@ final class DashboardTest extends TestCase
         self::assertSame(100, $impact['additions']['count']);
     }
 
+    public function testQuizCompletionsGoToMatchesAndNeverInflateOfferClicks(): void
+    {
+        $rows = [
+            ['optin_id' => 'quiz-1', 'stat_date' => '2026-08-24', 'kind' => 'impression', 'count' => '500'],
+            ['optin_id' => 'quiz-1', 'stat_date' => '2026-08-24', 'kind' => 'conversion', 'count' => '83'],
+            ['optin_id' => 'offer-1', 'stat_date' => '2026-08-24', 'kind' => 'impression', 'count' => '400'],
+            ['optin_id' => 'offer-1', 'stat_date' => '2026-08-24', 'kind' => 'conversion', 'count' => '42'],
+        ];
+        $optins = [
+            ['id' => 'quiz-1', 'name' => 'Product finder', 'goal' => 'find_match', 'deleted_at' => null, 'was_published' => '1'],
+            ['id' => 'offer-1', 'name' => 'Free shipping bar', 'goal' => 'promote_offer', 'deleted_at' => null, 'was_published' => '1'],
+        ];
+        $payload = Dashboard::of(self::range(), $rows, $optins);
+        $impact = array_column($payload['impact'], null, 'id');
+
+        self::assertSame(42, $impact['offers']['count']);
+        self::assertSame(['promote_offer'], $impact['offers']['goals']);
+        self::assertSame(83, $impact['matches']['count']);
+        self::assertSame(['find_match'], $impact['matches']['goals']);
+        self::assertSame(900, $impact['impressions']['count']);
+    }
+
     private const OPTIN = '01JQ0000000000000000000001';
 
     private static function range(): StatRange

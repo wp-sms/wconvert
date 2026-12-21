@@ -1,0 +1,47 @@
+{
+  "id": "assembly-guidance",
+  "revision": "d2a7edb73b4172aca1e17ad1315a712ca1f5ae0075fab1528ca935a63b88f06f",
+  "base_id": "dd2663d61295f473298a4375d23502ff966e4d9139055b81dba8f9beb24d5599",
+  "decision": "revise",
+  "reviewer": "Visual diff (ADR 0156)",
+  "note": "Pixel-identical output from baseline renderer cb924ed591a95f131c34d579978e007c46db8f41 and the current renderer for unchanged content, every screen at 1200 and 375 px with the close control, an error and the countdown drawn. Both renderers used the same currently bundled local font files. This verifies layout under the intended faces, not historical font delivery; the new local delivery restores those faces when remote fonts are disabled. Not a new review.",
+  "at": "2026-12-21T11:06:53Z",
+  "checks": {
+    "visual": {
+      "status": "failed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/assembly-guidance-320.png",
+          "sha256": "79497dadfff1100b68f226aac9b04ae2a51c4b286d1378b2eeb171409d51babc"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/assembly-guidance-1440.png",
+          "sha256": "996f329f58addc86ad149682eac9f9c10a5d5bcd27d13e82ac28f00ca5046a66"
+        },
+        {
+          "path": "docs/reviews/backlog-2026-10-20/review.md",
+          "sha256": "18abf0e5e843d04d419a02d6e7ba48d7e37da8f4409144f9822f92bfde1c42ba"
+        }
+      ]
+    },
+    "journey": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    },
+    "wordpress": {
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "docs/reviews/backlog-2026-10-20/results.json",
+          "sha256": "9cdc7af51abacd43d6877545a29e21b80e6c0d879d4d81928e4c9585dafe9f8f"
+        }
+      ]
+    }
+  },
+  "record_id": "7e5a731f09d78e19c2b012b4a13e24ba688aec8fc7c5994b8892228293e177b0"
+}
