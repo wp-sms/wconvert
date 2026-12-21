@@ -20,6 +20,8 @@ export interface AdminSettings {
   readonly canAdminister?: boolean;
   /** Whether WooCommerce is active on this site. */
   readonly hasWooCommerce?: boolean;
+  /** Whether Shop Manager team access is currently enabled (kept revocable even if WooCommerce is later deactivated). */
+  readonly teamAccessEnabled?: boolean;
   /**
    * The contextual Pro hints show (ADR 0147): a free install, a user who can
    * install plugins, and `wconvert_show_pro_hints` not turned off. Absent reads as no.
@@ -205,6 +207,9 @@ export const canAdminister = (): boolean => adminSettings()?.canAdminister !== f
 
 /** Whether WooCommerce is active on this site. Absent reads as no. */
 export const hasWooCommerce = (): boolean => adminSettings()?.hasWooCommerce === true;
+
+/** Whether Team access should be shown: WooCommerce is active, or the grant is currently enabled and must remain revocable. */
+export const showTeamAccess = (): boolean => hasWooCommerce() || adminSettings()?.teamAccessEnabled === true;
 
 /**
  * Whether this install can author question journeys. Absent reads as no — the

@@ -9,6 +9,7 @@ import { Shell } from '../../resources/admin/src/shell/Shell';
 import { FlowMap } from '../../resources/admin/src/builder/flow/FlowMap';
 import { productHealthLabel } from '../../resources/admin/src/optins/ProductHealth';
 import { place } from '../../resources/admin/src/stage/geometry';
+import { DesignStage } from '../../resources/admin/src/stage/DesignStage';
 import { routeFrom, settingsHref } from '../../resources/admin/src/nav';
 
 const api = vi.hoisted(() => ({
@@ -84,7 +85,7 @@ describe('Phase 2 UX Foundations', () => {
   it('WC-010: moves site preferences to Site & access and gates WooCommerce Team access', async () => {
     expect(routeFrom(settingsHref('site'))).toMatchObject({ section: 'settings', settingsGroup: 'site' });
 
-    window.wconvertAdmin = { exportUrl: '', installedTier: 'free', hasWooCommerce: false };
+    window.wconvertAdmin = { exportUrl: '', installedTier: 'free', hasWooCommerce: false, teamAccessEnabled: false };
     const { unmount } = render(<Settings group="site" />);
     expect(await screen.findByRole('heading', { name: 'Google Fonts' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'AI agents' })).toBeInTheDocument();
@@ -92,6 +93,12 @@ describe('Phase 2 UX Foundations', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search settings' }), 'shop manager');
     expect(screen.queryByRole('link', { name: /Allow WooCommerce Shop Managers/ })).toBeNull();
     unmount();
+
+    // If an admin already enabled team access before deactivating WooCommerce, keep it revocable.
+    window.wconvertAdmin = { exportUrl: '', installedTier: 'free', hasWooCommerce: false, teamAccessEnabled: true };
+    const revocable = render(<Settings group="site" />);
+    expect(await screen.findByRole('heading', { name: 'Team access' })).toBeInTheDocument();
+    revocable.unmount();
 
     window.wconvertAdmin = { exportUrl: '', installedTier: 'free', hasWooCommerce: true };
     render(<Settings group="site" />);
@@ -185,10 +192,35 @@ describe('Phase 2 UX Foundations', () => {
     expect(productHealthLabel(unknown)).toBe('Products not checked');
   });
 
-  it('WC-022: uses larger compact framing slots for list/gallery thumbnails without altering default stage framing', () => {
+  it('WC-022: forwards thumb framing through useFitScale in DesignStage without altering card framing', () => {
     const box = { width: 84, height: 63 };
     const normalSlide = place({ format: 'slide_in', device: 'desktop', zoom: 'fit', cap: 1.25, rtl: false }, box, { width: 416, height: 300 });
     const thumbSlide = place({ format: 'slide_in', device: 'desktop', zoom: 'fit', cap: 1.25, rtl: false, thumb: true }, box, { width: 416, height: 300 });
     expect(thumbSlide.scale).toBeGreaterThan(normalSlide.scale);
+
+    const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(280);
+    const ch = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(125);
+    const ow = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(416);
+    const oh = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    try {
+      const sample = {
+        tokens: { bg: '#ffffff', fg: '#222222' },
+        tree: { v: 2 as const, steps: [{ id: 's1', name: 'One', kind: 'input' as const, content: { type: 'panel' as const, children: [{ type: 'heading' as const, id: 'h1', text: 'Hello' }] } }], submissions: [] },
+      };
+      const cardView = render(<DesignStage displayType="slide_in" size="card" lazy={false} source={{ live: { template: sample } }} />);
+      const cardScale = Number(cardView.container.querySelector('.wconvert-stage')?.getAttribute('data-scale'));
+      cardView.unmount();
+
+      const thumbView = render(<DesignStage displayType="slide_in" size="thumb" lazy={false} source={{ live: { template: sample } }} />);
+      const thumbScale = Number(thumbView.container.querySelector('.wconvert-stage')?.getAttribute('data-scale'));
+      thumbView.unmount();
+
+      expect(thumbScale).toBeGreaterThan(cardScale);
+    } finally {
+      cw.mockRestore();
+      ch.mockRestore();
+      ow.mockRestore();
+      oh.mockRestore();
+    }
   });
 });

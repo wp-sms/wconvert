@@ -3,7 +3,7 @@ import { Skeleton } from '../components/ui/skeleton';
 import { DestinationsSkeleton } from '../destinations/DestinationsSkeleton';
 import { isFreeInstall } from '../goals/availability';
 import type { SettingsGroup } from '../nav';
-import { catalogConfigured, hasWooCommerce } from '../settings';
+import { catalogConfigured, showTeamAccess } from '../settings';
 import { RegionSkeleton } from '../shell/RegionSkeleton';
 import { SwitchSettingSkeleton } from '../shell/SwitchSettingSkeleton';
 import { useShownAfterDelay } from '../shell/skeletonDelay';
@@ -79,7 +79,7 @@ function SettingsGroupSkeleton({ group }: { group: SettingsGroup }) {
       return <div className="flex flex-col gap-4">
         <SwitchSettingSkeleton title={__('Google Fonts', 'wconvert')} />
         {catalogConfigured() && <SwitchSettingSkeleton title={__('Online template library', 'wconvert')} />}
-        {hasWooCommerce() && <SwitchSettingSkeleton title={__('Team access', 'wconvert')} />}
+        {showTeamAccess() && <SwitchSettingSkeleton title={__('Team access', 'wconvert')} />}
         <SwitchSettingSkeleton title={__('AI agents', 'wconvert')} />
       </div>;
     case 'reports':

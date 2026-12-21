@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import type { SettingsGroup } from '../nav';
 import { ALLOWANCE_LABELS } from '../optins/allowanceSummary';
-import { catalogConfigured, hasWooCommerce } from '../settings';
+import { catalogConfigured, showTeamAccess } from '../settings';
 
 /** Finds a setting's control on the page, or null while its region is still loading. */
 type Finder = (root: ParentNode) => HTMLElement | null;
@@ -81,7 +81,7 @@ export function settingsIndex(): SettingEntry[] {
 
     { key: 'google-fonts', group: 'site', label: __('Google Fonts', 'wconvert'), terms: __('fonts typography remote google privacy', 'wconvert'), find: [setting('google-fonts')] },
     ...(catalogConfigured() ? [{ key: 'template-library', group: 'site' as const, label: __('Online template library', 'wconvert'), terms: __('templates designs library online cloudflare download gallery consent', 'wconvert'), find: [setting('template-library')] }] : []),
-    ...(hasWooCommerce() ? [{ key: 'team-access', group: 'site' as const, label: __('Allow WooCommerce Shop Managers', 'wconvert'), terms: __('team access role permissions shop manager woocommerce capability', 'wconvert'), find: [setting('team-access')] }] : []),
+    ...(showTeamAccess() ? [{ key: 'team-access', group: 'site' as const, label: __('Allow WooCommerce Shop Managers', 'wconvert'), terms: __('team access role permissions shop manager woocommerce capability', 'wconvert'), find: [setting('team-access')] }] : []),
     { key: 'agents-publish', group: 'site', label: __('Let AI agents publish', 'wconvert'), terms: __('ai agent claude chatgpt cursor mcp abilities automation publish drafts', 'wconvert'), find: [setting('agents-publish')] },
 
     { key: 'weekly-summary', group: 'reports', label: __('Send me a weekly summary', 'wconvert'), terms: __('email report weekly summary digest monday notifications', 'wconvert'), find: [setting('weekly-summary')] },

@@ -362,6 +362,7 @@ final class AdminMenu
             'installedTier' => $pro->installedTier()->value,
             'canAdminister' => \WConvert\Rest\Routes::canAdminister(),
             'hasWooCommerce' => class_exists('WooCommerce'),
+            'teamAccessEnabled' => \WConvert\Rest\Routes::shopManagerAccessEnabled(),
             // The contextual Pro hints, and whether they say "Activate it" (ADR 0147).
             'proHints' => ProHints::shown($pro),
             'proInstalledInactive' => ProHints::proInstalledInactive($pro),

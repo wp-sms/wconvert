@@ -16,7 +16,7 @@ import { SitePhoneCountry } from './SitePhoneCountry';
 import { LeadRetention } from '../leads/LeadRetention';
 import { PrivacyDataMap } from '../privacy/PrivacyDataMap';
 import { LibrarySettings } from '../templates/LibrarySettings';
-import { catalogConfigured, hasWooCommerce } from '../settings';
+import { catalogConfigured, showTeamAccess } from '../settings';
 import { PrivacyGuidanceSettings } from '../privacy/PrivacyGuidanceSettings';
 import { TeamAccessSettings } from './TeamAccessSettings';
 import { Destinations } from '../destinations/Destinations';
@@ -298,7 +298,7 @@ function SiteAccessSettings({ onEditingStateChange }: { onEditingStateChange?: S
     <div className="flex flex-col gap-4">
       <GoogleFontSettings onEditingStateChange={fonts} />
       {catalogConfigured() && <LibrarySettings onEditingStateChange={library} />}
-      {hasWooCommerce() && <TeamAccessSettings onEditingStateChange={team} />}
+      {showTeamAccess() && <TeamAccessSettings onEditingStateChange={team} />}
       <AgentSettings onEditingStateChange={agents} />
     </div>
   );
