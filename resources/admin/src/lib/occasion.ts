@@ -1,4 +1,6 @@
+import { __ } from '@wordpress/i18n';
 import type { Occasion } from '../discovery/api';
+import { countsNothing } from '../goals/countsNothing';
 import type { DashboardPayload } from '../stats/api';
 import { addNumbers } from '../stats/reporting';
 
@@ -66,9 +68,26 @@ export function occasionWindow(occasion: Pick<Occasion, 'start' | 'end'>, today:
   return { from: occasion.start, to: occasion.end < today ? occasion.end : today };
 }
 
+/** One non-mixed conversion outcome group inside an occasion rollup. */
+export interface OccasionOutcomeGroup {
+  readonly key: 'submit' | 'click' | 'match' | 'add_to_cart';
+  readonly label: string;
+  readonly count: number;
+  /** Conversions divided strictly by this outcome group's own impressions. */
+  readonly rate: number | null;
+}
+
 export interface OccasionTotals {
   /** Impressions: "Shown" on every screen (GUIDELINES §20). */
   shown: number;
+  /** Active conversion groups, kept separate so incompatible acts are never summed. */
+  outcomes: OccasionOutcomeGroup[];
+  /** Conversions of the campaigns that capture leads (action === 'submit'). */
+  submissions: number;
+  /** Submissions out of the times capture campaigns were shown, or null where none was. */
+  submissionRate: number | null;
+  /** Whether any campaign here captures submissions. */
+  hasSubmissions: boolean;
   /** Conversions of the campaigns that convert on a click. */
   clicks: number;
   /** Clicks out of the times those same campaigns were shown, or null where none was. */
@@ -81,18 +100,47 @@ export interface OccasionTotals {
 /**
  * One occasion's numbers, added from its campaigns' rows in a report.
  *
- * **Clicks counts click goals only.** A signup and a click are different acts
- * (ADR 0020), so adding them would be a number nobody can read; a teaser's
- * signups stay in its own row. Arms count toward their campaign.
+ * **Never mixes incompatible acts (ADR 0020).** Submissions, Clicks, Quiz
+ * completions and Basket additions are each summed only across matching goals,
+ * and every rate divides strictly by its own group's impressions. Arms count
+ * toward their campaign.
  */
 export function occasionTotals(report: Pick<DashboardPayload, 'goals'>, ids: ReadonlySet<string>): OccasionTotals {
   const rows = report.goals.flatMap((goal) => goal.optins
     .filter((row) => ids.has(row.id) || (row.parent_id !== null && ids.has(row.parent_id)))
     .map((row) => ({ goal, row })));
   const all = addNumbers(rows.map(({ row }) => row));
-  const clicking = rows.filter(({ goal }) => goal.action === 'click');
+  const byAction = (action: 'submit' | 'click' | 'match' | 'add_to_cart') =>
+    rows.filter(({ goal }) => !countsNothing(goal) && goal.action === action);
+
+  const submitting = byAction('submit');
+  const clicking = byAction('click');
+  const matching = byAction('match');
+  const carting = byAction('add_to_cart');
+
+  const submissions = addNumbers(submitting.map(({ row }) => row));
   const clicks = addNumbers(clicking.map(({ row }) => row));
-  return { shown: all.impressions, dismissed: all.dismissals, clicks: clicks.conversions, clickRate: clicks.conversion_rate, counted: clicking.length > 0 };
+  const matches = addNumbers(matching.map(({ row }) => row));
+  const basket = addNumbers(carting.map(({ row }) => row));
+
+  const outcomes: OccasionOutcomeGroup[] = [
+    ...(submitting.length > 0 ? [{ key: 'submit' as const, label: __('Submissions', 'wconvert'), count: submissions.conversions, rate: submissions.conversion_rate }] : []),
+    ...(clicking.length > 0 ? [{ key: 'click' as const, label: __('Clicks', 'wconvert'), count: clicks.conversions, rate: clicks.conversion_rate }] : []),
+    ...(matching.length > 0 ? [{ key: 'match' as const, label: __('Quiz completions', 'wconvert'), count: matches.conversions, rate: matches.conversion_rate }] : []),
+    ...(carting.length > 0 ? [{ key: 'add_to_cart' as const, label: __('Added to basket', 'wconvert'), count: basket.conversions, rate: basket.conversion_rate }] : []),
+  ];
+
+  return {
+    shown: all.impressions,
+    outcomes,
+    submissions: submissions.conversions,
+    submissionRate: submissions.conversion_rate,
+    hasSubmissions: submitting.length > 0,
+    clicks: clicks.conversions,
+    clickRate: clicks.conversion_rate,
+    dismissed: all.dismissals,
+    counted: clicking.length > 0,
+  };
 }
 
 const yearLater = (day: string): string => {

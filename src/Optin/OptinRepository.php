@@ -321,26 +321,43 @@ final class OptinRepository
 
     /**
      * Bounded design read for one visible Campaigns page, never the full list.
+     *
+     * When `$published` is true (e.g. A/B experiment comparison), reads the
+     * `published_config` snapshot that visitors actually saw — including paused
+     * and retired historical arms that retain a published snapshot — so
+     * unpublished draft edits are never shown beside measured results.
+     *
      * @param list<string> $ids
      * @return list<array<string, mixed>>
      */
-    public function designs(array $ids): array
+    public function designs(array $ids, bool $published = false): array
     {
         $ids = array_slice(array_values(array_unique($ids)), 0, 12);
         if ($ids === []) {
             return [];
         }
-        $rows = $this->db->results(
-            Connection::TABLE_OPTINS,
-            'SELECT id, config, deleted_at FROM %i WHERE deleted_at IS NULL AND id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
-            ...array_pad($ids, 12, '')
-        );
+        $rows = $published
+            ? $this->db->results(
+                Connection::TABLE_OPTINS,
+                'SELECT id, published_config FROM %i WHERE id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                ...array_pad($ids, 12, '')
+            )
+            : $this->db->results(
+                Connection::TABLE_OPTINS,
+                'SELECT id, config, deleted_at FROM %i WHERE deleted_at IS NULL AND id IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                ...array_pad($ids, 12, '')
+            );
         $result = [];
         foreach ($rows as $row) {
-            if (!in_array($row['id'] ?? '', $ids, true) || ($row['deleted_at'] ?? null) !== null) {
+            if (!in_array($row['id'] ?? '', $ids, true)) {
                 continue;
             }
-            $config = json_decode($row['config'] ?? '{}', true);
+            if (!$published && ($row['deleted_at'] ?? null) !== null) {
+                continue;
+            }
+            $raw = $published ? ($row['published_config'] ?? null) : ($row['config'] ?? '{}');
+            $config = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+            $config = is_array($config) ? $config : [];
             $result[] = [
                 'id' => $row['id'],
                 'template' => is_array($config['template'] ?? null) ? $config['template'] : null,
@@ -905,6 +922,47 @@ final class OptinRepository
             }
 
             $drafts[] = ['id' => (string) $row['id'], 'name' => (string) ($row['name'] ?? '')];
+        }
+
+        return array_slice($drafts, 0, $limit);
+    }
+
+    /**
+     * Draft campaigns of one [[Display Type]] with lightweight preview context
+     * (`goal` and `template`) for block-editor pickers, keeping {@see self::draftsOfType()}
+     * contract unchanged.
+     *
+     * @return list<array{id: string, name: string, goal: ?Goal, template: mixed}>
+     */
+    public function draftDetailsOfType(DisplayType $type, int $limit = 50): array
+    {
+        $rows = $this->db->results(
+            Connection::TABLE_OPTINS,
+            'SELECT id, name, goal, config, published_at, deleted_at, parent_id FROM %i'
+            . ' WHERE published_at IS NULL AND deleted_at IS NULL AND parent_id IS NULL AND config LIKE %s'
+            . ' ORDER BY id DESC LIMIT %d',
+            '%"display_type":"' . $type->value . '"%',
+            $limit
+        );
+        $drafts = [];
+
+        foreach ($rows as $row) {
+            if (($row['published_at'] ?? null) !== null || ($row['deleted_at'] ?? null) !== null || ($row['parent_id'] ?? null) !== null) {
+                continue;
+            }
+
+            $config = json_decode((string) ($row['config'] ?? ''), true);
+
+            if (!is_array($config) || DisplayType::of($config['display_type'] ?? 'popup') !== $type) {
+                continue;
+            }
+
+            $drafts[] = [
+                'id' => (string) $row['id'],
+                'name' => (string) ($row['name'] ?? ''),
+                'goal' => Goal::tryFrom((string) ($row['goal'] ?? '')),
+                'template' => $config['template'] ?? null,
+            ];
         }
 
         return array_slice($drafts, 0, $limit);

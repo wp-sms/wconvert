@@ -86,7 +86,10 @@ final class OptinController implements RestController
             'methods' => 'GET',
             'callback' => [$this, 'previews'],
             'permission_callback' => [Routes::class, 'canManage'],
-            'args' => ['ids' => ['required' => true, 'type' => 'array', 'items' => ['type' => 'string'], 'minItems' => 1, 'maxItems' => 12]],
+            'args' => [
+                'ids' => ['required' => true, 'type' => 'array', 'items' => ['type' => 'string'], 'minItems' => 1, 'maxItems' => 12],
+                'snapshot' => ['type' => 'string', 'enum' => ['draft', 'published'], 'default' => 'draft'],
+            ],
         ]);
         register_rest_route(Routes::NAMESPACE, '/optins', [
             [
@@ -204,7 +207,11 @@ final class OptinController implements RestController
                 return new WP_Error('wconvert_invalid_previews', __('Invalid campaign ID.', 'wconvert'), ['status' => 400]);
             }
         }
-        return new WP_REST_Response($this->optins->designs(array_values($ids)));
+        $snapshot = $request->get_param('snapshot');
+        if ($snapshot !== null && $snapshot !== 'draft' && $snapshot !== 'published') {
+            return new WP_Error('wconvert_invalid_previews', __('Invalid preview snapshot.', 'wconvert'), ['status' => 400]);
+        }
+        return new WP_REST_Response($this->optins->designs(array_values($ids), $snapshot === 'published'));
     }
 
     /**

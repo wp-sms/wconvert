@@ -156,8 +156,12 @@
 
 /* Occasions (ADR 0149, #277). The occasion page reuses the campaign table
  * with its own columns: no tick-boxes, and a Dates column. */
-#wconvert-admin .wconvert-campaign-table.is-occasion tr { grid-template-columns:minmax(200px,1fr) 190px 120px 120px 150px; }
+#wconvert-admin .wconvert-campaign-table.is-occasion tr { grid-template-columns:minmax(200px,1fr) 170px 110px 120px 190px; }
 #wconvert-admin .wconvert-campaign-table.is-occasion th:nth-child(n+4) { text-align:end; }
+#wconvert-admin .wconvert-campaign-table.is-occasion .wconvert-table__actions-row { flex-wrap:nowrap; }
+@media (max-width: 782px) {
+  #wconvert-admin .wconvert-campaign-table.is-occasion .wconvert-table__actions-row { flex-wrap:wrap; }
+}
 #wconvert-admin .wconvert-occasion-dates { font-size:var(--text-note); color:var(--foreground); }
 #wconvert-admin .wconvert-occasion-outside { display:block; margin-block-start:4px; font-size:var(--text-micro); color:var(--warning); }
 /* A campaign's occasion, under its name in the list: a link to the occasion's page. */

@@ -27,6 +27,10 @@ import { urlOrNull } from './campaignPicker';
 export interface InlineCampaign extends PickerCampaign {
   readonly status: 'published' | 'draft';
   readonly editUrl: string | null;
+  readonly goalLabel?: string | null;
+  readonly headline?: string | null;
+  readonly fields?: readonly string[];
+  readonly cta?: string | null;
 }
 
 export type InlineChoices = CampaignChoices<InlineCampaign>;
@@ -71,9 +75,21 @@ export function inlineChoices(value: unknown): InlineChoices | null {
   // rather than rendered as `undefined` in the picker, and the rest stand.
   const campaigns = (value.campaigns as unknown[]).flatMap((item): InlineCampaign[] => {
     if (!item || typeof item !== 'object') return [];
-    const { id, name, status } = item as Record<string, unknown>;
+    const { id, name, status, goalLabel, headline, fields, cta } = item as Record<string, unknown>;
     if (typeof id !== 'string' || typeof name !== 'string' || (status !== 'published' && status !== 'draft')) return [];
-    return [{ id, name, status, editUrl: urlOrNull(item, 'editUrl') }];
+    const parsedFields = Array.isArray(fields)
+      ? fields.filter((field): field is string => typeof field === 'string' && field.trim() !== '')
+      : undefined;
+    return [{
+      id,
+      name,
+      status,
+      editUrl: urlOrNull(item, 'editUrl'),
+      ...(typeof goalLabel === 'string' && goalLabel.trim() !== '' ? { goalLabel } : {}),
+      ...(typeof headline === 'string' && headline.trim() !== '' ? { headline } : {}),
+      ...(parsedFields && parsedFields.length > 0 ? { fields: parsedFields } : {}),
+      ...(typeof cta === 'string' && cta.trim() !== '' ? { cta } : {}),
+    }];
   });
 
   return { campaigns, manageUrl: urlOrNull(value, 'manageUrl'), createUrl: urlOrNull(value, 'createUrl') };

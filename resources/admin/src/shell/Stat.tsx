@@ -55,35 +55,41 @@ export function Stat({
   value,
   emphasis = false,
   hint,
+  note,
 }: {
   label: string;
   value: string;
   emphasis?: boolean;
   hint?: string;
+  /** Visible secondary line below the label, e.g. a group-specific conversion rate. */
+  note?: string;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-0.5">
-      <dt className="text-micro uppercase text-muted-foreground">
-        {label}
-      </dt>
-      <dd
-        className={cn(
-          'm-0 tabular-nums leading-none tracking-tight text-foreground',
-          /*
-            **Two sizes, both from the scale, and the gap between them is the
-            hierarchy.** The secondary number was `text-xl` — 20px, a size that
-            existed nowhere else in the admin and that read as "slightly less
-            headline". `--text-heading` is the size of a card's title, which is
-            what a stat that is not the headline is: a labelled figure, legible
-            at a glance, not competing with the one number the Goal is judged
-            on.
-          */
-          emphasis ? 'text-figure font-semibold' : 'text-heading font-medium',
-        )}
-        title={hint}
-      >
-        {value}
-      </dd>
+    <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col-reverse gap-0.5">
+        <dt className="text-micro uppercase text-muted-foreground">
+          {label}
+        </dt>
+        <dd
+          className={cn(
+            'm-0 tabular-nums leading-none tracking-tight text-foreground',
+            /*
+              **Two sizes, both from the scale, and the gap between them is the
+              hierarchy.** The secondary number was `text-xl` — 20px, a size that
+              existed nowhere else in the admin and that read as "slightly less
+              headline". `--text-heading` is the size of a card's title, which is
+              what a stat that is not the headline is: a labelled figure, legible
+              at a glance, not competing with the one number the Goal is judged
+              on.
+            */
+            emphasis ? 'text-figure font-semibold' : 'text-heading font-medium',
+          )}
+          title={hint}
+        >
+          {value}
+        </dd>
+      </div>
+      {note && <span className="text-micro tabular-nums text-muted-foreground">{note}</span>}
     </div>
   );
 }

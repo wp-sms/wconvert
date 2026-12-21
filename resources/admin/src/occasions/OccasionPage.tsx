@@ -9,12 +9,15 @@ import { OptionGroup, OptionItem, OptionMenuContent, OptionSeparator } from '../
 import { saveOccasions, type Occasion } from '../discovery/api';
 import { useLoadable } from '../hooks/useLoadable';
 import { displayTypeLabel } from '../displayTypes';
-import { formatCount, formatRange, formatRate, siteDay } from '../lib/format';
+import { formatCount, formatRange, formatRate, labelOf, siteDay } from '../lib/format';
 import { spanOf } from './span';
 import { nextYearOf, occasionPhase, occasionTotals, occasionWindow, placeBar, type Phase } from '../lib/occasion';
-import { createHref, occasionHref, optinsHref } from '../nav';
+import { createHref, leadsHref, occasionHref, optinsHref, reportHref } from '../nav';
+import { listGoals, type GoalEntry } from '../goals/api';
 import { campaignName, deleteOptin, duplicateCampaign, listOptins, publishOptin, readCampaignPreviews, statusOf, unpublishOptin, type CampaignPreview, type OptinSummary } from '../optins/api';
 import { CampaignMenu } from '../optins/CampaignMenu';
+import { CampaignDetailsDialog } from '../optins/DetailsDialog';
+import type { CampaignResults } from '../optins/CampaignSummary';
 import { decisionCopy, type DecisionKind } from '../optins/decisionCopy';
 import { StatusBadge } from '../optins/StatusBadge';
 import { nextActionOf, rowResultOf, shownLine } from '../optins/rowResult';
@@ -24,11 +27,11 @@ import { DateRangePicker, type DateRange } from '../shell/DateRangePicker';
 import { EmptyState } from '../shell/EmptyState';
 import { Field } from '../shell/Field';
 import { ListFoot } from '../shell/ListFoot';
-import { messageOf } from '../shell/loadable';
+import { LOADING, failed, messageOf, ready } from '../shell/loadable';
 import { PageError, Region, RegionBody, RegionError, RegionErrorState, RegionHeader } from '../shell/Region';
 import { Shell } from '../shell/Shell';
 import { Stat, StatRow, StatRowSkeleton } from '../shell/Stat';
-import { readReport, type PeriodQuery } from '../stats/api';
+import { periodOf, readReport, type PeriodQuery } from '../stats/api';
 import { copyOccasion, download, exportOccasion, readOccasions, type OccasionNotice } from './api';
 import { DateLine } from './DateLine';
 import { OccasionNoticeView } from './Notice';
@@ -73,9 +76,21 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [decision, setDecision] = useState<{ kind: DecisionKind; row: OptinSummary } | null>(null);
+  const [selected, setSelected] = useState<OptinSummary | null>(null);
+  const [goalEntries, setGoalEntries] = useState<readonly GoalEntry[] | null>(null);
+  const [goalsError, setGoalsError] = useState<string | null>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const rowFocus = useRef<HTMLElement | null>(null);
   const today = siteDay();
+
+  useEffect(() => {
+    let active = true;
+    setGoalsError(null);
+    void listGoals()
+      .then((entries) => { if (active) setGoalEntries(entries); })
+      .catch((cause) => { if (active) setGoalsError(messageOf(cause)); });
+    return () => { active = false; };
+  }, [id]);
 
   const occasion = occasions.status === 'ready' ? occasions.data.items.find((item) => item.id === id) : undefined;
   const campaigns = useMemo(
@@ -193,6 +208,28 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
   const numbers = report?.status === 'ready'
     ? Object.fromEntries(report.data.goals.flatMap((goal) => goal.optins.map((row) => [row.id, rowResultOf(goal, row)])))
     : {};
+  const reportPeriod: PeriodQuery = report?.status === 'ready' ? periodOf(report.data) : query ?? { days: 30 };
+  const goalLabels = goalEntries ? Object.fromEntries(goalEntries.map((entry) => [entry.id, entry.label])) : null;
+  const openDetails = (row: OptinSummary, trigger: HTMLElement | null) => {
+    rowFocus.current = trigger;
+    setSelected(row);
+  };
+  const thumbnailOf = (row: OptinSummary) => (
+    <div className="wconvert-campaign-thumbnail" aria-hidden="true">
+      {previews[row.id]?.template
+        ? <CampaignThumbnail template={previews[row.id].template!} displayType={previews[row.id].display_type} />
+        // A plain box while it is read; the icon is for a campaign that will not have a picture.
+        : <div className="wconvert-preview-placeholder">{(previewFailed || previews[row.id]) && <Megaphone aria-hidden="true" />}</div>}
+    </div>
+  );
+  const resultsFor = (row: OptinSummary): CampaignResults =>
+    report?.status === 'ready'
+      ? { status: 'ready', days: report.data.days, from: report.data.from, to: report.data.to, custom: report.data.custom, result: numbers[row.id] }
+      : report?.status === 'failed'
+        ? { status: 'failed', onRetry: retryReport }
+        : report === null && queryKey === ''
+          ? { status: 'ready', days: 0 }
+          : { status: 'loading' };
   // The dates of the numbers on screen, which until a new read lands are the old ones.
   const summary = report?.status === 'ready' ? formatRange(report.data.from, report.data.to)
     : query !== null && 'from' in query && query.from !== undefined && query.to !== undefined ? formatRange(query.from, query.to) : null;
@@ -244,9 +281,17 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
                   ? <p className="m-0 text-note text-muted-foreground">{__('Totals appear once a campaign here is published and shown.', 'wconvert')}</p>
                   : <StatRow>
                     <Stat emphasis label={__('Shown', 'wconvert')} value={formatCount(totals.shown)} />
-                    {/* Clicks count click goals only, so with none here there is no number to give. */}
-                    <Stat label={__('Clicks', 'wconvert')} value={totals.counted ? formatCount(totals.clicks) : '—'}
-                      hint={!totals.counted || totals.clickRate === null ? undefined : sprintf(/* translators: %s: a rate such as "7.4%". */ __('%s of shown', 'wconvert'), formatRate(totals.clickRate))} />
+                    {/* Incompatible acts stay separate; every rate divides strictly by its own group's impressions. */}
+                    {totals.outcomes.length > 0
+                      ? totals.outcomes.map((group) => (
+                        <Stat
+                          key={group.key}
+                          label={group.label}
+                          value={formatCount(group.count)}
+                          note={group.rate === null ? undefined : sprintf(/* translators: %s: a rate such as "7.4%". */ __('%s of shown', 'wconvert'), formatRate(group.rate))}
+                        />
+                      ))
+                      : <Stat label={__('Clicks', 'wconvert')} value="—" />}
                     <Stat label={__('Dismissed', 'wconvert')} value={formatCount(totals.dismissed)} />
                   </StatRow>}
               </div>
@@ -274,14 +319,24 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
                   return (
                     <DataTableRow key={row.id} className="wconvert-campaign-row" label={name}>
                       <DataTableCell label={__('Campaign', 'wconvert')} className="wconvert-campaign-identity">
-                        <div className="wconvert-campaign-thumbnail" aria-hidden="true">
-                          {previews[row.id]?.template
-                            ? <CampaignThumbnail template={previews[row.id].template!} displayType={previews[row.id].display_type} />
-                            // A plain box while it is read; the icon is for a campaign that will not have a picture.
-                            : <div className="wconvert-preview-placeholder">{(previewFailed || previews[row.id]) && <Megaphone aria-hidden="true" />}</div>}
-                        </div>
+                        <button
+                          type="button"
+                          className="wconvert-preview-button"
+                          aria-haspopup="dialog"
+                          aria-label={sprintf(/* translators: %s: a campaign's name. */ __('Details for %s', 'wconvert'), name)}
+                          onClick={(event) => openDetails(row, event.currentTarget)}
+                        >
+                          {thumbnailOf(row)}
+                        </button>
                         <div className="min-w-0">
-                          <p className="m-0 wconvert-campaign-name"><bdi>{name}</bdi></p>
+                          <button
+                            type="button"
+                            className="wconvert-campaign-name"
+                            aria-haspopup="dialog"
+                            onClick={(event) => openDetails(row, event.currentTarget)}
+                          >
+                            <bdi>{name}</bdi>
+                          </button>
                           <p className="wconvert-campaign-meta">{displayTypeLabel(row.display_type)}</p>
                         </div>
                       </DataTableCell>
@@ -291,9 +346,15 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
                       </DataTableCell>
                       <DataTableCell label={__('Status', 'wconvert')} className="wconvert-campaign-state"><StatusBadge status={status} /></DataTableCell>
                       <DataTableCell label={__('Results', 'wconvert')} numeric className="wconvert-campaign-results">
-                        {result && result.count > 0
-                          ? <><strong>{formatCount(result.count)}</strong><span>{result.label}</span>
-                            {result.shown > 0 && <span>{shownLine(result)}</span>}</>
+                        {report?.status === 'ready' && result && result.count > 0
+                          ? <a
+                              href={reportHref({ optinId: row.id, ...reportPeriod })}
+                              aria-label={sprintf(/* translators: %s: a campaign's name. */ __('View %s report', 'wconvert'), name)}
+                            >
+                              <strong>{formatCount(result.count)}</strong>
+                              <span>{result.label}</span>
+                              {result.shown > 0 && <span>{shownLine(result)}</span>}
+                            </a>
                           : <span>{status === 'draft' ? __('No results yet', 'wconvert') : __('No results in this period', 'wconvert')}</span>}
                       </DataTableCell>
                       <DataTableActions className="wconvert-campaign-row-actions">
@@ -310,8 +371,9 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
                           missingDesign={previews[row.id]?.template === null}
                           result={result}
                           reportReady={report?.status === 'ready'}
-                          period={{ days: query !== null && 'days' in query && query.days !== undefined ? query.days : 30 }}
+                          period={reportPeriod}
                           range={report?.status === 'ready' ? { from: report.data.from, to: report.data.to } : undefined}
+                          onDetails={(trigger) => openDetails(row, trigger)}
                           onDuplicate={() => void act(() => duplicateCampaign(row.id, sprintf(/* translators: %s: a campaign's name. */ __('%s — copy', 'wconvert'), name)), name)}
                           onDecision={(kind, trigger) => { rowFocus.current = trigger; setDecision({ kind, row }); }}
                         />
@@ -325,6 +387,40 @@ export function OccasionPage({ id, notice, onNotice, onDismissNotice, navigate, 
           </Region>
         </>}
       </div>
+      <CampaignDetailsDialog
+        row={selected}
+        name={selected ? campaignName(selected) : ''}
+        meta={selected ? [displayTypeLabel(selected.display_type), goalLabels ? labelOf(selected.goal, goalLabels, __('Unknown goal', 'wconvert')) : null].filter(Boolean).join(' · ') : ''}
+        thumbnail={selected && previews[selected.id]?.template !== null && thumbnailOf(selected)}
+        missingDesign={selected !== null && previews[selected.id]?.template === null}
+        results={selected ? resultsFor(selected) : { status: 'loading' }}
+        goal={goalEntries ? ready(goalEntries.find((entry) => entry.id === selected?.goal) ?? null) : goalsError ? failed(new Error(goalsError)) : LOADING}
+        productCheck={null}
+        reportLink={selected ? reportHref({ optinId: selected.id, ...reportPeriod }) : ''}
+        leadsLink={selected && report?.status === 'ready' && numbers[selected.id]?.capture
+          ? leadsHref({ optinId: selected.id, from: report.data.from, to: report.data.to }) : undefined}
+        editBusy={busy}
+        onEdit={() => {
+          if (!selected) return;
+          const target = selected.id;
+          setSelected(null);
+          onEdit(target);
+        }}
+        onDecide={(kind) => {
+          if (!selected) return;
+          const target = selected;
+          setSelected(null);
+          decide({ kind, row: target });
+        }}
+        onDuplicate={() => {
+          if (!selected) return;
+          const target = selected;
+          setSelected(null);
+          void act(() => duplicateCampaign(target.id, sprintf(/* translators: %s: a campaign's name. */ __('%s — copy', 'wconvert'), campaignName(target))), campaignName(target));
+        }}
+        onClose={() => setSelected(null)}
+        returnFocus={rowFocus}
+      />
       <ConfirmDialog
         variant={decision?.kind === 'delete' ? 'destructive' : 'default'}
         open={decision !== null}

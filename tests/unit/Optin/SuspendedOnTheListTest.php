@@ -105,6 +105,77 @@ final class SuspendedOnTheListTest extends TestCase
         self::assertSame([\WConvert\Rest\Routes::class, 'canManage'], $routes[0]['args']['permission_callback']);
     }
 
+    public function testCampaignPreviewsPublishedSnapshotReadsPublishedConfigWithoutExposingDraftEdits(): void
+    {
+        $controller = $this->controllerOn(false, true);
+
+        $liveTemplate = OptinDesign::template();
+        $liveTemplate['tokens']['accent'] = '#112233';
+        $draftTemplate = OptinDesign::template();
+        $draftTemplate['tokens']['accent'] = '#ee5500';
+
+        // 1. Published arm with unpublished draft edits.
+        $live = $this->optins->create('Live arm', 'promote_offer', [
+            'display_type' => 'popup',
+            'display_rules' => \WConvert\Tests\Unit\Support\DisplayFixture::plan([]),
+            'template' => $liveTemplate,
+        ]);
+        $this->optins->publish($live->id);
+        $this->optins->saveDraft($live->id, 'Live arm', null, [
+            'display_type' => 'slide_in',
+            'display_rules' => \WConvert\Tests\Unit\Support\DisplayFixture::plan([]),
+            'template' => $draftTemplate,
+        ]);
+
+        // 2. Paused arm that retains its published snapshot.
+        $paused = $this->optins->create('Paused arm', 'promote_offer', [
+            'display_type' => 'popup',
+            'display_rules' => \WConvert\Tests\Unit\Support\DisplayFixture::plan([]),
+            'template' => $liveTemplate,
+        ]);
+        $this->optins->publish($paused->id);
+        $this->optins->unpublish($paused->id);
+        $this->optins->saveDraft($paused->id, 'Paused arm', null, [
+            'display_type' => 'popup',
+            'display_rules' => \WConvert\Tests\Unit\Support\DisplayFixture::plan([]),
+            'template' => $draftTemplate,
+        ]);
+
+        // 3. Soft-deleted historical arm that retains its published snapshot.
+        $retired = $this->optins->create('Retired arm', 'promote_offer', [
+            'display_type' => 'popup',
+            'display_rules' => \WConvert\Tests\Unit\Support\DisplayFixture::plan([]),
+            'template' => $liveTemplate,
+        ]);
+        $this->optins->publish($retired->id);
+        $this->optins->delete($retired->id);
+
+        // 4. Never-published draft must not leak its draft template.
+        $neverPublished = $this->draft([]);
+
+        $request = new WP_REST_Request();
+        $request->set_param('ids', [$live->id, $paused->id, $retired->id, $neverPublished]);
+        $request->set_param('snapshot', 'published');
+        $response = $controller->previews($request);
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        $byId = [];
+        foreach ($response->get_data() as $item) {
+            $byId[$item['id']] = $item;
+        }
+
+        self::assertSame('#112233', $byId[$live->id]['template']['tokens']['accent']);
+        self::assertSame('popup', $byId[$live->id]['display_type']);
+        self::assertSame('#112233', $byId[$paused->id]['template']['tokens']['accent']);
+        self::assertSame('#112233', $byId[$retired->id]['template']['tokens']['accent']);
+        self::assertNull($byId[$neverPublished]['template']);
+
+        $bad = new WP_REST_Request();
+        $bad->set_param('ids', [$live->id]);
+        $bad->set_param('snapshot', 'invalid');
+        self::assertInstanceOf(\WP_Error::class, $controller->previews($bad));
+    }
+
     /**
      * @param list<array<string, mixed>> $rules
      */

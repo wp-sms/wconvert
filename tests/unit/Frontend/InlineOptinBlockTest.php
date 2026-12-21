@@ -367,6 +367,104 @@ final class InlineOptinBlockTest extends TestCase
         return $id;
     }
 
+    public function testItSummarizesPublishedAndDraftInlineTemplatesForBlockPreview(): void
+    {
+        $splitTemplate = [
+            'id' => 'inline-split',
+            'tree' => [
+                'v' => 2,
+                'steps' => [
+                    [
+                        'id' => 's1',
+                        'name' => 'Details',
+                        'kind' => 'input',
+                        'content' => [
+                            'type' => 'split',
+                            'start' => [
+                                ['type' => 'image', 'src' => 'data:image/svg+xml,...', 'alt' => 'Guide'],
+                            ],
+                            'end' => [
+                                [
+                                    'type' => 'stack',
+                                    'children' => [
+                                        ['type' => 'heading', 'text' => 'A clearer start. One useful guide.'],
+                                        ['type' => 'field', 'name' => 'name', 'label' => 'Your name'],
+                                        ['type' => 'field', 'name' => 'email', 'label' => 'Email address'],
+                                        ['type' => 'consent', 'text' => 'Send me emails'],
+                                        ['type' => 'button', 'action' => 'submit', 'label' => 'Request the guide'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 's2',
+                        'name' => 'Received',
+                        'kind' => 'acknowledgement',
+                        'content' => [
+                            'type' => 'stack',
+                            'children' => [
+                                ['type' => 'heading', 'text' => 'Request received'],
+                                ['type' => 'followup', 'label' => 'Open the guide', 'href' => 'https://example.test/guide'],
+                            ],
+                        ],
+                    ],
+                ],
+                'submissions' => [],
+            ],
+        ];
+
+        $published = $this->optins->create('Studio Notes Inline', 'grow_email_list', [
+            'display_type' => 'inline',
+            'display_rules' => \WConvert\Rules\DisplayPlan::immediate(),
+            'template' => $splitTemplate,
+        ]);
+        $this->optins->publish($published->id);
+
+        $draft = $this->optins->create('Consultation Draft', 'collect_enquiries', [
+            'display_type' => 'inline',
+            'display_rules' => \WConvert\Rules\DisplayPlan::immediate(),
+            'template' => [
+                'id' => 'inline-enquiry',
+                'tree' => [
+                    'v' => 2,
+                    'steps' => [[
+                        'id' => 's1',
+                        'name' => 'Ask',
+                        'kind' => 'input',
+                        'content' => [
+                            'type' => 'stack',
+                            'children' => [
+                                ['type' => 'heading', 'text' => 'Request a quote'],
+                                ['type' => 'field', 'name' => 'email', 'label' => 'Email'],
+                                ['type' => 'field', 'name' => 'interest', 'label' => 'Project topic'],
+                                ['type' => 'button', 'action' => 'submit', 'label' => 'Send enquiry'],
+                            ],
+                        ],
+                    ]],
+                    'submissions' => [],
+                ],
+            ],
+        ]);
+
+        $campaigns = $this->payload()['campaigns'];
+        $byId = [];
+        foreach ($campaigns as $campaign) {
+            $byId[$campaign['id']] = $campaign;
+        }
+
+        $this->assertSame('Grow my email list', $byId[$published->id]['goalLabel']);
+        $this->assertSame('A clearer start. One useful guide.', $byId[$published->id]['headline']);
+        $this->assertSame(['Name', 'Email', 'Consent'], $byId[$published->id]['fields']);
+        $this->assertSame('Request the guide', $byId[$published->id]['cta']);
+
+        $this->assertSame('draft', $byId[$draft->id]['status']);
+        $this->assertSame('Collect enquiries', $byId[$draft->id]['goalLabel']);
+        $this->assertSame('Request a quote', $byId[$draft->id]['headline']);
+        $this->assertSame(['Email', 'Project topic'], $byId[$draft->id]['fields']);
+        $this->assertSame('Send enquiry', $byId[$draft->id]['cta']);
+    }
+
     /**
      * What `provideTheOptinList()` put on `window`, decoded.
      *
@@ -374,7 +472,7 @@ final class InlineOptinBlockTest extends TestCase
      * the editor gets is the JSON, and a shape that survives `wp_json_encode`
      * is the thing worth asserting.
      *
-     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string}>, manageUrl: ?string, createUrl: ?string}
+     * @return array{campaigns: list<array{id: string, name: string, status: string, editUrl: ?string, goalLabel: ?string, headline: ?string, fields: list<string>, cta: ?string}>, manageUrl: ?string, createUrl: ?string}
      */
     private function payload(): array
     {
