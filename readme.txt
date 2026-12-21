@@ -4,7 +4,7 @@ Tags: popup, popup builder, optin form, lead capture, email list
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -262,7 +262,7 @@ WConvert needs no account. The online design library is on by default and is con
 
 **WConvert design library (templates.wconvert.io).** Supplies the designs that don't ship inside the plugin. It is contacted when an administrator opens the design picker or follows a link to a design, checks for new designs at most twice a day, and is never contacted on your site's pages. Your server fetches design data, words and images. Free sends no licence key, site address, campaign, lead or visitor data, so the service sees only your server's IP address, plus your browser's when it loads design thumbnails. Downloads are counted per design. WConvert Pro also sends its licence key and your site's domain when you add a Pro design, and the service asks the WConvert licence server (Nexus, at https://my.wconvert.io) to issue a five-minute pass for those files.
 
-The service runs on Cloudflare, with request logs kept for at most 7 days and download counts for 3 months. Turn it off in Settings → Data & privacy, or with `define( 'WCONVERT_TEMPLATE_CATALOG', false );` in `wp-config.php`.
+The service runs on Cloudflare, with request logs kept for at most 7 days and download counts for 3 months. Turn it off in Settings → Site & access, or with `define( 'WCONVERT_TEMPLATE_CATALOG', false );` in `wp-config.php`.
 
 Service terms: https://wconvert.io/terms/
 Privacy policy: https://wconvert.io/privacy/
@@ -273,7 +273,7 @@ Privacy policy: https://wconvert.io/privacy/
 * Google reCAPTCHA. Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy
 * hCaptcha. Terms: https://www.hcaptcha.com/terms Privacy: https://www.hcaptcha.com/privacy
 
-**Google Fonts (off by default).** In Settings → Data & privacy, the site owner can turn on remote fonts. When a campaign using them is shown, or in the editor preview, the browser requests them from fonts.googleapis.com and fonts.gstatic.com. Google receives the browser's IP address and request information, and no form answers.
+**Google Fonts (off by default).** In Settings → Site & access, the site owner can turn on remote fonts. When a campaign using them is shown, or in the editor preview, the browser requests them from fonts.googleapis.com and fonts.gstatic.com. Google receives the browser's IP address and request information, and no form answers.
 
 Terms: https://policies.google.com/terms
 Privacy: https://policies.google.com/privacy
@@ -289,6 +289,16 @@ Privacy: https://policies.google.com/privacy
 7. Campaign analytics with submissions, views and daily trends for October 7–20, 2026. The demo records 189 submissions from 2,520 views, a 7.5% submission rate. These are fictional form submissions, not confirmed email subscribers.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: Gutenberg Inline Campaign block now renders a preview summary card (status, goal, headline, fields and button) right inside the post editor.
+* New: Pre-publish checks in Review & publish now show dismissible reminders for blank or untouched sample coupon codes and brand names, plus a compact "Changes since live" summary when republishing edits to an active campaign.
+* New: Leads screen adds purpose tabs (Signups, Enquiries, All) and separates quick spam deletion from full GDPR personal-data erasure, with clearer grouped pagination notes and improved RTL layout.
+* Improved: Reorganized Settings with a dedicated **Site & access** group (Online template library, Google Fonts, team access, AI agents) and clearer Free vs Pro labeling; removed misleading padlocks from free local WordPress plugin integrations.
+* Improved: Streamlined mobile campaign editor chrome from 8 stacked rows down to 3, clarified Brand name vs campaign Name and Look/Goal controls, and made Display rules safer (selecting `Custom…` no longer mutates rules until saved, and leaving offers "Save draft & leave").
+* Improved: Guided first-campaign setup flow, clearer Destinations local-vs-external mode toggle and Sending issues recovery order, and polished on-site Eligibility Inspector bar.
+* Improved: Accessibility and mobile polish — visible keyboard focus rings on outline buttons, SPA heading focus on section switches, 24×24px minimum target sizes, 360px phone layout fixes (KPI cards, notification bell badge, date picker), and no unwanted auto-focus outline when a popup opens for visitors.
+* Improved: Frontend performance and runtime reliability — zero-polling timers, smaller CSS footprint, safe fallback when saved display rules are malformed, and RTL direction-aware spacing and padding fixes.
 
 = 1.3.1 =
 * Faster admin and editor: editor, gallery and dashboard CSS and rarely-opened dialogs now load on demand, static settings reads are cached, and only JavaScript chunks with translatable strings load translation catalogues.
@@ -328,6 +338,9 @@ Privacy: https://policies.google.com/privacy
 * First public release: a popup builder and inline optin forms created goal-first, 150+ ready-made designs, design import and export, multistep signups, a lead log with consent records and CSV export, analytics by goal with monthly targets, a MailPoet integration, and abilities for AI agents.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Major UX and accessibility update across the campaign editor, Gutenberg block preview, Leads, Settings, Display rules, mobile screens and visitor popups. Update WConvert Free before updating WConvert Pro to 1.3.0.
 
 = 1.3.1 =
 Fixes bugs across the builder, leads search, display rules, REST and AI agent routes, Shop Manager permissions, and analytics, plus faster on-demand admin CSS and editor loading.

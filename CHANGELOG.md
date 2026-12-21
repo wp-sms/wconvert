@@ -12,6 +12,48 @@ the full record for the team.
 
 ## [Unreleased]
 
+## [Free 1.4.0 / Pro 1.3.0] - 2026-12-21
+
+### Added
+
+- **Pre-publish confidence (`WC-021`, #528):**
+  - Dismissible, non-blocking reminders in **Review & publish** for empty coupon codes and untouched library sample coupon codes or brand names, with direct jump-to-slot links.
+  - Compact **"Changes since live"** summary listing modified sections (template/format, headline, form fields, look & colors, placement, display rules, destinations) before republishing edits to an already-live campaign.
+- **Visual confidence in A/B Experiments & Gutenberg (`WC-018`, #528):**
+  - Lightweight preview summary card (Published/Draft status pill, goal label, headline, captured fields, CTA) inside the Gutenberg **WConvert campaign** inline block without bundling the Builder or Renderer into the post editor.
+  - Pro: live visual arm thumbnails (reading `published_config` snapshots via `snapshot=published` on `/optins/previews`, including paused and retired historical arms) and concise difference cues (*Original design* vs *Differs in: …*) on A/B Experiment comparison cards.
+- **Occasions rollups & discovery (`WC-005`, `WC-017`, #528):**
+  - Pro: Occasions now display separate outcome rollups by compatible act (Submissions, Clicks, Quiz matches, Basket additions) with visible conversion rates, full table parity (clickable thumbnail/name opening Details, exact Occasion-window Result links, `Details` in row menus), and an outline **Plan an occasion** button on zero-occasion Pro sites.
+- **Leads purpose views & spam cleanup (`WC-013`, #527):**
+  - Added purpose tabs (Signups, Enquiries, All) in Leads, separated quick spam deletion (`DELETE /leads/spam`) from full GDPR personal-data erasure, clarified page-scoped grouped counts, and fixed RTL lead table presentation.
+
+### Changed
+
+- **Settings IA & Free/Pro truth (`WC-010`, `WC-016`, #526):**
+  - Reorganized Settings with a dedicated **Site & access** group (Online template library, Google Fonts, Shop Manager access, AI agents) and ensured Free vs Pro capabilities and descriptions stay accurate across Settings, Help, and Campaigns.
+  - Removed misleading Pro padlocks from free local WordPress plugin provider tiles (`WC-003`, #525).
+- **Core builder, rules & destinations journeys (`WC-007`–`WC-009`, `WC-011`, `WC-014`, `WC-015`, #527):**
+  - Streamlined mobile Builder chrome from 8 stacked rows to 3 clean rows; clarified Brand name vs campaign Name, Look/token controls, and Goal/Unpublish flows.
+  - Made Display rules `Custom…` non-mutating until explicitly saved, wired **Save draft & leave** with URL sync, and improved rule preview clarity.
+  - Guided first-campaign setup flow and Getting Started checklist step 2; clearer Destinations local-vs-external toggle and Sending issues recovery order.
+- **Analytics separation (`WC-004`, #525):**
+  - Separated Quiz completions from Offer clicks in Analytics rollups and summaries so incompatible actions are never combined.
+- **Frontend architecture, runtime & CSS diet (#515, #516, #517):**
+  - Pro: cut 4.1 kB gzip (–33.6%) of duplicate renderer CSS from `journeys.js` with new `check-journeys` and `check-content-lock` bundle budgets, and filtered Pro's `i18n-chunks.json` manifest to cut `load_script_textdomain()` calls by 63%.
+  - Replaced polling timers in `time-on-page`, `inactivity`, `scroll-depth`, and `usePicker` with single-threshold/midnight scheduling; consolidated `OptinBuilder` state into a pure `draftReducer`, added shared `useCopy` / `useLoadable` hooks, and moved domain wrappers out of `components/ui/`.
+- Pro: raised `WCONVERT_MIN_CORE` from `1.3.0` to `1.4.0`.
+
+### Fixed
+
+- **Accessibility & mobile 360px (`WC-001`, `WC-006`, `WC-012`, `WC-019`, `WC-020`, `WC-022`, #525, #526):**
+  - Restored high-contrast keyboard focus rings on outline buttons, added SPA top-route heading focus management, enforced WCAG 2.2 AA 24×24px minimum target sizes, and fixed 360px phone KPI overlap, bell badge, and date picker layout.
+  - Suppressed unwanted auto-focus outline on visitor popups on mouse/touch open (`[tabindex="-1"]:focus:not(:focus-visible)`), and polished the on-site Eligibility Inspector bar.
+- **Safe `display_rules` recovery (`WC-002`, #525):**
+  - Guarded malformed `display_rules` payloads in the Builder with safe fallback and recovery instead of crashing the Rules tab.
+- **QA & runtime fixes (#515, #524):**
+  - Fixed empty-state Getting Started dead end after `first_publish` (#518), centered fixed-width Pro floating bars in LTR/RTL (#519), improved field contrast on dark/tinted templates (#520), switched four-sided RTL `pad` mirroring to CSS `:dir(rtl)` including fullscreen surfaces (#521), aligned `project-workboard` split input/button (#522), and stabilized `content-lock-ux` Playwright contracts (#523).
+  - Fixed global beacon listener leaks, cart watcher callback deduplication, trusted CDN bridge origin validation, privacy erasure stale-response races, and obfuscated URL scheme rejection in `TemplateVocabulary::href()`.
+
 ## [Free 1.3.1 / Pro 1.2.1] - 2026-12-18
 
 ### Changed
