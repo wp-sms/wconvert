@@ -57,6 +57,7 @@ export function ConfirmDialog({
   confirmLabel,
   variant = 'default',
   confirmDisabled = false,
+  keepOpenOnConfirm = false,
   cancelLabel,
   onConfirm,
   secondaryLabel,
@@ -72,6 +73,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   variant?: 'default' | 'destructive';
   confirmDisabled?: boolean;
+  /** Keep the dialog controlled-open when Confirm starts async work that will close it on completion. */
+  keepOpenOnConfirm?: boolean;
   cancelLabel?: string;
   onConfirm: () => void;
   secondaryLabel?: string;
@@ -103,7 +106,14 @@ export function ConfirmDialog({
               {secondaryLabel}
             </Button>
           )}
-          <AlertDialogAction variant={variant} disabled={confirmDisabled} onClick={onConfirm}>
+          <AlertDialogAction
+            variant={variant}
+            disabled={confirmDisabled}
+            onClick={(event) => {
+              if (keepOpenOnConfirm) event.preventDefault();
+              onConfirm();
+            }}
+          >
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

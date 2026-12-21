@@ -16,7 +16,9 @@ export function useAdminNavigation() {
   const locationPosition = useRef(entry.position);
   const editing = useRef<EditingState>({ dirty: false, busy: false });
   const [pending, setPending] = useState<Entry | null>(null);
+  const [saving, setSaving] = useState(false);
   const requested = useRef<Entry | null>(null);
+  const savingRef = useRef(false);
 
   const ask = useCallback((next: Entry) => {
     if (requested.current === null && document.activeElement instanceof HTMLElement) {
@@ -92,14 +94,30 @@ export function useAdminNavigation() {
 
   const onEditingStateChange = useCallback((state: EditingState) => { editing.current = state; }, []);
   const route = useMemo(() => routeFrom(entry.hash), [entry.hash]);
-  const discard = useCallback(() => { if (requested.current !== null) accept(requested.current); }, [accept]);
+  const discard = useCallback(() => {
+    if (savingRef.current) return;
+    if (requested.current !== null) accept(requested.current);
+  }, [accept]);
+  const stay = useCallback(() => {
+    if (savingRef.current) return;
+    restore();
+  }, [restore]);
   const saveAndLeave = useCallback(() => {
+    if (savingRef.current) return;
     const save = editing.current.save;
     const target = requested.current;
     if (!save || target === null) return;
+    savingRef.current = true;
+    setSaving(true);
     void save().then((ok) => {
+      savingRef.current = false;
+      setSaving(false);
       if (ok) accept(target);
       else restore();
+    }, () => {
+      savingRef.current = false;
+      setSaving(false);
+      restore();
     });
   }, [accept, restore]);
   return {
@@ -110,8 +128,9 @@ export function useAdminNavigation() {
     requestNavigation,
     onEditingStateChange,
     pending: pending !== null,
+    saving,
     canSave: pending !== null && typeof editing.current.save === 'function',
-    stay: restore,
+    stay,
     discard,
     saveAndLeave,
   };

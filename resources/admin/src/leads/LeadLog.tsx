@@ -395,8 +395,8 @@ export function LeadLog({ query, onQueryChange, onRefresh }: LeadLogProps) {
         </aside>
       )}
       {data !== null && rows > 0 && <ListFoot
-        prefix={shownGrouped ? (data.next_cursor !== null
-          ? sprintf(/* translators: %s: number of emails or phones shown on this page, with more pages following. */ __('%s+ emails or phones', 'wconvert'), formatCount(data.groups.length))
+        prefix={shownGrouped ? (applied.page > 1 || data.next_cursor !== null
+          ? sprintf(/* translators: %s: number of emails or phones shown on this page when grouped results span multiple pages. */ _n('%s email or phone on this page', '%s emails or phones on this page', data.groups.length, 'wconvert'), formatCount(data.groups.length))
           : sprintf(/* translators: %s: number of matching emails or phones. */ _n('%s email or phone', '%s emails or phones', data.groups.length, 'wconvert'), formatCount(data.groups.length))) : null}
         count={submissionCount(data.submissions)}
         hint={__('The total counts submissions, never people.', 'wconvert')}

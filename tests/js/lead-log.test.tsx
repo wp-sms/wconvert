@@ -754,4 +754,38 @@ describe('capture history', () => {
     expect(screen.getByText(/1 email or phone/)).toBeVisible();
     expect(screen.getByText('7 submissions')).toBeVisible();
   });
+
+  it('WC-013: qualifies grouped footer counts as page-local across paginated pages including the final page', async () => {
+    const secondGroup = { identifier: 'bob@example.com', submissions: 1, latest_id: '01J0000000BBBBBBBBBBBBBBBB', latest_at: CAPTURE.created_at, latest_name: 'Bob' };
+    log.readLog.mockImplementation((query: LeadPage) => {
+      if (query.cursor === 'page-2') {
+        return Promise.resolve({
+          ...SEVEN,
+          grouped: true,
+          submissions: 75,
+          next_cursor: null,
+          leads: [],
+          groups: [secondGroup],
+        });
+      }
+      return Promise.resolve({
+        ...SEVEN,
+        grouped: query.grouped === true,
+        submissions: 75,
+        next_cursor: query.grouped ? 'page-2' : null,
+        leads: [CAPTURE],
+        groups: [
+          { identifier: 'sarah@example.com', submissions: 2, latest_id: CAPTURE.id, latest_at: CAPTURE.created_at, latest_name: 'Sarah Jones' },
+          secondGroup,
+        ],
+      });
+    });
+
+    render(<LeadLog />);
+    await userEvent.click(await screen.findByLabelText('Group by email or phone'));
+    expect(await screen.findByText(/2 emails or phones on this page/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Older' }));
+    expect(await screen.findByText(/1 email or phone on this page/)).toBeVisible();
+    expect(screen.queryByText(/^1 email or phone$/)).not.toBeInTheDocument();
+  });
 });

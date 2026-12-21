@@ -132,14 +132,17 @@ export function App() {
         onEditingStateChange={navigation.onEditingStateChange}
         onCreated={(createdId) => navigate(editorHref(createdId, route.returnTo))}
         onClose={() => navigate(route.returnTo)} />
-      <ConfirmDialog open={navigation.pending} onOpenChange={(open) => { if (!open) navigation.stay(); }}
+      <ConfirmDialog open={navigation.pending} onOpenChange={(open) => { if (!open && !navigation.saving) navigation.stay(); }}
         title={__('Leave without saving?', 'wconvert')}
         description={__('Unsaved changes are lost unless you save the draft first. The published version stays as it is.', 'wconvert')}
-        confirmLabel={navigation.canSave ? __('Save draft & leave', 'wconvert') : __('Discard changes', 'wconvert')}
+        confirmLabel={navigation.saving ? __('Saving…', 'wconvert') : navigation.canSave ? __('Save draft & leave', 'wconvert') : __('Discard changes', 'wconvert')}
         variant={navigation.canSave ? 'default' : 'destructive'}
+        confirmDisabled={navigation.saving}
+        keepOpenOnConfirm={navigation.canSave}
         cancelLabel={__('Keep editing', 'wconvert')}
         secondaryLabel={navigation.canSave ? __('Discard changes', 'wconvert') : undefined}
         secondaryVariant="destructive"
+        secondaryDisabled={navigation.saving}
         onSecondary={navigation.canSave ? navigation.discard : undefined}
         onConfirm={navigation.canSave ? navigation.saveAndLeave : navigation.discard}
         returnFocusTo={navigation.returnFocusTo} />

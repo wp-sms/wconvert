@@ -1,7 +1,7 @@
 import { displayPlan } from './support/display-entry';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ruleTypes } from './support/rule-types';
@@ -261,6 +261,36 @@ describe('App navigation through the real lazy editor', () => {
     await back();
     await screen.findByText('Report content');
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('keeps browser URL synchronized with destination when Save draft & leave resolves after browser Back', async () => {
+    let finish!: (value: ReturnType<typeof savedOptin>) => void;
+    api.saveOptin.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    const name = await openEditor();
+    await userEvent.type(name, ' revised');
+    await back();
+    const dialog = await screen.findByRole('alertdialog');
+    expect(window.location.hash).toBe(REPORT);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save draft & leave' }));
+    // Dialog remains open while saving and does not prematurely revert browser history to the editor URL.
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(window.location.hash).toBe(REPORT);
+    await act(async () => { finish({ ...savedOptin(), name: 'Welcome offer revised' }); });
+    await screen.findByText('Report content');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(window.location.hash).toBe(REPORT);
+  });
+
+  it('restores the editor URL if Save draft & leave fails after browser Back', async () => {
+    api.saveOptin.mockRejectedValueOnce(new Error('Validation failed'));
+    const name = await openEditor();
+    await userEvent.type(name, ' revised');
+    await back();
+    const dialog = await screen.findByRole('alertdialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save draft & leave' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    await waitFor(() => expect(window.location.hash).toBe(EDITOR));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Welcome offer revised');
   });
 });
 
