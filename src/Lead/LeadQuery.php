@@ -78,7 +78,7 @@ final class LeadQuery
         if (!in_array($order, ['newest', 'oldest'], true)) {
             throw new InvalidArgumentException(__('Choose a valid submission order.', 'wconvert'));
         }
-        if ($purpose !== null && !in_array($purpose, ['subscribers', 'enquiries'], true)) {
+        if ($purpose !== null && !in_array($purpose, ['subscribers', 'enquiries', 'other'], true)) {
             throw new InvalidArgumentException(__('Choose a valid submission view.', 'wconvert'));
         }
         if ($search !== null && (strlen($search) > 800 || preg_match('/^.{1,200}$/us', $search) !== 1)) {
@@ -143,9 +143,9 @@ final class LeadQuery
      * @param list<string>|null $purposeOptins All matching IDs, including historical Campaigns.
      * @return array{sql: literal-string, params: list<string>}
      */
-    public function constraints(?array $purposeOptins = null): array
+    public function constraints(?array $purposeOptins = null, bool $excludePurposeOptins = false): array
     {
-        $filter = $this->filters($purposeOptins);
+        $filter = $this->filters($purposeOptins, $excludePurposeOptins);
         if ($this->snapshot !== '') { $filter['sql'] .= ' AND id < %s'; $filter['params'][] = $this->snapshot; }
 
         return $filter;
@@ -167,7 +167,7 @@ final class LeadQuery
      * @param list<string>|null $purposeOptins
      * @return array{sql: literal-string, params: list<string>}
      */
-    private function filters(?array $purposeOptins): array
+    private function filters(?array $purposeOptins, bool $excludePurposeOptins = false): array
     {
         $sql = '1 = 1';
         $params = [];
@@ -181,8 +181,18 @@ final class LeadQuery
         }
         if ($this->purpose !== null) {
             if ($purposeOptins === null) throw new \LogicException('Resolve the submission purpose before reading.');
-            if ($purposeOptins === []) $sql .= ' AND 1 = 0';
-            else {
+            if ($excludePurposeOptins) {
+                if ($purposeOptins !== []) {
+                    $sql .= ' AND optin_id NOT IN (';
+                    foreach ($purposeOptins as $index => $id) {
+                        $sql .= $index === 0 ? '%s' : ', %s';
+                        $params[] = $id;
+                    }
+                    $sql .= ')';
+                }
+            } elseif ($purposeOptins === []) {
+                $sql .= ' AND 1 = 0';
+            } else {
                 $sql .= ' AND optin_id IN (';
                 foreach ($purposeOptins as $index => $id) {
                     $sql .= $index === 0 ? '%s' : ', %s';

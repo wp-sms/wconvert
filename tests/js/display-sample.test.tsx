@@ -35,9 +35,9 @@ describe('Test a visit', () => {
 
   it('asks only what this campaign’s rules use', () => {
     sample();
-    // A Preview tab now, grouped Where / When; a group the rules never ask about is not drawn.
+    // A Preview tab now, grouped Who / How often; a group the rules never ask about is not drawn.
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getAllByRole('group').map(group => group.querySelector('legend')?.textContent)).toEqual(['Where', 'When']);
+    expect(screen.getAllByRole('group').map(group => group.querySelector('legend')?.textContent)).toEqual(['Who', 'How often']);
     expect(screen.getAllByRole('combobox')).toHaveLength(2);
     expect(screen.getByRole('combobox', { name: 'Device' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Before this visit' })).toBeInTheDocument();

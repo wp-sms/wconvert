@@ -81,6 +81,7 @@ const nameOf = campaignName;
 /** Campaign management owns its layout; existing reads and mutation routes own the facts. */
 export function OptinList({
   onEdit,
+  onReview,
   onCreate,
   onBusyChange,
   onEmptyChange,
@@ -92,6 +93,7 @@ export function OptinList({
   onCreateInOccasion,
 }: {
   onEdit: (id: string) => void;
+  onReview?: (id: string) => void;
   onCreate?: () => void;
   onBusyChange?: (busy: boolean) => void;
   /** An empty list carries the one Create button, so the header drops its own. Null until the list is in. */
@@ -612,7 +614,7 @@ export function OptinList({
     && checklist.checklist.steps.some((step) => step.id === 'create' && step.state === 'current')
     && onCreate !== undefined;
   const card = checklist.status === 'shown' && (!empty || cardProvidesCreate)
-    ? <GettingStarted checklist={checklist.checklist} onCreate={onCreate} onEdit={onEdit} onHide={checklist.hide} />
+    ? <GettingStarted checklist={checklist.checklist} onCreate={onCreate} onEdit={onEdit} onReview={onReview} onHide={checklist.hide} />
     : null;
   // One card at a time: the review card waits until the checklist is put
   // away, including its "You're all set" step (ADR 0191).

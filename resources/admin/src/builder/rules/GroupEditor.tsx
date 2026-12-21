@@ -23,7 +23,7 @@ const MAX_RULES = 8;
  * `match` is the heading's words around the select, e.g. "Match" and "of
  * these". Without it (click mode) only the rows show.
  */
-export function GroupEditor({ group, types, onChange, offset = 0, match, title, label, actions, autoOpenAdd = false, onAddClosed }: {
+export function GroupEditor({ group, types, onChange, offset = 0, match, title, label, actions, autoOpenAdd = false, onAddClosed, attention = true }: {
   group: RuleGroup; types: readonly RuleType[]; onChange: (group: RuleGroup) => void; offset?: number;
   match?: { readonly before: string; readonly after: string; readonly label: string; readonly order: readonly ('all' | 'any')[] };
   /** The group's own name, e.g. "Group 1". */
@@ -35,6 +35,8 @@ export function GroupEditor({ group, types, onChange, offset = 0, match, title, 
   /** Open the rule picker as the group appears, as a new group does. */
   autoOpenAdd?: boolean;
   onAddClosed?: () => void;
+  /** False while browsing an uncommitted Custom… placeholder before adding a rule. */
+  attention?: boolean;
 }) {
   const problems = groupProblems(group, types);
   const words = { all: __('all', 'wconvert'), any: __('any', 'wconvert') };
@@ -60,7 +62,7 @@ export function GroupEditor({ group, types, onChange, offset = 0, match, title, 
         help: ruleHelp(rule.type),
         content: <RuleRow rule={rule as Rule} at={offset + index} types={types} onChange={next => onChange({ ...group, rules: group.rules.map((old, at) => at === index ? { ...next, id: old.id } : old) })} />,
         onRemove: () => onChange({ ...group, rules: group.rules.filter((_old, at) => at !== index) }),
-      }))} empty={__('Add at least one rule', 'wconvert')} attention />
+      }))} empty={attention ? __('Add at least one rule', 'wconvert') : __('Add a rule to narrow who sees this campaign', 'wconvert')} attention={attention} />
       {problems.length > 0 && <ul role="alert" className="text-note text-destructive">{problems.map((problem, index) => <li key={index}>{problem}</li>)}</ul>}
       {group.rules.length < MAX_RULES
         ? <AddRule axis={types} label={__('Add a rule', 'wconvert')} autoOpen={autoOpenAdd} onClose={onAddClosed}

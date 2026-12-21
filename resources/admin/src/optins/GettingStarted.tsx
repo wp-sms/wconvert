@@ -152,11 +152,13 @@ export function GettingStarted({
   checklist,
   onCreate,
   onEdit,
+  onReview,
   onHide,
 }: {
   checklist: Checklist;
   onCreate?: () => void;
   onEdit: (id: string) => void;
+  onReview?: (id: string) => void;
   onHide: () => void;
 }) {
   const homeUrl = adminSettings()?.homeUrl;
@@ -223,7 +225,7 @@ export function GettingStarted({
                 )}
                 {action?.kind === 'edit' && (
                   <div className="wconvert-checklist__action">
-                    <Button type="button" onClick={() => onEdit(action.id)}>{__('Review & publish', 'wconvert')}</Button>
+                    <Button type="button" onClick={() => (onReview ?? onEdit)(action.id)}>{__('Review & publish', 'wconvert')}</Button>
                   </div>
                 )}
                 {action?.kind === 'site' && (

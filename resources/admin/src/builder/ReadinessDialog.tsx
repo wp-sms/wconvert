@@ -1,4 +1,4 @@
-import { lazy, useId, useRef, useState } from 'react';
+import { lazy, useEffect, useId, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, TriangleAlert } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -26,6 +26,8 @@ export interface ReadinessDialogProps {
    * of opening the review (ADR 0178). Absent, the button opens the review.
    */
   readonly next?: { readonly label: string; readonly onGo: () => void };
+  /** Opens the review dialog automatically once on mount (e.g. from Getting Started Step 2). */
+  readonly initialOpen?: boolean;
   /** The campaign's name: the dialog is about it, so it is the title. */
   readonly name?: string;
   readonly captureMode?: CaptureMode;
@@ -71,7 +73,7 @@ export interface ReadinessDialogProps {
 }
 
 export function ReadinessDialog(props: ReadinessDialogProps) {
-  const { next, issues, busy } = props;
+  const { next, initialOpen = false, issues, busy } = props;
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [session, setSession] = useState(0);
@@ -80,7 +82,17 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
   const [resume, setResume] = useState<'blocker' | 'row' | false>(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const afterClose = useRef<(() => void) | null>(null);
+  const openedInitially = useRef(false);
   const reasonId = useId();
+
+  useEffect(() => {
+    if (!initialOpen || openedInitially.current || busy) return;
+    openedInitially.current = true;
+    setMounted(true);
+    setResume(false);
+    setSession((value) => value + 1);
+    setOpen(true);
+  }, [initialOpen, busy]);
 
   const blockingCount = issues.reduce((count, issue) => count + (issue.blocks ? 1 : 0), 0);
   const reviewCount = issues.length;
@@ -109,19 +121,19 @@ export function ReadinessDialog(props: ReadinessDialogProps) {
         ref={trigger}
         variant="brand"
         disabled={busy}
-        aria-describedby={blockingCount > 0 ? `${reasonId}-count` : undefined}
+        aria-describedby={!next && blockingCount > 0 ? `${reasonId}-count` : undefined}
         onPointerEnter={next ? undefined : preload}
         onFocus={next ? undefined : preload}
         onClick={next?.onGo ?? reopen}
       >
-        {reviewCount > 0 && <TriangleAlert aria-hidden="true" />}
+        {!next && reviewCount > 0 && <TriangleAlert aria-hidden="true" />}
         {next?.label ?? __('Review & publish', 'wconvert')}
-        {blockingCount > 0 && <span id={`${reasonId}-count`} hidden>{sprintf(
+        {!next && blockingCount > 0 && <span id={`${reasonId}-count`} hidden>{sprintf(
           /* translators: %s: how many items block publishing. */
           _n('%s item blocks publishing', '%s items block publishing', blockingCount, 'wconvert'),
           formatCount(blockingCount),
         )}</span>}
-        {blockingCount > 0 && (
+        {!next && blockingCount > 0 && (
           <span className="wconvert-readiness__count" aria-hidden="true">
             {sprintf(/* translators: %s: how many items block publishing. */ _n('%s to fix', '%s to fix', blockingCount, 'wconvert'), formatCount(blockingCount))}
           </span>

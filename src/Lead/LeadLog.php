@@ -39,7 +39,7 @@ final class LeadLog
     }
 
     /** Purpose chips count submissions in the same scope, never people or visible rows.
-     * @return array{all: int, subscribers: int, enquiries: int}
+     * @return array{all: int, subscribers: int, enquiries: int, other: int}
      */
     public function counts(LeadQuery $query, ?int $knownTotal = null): array
     {
@@ -51,7 +51,14 @@ final class LeadLog
                 search: $query->search, purpose: $purpose);
             return $this->leads->submissions($query->optinId, $scope);
         };
-        return ['all' => $count(null), 'subscribers' => $count('subscribers'), 'enquiries' => $count('enquiries')];
+        $all = $count(null);
+        $subscribers = $count('subscribers');
+        $enquiries = $count('enquiries');
+        $other = $knownTotal !== null && $query->purpose === 'other'
+            ? $knownTotal
+            : max(0, $all - $subscribers - $enquiries);
+
+        return ['all' => $all, 'subscribers' => $subscribers, 'enquiries' => $enquiries, 'other' => $other];
     }
 
     /**

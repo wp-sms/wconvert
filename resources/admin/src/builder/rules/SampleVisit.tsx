@@ -33,10 +33,12 @@ const SOURCES = ['search', 'social', 'direct'];
  * has no storage, listeners, beacons or capture imports, and nothing opens on
  * the site.
  */
-export default function SampleVisit({ value, vocabulary, onClose, onOpenSection, template, cartRequired = false, act = 'submit' }: {
+export default function SampleVisit({ value, vocabulary, onClose, onOpenSection, template, cartRequired = false, act = 'submit', dirty = false }: {
   value: DisplayRulesValue; vocabulary: RuleVocabulary; onClose: () => void; onOpenSection?: (section: SectionId) => void;
   /** Null for a message: nothing converts, so "Signed up before" is not a history it can have. */
   template?: Template; cartRequired?: boolean; act?: ConvertingAct | null;
+  /** Whether the draft currently holds unsaved changes, for footer truthfulness. */
+  dirty?: boolean;
 }) {
   const plan = value.display_rules;
   const audience = plan ? audienceRules(plan) : [];
@@ -103,16 +105,16 @@ export default function SampleVisit({ value, vocabulary, onClose, onOpenSection,
       <NativeSelect id={id} value={visitor.page} onChange={event => set({ page: event.target.value })}>
         {pages.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
       </NativeSelect>),
+    has('query_param') && field('query', __('Page address', 'wconvert'), id =>
+      <Input id={id} type="text" placeholder="?utm_source=newsletter" value={visitor.query} onChange={event => set({ query: event.target.value })} />),
+  ];
+  const who = [
     field('device', __('Device', 'wconvert'), id =>
       <NativeSelect id={id} value={visitor.device} onChange={event => set({ device: event.target.value as Visitor['device'] })}>
         <option value="mobile">{__('Phone', 'wconvert')}</option>
         <option value="tablet">{__('Tablet', 'wconvert')}</option>
         <option value="desktop">{__('Computer', 'wconvert')}</option>
       </NativeSelect>),
-    has('query_param') && field('query', __('Page address', 'wconvert'), id =>
-      <Input id={id} type="text" placeholder="?utm_source=newsletter" value={visitor.query} onChange={event => set({ query: event.target.value })} />),
-  ];
-  const who = [
     asksAccount && field('signed-in', __('Signed in', 'wconvert'), id =>
       <NativeSelect id={id} value={visitor.signedIn ? 'yes' : 'no'} onChange={event => set({ signedIn: event.target.value === 'yes' })}>
         <option value="no">{__('No', 'wconvert')}</option>
@@ -148,13 +150,6 @@ export default function SampleVisit({ value, vocabulary, onClose, onOpenSection,
   const when = [
     has('time_of_day') && field('clock', __('Time on your site’s clock', 'wconvert'), id =>
       <Input id={id} type="time" value={visitor.clock} onChange={event => set({ clock: event.target.value })} />),
-    field('history', __('Before this visit', 'wconvert'), id =>
-      <NativeSelect id={id} value={visitor.history} onChange={event => set({ history: event.target.value as History })}>
-        {HISTORIES.filter(history => act !== null || history !== 'converted').map(history =>
-          <option key={history} value={history}>{history === 'days-ago' ? __('Saw it on an earlier day', 'wconvert') : historyLabel(history, undefined, act)}</option>)}
-      </NativeSelect>),
-    DATED.includes(visitor.history) && field('days-ago', __('How many days ago', 'wconvert'), id =>
-      <Input id={id} type="number" min={1} max={3650} value={visitor.daysAgo} onChange={event => set({ daysAgo: Math.max(1, Math.floor(Number(event.target.value)) || 1) })} />),
     scheduled && field('date', __('Visit date', 'wconvert'), id =>
       <NativeSelect id={id} value={visitor.date === undefined ? 'today' : 'pick'}
         onChange={event => set({ date: event.target.value === 'today' ? undefined : wallKey(value.schedule.starts_at) ?? wallNow(timezone) })}>
@@ -165,6 +160,15 @@ export default function SampleVisit({ value, vocabulary, onClose, onOpenSection,
       <Input id={id} type="datetime-local" value={visitor.date?.replace(' ', 'T')}
         onChange={event => { const date = wallKey(event.target.value); if (date) set({ date }); }} />),
   ];
+  const howOften = [
+    field('history', __('Before this visit', 'wconvert'), id =>
+      <NativeSelect id={id} value={visitor.history} onChange={event => set({ history: event.target.value as History })}>
+        {HISTORIES.filter(history => act !== null || history !== 'converted').map(history =>
+          <option key={history} value={history}>{history === 'days-ago' ? __('Saw it on an earlier day', 'wconvert') : historyLabel(history, undefined, act)}</option>)}
+      </NativeSelect>),
+    DATED.includes(visitor.history) && field('days-ago', __('How many days ago', 'wconvert'), id =>
+      <Input id={id} type="number" min={1} max={3650} value={visitor.daysAgo} onChange={event => set({ daysAgo: Math.max(1, Math.floor(Number(event.target.value)) || 1) })} />),
+  ];
 
   return <>
     <AdminDialogBody className="wconvert-sample-body">
@@ -174,6 +178,7 @@ export default function SampleVisit({ value, vocabulary, onClose, onOpenSection,
         <Group title={__('Where', 'wconvert')}>{where}</Group>
         <Group title={__('Who', 'wconvert')}>{who}</Group>
         <Group title={__('When', 'wconvert')}>{when}</Group>
+        <Group title={__('How often', 'wconvert')}>{howOften}</Group>
         {basketEnabled && <Group title={__('Basket', 'wconvert')}><SampleBasket value={basket} onChange={setBasket} result={preview.result} error={preview.error} onRetry={preview.retry} products={products}
           legacyTotal={cartRules.some(rule => rule.type === 'cart_value_min')} /></Group>}
       </section>
@@ -189,7 +194,7 @@ export default function SampleVisit({ value, vocabulary, onClose, onOpenSection,
         </ul>
       </aside>
     </AdminDialogBody>
-    <AdminDialogFooter note={__('Uses your unsaved draft. Nothing opens on your site.', 'wconvert')}
+    <AdminDialogFooter note={dirty ? __('Previewing unsaved changes. Nothing opens on your site.', 'wconvert') : __('Previewing current draft. Nothing opens on your site.', 'wconvert')}
       back={<Button type="button" variant="outline" onClick={onClose}>{__('Done', 'wconvert')}</Button>}>
       <Button type="button" variant="outline" onClick={reset}>{__('Reset visitor', 'wconvert')}</Button>
     </AdminDialogFooter>

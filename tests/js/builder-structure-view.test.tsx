@@ -2100,7 +2100,8 @@ describe('adaptive editor and signup deletion', () => {
       const text = within(screen.getByRole('group', { name: 'Headline' })).getByRole('textbox', { name: 'Text' });
       await userEvent.clear(text);
       await userEvent.type(text, 'Edited on a phone');
-      await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Campaign actions' }));
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Save draft' }));
       expect(JSON.stringify(savedTree())).toContain('Edited on a phone');
     } finally { window.innerWidth = originalWidth; }
   });

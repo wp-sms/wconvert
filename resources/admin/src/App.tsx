@@ -126,7 +126,7 @@ export function App() {
   // Its accepted route changes only after the merchant discards or saves them.
   if (route.editId !== undefined) {
     return <>
-      <OptinBuilder key={navigation.hash} id={route.editId} initialTab={route.editorTab}
+      <OptinBuilder key={navigation.hash} id={route.editId} initialTab={route.editorTab} initialReview={route.editorReview}
         backLabel={route.returnTo.startsWith('#analytics') ? __('Back to analytics', 'wconvert')
           : route.returnTo.startsWith('#leads') ? __('Back to leads', 'wconvert') : __('Back to campaigns', 'wconvert')}
         onEditingStateChange={navigation.onEditingStateChange}
@@ -134,9 +134,15 @@ export function App() {
         onClose={() => navigate(route.returnTo)} />
       <ConfirmDialog open={navigation.pending} onOpenChange={(open) => { if (!open) navigation.stay(); }}
         title={__('Leave without saving?', 'wconvert')}
-        description={__('Unsaved changes are lost. The saved campaign stays as it is.', 'wconvert')}
-        confirmLabel={__('Discard changes', 'wconvert')} cancelLabel={__('Keep editing', 'wconvert')}
-        onConfirm={navigation.discard} returnFocusTo={navigation.returnFocusTo} />
+        description={__('Unsaved changes are lost unless you save the draft first. The published version stays as it is.', 'wconvert')}
+        confirmLabel={navigation.canSave ? __('Save draft & leave', 'wconvert') : __('Discard changes', 'wconvert')}
+        variant={navigation.canSave ? 'default' : 'destructive'}
+        cancelLabel={__('Keep editing', 'wconvert')}
+        secondaryLabel={navigation.canSave ? __('Discard changes', 'wconvert') : undefined}
+        secondaryVariant="destructive"
+        onSecondary={navigation.canSave ? navigation.discard : undefined}
+        onConfirm={navigation.canSave ? navigation.saveAndLeave : navigation.discard}
+        returnFocusTo={navigation.returnFocusTo} />
     </>;
   }
 
@@ -200,6 +206,7 @@ export function App() {
           onCancelCreate={() => navigate(optinsHref({ occasion: route.occasion }))}
           // A new campaign's editor returns to the list, never back into creation.
           onEdit={(id) => navigation.requestNavigation(editorHref(id, creating ? hashFor('optins') : navigation.hash || hashFor('optins')))}
+          onReview={(id) => navigation.requestNavigation(editorHref(id, creating ? hashFor('optins') : navigation.hash || hashFor('optins'), undefined, { review: true }))}
         />
       </ChunkBoundary>}
       {section === 'analytics' && <AnalyticsSection query={route.report} onQueryChange={(query) => navigate(reportHref(query))} />}
@@ -209,7 +216,7 @@ export function App() {
       {section === 'settings' && isAdmin && <SettingsSection group={route.settingsGroup} destinationId={route.destinationId} onEditingStateChange={navigation.onEditingStateChange} />}
       <ConfirmDialog open={navigation.pending} onOpenChange={(open) => { if (!open) navigation.stay(); }}
         title={__('Leave without saving?', 'wconvert')} description={__('Unsaved changes are lost. What you saved stays as it is.', 'wconvert')}
-        confirmLabel={__('Discard changes', 'wconvert')} cancelLabel={__('Keep editing', 'wconvert')}
+        confirmLabel={__('Discard changes', 'wconvert')} variant="destructive" cancelLabel={__('Keep editing', 'wconvert')}
         onConfirm={navigation.discard} returnFocusTo={navigation.returnFocusTo} />
     </Shell>
   );
@@ -242,6 +249,7 @@ function OptinsSection({
   onEmptyChange,
   onCancelCreate,
   onEdit,
+  onReview,
 }: {
   creating: boolean;
   design?: string;
@@ -257,6 +265,7 @@ function OptinsSection({
   onEmptyChange: (empty: boolean | null) => void;
   onCancelCreate: () => void;
   onEdit: (id: string) => void;
+  onReview: (id: string) => void;
 }) {
   const onListBusyChange = useCallback((busy: boolean) => onEditingStateChange({ dirty: false, busy }), [onEditingStateChange]);
   if (creating) {
@@ -271,7 +280,7 @@ function OptinsSection({
    */
   return (
     <div className="flex flex-col gap-5">
-      <OptinList onEdit={onEdit} onCreate={onCreate} onBusyChange={onListBusyChange} onEmptyChange={onEmptyChange}
+      <OptinList onEdit={onEdit} onReview={onReview} onCreate={onCreate} onBusyChange={onListBusyChange} onEmptyChange={onEmptyChange}
         occasion={occasion} notice={notice} onDismissNotice={onDismissNotice} onOccasionChange={onOccasionChange}
         onOpenOccasion={onOpenOccasion} onCreateInOccasion={onCreateInOccasion} />
     </div>

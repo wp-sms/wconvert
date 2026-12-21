@@ -25,6 +25,7 @@ export interface LeadGroup {
   submissions: number;
   latest_id: string;
   latest_at: string | null;
+  latest_name?: string | null;
 }
 
 /**
@@ -36,7 +37,7 @@ export interface LeadGroup {
  * purpose; neither those counts nor grouping count people.
  */
 export interface LeadLog {
-  purpose_counts?: { all: number; subscribers: number; enquiries: number };
+  purpose_counts?: { all: number; subscribers: number; enquiries: number; other?: number };
   submissions: number;
   grouped: boolean;
   leads: Lead[];
@@ -49,7 +50,7 @@ export interface LeadLog {
 export interface LeadQuery {
   order?: 'oldest';
   search?: string;
-  purpose?: 'subscribers' | 'enquiries';
+  purpose?: 'subscribers' | 'enquiries' | 'other';
   optinId?: string;
   identifier?: string;
   leadId?: string;
@@ -72,6 +73,10 @@ export interface Retention {
 
 export interface ErasureResult {
   identifier: string;
+  removed: number;
+}
+
+export interface DeleteLeadsResult {
   removed: number;
 }
 
@@ -106,6 +111,14 @@ export const eraseIdentifier = (identifier: string) =>
     path: '/wconvert/v1/leads/identifier',
     method: 'DELETE',
     data: { identifier, confirmed_identifier: identifier },
+  });
+
+/** Delete specific submissions by ID (e.g. test or spam rows) without touching other rows from the same email or phone. */
+export const deleteLeads = (ids: readonly string[]) =>
+  apiFetch<DeleteLeadsResult>({
+    path: '/wconvert/v1/leads/selected',
+    method: 'DELETE',
+    data: { ids: [...ids] },
   });
 
 export const canExport = (): boolean => adminSettings()?.exportUrl !== undefined;

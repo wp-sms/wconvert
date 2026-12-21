@@ -5,14 +5,17 @@ import {
   ArrowLeft,
   ArrowUpFromLine,
   Eye,
+  EyeOff,
   Info,
   MonitorPlay,
   MoreHorizontal,
   Redo2,
+  Save,
   Undo2,
+  Workflow,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { TabsList, TabsTrigger } from '../components/ui/tabs';
 import { BrandMark } from '../shell/Brand';
 import { AttentionDot, HistoryControls, type BuilderHistoryControls } from './builderHelpers';
@@ -34,9 +37,12 @@ export interface BuilderHeaderProps {
   readonly deletedAt: string | null;
   readonly publishedAt: string | null;
   readonly suspended: string | null;
+  readonly goalLabel?: string | null;
   readonly blockedTabs: ReadonlySet<string>;
   readonly attentionId: string;
   readonly small: boolean;
+  readonly mobileView?: 'edit' | 'flow' | null;
+  readonly onToggleMobileView?: () => void;
   readonly hasEntry: boolean;
   readonly hasTemplate: boolean;
   readonly sitePreview: string | null;
@@ -51,6 +57,8 @@ export interface BuilderHeaderProps {
   readonly onImport: () => void;
   readonly onExport: () => void;
   readonly onOpenDetails: () => void;
+  readonly canUnpublish?: boolean;
+  readonly onUnpublish?: () => void;
   readonly readiness: ReactNode;
 }
 
@@ -71,9 +79,12 @@ export function BuilderHeader({
   deletedAt,
   publishedAt,
   suspended,
+  goalLabel,
   blockedTabs,
   attentionId,
   small,
+  mobileView = null,
+  onToggleMobileView,
   hasEntry,
   hasTemplate,
   sitePreview,
@@ -88,6 +99,8 @@ export function BuilderHeader({
   onImport,
   onExport,
   onOpenDetails,
+  canUnpublish = false,
+  onUnpublish,
   readiness,
 }: BuilderHeaderProps) {
   return (
@@ -143,6 +156,19 @@ export function BuilderHeader({
                         ? __('Published', 'wconvert')
                         : __('Draft', 'wconvert')}
         </span>
+        {!small && goalLabel && (
+          <button
+            type="button"
+            className="wconvert-workspace__goal"
+            disabled={busy}
+            title={goalLabel}
+            onPointerEnter={onPreloadDetails}
+            onFocus={onPreloadDetails}
+            onClick={onOpenDetails}
+          >
+            {goalLabel}
+          </button>
+        )}
       </div>
       <TabsList
         className="wconvert-workspace__navigation"
@@ -156,16 +182,20 @@ export function BuilderHeader({
       </TabsList>
       <div className="wconvert-workspace__actions">
         {!small && <HistoryControls history={history} />}
-        {/* One Preview, no menu (ADR 0138): its two tabs are inside the dialog. */}
-        <Button variant="outline" ref={previewButtonRef} size={small ? 'icon-sm' : 'default'} aria-label={__('Preview', 'wconvert')} disabled={!hasEntry || busy} onPointerEnter={onPreloadPreview} onFocus={onPreloadPreview} onClick={onPreview}>
-          <Eye aria-hidden="true" />
-          {!small && __('Preview', 'wconvert')}
-        </Button>
-        <Button variant="outline" disabled={busy || !dirty} onClick={onSave}>
-          {busy
-            ? publishing ? __('Publishing…', 'wconvert') : __('Saving…', 'wconvert')
-            : __('Save draft', 'wconvert')}
-        </Button>
+        {/* One Preview, no menu (ADR 0138): on narrow phones Preview & Save draft fold into ⋯ so the header stays compact. */}
+        {!small && (
+          <>
+            <Button variant="outline" ref={previewButtonRef} disabled={!hasEntry || busy} onPointerEnter={onPreloadPreview} onFocus={onPreloadPreview} onClick={onPreview}>
+              <Eye aria-hidden="true" />
+              {__('Preview', 'wconvert')}
+            </Button>
+            <Button variant="outline" disabled={busy || !dirty} onClick={onSave}>
+              {busy
+                ? publishing ? __('Publishing…', 'wconvert') : __('Saving…', 'wconvert')
+                : __('Save draft', 'wconvert')}
+            </Button>
+          </>
+        )}
         {readiness}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -176,6 +206,16 @@ export function BuilderHeader({
           <DropdownMenuContent align="end" className="wconvert-campaign-actions">
             {small && (
               <>
+                <DropdownMenuItem disabled={busy || !dirty} onSelect={onSave}>
+                  <Save aria-hidden="true" />
+                  {busy
+                    ? publishing ? __('Publishing…', 'wconvert') : __('Saving…', 'wconvert')
+                    : __('Save draft', 'wconvert')}
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled={!hasEntry || busy} onSelect={onPreview}>
+                  <Eye aria-hidden="true" />
+                  {__('Preview', 'wconvert')}
+                </DropdownMenuItem>
                 <DropdownMenuItem disabled={busy || !history.canUndo} onSelect={history.undo}>
                   <Undo2 aria-hidden="true" className="rtl:-scale-x-100" />
                   {history.labels.undo}
@@ -184,6 +224,13 @@ export function BuilderHeader({
                   <Redo2 aria-hidden="true" className="rtl:-scale-x-100" />
                   {history.labels.redo}
                 </DropdownMenuItem>
+                {mobileView !== null && onToggleMobileView && (
+                  <DropdownMenuItem disabled={busy} onSelect={onToggleMobileView}>
+                    <Workflow aria-hidden="true" />
+                    {mobileView === 'flow' ? __('Switch to Canvas view', 'wconvert') : __('Switch to Flow view', 'wconvert')}
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
               </>
             )}
             <DropdownMenuItem disabled={busy} onSelect={onImport}>
@@ -215,6 +262,15 @@ export function BuilderHeader({
               <Info aria-hidden="true" />
               {__('Campaign details', 'wconvert')}
             </DropdownMenuItem>
+            {canUnpublish && onUnpublish && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={busy} onSelect={onUnpublish}>
+                  <EyeOff aria-hidden="true" />
+                  {__('Unpublish', 'wconvert')}
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

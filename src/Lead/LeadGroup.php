@@ -31,18 +31,22 @@ final class LeadGroup
         public readonly string $identifier,
         public readonly int $submissions,
         public readonly string $latestId,
+        public readonly ?string $latestName = null,
     ) {
     }
 
     /**
      * @param array<string, string|null> $row One row of the grouping aggregate.
      */
-    public static function fromRow(array $row): self
+    public static function fromRow(array $row, ?string $latestName = null): self
     {
+        $name = $latestName !== null && trim($latestName) !== '' ? trim($latestName) : null;
+
         return new self(
             (string) ($row['identifier'] ?? ''),
             (int) ($row['submissions'] ?? 0),
-            (string) ($row['latest_id'] ?? '')
+            (string) ($row['latest_id'] ?? ''),
+            $name
         );
     }
 
@@ -65,7 +69,7 @@ final class LeadGroup
     }
 
     /**
-     * @return array{identifier: string, submissions: int, latest_id: string, latest_at: string|null}
+     * @return array{identifier: string, submissions: int, latest_id: string, latest_at: string|null, latest_name: string|null}
      */
     public function toArray(): array
     {
@@ -74,6 +78,7 @@ final class LeadGroup
             'submissions' => $this->submissions,
             'latest_id' => $this->latestId,
             'latest_at' => $this->latestAt(),
+            'latest_name' => $this->latestName,
         ];
     }
 }

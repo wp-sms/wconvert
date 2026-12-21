@@ -162,7 +162,7 @@ function whoPicks(): readonly Pick[] {
     audiencePick('cart', () => __('Shoppers with items in their cart', 'wconvert'), () => __('shoppers with items in their cart', 'wconvert'), { type: 'cart_has_items' }, () => true),
     { id: 'custom', open: true, types: [], template: () => __('Custom…', 'wconvert'), label: () => __('Custom', 'wconvert'),
       matches: () => true,
-      apply: value => value.display_rules?.audience.mode === 'groups' ? {} : withAudience(value, { mode: 'groups', groups: [emptyGroup()] }) },
+      apply: () => ({}) },
   ];
 }
 

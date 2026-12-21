@@ -3,7 +3,7 @@ import { routeFrom } from '../nav';
 
 const POSITION = 'wconvertNavigationPosition';
 interface Entry { hash: string; position: number }
-export interface EditingState { dirty: boolean; busy: boolean }
+export interface EditingState { dirty: boolean; busy: boolean; save?: () => Promise<boolean> }
 
 /** Keeps the editor mounted while a requested route awaits the merchant's decision. */
 export function useAdminNavigation() {
@@ -93,6 +93,15 @@ export function useAdminNavigation() {
   const onEditingStateChange = useCallback((state: EditingState) => { editing.current = state; }, []);
   const route = useMemo(() => routeFrom(entry.hash), [entry.hash]);
   const discard = useCallback(() => { if (requested.current !== null) accept(requested.current); }, [accept]);
+  const saveAndLeave = useCallback(() => {
+    const save = editing.current.save;
+    const target = requested.current;
+    if (!save || target === null) return;
+    void save().then((ok) => {
+      if (ok) accept(target);
+      else restore();
+    });
+  }, [accept, restore]);
   return {
     returnFocusTo,
     hash: entry.hash,
@@ -101,7 +110,9 @@ export function useAdminNavigation() {
     requestNavigation,
     onEditingStateChange,
     pending: pending !== null,
+    canSave: pending !== null && typeof editing.current.save === 'function',
     stay: restore,
     discard,
+    saveAndLeave,
   };
 }

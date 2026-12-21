@@ -822,7 +822,20 @@ function Configured({
       : 'border-border bg-surface text-muted-foreground'}>
       {status.state === 'failing' ? <CircleAlert /> : status.state === 'paused' ? <TriangleAlert /> : <Info />}
       <AlertTitle className="line-clamp-none [overflow-wrap:anywhere]">{status.issue}</AlertTitle>
-      {canAdminister() && status.state === 'failing' && destination.health.skipped_captures === 0 && <AlertDescription>
+      {canAdminister() && status.state === 'failing' && mode === 'issues' && <AlertDescription>
+        <p className="m-0">{__('Fix sending setup first, then send again.', 'wconvert')}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button asChild variant="default">
+            <a href={destinationHref(destination.id)}>{__('Fix sending setup', 'wconvert')}</a>
+          </Button>
+          {destination.health.skipped_captures === 0 && (
+            <Button variant="outline" onClick={(event) => onRePush(event.currentTarget)}>
+              <RotateCcw aria-hidden="true" />{__('Send again', 'wconvert')}
+            </Button>
+          )}
+        </div>
+      </AlertDescription>}
+      {canAdminister() && status.state === 'failing' && mode !== 'issues' && destination.health.skipped_captures === 0 && <AlertDescription>
         <Button variant="outline" className="mt-2" onClick={(event) => onRePush(event.currentTarget)}>
           <RotateCcw aria-hidden="true" />{__('Send again', 'wconvert')}
         </Button>
@@ -834,7 +847,10 @@ function Configured({
   const busySaid = busy === null ? undefined : BUSY_SAID[busy]?.();
   const health = error !== null || busySaid !== undefined || issue !== null || (status.issue === null && sent !== null)
     || destination.health.skipped_captures > 0 || report !== null || test !== null;
-  const footer = mode === 'issues' && isAdmin;
+  // On Sending issues, a failing destination already puts Fix sending setup
+  // first in its alert, and a working destination with an isolated recipient
+  // bounce does not have broken setup.
+  const footer = mode === 'issues' && isAdmin && status.state !== 'success' && status.state !== 'failing';
 
   return (
     <div ref={region} data-destination-id={destination.id}><Region>

@@ -2,6 +2,7 @@ import { ChevronRight, User } from 'lucide-react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { CheckRow } from '../shell/CheckRow';
 import {
   DataTable,
   DataTableActions,
@@ -52,6 +53,10 @@ export function EventTable({
   notSentOf,
   onOpen,
   showPerson = true,
+  selected,
+  onToggleSelect,
+  onToggleAll,
+  selectionDisabled = false,
 }: {
   leads: Lead[];
   nameOf: (id: string) => CampaignName;
@@ -59,11 +64,31 @@ export function EventTable({
   notSentOf?: (id: string) => readonly NotSent[];
   onOpen: (lead: Lead, trigger: HTMLButtonElement) => void;
   showPerson?: boolean;
+  selected?: ReadonlySet<string>;
+  onToggleSelect?: (id: string) => void;
+  onToggleAll?: (checked: boolean) => void;
+  selectionDisabled?: boolean;
 }) {
   const hasDetails = leads.some((lead) => summaryOf(lead) !== null);
+  const selectable = selected !== undefined && onToggleSelect !== undefined && onToggleAll !== undefined;
+  const selectedOnPage = selectable ? leads.filter((lead) => selected.has(lead.id)).length : 0;
+  const allSelected = selectable && leads.length > 0 && selectedOnPage === leads.length;
   return (
     <DataTable>
       <DataTableHead>
+        {selectable && (
+          <DataTableColumn className="wconvert-campaign-select">
+            <CheckRow
+              label={<span className="sr-only">{__('Select all submissions on this page', 'wconvert')}</span>}
+              checked={allSelected}
+              disabled={selectionDisabled || leads.length === 0}
+              ref={(input: HTMLInputElement | null) => {
+                if (input) input.indeterminate = selectedOnPage > 0 && !allSelected;
+              }}
+              onChange={(event) => onToggleAll(event.currentTarget.checked)}
+            />
+          </DataTableColumn>
+        )}
         {showPerson && <DataTableColumn>{__('Submitted by', 'wconvert')}</DataTableColumn>}
         <DataTableColumn>{__('Campaign', 'wconvert')}</DataTableColumn>
         {hasDetails && <DataTableColumn>{__('Details', 'wconvert')}</DataTableColumn>}
@@ -74,8 +99,19 @@ export function EventTable({
         {leads.map((lead) => {
           const summary = summaryOf(lead);
           const notSent = (notSentOf?.(lead.id).length ?? 0) > 0;
+          const who = lead.fields.name?.trim() || titleOf(lead);
           return (
             <DataTableRow key={lead.id}>
+              {selectable && (
+                <DataTableCell label={__('Select', 'wconvert')} className="wconvert-campaign-select">
+                  <CheckRow
+                    label={<span className="sr-only">{sprintf(/* translators: %s: the visitor's name, email or phone. */ __('Select submission from %s', 'wconvert'), who)}</span>}
+                    checked={selected.has(lead.id)}
+                    disabled={selectionDisabled}
+                    onChange={() => onToggleSelect(lead.id)}
+                  />
+                </DataTableCell>
+              )}
               {showPerson && (
                 <DataTableCell label={__('Submitted by', 'wconvert')} heading>
                   <button
@@ -112,7 +148,7 @@ export function EventTable({
                   variant="ghost"
                   size="icon-sm"
                   data-lead={lead.id}
-                  aria-label={sprintf(/* translators: %s: the visitor's name, else their email address or phone number. */ __('Open submission from %s', 'wconvert'), lead.fields.name?.trim() || titleOf(lead))}
+                  aria-label={sprintf(/* translators: %s: the visitor's name, else their email address or phone number. */ __('Open submission from %s', 'wconvert'), who)}
                   onClick={(event) => onOpen(lead, event.currentTarget)}
                 >
                   <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
@@ -126,6 +162,16 @@ export function EventTable({
   );
 }
 
+/** Shared avatar circle for both event rows and grouped rows. */
+export function LeadAvatar({ name }: { name: string | null }) {
+  const initials = name?.trim().split(/\s+/).map((part) => Array.from(part)[0]).slice(0, 2).join('').toLocaleUpperCase();
+  return (
+    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-note font-semibold text-action">
+      {initials || <User className="size-4 text-muted-foreground" />}
+    </span>
+  );
+}
+
 /**
  * The name leads; the email or phone sits under it, or leads itself where there
  * is no name. A nameless lead gets a neutral person mark rather than "—", which
@@ -134,14 +180,12 @@ export function EventTable({
 function LeadIdentity({ lead }: { lead: Lead }) {
   const name = lead.fields.name?.trim() || null;
   const contact = contactOf(lead);
-  const initials = name?.split(/\s+/).map((part) => Array.from(part)[0]).slice(0, 2).join('').toLocaleUpperCase();
   return (
     <span className="flex items-center gap-3">
-      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-note font-semibold text-action">
-        {initials || <User className="size-4 text-muted-foreground" />}
-      </span>
+      <LeadAvatar name={name} />
       <span className="min-w-0">
-        {name !== null && <span dir="auto" className="block font-medium break-words">{name}</span>}
+        {/* Isolate bidi script inside <bdi> while keeping alignment flush to the avatar in LTR and RTL alike. */}
+        {name !== null && <span className="block text-start font-medium break-words"><bdi>{name}</bdi></span>}
         {contact !== null
           ? <bdi dir="ltr" className={name !== null ? 'block break-all text-note text-muted-foreground' : 'block break-all font-medium'}>{contact}</bdi>
           : name === null && <span className="block text-muted-foreground">{__('Unnamed lead', 'wconvert')}</span>}

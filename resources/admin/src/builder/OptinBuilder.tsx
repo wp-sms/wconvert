@@ -73,7 +73,7 @@ import { numbersByOptin, readDashboard, type OptinNumbers } from '../stats/api';
 import { readDestinations, type Connection, type Destination, type DestinationsPayload } from '../destinations/api';
 import { adminSettings, catalogConfigured } from '../settings';
 import { readPrivacyGuidance } from '../privacy/api';
-import { copiedConfig, createOptin, publishOptin, statusOf } from '../optins/api';
+import { copiedConfig, createOptin, publishOptin, statusOf, unpublishOptin } from '../optins/api';
 import { editorHref } from '../nav';
 import type { EditingState } from '../hooks/useAdminNavigation';
 import type { Template, Tokens as TokenBag } from '@renderer/types';
@@ -97,6 +97,7 @@ export interface OptinBuilderProps {
   readonly onClose: () => void;
   readonly backLabel?: string;
   readonly initialTab?: 'rules';
+  readonly initialReview?: boolean;
   readonly onEditingStateChange?: (state: EditingState) => void;
   readonly onCreated?: (id: string) => void;
 }
@@ -126,7 +127,7 @@ type Width = 'own' | 'narrow';
 
 const CANVAS_VIEW = <Fullscreen />;
 
-export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStateChange, onCreated }: OptinBuilderProps) {
+export function OptinBuilder({ id, onClose, backLabel, initialTab, initialReview = false, onEditingStateChange, onCreated }: OptinBuilderProps) {
   const [draft, dispatchDraft] = useReducer(draftReducer, INITIAL_DRAFT);
   const present = draft.history?.present ?? null;
   const name = present?.name ?? '';
@@ -176,7 +177,8 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
     }
     return baseline !== JSON.stringify(present);
   }, [baseline, savedSnapshot, present]);
-  useEffect(() => { onEditingStateChange?.({ dirty, busy }); }, [dirty, busy, onEditingStateChange]);
+  const saveForLeave = useCallback(() => saveLeaveRef.current(), []);
+  useEffect(() => { onEditingStateChange?.({ dirty, busy, save: saveForLeave }); }, [dirty, busy, onEditingStateChange, saveForLeave]);
   const small = useCompactEditor(640);
   const sitePreview = draftPreviewUrl(id);
   const [editingResult, setEditingResult] = useState<string | undefined>();
@@ -200,8 +202,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   const [journeyTestRequest, setJourneyTestRequest] = useState(0);
   // Every tab opened in any way — a click, an issue's route, `?tab=rules` —
   // for this draft. Until the site's first publish, the header's primary
-  // action leads to the tabs not yet seen before Review (ADR 0178).
-  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(() => new Set([tab]));
+  // action leads to the tabs not yet seen before Review (ADR 0178). Opening
+  // directly into Review from the checklist treats the tabs as visited.
+  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(() =>
+    initialReview ? new Set<TabId>(['edit', 'rules', 'destinations']) : new Set<TabId>([tab]));
+  const [editorView, setEditorView] = useState<'edit' | 'flow'>('edit');
+  const [unpublishing, setUnpublishing] = useState(false);
   useEffect(() => { setVisitedTabs(visited => visited.has(tab) ? visited : new Set([...visited, tab])); }, [tab]);
   const [firstCampaign, setFirstCampaign] = useState(() => !sitePublishedBefore());
   const [journeyRepair, setJourneyRepair] = useState<(JourneyRepair & { serial: number }) | null>(null);
@@ -522,6 +528,41 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
   };
   const saveRef = useRef(save);
   useEffect(() => { saveRef.current = save; });
+
+  const saveAndConfirm = async (): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true);
+    setError(null);
+    try {
+      await persistDraft();
+      return true;
+    } catch (cause: unknown) {
+      report(cause);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const saveLeaveRef = useRef(saveAndConfirm);
+  useEffect(() => { saveLeaveRef.current = saveAndConfirm; });
+
+  const unpublish = () => {
+    if (busy) return;
+    setUnpublishing(false);
+    setBusy(true);
+    setError(null);
+    void unpublishOptin(id)
+      .then((updated) => {
+        setPublishedAt(updated.published_at);
+        if (typeof updated.can_change_goal === 'boolean') setCanChangeGoal(updated.can_change_goal);
+        setUnpublishedChanges(updated.has_unpublished_changes);
+        setSuspended(updated.suspended);
+        setSuspendedNeeds(updated.suspended_needs ?? null);
+        setDeletedAt(updated.deleted_at);
+      })
+      .catch(report)
+      .finally(() => setBusy(false));
+  };
 
   const publish = async () => {
     setBusy(true);
@@ -917,6 +958,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               suggested={[...(hint?.types ?? []), ...(captureOutcome?.destination_type ? [captureOutcome.destination_type] : [])]}
               onConnectionSaved={connectionSaved}
               onKeepLocal={() => edit({ capture_mode: 'local', destinations: [] })}
+              onConnect={() => edit({ capture_mode: 'connected' })}
               onRefresh={refreshDestinations}
               refreshError={destinationsStale}
               onSaved={destinationsSaved}
@@ -970,9 +1012,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         deletedAt={deletedAt}
         publishedAt={publishedAt}
         suspended={suspended}
+        goalLabel={entryOfGoal?.label ?? null}
         blockedTabs={blockedTabs}
         attentionId={attentionId}
         small={small}
+        mobileView={small && tab === 'edit' && entry !== null ? editorView : null}
+        onToggleMobileView={() => setEditorView((current) => current === 'flow' ? 'edit' : 'flow')}
         hasEntry={entry !== null}
         hasTemplate={template !== undefined}
         sitePreview={sitePreview}
@@ -987,9 +1032,12 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         onImport={() => setTransfer({ action: 'import', config, name })}
         onExport={() => setTransfer({ action: 'export', config, name })}
         onOpenDetails={handleOpenDetails}
+        canUnpublish={publishedAt !== null && deletedAt === null}
+        onUnpublish={() => setUnpublishing(true)}
         readiness={(
           <ReadinessDialog
             next={nextStep}
+            initialOpen={initialReview}
             name={name}
             captureMode={captureMode}
             issues={issues}
@@ -1025,7 +1073,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         <TabsContent value="edit" forceMount className="wconvert-workspace__journey">
           <Activity mode={tab === 'edit' ? 'visible' : 'hidden'}>
           {!entry && <EmptyState icon={Blocks} title={__('Choose a template', 'wconvert')} action={<Button onClick={() => setBrowsing(true)}>{__('Browse templates', 'wconvert')}</Button>}>{__('Start from a ready-made template, then make it yours.', 'wconvert')}</EmptyState>}
-          {entry && <JourneyEditor displayType={displayType} onUndo={history.canUndo ? history.undo : undefined} embedded labels={gallery.labels} onResultSelect={setEditingResult}
+          {entry && <JourneyEditor displayType={displayType} dirty={dirty} view={editorView} onViewChange={setEditorView} onUndo={history.canUndo ? history.undo : undefined} embedded labels={gallery.labels} onResultSelect={setEditingResult}
             editorCanvas={previewPane}
             elementSelection={selection ?? undefined}
             onClearElement={() => setSelection(null)}
@@ -1070,7 +1118,7 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
               look={<ScopeStyle key={selection.path.join('.')} template={entry} labels={gallery.labels} path={selection.path} openToken={openToken} onOpenToken={setOpenToken} onSelect={chooseFromTree}
                 onChange={(next, coalesce) => edit({ template: next }, coalesce)} copied={copiedLook} onCopy={setCopiedLook} width={width === 'narrow' ? 'narrow' : 'tokens'} onWidth={next => setWidth(next === 'narrow' ? 'narrow' : 'own')} />} /> : undefined}
             testRequest={journeyTestRequest} testReturnFocus={previewButton} previewTitle={name || __('Untitled campaign', 'wconvert')}
-            whoSeesIt={close => <ChunkBoundary><Suspense fallback={<RowsSkeleton rows={4} status={__('Loading the sample visit…', 'wconvert')} />}><SampleVisit template={template} cartRequired={entryOfGoal?.cart_required} act={offered} value={displayRules} vocabulary={vocabulary}
+            whoSeesIt={close => <ChunkBoundary><Suspense fallback={<RowsSkeleton rows={4} status={__('Loading the sample visit…', 'wconvert')} />}><SampleVisit dirty={dirty} template={template} cartRequired={entryOfGoal?.cart_required} act={offered} value={displayRules} vocabulary={vocabulary}
               onClose={close} onOpenSection={section => { close(); setTab('rules'); setRevealSection({ id: section }); }} /></Suspense></ChunkBoundary>} onTestExit={() => setPreviewFromRules(false)} onTestClose={() => { const returnTab = previewReturnTab.current; previewReturnTab.current = 'edit'; setTab(returnTab); }}
             issues={issues} onIssue={issue => followIssue(issue.go, issueRoutes)} primaryChannel={entryOfGoal?.outcome.audience_channel} tree={entry.tree} tokens={entry.tokens} step={shownStep} repairRequest={journeyRepair ?? undefined}
             focusActions={<><HistoryControls history={activeHistory} />
@@ -1137,14 +1185,34 @@ export function OptinBuilder({ id, onClose, backLabel, initialTab, onEditingStat
         open={leaving}
         onOpenChange={setLeaving}
         title={__('Leave without saving?', 'wconvert')}
-        description={__('Unsaved changes are lost. The saved draft and published version stay.', 'wconvert')}
-        confirmLabel={__('Discard changes', 'wconvert')}
+        description={__('Unsaved changes are lost unless you save the draft first. The published version stays as it is.', 'wconvert')}
+        confirmLabel={__('Save draft & leave', 'wconvert')}
+        confirmDisabled={busy}
         cancelLabel={__('Keep editing', 'wconvert')}
-        returnFocusTo={back}
-        onConfirm={() => {
+        secondaryLabel={__('Discard changes', 'wconvert')}
+        secondaryVariant="destructive"
+        secondaryDisabled={busy}
+        onSecondary={() => {
           setLeaving(false);
           onClose();
         }}
+        returnFocusTo={back}
+        onConfirm={() => {
+          setLeaving(false);
+          void saveAndConfirm().then((ok) => {
+            if (ok) onClose();
+          });
+        }}
+      />
+      <ConfirmDialog
+        open={unpublishing}
+        onOpenChange={setUnpublishing}
+        title={__('Unpublish campaign?', 'wconvert')}
+        description={__('Visitors stop seeing this campaign on your site. Your draft and collected leads stay.', 'wconvert')}
+        confirmLabel={__('Unpublish', 'wconvert')}
+        cancelLabel={__('Keep published', 'wconvert')}
+        returnFocusTo={campaignActions}
+        onConfirm={unpublish}
       />
 
       {/* The dialog's own body while its code loads, not a sentence pinned to the page. */}

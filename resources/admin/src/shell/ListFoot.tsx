@@ -64,9 +64,11 @@ export function ListPages({ label, page, pages, onChange, disabled = false, clas
  * ({@see RegionFooter}). It is not `RegionFooter` itself because that spends
  * `px-4` as `!important`, and Campaigns' foot keeps its table's wider inset.
  */
-export function ListFoot({ count, hint, dates, pages, className, children }: {
+export function ListFoot({ count, prefix, hint, dates, pages, className, children }: {
   /** One text node, noun included ({@see ToolbarCount}). */
   count: string;
+  /** Optional leading group/view summary shown before the headline count (e.g. "18 emails or phones"). */
+  prefix?: string | null;
   /** A correction to how the number reads. */
   hint?: string;
   /** The window the rows are from, where the list has one. */
@@ -77,7 +79,7 @@ export function ListFoot({ count, hint, dates, pages, className, children }: {
 }) {
   return (
     <div className={cn('wconvert-footer wconvert-list-foot', className)}>
-      <span><ToolbarCount hint={hint}>{count}</ToolbarCount>{dates ? ` · ${dates}` : null}</span>
+      <span>{prefix ? <span className="tabular-nums text-muted-foreground">{prefix}{' · '}</span> : null}<ToolbarCount hint={hint}>{count}</ToolbarCount>{dates ? ` · ${dates}` : null}</span>
       {pages}
       {children}
     </div>

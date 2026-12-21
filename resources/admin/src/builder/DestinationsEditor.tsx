@@ -88,9 +88,12 @@ export interface DestinationsEditorProps {
   readonly primary?: boolean;
   /**
    * "Keep in WConvert only": nothing is forwarded and the Lead log row says
-   * so. The services stay listed, because choosing one connects (ADR 0133).
+   * so. Provider tiles and the destination picker stay hidden until the
+   * merchant switches to "Send to a destination" (ADR 0133 amended).
    */
   readonly local?: boolean;
+  /** Switches from "Keep in WConvert only" to "Send to a destination". */
+  readonly onConnect?: () => void;
   /** The visible email suggestion for a test send. Sending always requires an explicit address. */
   readonly testEmail?: string | null;
   /** Answers a "connect a service or keep them here" blocker in place. */
@@ -107,7 +110,7 @@ type Setup = { destination?: Destination; type?: string; focusField?: string } |
 /** Choices edit this Optin's draft; setup edits a shared site destination. */
 export function DestinationsEditor({
   bound, available, types, suggested = [], connections, onChange, onRefresh, onSaved, onConnectionSaved, template, outcome,
-  mappings = {}, onMappingChange, submissionId, channel = null, refreshError = null, title, description, emptyText, primary = true, local = false, testEmail = null, onKeepLocal, optinId,
+  mappings = {}, onMappingChange, submissionId, channel = null, refreshError = null, title, description, emptyText, primary = true, local = false, onConnect, testEmail = null, onKeepLocal, optinId,
 }: DestinationsEditorProps) {
   const [picking, setPicking] = useState(false);
   const [setup, setSetup] = useState<Setup>(null);
@@ -171,8 +174,17 @@ export function DestinationsEditor({
             <span className="text-note font-semibold text-muted-foreground">{__('Always', 'wconvert')}</span>
           </div>}
 
-          {/* Kept local, the services stay one choice away: choosing one connects (ADR 0133). */}
-          {available.status === 'loading' ? <RowsSkeleton status={__('Loading services…', 'wconvert')} />
+          {/* Kept local, hide the service setup list so it does not contradict the chosen radio. */}
+          {local ? (
+            onConnect && (
+              <p className="m-0 text-note text-muted-foreground">
+                {__('Want to send leads to an email or SMS service later?', 'wconvert')}{' '}
+                <Button type="button" variant="link" className="h-auto p-0 align-baseline" onClick={onConnect}>
+                  {__('Switch to Send to a service', 'wconvert')}
+                </Button>
+              </p>
+            )
+          ) : available.status === 'loading' ? <RowsSkeleton status={__('Loading services…', 'wconvert')} />
             : available.status === 'failed' ? <RegionErrorState message={available.message} hint={__('Your draft is unchanged.', 'wconvert')} onRetry={onRefresh} />
             : site.length === 0 ? (
               canAdminister() ? (

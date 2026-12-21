@@ -30,7 +30,7 @@ final class LeadHistoryTest extends TestCase
         $db = new FakeConnection();
         $db->answers = [[['total' => '12']], [['id' => self::NEWER]], [['total' => '7']], [['id' => self::OLDER]], [['total' => '3']]];
         $counts = (new LeadLog(new LeadRepository($db)))->counts($query);
-        $this->assertSame(['all' => 12, 'subscribers' => 7, 'enquiries' => 3], $counts);
+        $this->assertSame(['all' => 12, 'subscribers' => 7, 'enquiries' => 3, 'other' => 2], $counts);
         foreach ([$db->reads[0], $db->reads[2], $db->reads[4]] as $read) {
             $this->assertContains('%repair%', $read['params']);
             $this->assertContains(self::SNAPSHOT, $read['params']);
@@ -285,6 +285,32 @@ final class LeadHistoryTest extends TestCase
         $db->answers = [[], []];
         (new LeadLog(new LeadRepository($db)))->read(null, false, 100000);
         $this->assertSame(LeadLog::MAX_ROWS + 1, $db->reads[1]['params'][1]);
+    }
+
+    public function testOtherPurposeExcludesSubscriberAndEnquiryCampaigns(): void
+    {
+        $query = LeadQuery::fromInput(['purpose' => 'other', 'snapshot' => self::SNAPSHOT]);
+        $db = new FakeConnection();
+        $db->answers = [[['id' => self::NEWER], ['id' => self::OLDER]], [['total' => '5']], []];
+        $read = (new LeadLog(new LeadRepository($db)))->read(null, false, 50, $query);
+        $this->assertSame(5, $read['submissions']);
+        $this->assertSame('wconvert_optins', $db->reads[0]['table']);
+        $this->assertSame(['grow_email_list', 'grow_sms_list', 'collect_enquiries'], $db->reads[0]['params']);
+        $this->assertStringContainsString('optin_id NOT IN (%s, %s)', $db->reads[1]['sql']);
+    }
+
+    public function testGroupedReadHydratesLatestNameViaBoundedPrimaryKeyLookup(): void
+    {
+        $db = new FakeConnection();
+        $db->answers = [
+            [['total' => '3']],
+            [['identifier' => 'mina@example.com', 'submissions' => '3', 'latest_id' => self::NEWER]],
+            [['id' => self::NEWER, 'fields' => '{"answers":{"name":"مینا حسینی"}}']],
+        ];
+        $read = (new LeadLog(new LeadRepository($db)))->read(null, true, 50, LeadQuery::fromInput(['snapshot' => self::SNAPSHOT]));
+        $this->assertCount(1, $read['groups']);
+        $this->assertSame('مینا حسینی', $read['groups'][0]['latest_name']);
+        $this->assertSame('SELECT id, fields FROM %i WHERE id IN (%s)', $db->reads[2]['sql']);
     }
 
     /** @return array<string, string|null> */

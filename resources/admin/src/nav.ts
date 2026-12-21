@@ -123,6 +123,7 @@ export interface AdminRoute {
   design?: string;
   editId?: string;
   editorTab?: 'rules';
+  editorReview?: boolean;
   returnTo: string;
   report: ReportQuery;
   leads: LeadQuery;
@@ -151,10 +152,16 @@ function returnHref(value: string | null): string {
     : hashFor('optins');
 }
 
-export const editorHref = (id: string, returnTo?: string, tab?: 'rules'): string =>
+export const editorHref = (
+  id: string,
+  returnTo?: string,
+  tab?: 'rules',
+  options?: { review?: boolean },
+): string =>
   withQuery('optins', {
     edit: id,
     tab,
+    review: options?.review ? 1 : undefined,
     back: returnTo ? returnHref(returnTo) : undefined,
   });
 export const createHref = ({ occasion, design }: { occasion?: string; design?: string } = {}): string => withQuery('optins', { new: 1, occasion, design });
@@ -242,6 +249,7 @@ export function routeFrom(hash: string): AdminRoute {
     ...(section === 'optins' && value('new') === '1' && DESIGN_ID.test(value('design') ?? '') ? { design: value('design') } : {}),
     editId: section === 'optins' ? value('edit') : undefined,
     editorTab: section === 'optins' && value('edit') && value('tab') === 'rules' ? 'rules' : undefined,
+    editorReview: section === 'optins' && value('edit') && value('review') === '1' ? true : undefined,
     returnTo: returnHref(params.get('back')),
     report: {
       ...(value('today') === '1' ? { today: true } : {}),
@@ -262,7 +270,7 @@ export function routeFrom(hash: string): AdminRoute {
     },
     leads: {
       ...(value('order') === 'oldest' ? { order: 'oldest' as const } : {}),
-      ...(value('purpose') === 'subscribers' || value('purpose') === 'enquiries' ? { purpose: value('purpose') as LeadQuery['purpose'] } : {}),
+      ...(value('purpose') === 'subscribers' || value('purpose') === 'enquiries' || value('purpose') === 'other' ? { purpose: value('purpose') as LeadQuery['purpose'] } : {}),
       optinId: value('optin'),
       leadId: value('lead'),
       from: value('from'),

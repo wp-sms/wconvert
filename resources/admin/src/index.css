@@ -2368,12 +2368,12 @@ html.wp-toolbar:has(body.wconvert-fullscreen) {
 }
 @media (max-width: 1000px) {
   #wconvert-admin .wconvert-workspace__header { padding: 8px; }
-  #wconvert-admin .wconvert-workspace__brand-mark { display: none; }
+  #wconvert-admin .wconvert-workspace__header .wconvert-workspace__brand-mark { display: none; }
 }
 @media (max-width: 640px) {
-  #wconvert-admin .wconvert-workspace__header { gap: 6px; }
-  #wconvert-admin .wconvert-workspace__identity { flex: 1 1 auto; }
-  #wconvert-admin .wconvert-workspace__actions { flex-basis: 100%; justify-content: space-between; }
+  #wconvert-admin .wconvert-workspace__header { gap: 4px 6px; padding: 6px 8px; }
+  #wconvert-admin .wconvert-workspace__identity { flex: 1 1 0; min-inline-size: 0; }
+  #wconvert-admin .wconvert-workspace__actions { flex: none; margin-inline-start: 0; }
   #wconvert-admin .wconvert-workspace__navigation { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
 }
 

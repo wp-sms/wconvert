@@ -93,6 +93,26 @@ final class LeadController implements RestController
                 ],
             ],
         ]);
+
+        register_rest_route(Routes::NAMESPACE, '/leads/selected', [
+            [
+                'methods' => 'DELETE',
+                'callback' => [$this, 'deleteLeads'],
+                'permission_callback' => [Routes::class, 'canAdminister'],
+                'args' => [
+                    'ids' => [
+                        'type' => 'array',
+                        'required' => true,
+                        'minItems' => 1,
+                        'maxItems' => LeadLog::MAX_ROWS,
+                        'items' => [
+                            'type' => 'string',
+                            'pattern' => '^' . Ulid::PATTERN . '$',
+                        ],
+                    ],
+                ],
+            ],
+        ]);
     }
 
     /**
@@ -108,7 +128,7 @@ final class LeadController implements RestController
                 'pattern' => '^' . Ulid::PATTERN . '$',
             ],
             'grouped' => ['type' => 'boolean', 'default' => false],
-            'purpose' => ['type' => 'string', 'enum' => ['subscribers', 'enquiries']],
+            'purpose' => ['type' => 'string', 'enum' => ['subscribers', 'enquiries', 'other']],
             'order' => ['type' => 'string', 'enum' => ['newest', 'oldest']],
             'include_counts' => ['type' => 'boolean', 'default' => false],
             'from' => ['type' => 'string', 'maxLength' => 10],
@@ -175,6 +195,32 @@ final class LeadController implements RestController
         $this->retention->set($days === null ? null : (int) $days);
 
         return new WP_REST_Response($this->retentionState());
+    }
+
+    public function deleteLeads(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $raw = $request->get_param('ids');
+        if (!is_array($raw) || $raw === [] || count($raw) > LeadLog::MAX_ROWS) {
+            return new WP_Error(
+                'wconvert_invalid_lead_ids',
+                __('Select at least one valid submission to delete.', 'wconvert'),
+                ['status' => 400]
+            );
+        }
+
+        $ids = [];
+        foreach ($raw as $id) {
+            if (!is_string($id) || !Ulid::isOne($id)) {
+                return new WP_Error(
+                    'wconvert_invalid_lead_ids',
+                    __('One or more selected submission IDs are invalid.', 'wconvert'),
+                    ['status' => 400]
+                );
+            }
+            $ids[] = $id;
+        }
+
+        return new WP_REST_Response($this->erasure->deleteIds($ids));
     }
 
     public function eraseIdentifier(WP_REST_Request $request): WP_REST_Response|WP_Error

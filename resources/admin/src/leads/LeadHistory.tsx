@@ -37,6 +37,7 @@ export function LeadHistory({
   notSentOf,
   onClose,
   onSeeAll,
+  onDelete,
   onErase,
 }: {
   group: LeadGroup;
@@ -48,6 +49,7 @@ export function LeadHistory({
   notSentOf: (id: string) => readonly NotSent[];
   onClose: () => void;
   onSeeAll: (contact: string) => void;
+  onDelete?: (lead: Lead) => void;
   onErase?: (contact: string) => void;
 }) {
   const [cursor, setCursor] = useState<string | undefined>();
@@ -97,6 +99,7 @@ export function LeadHistory({
         backRef={back}
         onBack={() => { returnTo.current = open.id; setOpen(null); }}
         onSeeAll={onSeeAll}
+        onDelete={onDelete}
         onErase={onErase}
         notSent={notSentOf(open.id)}
       />
