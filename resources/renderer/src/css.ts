@@ -452,7 +452,7 @@ export const SHADOW_CSS =
   // An inline coupon keeps Copy secondary to the campaign's converting CTA.
   `.wc-code-inline{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.375rem}` +
   `.wc-code-inline>.wc-code{flex:1 1 10ch;min-inline-size:min(100%,10ch);border:0;padding:.375rem;overflow-wrap:anywhere}` +
-  `.wc-code-inline>.wc-button{inline-size:auto;background:transparent;color:var(--wc-fg,#111827);border:0;padding:.625rem;box-shadow:none}` +
+  `.wc-code-inline>.wc-button{inline-size:auto;background:none;color:var(--wc-fg,#111827);padding:.625rem;box-shadow:none}` +
   `.wc-code-inline>[role=status],.wc-consent>.wc-error{flex-basis:100%}` +
   `.wc-code[data-appearance=plain],.wc-code-inline[data-appearance=plain]{border:0;padding:0;text-align:var(--wc-align,start)}` +
 
@@ -665,7 +665,7 @@ export const SHADOW_CSS =
   `.wc-button:hover{opacity:.88}` +
   `.wc-button[aria-busy=true]{position:relative;cursor:wait;opacity:.7}` +
   `.wc-button[aria-busy=true] .wc-action-icon{visibility:hidden}` +
-  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.5rem;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:wc-sending .8s linear infinite}` +
+  `.wc-button[aria-busy=true]::after{content:"";position:absolute;inset-inline-end:.5rem;inset-block-start:calc(50% - .375em);inline-size:.75em;block-size:.75em;border:2px solid currentColor;border-inline-end-color:#0000;border-radius:50%;animation:wc-sending .8s linear infinite}` +
   `@keyframes wc-sending{to{transform:rotate(360deg)}}` +
 
   `.wc-consent{display:flex;flex-wrap:wrap;align-items:start;gap:.5rem;text-align:start}` +
@@ -721,7 +721,7 @@ export const SHADOW_CSS =
    * not get. The glyph does not grow with the target — a bigger × is not a
    * more findable ×, it is a louder one.
    */
-  `@media (pointer:coarse){.wc-close{inline-size:2.75rem;block-size:2.75rem}}` +
+  `@media(pointer:coarse){.wc-close{inline-size:2.75rem;block-size:2.75rem}}` +
   /*
    * A bar wider than 24rem is one compact line, so its way out sits on that
    * line's centre rather than in its corner. Narrower, the bar stacks and the
@@ -733,6 +733,9 @@ export const SHADOW_CSS =
   // One visible focus ring for everything focusable, so the keyboard path
   // `showModal()` supplies for free is actually followable.
   `:focus-visible{outline:2px solid var(--wc-accent,#2563eb);outline-offset:2px}` +
+  // Programmatic landing targets (.wc-heading / .wc-root on open or step
+  // change) announce to screen readers without flashing a ring on visitors.
+  `.wc-root,.wc-heading{outline:0}` +
   // A secondary button can override its accent with transparent. Its focus
   // ring must still contrast with the surrounding surface in any palette.
   `.wc-button:focus-visible{outline-color:var(--wc-fg,#0f172a)}` +
@@ -753,7 +756,7 @@ export const SHADOW_CSS =
    * REMOVAL behind exactly that event. At `0` a reduced-motion visitor would
    * press Close on an overlay that never finishes closing.
    */
-  `@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.wc-button[aria-busy=true]::after{animation:none}}` +
+  `@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.wc-button[aria-busy=true]::after{animation:none}}` +
 
   /* ------------------------------------------------------------------------
    * A SECOND BAG PER BOX, AND ONE RULE IS THE WHOLE RUNTIME OF IT.

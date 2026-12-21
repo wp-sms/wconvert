@@ -80,7 +80,7 @@ final class InspectorBar
 
         $bar->add_node([
             'id' => self::NODE_ID,
-            'title' => __('Why no popup?', 'wconvert'),
+            'title' => __('Inspect campaigns', 'wconvert'),
             'href' => $url,
             'meta' => [
                 'title' => __('Show why each Campaign did or did not appear on this page', 'wconvert'),

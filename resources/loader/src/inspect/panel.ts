@@ -608,17 +608,34 @@ const CSS = `
   block-size: 1.5rem;
   padding: 0;
   background: none;
-  border: 1px solid #c3c4c7;
+  border: 1px solid #c8c1b5;
   border-radius: 4px;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.icon:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.icon:focus-visible { outline: 2px solid #1f5a6b; outline-offset: 2px; }
+.check, .recheck {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  margin-block-start: .375rem;
+  padding-block: .25rem;
+  padding-inline: .75rem;
+  background: #ffffff;
+  color: #302720;
+  border: 1px solid #c8c1b5;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.check:hover, .recheck:hover { background: #ebe8e1; }
+.check:focus-visible, .recheck:focus-visible { outline: 2px solid #1f5a6b; outline-offset: 2px; }
 .body { overflow: auto; padding: .5rem .75rem .75rem; }
 .muted, .note { color: #646970; margin: .25rem 0; }
-.guide { display: inline-block; margin-block-end: .25rem; color: #2271b1; }
-.guide:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.guide { display: inline-block; margin-block-end: .25rem; color: #1f5a6b; }
+.guide:focus-visible { outline: 2px solid #1f5a6b; outline-offset: 2px; }
 .row { border-block-start: 1px solid #f0f0f1; padding-block: .375rem; }
 .row:first-of-type { border-block-start: 0; }
 .summary { cursor: pointer; display: flex; flex-direction: column; gap: .125rem; }

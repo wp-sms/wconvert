@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { __, _x, sprintf } from '@wordpress/i18n';
-import { Lock } from 'lucide-react';
+import { Lock, Plug } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
 import { isShown, renderingFor, tierProductName } from '../goals/availability';
 import { ProviderMark } from './ProviderMark';
@@ -104,11 +104,22 @@ export function ProviderTiles({ types, rule, suggested, onChoose }: {
   const id = useId();
   const shown = types.filter((type) => isShown(type.availability));
   if (shown.length === 0) return <p className="m-0 text-note text-muted-foreground">{__('No destination providers are available on this site.', 'wconvert')}</p>;
+  const entries = shown.map((type) => ({
+    type,
+    rendering: renderingFor(type.availability, 'settings_list'),
+    refusal: providerRefusal(type, rule),
+  }));
+  // Ready providers always render ahead of unavailable/refused providers so a
+  // merchant sees working options first (preserving order within each group).
+  const ordered = [
+    ...entries.filter((entry) => entry.refusal === null),
+    ...entries.filter((entry) => entry.refusal !== null),
+  ];
   return (<>
     <ul className="wconvert-provider-tiles" aria-label={__('Destination providers', 'wconvert')}>
-      {shown.map((type) => {
-        const refusal = providerRefusal(type, rule);
+      {ordered.map(({ type, rendering, refusal }) => {
         const described = refusal !== null || suggested.includes(type.id);
+        const missingDependency = refusal !== null && rendering !== 'offer' && rendering !== 'upsell';
         return (
           <li key={type.id}>
             <button type="button" className="wconvert-provider-tile" aria-disabled={refusal === null ? undefined : true}
@@ -118,9 +129,17 @@ export function ProviderTiles({ types, rule, suggested, onChoose }: {
               <span className="min-w-0">
                 <span className="block font-medium">{type.label}</span>
                 {refusal === null && suggested.includes(type.id) && <Badge id={`${id}-${type.id}`} variant="outline" className="mt-1">{__('Suggested', 'wconvert')}</Badge>}
+                {refusal !== null && (
+                  <span
+                    id={`${id}-${type.id}`}
+                    className={missingDependency ? 'wconvert-provider-tile__reason wconvert-provider-tile__reason--dependency' : 'wconvert-provider-tile__reason'}
+                  >
+                    {refusal}
+                  </span>
+                )}
               </span>
-              {refusal !== null && <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
-              {refusal !== null && <span id={`${id}-${type.id}`} role="tooltip" className="wconvert-provider-tile__tip">{refusal}</span>}
+              {refusal !== null && rendering === 'upsell' && <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+              {missingDependency && <Plug aria-hidden="true" className="size-4 shrink-0 text-warning" />}
             </button>
           </li>
         );

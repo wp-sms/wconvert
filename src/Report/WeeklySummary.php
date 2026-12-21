@@ -24,7 +24,7 @@ final class WeeklySummary
     public const SKIP_NOTHING_SHOWN = 'nothing_shown';
 
     /** The result groups an email can lead with, in order of preference. */
-    private const GROUPS = ['leads', 'offers', 'carts', 'additions'];
+    private const GROUPS = ['leads', 'offers', 'matches', 'carts', 'additions'];
 
     /**
      * Why a scheduled summary would not be sent, or null to send it.
@@ -356,6 +356,8 @@ final class WeeklySummary
             /* translators: %s: a number. */
             'offers' => sprintf(_n('%s offer link click', '%s offer link clicks', $count, 'wconvert'), $number),
             /* translators: %s: a number. */
+            'matches' => sprintf(_n('%s quiz completion', '%s quiz completions', $count, 'wconvert'), $number),
+            /* translators: %s: a number. */
             'carts' => sprintf(_n('%s cart return click', '%s cart return clicks', $count, 'wconvert'), $number),
             /* translators: %s: a number. */
             'additions' => sprintf(_n('%s basket addition', '%s basket additions', $count, 'wconvert'), $number),
@@ -368,6 +370,7 @@ final class WeeklySummary
     {
         return match ($group) {
             'offers', 'carts' => __('Click rate', 'wconvert'),
+            'matches' => __('Completion rate', 'wconvert'),
             'additions' => __('Addition rate', 'wconvert'),
             default => __('Submission rate', 'wconvert'),
         };

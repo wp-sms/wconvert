@@ -31,7 +31,7 @@ loader-missing notice said "reinstall" with no steps.
    empty Campaigns and Analytics screens, spam protection and hCaptcha keys,
    email filters, privacy, retention and personal-data requests, the quiz's
    answer conditions, A/B splits, an inline block that shows nothing, the
-   "Why no popup?" report, License errors and updating by hand. Not every
+   ~~"Why no popup?"~~ "Inspect campaigns" report, License errors and updating by hand. Not every
    field. Pro's guides appear only on Pro's screens (ADR 0116).
 4. **Pro bundles no guides.** Analytics settings and campaign sales link to
    `external-analytics-reference` and `campaign-sales-reporting`; `pro/docs/`

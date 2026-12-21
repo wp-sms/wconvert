@@ -132,7 +132,7 @@ Activate it"*, keeping its list — and link
 - Suspended campaigns carry `suspended_needs` (the missing plugin, or null) so
   "What to check" links the WooCommerce docs topic, and the Pro guide only
   where Pro is installed.
-- "Why no popup?" appears in the admin bar only once a campaign is published.
+- ~~"Why no popup?"~~ "Inspect campaigns" appears in the admin bar only once a campaign is published.
 - Rejected: a padlock or premium icon on the line. In this admin grey + lock
   means a `locked` item, and an item-shaped upsell is what a reviewer reads as
   trialware.
