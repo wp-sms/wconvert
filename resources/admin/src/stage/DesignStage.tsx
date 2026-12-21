@@ -118,7 +118,11 @@ export function DesignStage({
   const [failedPicture, setFailedPicture] = useState<string | null>(null);
   const unavailable = picture !== undefined && failedPicture === picture['1x'];
   const image = unavailable ? undefined : picture;
-  const width = live !== undefined ? renderWidth(live.tokens, displayType, device) : PICTURE_WIDTH;
+  const width = live !== undefined
+    ? (size === 'thumb' && device === 'desktop' && displayType === 'floating_bar'
+      ? 480
+      : renderWidth(live.tokens, displayType, device))
+    : PICTURE_WIDTH;
   /*
    * The width is the anchor's, so the design fills it: the render is handed
    * `100%` the way `mountModal` hands a dialog's root one. A fullscreen keeps
@@ -132,7 +136,7 @@ export function DesignStage({
   );
   const rtl = useDirection() === 'rtl';
   const showing = near && children === undefined && (drawn !== undefined || image !== undefined);
-  const placed = useFitScale(stage, design, { format: displayType, device, zoom, cap: size === 'canvas' ? 1 : 1.25, placement, rtl },
+  const placed = useFitScale(stage, design, { format: displayType, device, zoom, cap: size === 'canvas' ? 1 : 1.25, placement, rtl, thumb: size === 'thumb' },
     showing || children !== undefined, children !== undefined ? 'screen' : drawn ?? image);
   const seen = placed === null ? null : placed.scale * placed.page.scale;
 

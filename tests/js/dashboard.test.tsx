@@ -286,11 +286,10 @@ describe('impact overview', () => {
     expect(
       screen.getByRole('link', { name: 'Create campaign' }),
     ).toHaveAttribute('href', '#optins?new=1');
-    // Nothing to export, compare, target or sell before the first campaign.
+    // Nothing to export, filter, compare, target or sell before the first campaign.
     expect(screen.queryByRole('button', { name: 'Export CSV' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Report period/ })).toBeNull();
     expect(screen.queryByText('Monthly targets')).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /^Report period/ }));
-    expect(screen.queryByRole('checkbox', { name: /^Compare with the previous period/ })).toBeNull();
   });
   it('reports an initial read failure and allows retry', async () => {
     api.readReport.mockRejectedValueOnce(new Error('Not allowed'));

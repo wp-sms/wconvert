@@ -99,10 +99,12 @@ export function FlowOverview({ width, height, boxes, view, onJump }: {
 }
 
 /** What a line's look means. Hidden where the overview needs the corner. */
-export function FlowLegend() {
+export function FlowLegend({ branching = true }: { branching?: boolean } = {}) {
   return <div className="wconvert-flow-legend" role="note" aria-label={__('Line key', 'wconvert')}>
     <span><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H28" data-style="plain" /></svg>{__('Everyone on this line', 'wconvert')}</span>
-    <span><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H9" data-style="answer" /><path d="M10 4H18" /><path d="M19 4H28" /></svg>{__('Only visitors with that answer', 'wconvert')}</span>
-    <span><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H28" data-style="around" /></svg>{__('Goes around · if skipped', 'wconvert')}</span>
+    {branching && <>
+      <span><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H9" data-style="answer" /><path d="M10 4H18" /><path d="M19 4H28" /></svg>{__('Only visitors with that answer', 'wconvert')}</span>
+      <span><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H28" data-style="around" /></svg>{__('Goes around · if skipped', 'wconvert')}</span>
+    </>}
   </div>;
 }

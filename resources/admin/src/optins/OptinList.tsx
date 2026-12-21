@@ -680,26 +680,34 @@ export function OptinList({
             {!listEmpty && (
               <>
                 <div className="wconvert-toolbar wconvert-campaign-filterbar">
-                  <OptionStrip
-                    label={__('Filter campaigns by status', 'wconvert')}
-                    value={filter}
-                    onChange={(value) => {
-                      setFilter(value as typeof filter);
-                      setPage(0);
-                    }}
-                    // A status nothing is in filters nothing, so only All and
-                    // the statuses in use are offered — and the selected one,
-                    // so a chip never vanishes from under the pointer.
-                    options={filters
-                      .map(([id, label]) => ({
-                        value: id,
-                        label,
-                        count: list.status === 'ready'
-                          ? rows.filter((c) => id === 'all' || family(c).some((r) => statusOf(r) === id)).length
-                          : undefined,
-                      }))
-                      .filter((option) => option.value === 'all' || option.value === filter || option.count !== 0)}
-                  />
+                  {list.status === 'loading' || pending ? (
+                    <div className="wconvert-campaign-filter-skeleton" aria-hidden="true">
+                      <Skeleton className="w-16" style={{ blockSize: 'var(--control-height)' }} />
+                      <Skeleton className="w-24" style={{ blockSize: 'var(--control-height)' }} />
+                      <Skeleton className="w-20" style={{ blockSize: 'var(--control-height)' }} />
+                    </div>
+                  ) : (
+                    <OptionStrip
+                      label={__('Filter campaigns by status', 'wconvert')}
+                      value={filter}
+                      onChange={(value) => {
+                        setFilter(value as typeof filter);
+                        setPage(0);
+                      }}
+                      // A status nothing is in filters nothing, so only All and
+                      // the statuses in use are offered — and the selected one,
+                      // so a chip never vanishes from under the pointer.
+                      options={filters
+                        .map(([id, label]) => ({
+                          value: id,
+                          label,
+                          count: list.status === 'ready'
+                            ? rows.filter((c) => id === 'all' || family(c).some((r) => statusOf(r) === id)).length
+                            : undefined,
+                        }))
+                        .filter((option) => option.value === 'all' || option.value === filter || option.count !== 0)}
+                    />
+                  )}
                   <DateRangePicker
                     label={__('Results period', 'wconvert')}
                     value={range}

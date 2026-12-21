@@ -68,7 +68,8 @@ until it is published.
 
 **7. Publishing needs "Let AI agents publish".** One option,
 `wconvert_agents_publish`, stored 1 or 0 and off by default, in Settings →
-Connections & destinations → AI agents. While it is off, `publish` and `pause`
+Site & access → AI agents *(moved from Connections & destinations during UX
+Foundations so Tab 1 stays focused on Destinations)*. While it is off, `publish` and `pause`
 refuse in their permission check with "Publishing by agents is off — a person
 can publish in WConvert → Campaigns". Reads and drafts never depend on it. For an
 occasion they act on its campaigns, never its A/B variants, and name every

@@ -102,6 +102,26 @@ export function App() {
     </Button>
   );
 
+  // A page another bundle registered (`extraPages`): the frame, no tab
+  // current, and the page — reached by its hash, never by a tab.
+  const page = extraPageFor(navigation.hash);
+  // Move focus to the incoming section/page heading on top-level SPA route changes
+  // (never on initial mount and never on intra-section parameter changes).
+  const topRoute = route.editId !== undefined
+    ? `edit:${route.editId}`
+    : route.occasionId !== undefined
+      ? `occasion:${route.occasionId}`
+      : page && (isAdmin || page.id === 'help')
+        ? `page:${page.id}`
+        : `section:${section}:${creating ? 'create' : section === 'leads' && leadsView === 'issues' ? 'issues' : 'main'}`;
+  const lastTopRoute = useRef(topRoute);
+  const focusTick = useRef(0);
+  if (lastTopRoute.current !== topRoute) {
+    lastTopRoute.current = topRoute;
+    focusTick.current += 1;
+  }
+  const focusHeadingKey = focusTick.current;
+
   // Navigation keeps the editor mounted while unsaved changes await a decision.
   // Its accepted route changes only after the merchant discards or saves them.
   if (route.editId !== undefined) {
@@ -127,13 +147,9 @@ export function App() {
       onEdit={(id) => navigation.requestNavigation(editorHref(id, navigation.hash))} />;
   }
 
-  // A page another bundle registered (`extraPages`): the frame, no tab
-  // current, and the page — reached by its hash, never by a tab.
-  const page = extraPageFor(navigation.hash);
-
   if (page && (isAdmin || page.id === 'help')) {
     return (
-      <Shell page={page}>
+      <Shell page={page} focusHeadingKey={focusHeadingKey}>
         <ChunkBoundary>
           <Suspense fallback={page.skeleton ? <page.skeleton /> : <RegionSkeleton label={page.title} lines={5} />}>
             <page.Component />
@@ -144,7 +160,7 @@ export function App() {
   }
 
   return (
-    <Shell section={section} hidePageHeading={section === 'optins' && creating}
+    <Shell section={section} focusHeadingKey={focusHeadingKey} hidePageHeading={section === 'optins' && creating}
       // Leads opens straight on its submissions, with no subtitle above the table (ADR 0091).
       hideDescription={section === 'leads'}
       pageTitle={section === 'leads' && leadsView === 'issues' ? __('Sending issues', 'wconvert') : undefined}

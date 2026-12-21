@@ -203,6 +203,9 @@ export const adminSettings = (): AdminSettings | undefined => window.wconvertAdm
 /** True for WordPress Administrators; defaults true when unset (e.g., isolated unit tests). */
 export const canAdminister = (): boolean => adminSettings()?.canAdminister !== false;
 
+/** Whether WooCommerce is active on this site. Absent reads as no. */
+export const hasWooCommerce = (): boolean => adminSettings()?.hasWooCommerce === true;
+
 /**
  * Whether this install can author question journeys. Absent reads as no — the
  * failure a free build must take is to offer less, never to offer a control

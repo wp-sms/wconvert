@@ -4,6 +4,7 @@
  * search is PickerSearch and the selects are NativeSelect, so none of them is
  * restyled here. */
 #wconvert-admin .wconvert-campaign-filterbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 24px 12px; }
+#wconvert-admin .wconvert-campaign-filter-skeleton { display:flex; align-items:center; gap:8px; }
 #wconvert-admin .wconvert-campaign-period { display:flex; align-items:center; gap:8px; font-size:var(--text-note); color:var(--muted-foreground); }
 #wconvert-admin .wconvert-campaign-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:4px 24px 16px; border-block-end:1px solid var(--border); }
 #wconvert-admin .wconvert-campaign-toolbar .wconvert-picker__search { flex:1 1 14rem; max-inline-size:20rem; }

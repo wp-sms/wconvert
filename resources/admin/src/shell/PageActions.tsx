@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -91,11 +91,11 @@ export function PageBack({ href, children }: { href: string; children: ReactNode
 }
 
 /** The page's title block: the one h1, what stands beside it, and its line. */
-export function PageTitle({ title, aside, description }: PageHeadingContent) {
+export function PageTitle({ title, aside, description, headingRef }: PageHeadingContent & { headingRef?: Ref<HTMLHeadingElement> }) {
   return (
     <div className="wconvert-page-copy">
       <div className="wconvert-page-title-row">
-        <h1 className="m-0 wconvert-page-title text-foreground">{title}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="m-0 wconvert-page-title text-foreground">{title}</h1>
         {aside && <div className="wconvert-page-title-aside">{aside}</div>}
       </div>
       {description && <Description className="wconvert-page-description">{description}</Description>}

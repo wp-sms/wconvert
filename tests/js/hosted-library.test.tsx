@@ -81,7 +81,7 @@ it('follows a renamed design, names a declined library, and states a locked one 
   templates.listTemplates.mockResolvedValueOnce({ templates: [], labels: LABELS, facets: FACETS, catalog: CATALOG('no') });
   const declined = render(<Pinned design="supper" />);
   expect(await screen.findByText('The online template library is off')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '#settings?group=data');
+  expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '#settings?group=site');
   expect(catalog.refreshCatalog).not.toHaveBeenCalled();
   declined.unmount();
 

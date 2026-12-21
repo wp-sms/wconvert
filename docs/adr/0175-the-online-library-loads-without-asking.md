@@ -34,7 +34,8 @@ design's "allow first" state are deleted. A `?design=` link to a design only
 online resolves to `install` after that same stale refresh.
 
 **3. What stays.**
-- The off switch in Settings → Data & privacy, with the disclosure text beside
+- The off switch in Settings → Site & access *(moved from Data & privacy during
+  UX Foundations)*, with the disclosure text beside
   it. Saying no there blocks every request and hides the cached index at once.
 - `WCONVERT_TEMPLATE_CATALOG` and the `wconvert_template_catalog` filter, which
   switch the library off entirely.

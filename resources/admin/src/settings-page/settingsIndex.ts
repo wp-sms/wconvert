@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import type { SettingsGroup } from '../nav';
 import { ALLOWANCE_LABELS } from '../optins/allowanceSummary';
+import { catalogConfigured, hasWooCommerce } from '../settings';
 
 /** Finds a setting's control on the page, or null while its region is still loading. */
 type Finder = (root: ParentNode) => HTMLElement | null;
@@ -50,12 +51,10 @@ export function settingsIndex(): SettingEntry[] {
   const analyticsOn = setting('analytics-enabled');
   const provider = setting('protection-provider');
   return [
-    { key: 'google-fonts', group: 'data', label: __('Google Fonts', 'wconvert'), terms: __('fonts typography remote google privacy', 'wconvert'), find: [setting('google-fonts')] },
     { key: 'add-destination', group: 'connections', label: __('Add a destination', 'wconvert'), terms: __('send leads mailchimp brevo email list provider route new', 'wconvert'), find: [control(__('Add a destination', 'wconvert')), destinations] },
     { key: 'connect-account', group: 'connections', label: __('Connect an account', 'wconvert'), terms: __('account api key credentials sign in mailchimp brevo', 'wconvert'),
       find: [control(__('Connect an account', 'wconvert'), `${__('Connect', 'wconvert')} `), heading(__('Accounts', 'wconvert')), destinations] },
     { key: 'destinations', group: 'connections', label: __('Destinations', 'wconvert'), terms: __('where leads go failing sending issues recent sends status health', 'wconvert'), find: [destinations] },
-    { key: 'agents-publish', group: 'connections', label: __('Let AI agents publish', 'wconvert'), terms: __('ai agent claude chatgpt cursor mcp abilities automation publish drafts', 'wconvert'), find: [setting('agents-publish')] },
     { key: 'send-test', group: 'connections', label: __('Send a test', 'wconvert'), terms: __('test email try check delivery', 'wconvert'), find: [control(__('Send a test', 'wconvert')), destinations] },
 
     { key: 'allowance-max', group: 'experience', label: ALLOWANCE_LABELS.maxImpressions(), terms: __('frequency cap limit times visitor impressions shown ever', 'wconvert'), find: [setting('allowance-max')] },
@@ -78,9 +77,12 @@ export function settingsIndex(): SettingEntry[] {
     { key: 'export-csv', group: 'data', label: __('Download submissions as CSV', 'wconvert'), terms: __('export csv download leads spreadsheet', 'wconvert'), find: [setting('export-csv')] },
     { key: 'export-personal-data', group: 'data', label: __('Export personal data', 'wconvert'), terms: __('gdpr request access subject', 'wconvert'), find: [setting('export-personal-data')] },
     { key: 'erase-personal-data', group: 'data', label: __('Erase personal data', 'wconvert'), terms: __('gdpr delete forget request right to be forgotten', 'wconvert'), find: [setting('erase-personal-data')] },
-    { key: 'template-library', group: 'data', label: __('Online template library', 'wconvert'), terms: __('templates designs library online cloudflare download gallery consent', 'wconvert'), find: [setting('template-library')] },
     { key: 'privacy-guidance', group: 'data', label: __('Privacy guidance in the editor', 'wconvert'), terms: __('privacy notice consent campaign editor', 'wconvert'), find: [setting('privacy-guidance')] },
-    { key: 'team-access', group: 'data', label: __('Allow WooCommerce Shop Managers', 'wconvert'), terms: __('team access role permissions shop manager woocommerce capability', 'wconvert'), find: [setting('team-access')] },
+
+    { key: 'google-fonts', group: 'site', label: __('Google Fonts', 'wconvert'), terms: __('fonts typography remote google privacy', 'wconvert'), find: [setting('google-fonts')] },
+    ...(catalogConfigured() ? [{ key: 'template-library', group: 'site' as const, label: __('Online template library', 'wconvert'), terms: __('templates designs library online cloudflare download gallery consent', 'wconvert'), find: [setting('template-library')] }] : []),
+    ...(hasWooCommerce() ? [{ key: 'team-access', group: 'site' as const, label: __('Allow WooCommerce Shop Managers', 'wconvert'), terms: __('team access role permissions shop manager woocommerce capability', 'wconvert'), find: [setting('team-access')] }] : []),
+    { key: 'agents-publish', group: 'site', label: __('Let AI agents publish', 'wconvert'), terms: __('ai agent claude chatgpt cursor mcp abilities automation publish drafts', 'wconvert'), find: [setting('agents-publish')] },
 
     { key: 'weekly-summary', group: 'reports', label: __('Send me a weekly summary', 'wconvert'), terms: __('email report weekly summary digest monday notifications', 'wconvert'), find: [setting('weekly-summary')] },
     { key: 'weekly-summary-recipients', group: 'reports', label: __('Weekly summary recipients', 'wconvert'), terms: __('email report send to address admin', 'wconvert'), find: [setting('weekly-summary-recipients'), setting('weekly-summary')] },

@@ -99,7 +99,7 @@ export function PinnedDesignNotice({ pinned, onReload, onInstalled, onClear }: {
     return <div className="wconvert-picker__notice" role="status">
       <strong>{__('The online template library is off', 'wconvert')}</strong>
       <Description>{__('Turn it on in Settings to find this template.', 'wconvert')}</Description>
-      <div><a className="underline underline-offset-2" href={settingsHref('data')}>{__('Open Settings', 'wconvert')}</a></div>
+      <div><a className="underline underline-offset-2" href={settingsHref('site')}>{__('Open Settings', 'wconvert')}</a></div>
       {clear}
     </div>;
   }

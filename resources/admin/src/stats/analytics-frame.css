@@ -65,7 +65,9 @@ button.wa-impact-main {
   inset-inline-end: 44px;
 }
 .wa-impact-name {
-  padding-inline-end: 30px;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  padding-inline-end: 36px;
 }
 .wa-impact:hover,
 .wa-goal-card:hover {
@@ -217,11 +219,27 @@ button.wa-impact-main {
 }
 @media (max-width: 600px) {
   .wa-impact-main {
-    padding: 16px;
+    padding: 14px;
+  }
+  .wa-impact-label {
+    gap: 6px;
+  }
+  .wa-impact-name {
+    padding-inline-end: 28px;
+  }
+  .wa-impact-label svg {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-end: 14px;
+    inline-size: 16px;
+    block-size: 16px;
   }
   .wa-impact-tip {
-    inset-block-start: 10px;
-    inset-inline-end: 40px;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+  }
+  .wa-impact .wa-change {
+    padding-inline-end: 22px;
   }
   .wa-impact strong {
     font-size: var(--text-metric);

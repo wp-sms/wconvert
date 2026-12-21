@@ -102,6 +102,7 @@ export function DateRangePicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="wconvert-date-picker">
+        {summary && <p className="wconvert-date-picker__summary">{summary}</p>}
         <div role="group" aria-label={label} className="wconvert-date-picker__presets">
           {presets.map((preset) => (
             <label key={preset}>

@@ -54,7 +54,7 @@ it('shows how to connect an AI agent and where it is allowed to publish (ADR 015
 
   const agents = screen.getByRole('region', { name: 'Connect an AI agent' });
   expect(within(agents).getByRole('link', { name: /How to connect one/ })).toHaveAttribute('href', 'https://wconvert.io/docs/connect-an-ai-agent/?utm_source=wp-admin&utm_medium=plugin&utm_campaign=wconvert-free&utm_content=help');
-  expect(within(agents).getByRole('link', { name: 'Settings → AI agents' })).toHaveAttribute('href', '#settings?group=connections');
+  expect(within(agents).getByRole('link', { name: 'Settings → AI agents' })).toHaveAttribute('href', '#settings?group=site');
 });
 
 it('names the Pro troubleshooting guide and Pro support only where Pro is installed (ADR 0116)', () => {

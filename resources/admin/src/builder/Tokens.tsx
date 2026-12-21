@@ -1089,7 +1089,7 @@ function FontField({
       {/* A Google Font is a question asked once: an InfoTip, not a block in every font popover (ADR 0136). */}
       <FieldHeading as="span" label={label} labelId={named} tipLabel={__('Want a Google Font?', 'wconvert')}
         tip={<>
-          <p>{__('Install it in the WordPress Font Library to host it on your site, or enable optional Google Fonts in Settings → Data & privacy. Selecting a font does not enable remote loading.', 'wconvert')}</p>
+          <p>{__('Install it in the WordPress Font Library to host it on your site, or enable optional Google Fonts in Settings → Site & access. Selecting a font does not enable remote loading.', 'wconvert')}</p>
           <p><a href={libraryUrl ?? 'https://wordpress.org/documentation/article/the-font-library/'} target="_blank" rel="noreferrer">{libraryUrl ? __('Open Font Library ↗', 'wconvert') : __('Font Library instructions ↗', 'wconvert')}</a></p>
         </>}>{reset}</FieldHeading>
       <span className="wconvert-token__row">

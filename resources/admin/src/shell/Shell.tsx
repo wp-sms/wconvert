@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { SECTIONS, hashFor, type SectionId } from '../nav';
 import { adminSettings, canAdminister } from '../settings';
@@ -22,6 +22,7 @@ export function Shell({
   hidePageHeading = false,
   wide = false,
   page,
+  focusHeadingKey = 0,
   children,
 }: {
   section?: SectionId;
@@ -35,6 +36,8 @@ export function Shell({
   bareHeader?: boolean;
   hidePageHeading?: boolean;
   wide?: boolean;
+  /** Incremented by the router on top-level view changes so keyboard focus lands on the new heading. */
+  focusHeadingKey?: number;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -46,6 +49,18 @@ export function Shell({
   const tier = adminSettings()?.installedTier ?? 'free';
   const footed = navigable && !hidePageHeading;
   const panel = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const resolvedTitle = pageTitle ?? page?.title ?? SECTIONS.find((entry) => entry.id === section)?.label;
+  const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    if (focusHeadingKey <= 0) return;
+    if (typeof resolvedTitle === 'string' && resolvedTitle !== '') setAnnouncement(resolvedTitle);
+    const active = document.activeElement;
+    // Respect explicit in-page focus (e.g., Settings search jumping to a control).
+    if (active && main.current?.contains(active)) return;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [focusHeadingKey, resolvedTitle]);
   // The floor exists to put the footer at the page's bottom; with none, there is nothing to carry down.
   useAdminMenuFloor(panel, footed);
   return (
@@ -90,10 +105,13 @@ export function Shell({
                 <>
                   <div ref={setBackTarget} className="contents" />
                   <div className="wconvert-page-actions flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <PageTitle {...(heading ?? {
-                      title: pageTitle ?? page?.title ?? SECTIONS.find((entry) => entry.id === section)?.label,
-                      description: hideDescription ? undefined : pageDescription ?? (page ? page.description : section && descriptionFor(section)),
-                    })} />
+                    <PageTitle
+                      headingRef={headingRef}
+                      {...(heading ?? {
+                        title: resolvedTitle,
+                        description: hideDescription ? undefined : pageDescription ?? (page ? page.description : section && descriptionFor(section)),
+                      })}
+                    />
                     {actions}
                     <div ref={setTarget} className="contents" />
                   </div>
@@ -102,9 +120,10 @@ export function Shell({
             </div>
           </div>
         )}
-        <main className="wconvert-panel-main wconvert-measure mx-auto w-full">
+        <main ref={main} className="wconvert-panel-main wconvert-measure mx-auto w-full">
+          <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
           {hidePageHeading && section && (
-            <h1 className="sr-only">{SECTIONS.find((entry) => entry.id === section)?.label}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="sr-only">{SECTIONS.find((entry) => entry.id === section)?.label}</h1>
           )}
           {children}
         </main>

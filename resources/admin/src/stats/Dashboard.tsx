@@ -265,39 +265,41 @@ function DashboardContent({
     <div className="wconvert-analytics">
       <PageAction>
         <div className="wa-header-actions">
-          {payload && <ReportShortcuts />}
-          <DateRangePicker
-            key={pickerValue.preset === 'custom' ? `${pickerValue.from}:${pickerValue.to}` : 'preset'}
-            label={__('Report period', 'wconvert')}
-            value={pickerValue}
-            presets={today ? PRESETS : PRESETS.filter((preset) => preset !== 'this_month' && preset !== 'last_month')}
-            summary={summary}
-            today={today}
-            maxDays={MAX_DAYS}
-            onChange={(range) => change({ ...withoutWindow(selection), ...queryOf(range, today) })}
-            footer={
-              hasGoals && (
-                // Refused, not hidden, for Today: it keeps focus so the reason is reachable (§14).
-                <CheckRow
-                  className="wa-compare-row"
-                  label={__('Compare with the previous period', 'wconvert')}
-                  hint={
-                    pickerLive
-                      ? __('Today is still in progress.', 'wconvert')
-                      : payload?.previous && !updating
-                        ? rangeLabel(payload.previous.from, payload.previous.to)
-                        : undefined
-                  }
-                  checked={selection.compare !== false && !pickerLive}
-                  aria-disabled={pickerLive || undefined}
-                  // The handler declines; React puts the controlled box back.
-                  onChange={(event) => {
-                    if (!pickerLive) change({ ...selection, compare: event.target.checked });
-                  }}
-                />
-              )
-            }
-          />
+          {payload && hasGoals && <ReportShortcuts />}
+          {(hasGoals || !overview) && (
+            <DateRangePicker
+              key={pickerValue.preset === 'custom' ? `${pickerValue.from}:${pickerValue.to}` : 'preset'}
+              label={__('Report period', 'wconvert')}
+              value={pickerValue}
+              presets={today ? PRESETS : PRESETS.filter((preset) => preset !== 'this_month' && preset !== 'last_month')}
+              summary={summary}
+              today={today}
+              maxDays={MAX_DAYS}
+              onChange={(range) => change({ ...withoutWindow(selection), ...queryOf(range, today) })}
+              footer={
+                hasGoals && (
+                  // Refused, not hidden, for Today: it keeps focus so the reason is reachable (§14).
+                  <CheckRow
+                    className="wa-compare-row"
+                    label={__('Compare with the previous period', 'wconvert')}
+                    hint={
+                      pickerLive
+                        ? __('Today is still in progress.', 'wconvert')
+                        : payload?.previous && !updating
+                          ? rangeLabel(payload.previous.from, payload.previous.to)
+                          : undefined
+                    }
+                    checked={selection.compare !== false && !pickerLive}
+                    aria-disabled={pickerLive || undefined}
+                    // The handler declines; React puts the controlled box back.
+                    onChange={(event) => {
+                      if (!pickerLive) change({ ...selection, compare: event.target.checked });
+                    }}
+                  />
+                )
+              }
+            />
+          )}
           {hasGoals && (
             <Button
               variant="outline"

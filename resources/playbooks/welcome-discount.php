@@ -9,7 +9,7 @@ return [
     'name' => __('Welcome discount', 'wconvert'),
     'goal' => 'grow_email_list',
     'template_id' => 'fieldwork',
-    'notes' => __('A photo-led welcome offer with an on-screen code. Add your brand and photograph, create a valid 10% code, and enter it on the success screen. Match the exclusions to your offer and connect your email service for the monthly newsletter. Set targeting and frequency before publishing.', 'wconvert'),
+    'notes' => __('A bold split-panel welcome offer with an on-screen code. Add your brand name (and an optional background photograph if you like), create a valid 10% code, and enter it on the success screen. Match the exclusions to your offer and connect your email service for the monthly newsletter. Set targeting and frequency before publishing.', 'wconvert'),
     'copy' => [
         'headline' => __('10% off.
 Room to grow.', 'wconvert'),
