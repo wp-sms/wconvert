@@ -25,11 +25,11 @@ function topics(paid: boolean): readonly Topic[] {
   return [
     { id: 'build-campaigns', icon: Palette, title: __('Build and manage campaigns', 'wconvert'), text: __('Edit your content, preview it and publish with confidence.', 'wconvert') },
     { id: 'display-rules', icon: SlidersHorizontal, title: __('Placement and display rules', 'wconvert'), text: __('Choose where, when and how often campaigns appear.', 'wconvert') },
-    { id: 'forms', icon: ListChecks, title: __('Forms and quizzes', 'wconvert'), text: paid ? __('Build forms, guide quiz answers and match visitors to useful results.', 'wconvert') : __('Build forms and collect the details you need.', 'wconvert') },
-    { id: 'connections', icon: Send, title: __('Connections and delivery', 'wconvert'), text: __('Save locally, connect MailPoet or send a useful resource.', 'wconvert') },
+    { id: 'forms', icon: ListChecks, title: paid ? __('Forms and quizzes', 'wconvert') : __('Forms and fields', 'wconvert'), text: paid ? __('Build forms, guide quiz answers and match visitors to useful results.', 'wconvert') : __('Build forms and collect the details you need.', 'wconvert') },
+    { id: 'connections', icon: Send, title: __('Connections and delivery', 'wconvert'), text: paid ? __('Save locally or connect MailPoet, FluentCRM, Mailchimp, Brevo, Mailtrap, email and webhooks.', 'wconvert') : __('Save locally, connect MailPoet or FluentCRM, or send lead magnet and notification emails.', 'wconvert') },
     { id: 'leads', icon: Users, title: __('Leads and privacy', 'wconvert'), text: __('Find, export and manage the information visitors submit.', 'wconvert') },
     { id: 'spam-protection', icon: ShieldCheck, title: __('Spam protection', 'wconvert'), text: __('Understand built-in checks, filter emails and investigate blocked requests.', 'wconvert') },
-    { id: 'analytics', icon: ChartColumn, title: __('Analytics and testing', 'wconvert'), text: __('Read campaign results and compare report periods.', 'wconvert') },
+    { id: 'analytics', icon: ChartColumn, title: paid ? __('Analytics and testing', 'wconvert') : __('Analytics', 'wconvert'), text: __('Read campaign results and compare report periods.', 'wconvert') },
     { id: 'woocommerce', icon: ShoppingCart, title: __('WooCommerce', 'wconvert'), text: paid ? __('Recommend products, target baskets and understand product activity.', 'wconvert') : __('Show campaigns on your store’s pages.', 'wconvert') },
   ];
 }
@@ -41,7 +41,7 @@ function fixes(paid: boolean): readonly { readonly href: string; readonly title:
     { href: docsUrl(GUIDES.emailNotReceived, undefined, 'help'), title: __('A signup was saved but the email never arrived', 'wconvert') },
     { href: docsUrl(GUIDES.publishBlocked, undefined, 'help'), title: __('My form is blocked, rejected or cannot be published', 'wconvert') },
     { href: docsUrl(GUIDES.missingSubmissions, undefined, 'help'), title: __('I cannot find a submission or the numbers look different', 'wconvert') },
-    { href: docsUrl(GUIDES.inlineMissing, undefined, 'help'), title: __('My inline campaign or locked content is missing', 'wconvert') },
+    { href: docsUrl(GUIDES.inlineMissing, undefined, 'help'), title: paid ? __('My inline campaign or locked content is missing', 'wconvert') : __('My inline campaign is missing', 'wconvert') },
     { href: docsUrl(GUIDES.changesNotVisible, undefined, 'help'), title: __('My changes are not visible or the campaign conflicts with my site', 'wconvert') },
     ...(paid ? [{ href: docsUrl(GUIDES.proUnavailable, undefined, 'help'), title: sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('%s features or license updates are unavailable', 'wconvert'), tierProductName('pro')) }] : []),
   ];
@@ -124,7 +124,7 @@ export function HelpPage() {
         <section className="wconvert-help-card" aria-labelledby="wconvert-help-fixes">
           <div className="wconvert-help-card__head">
             <h2 id="wconvert-help-fixes">{__('Quick fixes', 'wconvert')}</h2>
-            <a href={docsUrl(undefined, 'troubleshooting', 'help')} target="_blank" rel="noreferrer">{__('All', 'wconvert')}<span className="sr-only"> {__('troubleshooting guides (opens in a new tab)', 'wconvert')}</span></a>
+            <a href={docsUrl(undefined, 'troubleshooting', 'help')} target="_blank" rel="noreferrer">{__('All guides', 'wconvert')}<span className="sr-only"> {__('for troubleshooting (opens in a new tab)', 'wconvert')}</span></a>
           </div>
           <ul className="wconvert-help-fixes">
             {fixes(paid).map(({ href, title }) => (
@@ -143,7 +143,7 @@ export function HelpPage() {
         </div>
         <div className="wconvert-help-agents__links">
           <a href={docsUrl(GUIDES.aiAgents, undefined, 'help')} target="_blank" rel="noreferrer">{__('How to connect one', 'wconvert')}<ArrowUpRight aria-hidden="true" className="rtl:-scale-x-100" /><NewTab /></a>
-          {canAdminister() && <a href={settingsHref('connections')}>{__('Settings → AI agents', 'wconvert')}</a>}
+          {canAdminister() && <a href={settingsHref('site')}>{__('Settings → AI agents', 'wconvert')}</a>}
         </div>
       </section>
 

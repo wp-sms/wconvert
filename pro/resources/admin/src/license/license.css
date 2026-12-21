@@ -61,7 +61,7 @@
 #wconvert-admin .wconvert-license-keyrow { display:flex; gap:8px; align-items:center; }
 #wconvert-admin .wconvert-license-mono { font-family:var(--font-mono); letter-spacing:.04em; }
 #wconvert-admin .wconvert-license-error { display:grid; gap:6px; margin:0; font-size:var(--text-note); color:var(--destructive); }
-#wconvert-admin .wconvert-license-ext { color:var(--link); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset:4px; }
+#wconvert-admin .wconvert-license-ext { display:inline-flex; align-items:center; min-block-size:24px; color:var(--link); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset:4px; }
 
 /* A result takes focus when it was asked for (`ResultAlert`), and shows it. */
 #wconvert-admin .wconvert-license-result:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }

@@ -3,7 +3,7 @@ import { Skeleton } from '../components/ui/skeleton';
 import { DestinationsSkeleton } from '../destinations/DestinationsSkeleton';
 import { isFreeInstall } from '../goals/availability';
 import type { SettingsGroup } from '../nav';
-import { catalogConfigured } from '../settings';
+import { catalogConfigured, showTeamAccess } from '../settings';
 import { RegionSkeleton } from '../shell/RegionSkeleton';
 import { SwitchSettingSkeleton } from '../shell/SwitchSettingSkeleton';
 import { useShownAfterDelay } from '../shell/skeletonDelay';
@@ -26,7 +26,7 @@ import { useShownAfterDelay } from '../shell/skeletonDelay';
  * has five and the rail is in the chunk; the column is the part that matters.
  */
 export function SettingsSkeleton({ group }: { group: SettingsGroup }) {
-  const links = isFreeInstall() ? 5 : 6;
+  const links = isFreeInstall() ? 6 : 7;
   return (
     <div className="grid min-w-0 items-start gap-7 max-lg:gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <div aria-hidden="true" className="min-w-0">
@@ -55,7 +55,7 @@ export function SettingsSkeleton({ group }: { group: SettingsGroup }) {
 function SettingsGroupSkeleton({ group }: { group: SettingsGroup }) {
   switch (group) {
     case 'connections':
-      return <div className="grid gap-6"><DestinationsSkeleton mode="settings" /><SwitchSettingSkeleton title={__('AI agents', 'wconvert')} /></div>;
+      return <div className="grid gap-6"><DestinationsSkeleton mode="settings" /></div>;
     case 'experience':
       return <div className="grid gap-6"><SettingsRegionSkeleton region="allowance" /><SettingsRegionSkeleton region="phone" /></div>;
     case 'protection':
@@ -74,8 +74,13 @@ function SettingsGroupSkeleton({ group }: { group: SettingsGroup }) {
           </div>
         </RegionSkeleton>
         <SwitchSettingSkeleton title={__('Privacy guidance', 'wconvert')} />
+      </div>;
+    case 'site':
+      return <div className="flex flex-col gap-4">
         <SwitchSettingSkeleton title={__('Google Fonts', 'wconvert')} />
         {catalogConfigured() && <SwitchSettingSkeleton title={__('Online template library', 'wconvert')} />}
+        {showTeamAccess() && <SwitchSettingSkeleton title={__('Team access', 'wconvert')} />}
+        <SwitchSettingSkeleton title={__('AI agents', 'wconvert')} />
       </div>;
     case 'reports':
       return <SettingsRegionSkeleton region="reports" />;

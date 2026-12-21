@@ -8,6 +8,7 @@ import { flowLayout, layoutInput } from '../structure/flowLayout';
 import { clampZoom, fitZoom, revealScroll, stepZoom, zoomAt } from '../structure/flowViewport';
 import { questionsIn } from '../structure/journey';
 import { useDirection } from '../../hooks/useDirection';
+import { journeysSupported } from '../../settings';
 import { FlowCard, FlowGroup } from './FlowCard';
 import { FlowLines, LinePill, type TraceState } from './FlowLines';
 import { FlowLegend, FlowOverview, FlowViewport } from './FlowViewport';
@@ -241,6 +242,12 @@ export function FlowMap({ tree, selected, focusedPath = null, onSelect, onSelect
     onAdd={onAdd && line.insertAt && insertSource(line.insertAt) >= 0 ? () => onAdd(insertSource(line.insertAt!), line.insertAt!) : undefined} />;
 
   const overflows = layout.width * zoom > view.width + 4 || layout.height * zoom > view.height + 4;
+  const hasQuestions = useMemo(
+    () => tree.steps.some((step) => questionsIn(step.content).some((question) => question.answer_type !== 'text')),
+    [tree.steps],
+  );
+  const canTryVisitor = !model.straight || hasQuestions;
+  const showBranchLegend = !model.straight || journeysSupported();
   return <div className="wconvert-journey-map wconvert-flow" data-trace={trace ? 'on' : undefined}>
     <section className="wconvert-flow-region" aria-label={__('Flow map', 'wconvert')} aria-describedby={`${id}-keys`} ref={region}>
       {model.straight && <div className="wconvert-flow-nudge">
@@ -252,7 +259,7 @@ export function FlowMap({ tree, selected, focusedPath = null, onSelect, onSelect
           <span>{__('Showing where one visitor goes. Lines they don’t take are faint.', 'wconvert')}</span>
           {onClearTrace && <button type="button" className="wconvert-panel-link" onClick={onClearTrace}>{__('Stop showing it', 'wconvert')}</button>}
         </div>
-        : <button type="button" className="wconvert-flow-try" onClick={() => setVisitor({})}>{__('Try a visitor', 'wconvert')}</button>}
+        : canTryVisitor ? <button type="button" className="wconvert-flow-try" onClick={() => setVisitor({})}>{__('Try a visitor', 'wconvert')}</button> : null}
       <p id={`${id}-keys`} className="sr-only">{__('Arrow keys move between screens in reading order. Tab reaches a screen’s buttons and its lines. Plus and minus zoom; 0 fits.', 'wconvert')}</p>
       <FlowViewport viewport={viewport} surface={region} width={layout.width} height={layout.height} zoom={zoom} onZoom={zoomTo} onScroll={onScroll}>
         <FlowLines id={id} layout={layout} lines={model.lines} states={lineStates} focused={focusedLine} quiet={!!trace} />
@@ -282,7 +289,7 @@ export function FlowMap({ tree, selected, focusedPath = null, onSelect, onSelect
         boxes={layout.order.map(node => ({ id: node, ...layout.boxes.get(node)!, color: model.cards.find(card => card.id === node)?.color }))}
         view={{ x: scroll.left / zoom, y: scroll.top / zoom, width: view.width / zoom, height: view.height / zoom }}
         onJump={(x, y) => viewport.current?.scrollTo?.({ left: x * zoom - view.width / 2, top: y * zoom - view.height / 2, behavior: reduced ? 'auto' : 'smooth' })} />
-        : <FlowLegend />}
+        : <FlowLegend branching={showBranchLegend} />}
     </section>
   </div>;
 }

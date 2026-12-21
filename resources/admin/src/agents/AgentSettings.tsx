@@ -6,7 +6,7 @@ import { readAgentPublishing, saveAgentPublishing } from './api';
 import type { SettingsEditing } from '../settings-page/useSettingsEditing';
 
 /**
- * Settings → Connections & destinations → AI agents. Agents read and draft
+ * Settings → Site & access → AI agents. Agents read and draft
  * whatever this says; the switch decides only whether they may also publish
  * and pause (ADR 0154 §7).
  */

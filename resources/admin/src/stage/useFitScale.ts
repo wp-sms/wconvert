@@ -18,7 +18,7 @@ export type Fitted = Placed & { readonly stage: Size };
  */
 export function useFitScale(stage: RefObject<HTMLElement | null>, design: RefObject<HTMLElement | null>, framing: Framing, active: boolean, content: unknown): Fitted | null {
   const [placed, setPlaced] = useState<Fitted | null>(null);
-  const { format, device, zoom, cap, placement, rtl } = framing;
+  const { format, device, zoom, cap, placement, rtl, thumb } = framing;
 
   useLayoutEffect(() => {
     const area = stage.current;
@@ -39,7 +39,7 @@ export function useFitScale(stage: RefObject<HTMLElement | null>, design: RefObj
       if (!area.clientWidth || !area.clientHeight || !width || !height) return;
 
       const size = { width: area.clientWidth, height: area.clientHeight };
-      const next = { ...place({ format, device, zoom, cap, placement, rtl }, size, { width, height }), stage: size };
+      const next = { ...place({ format, device, zoom, cap, placement, rtl, thumb }, size, { width, height }), stage: size };
 
       setPlaced(previous => previous !== null && same(previous, next) ? previous : next);
     };
@@ -57,7 +57,7 @@ export function useFitScale(stage: RefObject<HTMLElement | null>, design: RefObj
 
     return () => observer.disconnect();
     // `content` names what is drawn: a new one is a new element to observe.
-  }, [stage, design, format, device, zoom, cap, placement, rtl, active, content]);
+  }, [stage, design, format, device, zoom, cap, placement, rtl, thumb, active, content]);
 
   return placed;
 }

@@ -62,7 +62,7 @@ export function HelpSearchTags() {
 /** The Help page's hash on the one WConvert screen (`help/page.ts`). */
 export const HELP_PAGE_ID = 'help';
 
-type Notices = { campaigns: OptinSummary[]; sending: number; formsPaused: boolean; protectionChecked: boolean };
+type Notices = { campaigns: OptinSummary[]; sending: number; formsPaused: boolean; protectionChecked: boolean; hasPublished: boolean };
 
 /**
  * What the bell last knew, outside the component. A screen that redraws its
@@ -109,6 +109,7 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
         sending: issueCount(destinations),
         formsPaused: protection?.rules_configured === true && protection.rules_available === false,
         protectionChecked: protection !== null,
+        hasPublished: campaigns.some((c) => c.published_at !== null && c.deleted_at === null),
       });
     } catch (cause) {
       // A failed refresh keeps what the bell already knew (GUIDELINES §13).
@@ -208,11 +209,18 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
             notices && (
               <>
                 {count === 0 && (
-                  <p className="wconvert-notification__clear">
-                    <CircleCheck aria-hidden="true" />
-                    {/* Only claim everything when everything was read. */}
-                    {notices.protectionChecked && fresh ? __('Everything is running. Checked just now.', 'wconvert') : __('No campaign or sending issues.', 'wconvert')}
-                  </p>
+                  notices.protectionChecked && fresh && !notices.hasPublished ? (
+                    <div className="wconvert-notification__empty">
+                      <strong>{__('No alerts yet', 'wconvert')}</strong>
+                      <p>{__('Publish a campaign and we’ll let you know if anything needs attention.', 'wconvert')}</p>
+                    </div>
+                  ) : (
+                    <p className="wconvert-notification__clear">
+                      <CircleCheck aria-hidden="true" />
+                      {/* Only claim everything when everything was read. */}
+                      {notices.protectionChecked && fresh ? __('Everything is running. Checked just now.', 'wconvert') : __('No campaign or sending issues.', 'wconvert')}
+                    </p>
+                  )
                 )}
                 {notices.formsPaused && (
                   <div className="wconvert-notification">

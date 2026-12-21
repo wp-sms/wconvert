@@ -13,7 +13,7 @@ const disclosure = () => __('Templates, their thumbnails and their words for you
 const readConsent = async () => ({ enabled: (await catalogStatus()).consent === 'yes' });
 const saveConsent = async (enabled: boolean) => ({ enabled: (await setCatalogConsent(enabled)).consent === 'yes' });
 
-/** The library's off switch, in Settings → Data & privacy. */
+/** The library's off switch, in Settings → Site & access. */
 export function LibrarySettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing } = {}) {
   return (
     <SwitchSetting

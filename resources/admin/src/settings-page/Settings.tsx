@@ -4,7 +4,7 @@ import { isFreeInstall } from '../goals/availability';
 import { MoreWithPro } from './MoreWithPro';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
-import { ArrowRight, ChartColumn, Database, Eye, Mail, Plug, Shield } from 'lucide-react';
+import { ArrowRight, ChartColumn, Database, Eye, Mail, Plug, Shield, SlidersHorizontal } from 'lucide-react';
 import { EmailReports } from './EmailReports';
 import { PickerSearch } from '../discovery/PickerSearch';
 import { NativeSelect } from '../components/ui/native-select';
@@ -16,7 +16,7 @@ import { SitePhoneCountry } from './SitePhoneCountry';
 import { LeadRetention } from '../leads/LeadRetention';
 import { PrivacyDataMap } from '../privacy/PrivacyDataMap';
 import { LibrarySettings } from '../templates/LibrarySettings';
-import { catalogConfigured } from '../settings';
+import { catalogConfigured, showTeamAccess } from '../settings';
 import { PrivacyGuidanceSettings } from '../privacy/PrivacyGuidanceSettings';
 import { TeamAccessSettings } from './TeamAccessSettings';
 import { Destinations } from '../destinations/Destinations';
@@ -65,12 +65,13 @@ export function Settings({
   const free = isFreeInstall();
   const group = free && asked === 'integrations' ? 'connections' : asked;
   // Ordered as a first-time owner sets up: where leads go, what visitors see,
-  // keeping bots out, then what is kept. Analytics is an add-on, so last.
+  // keeping bots out, privacy, site & access, then reports and add-ons.
   const categories = [
     { id: 'connections', label: __('Connections & destinations', 'wconvert'), description: __('Accounts and where leads go', 'wconvert'), icon: Plug },
     { id: 'experience', label: __('Visitor experience', 'wconvert'), description: __('Site-wide display and phone settings', 'wconvert'), icon: Eye },
     { id: 'protection', label: __('Spam protection', 'wconvert'), description: __('Bot verification and form filters', 'wconvert'), icon: Shield },
     { id: 'data', label: __('Data & privacy', 'wconvert'), description: __('Retention and personal data', 'wconvert'), icon: Database },
+    { id: 'site', label: __('Site & access', 'wconvert'), description: __('Fonts, templates, team and AI agents', 'wconvert'), icon: SlidersHorizontal },
     { id: 'reports', label: __('Email reports', 'wconvert'), description: __('A weekly summary for you', 'wconvert'), icon: Mail },
     { id: 'integrations', label: __('Analytics integrations', 'wconvert'), description: __('Google Analytics, GTM and Plausible', 'wconvert'), icon: ChartColumn },
   ].filter((category) => !(free && category.id === 'integrations')) as { id: SettingsGroup; label: string; description: string; icon: typeof Plug }[];
@@ -174,6 +175,9 @@ export function Settings({
         {group === 'data' && (
           <DataPrivacySettings onEditingStateChange={onEditingStateChange} />
         )}
+        {group === 'site' && (
+          <SiteAccessSettings onEditingStateChange={onEditingStateChange} />
+        )}
         {group === 'reports' && <EmailReports onEditingStateChange={onEditingStateChange} />}
         {group === 'integrations' && <AnalyticsIntegrationSettings onEditingStateChange={onEditingStateChange} />}
       </Reread></div>
@@ -212,11 +216,9 @@ function useGroupedEditing(count: number, report?: SettingsEditing): readonly Se
 }
 
 function ConnectionSettings({ destinationId, onEditingStateChange }: { destinationId?: string; onEditingStateChange?: SettingsEditing }) {
-  const [destinations, agents] = useGroupedEditing(2, onEditingStateChange);
   return (
     <div className="grid gap-6">
-      <Destinations destinationId={destinationId} onEditingStateChange={destinations} />
-      <AgentSettings onEditingStateChange={agents} />
+      <Destinations destinationId={destinationId} onEditingStateChange={onEditingStateChange} />
     </div>
   );
 }
@@ -237,7 +239,7 @@ function VisitorExperienceSettings({ onEditingStateChange }: { onEditingStateCha
  * toggle most sites set once.
  */
 function DataPrivacySettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing }) {
-  const [retention, guidance, library, fonts, team] = useGroupedEditing(5, onEditingStateChange);
+  const [retention, guidance] = useGroupedEditing(2, onEditingStateChange);
 
   return (
     <div className="flex flex-col gap-4">
@@ -282,9 +284,22 @@ function DataPrivacySettings({ onEditingStateChange }: { onEditingStateChange?: 
         </RegionBody>
       </Region>
       <PrivacyGuidanceSettings onEditingStateChange={guidance} />
+    </div>
+  );
+}
+
+/**
+ * Site-wide preferences and access controls: fonts, template catalog,
+ * WooCommerce team access (only when WooCommerce is active) and AI agents.
+ */
+function SiteAccessSettings({ onEditingStateChange }: { onEditingStateChange?: SettingsEditing }) {
+  const [fonts, library, team, agents] = useGroupedEditing(4, onEditingStateChange);
+  return (
+    <div className="flex flex-col gap-4">
       <GoogleFontSettings onEditingStateChange={fonts} />
-      <TeamAccessSettings onEditingStateChange={team} />
       {catalogConfigured() && <LibrarySettings onEditingStateChange={library} />}
+      {showTeamAccess() && <TeamAccessSettings onEditingStateChange={team} />}
+      <AgentSettings onEditingStateChange={agents} />
     </div>
   );
 }

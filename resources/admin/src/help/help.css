@@ -19,7 +19,7 @@
 #wconvert-admin .wconvert-help-search__field input:focus { border-color:var(--ring); outline:2px solid var(--ring); outline-offset:1px; box-shadow:none; }
 #wconvert-admin .wconvert-help-search__field [data-slot=button] { position:absolute; inset-inline-end:8px; }
 #wconvert-admin .wconvert-help-search__popular { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block-start:14px !important; font-size:var(--text-note); color:var(--muted-foreground); }
-#wconvert-admin .wconvert-help-search__popular a { padding:4px 12px; border:1px solid var(--border); border-radius:999px; color:var(--foreground); text-decoration:none; }
+#wconvert-admin .wconvert-help-search__popular a { display:inline-flex; align-items:center; min-block-size:28px; padding:4px 12px; border:1px solid var(--border); border-radius:999px; color:var(--foreground); text-decoration:none; }
 #wconvert-admin .wconvert-help-search__popular a:hover { border-color:var(--input); background:var(--card); }
 
 /* The first-campaign guide, one row. */
@@ -36,8 +36,9 @@
 /* Topics beside quick fixes. */
 #wconvert-admin .wconvert-help-pair { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:24px; align-items:stretch; }
 #wconvert-admin .wconvert-help-card { display:flex; flex-direction:column; min-inline-size:0; border:1px solid var(--border); border-radius:8px; background:var(--card); overflow:hidden; }
-#wconvert-admin .wconvert-help-card__head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:18px 22px 10px; }
+#wconvert-admin .wconvert-help-card__head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px 10px; }
 #wconvert-admin .wconvert-help-card__head h2 { font-size:var(--text-heading); font-weight:600; letter-spacing:-.01em; }
+#wconvert-admin .wconvert-help-card__head a { display:inline-flex; align-items:center; min-block-size:24px; min-inline-size:24px; padding-block:2px; }
 #wconvert-admin .wconvert-help-card__head a,
 #wconvert-admin .wconvert-help-version a,
 #wconvert-admin .wconvert-help-support__tip a { color:var(--link); font-size:var(--text-note); text-decoration-line:underline; text-decoration-color:color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset:4px; }
@@ -65,7 +66,7 @@
 #wconvert-admin .wconvert-help-agents h2 { font-size:var(--text-item); font-weight:600; }
 #wconvert-admin .wconvert-help-agents p { font-size:var(--text-note); color:var(--muted-foreground); }
 #wconvert-admin .wconvert-help-agents__links { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:var(--text-note); }
-#wconvert-admin .wconvert-help-agents__links a { display:inline-flex; align-items:center; gap:4px; }
+#wconvert-admin .wconvert-help-agents__links a { display:inline-flex; align-items:center; gap:4px; min-block-size:24px; padding-block:2px; }
 #wconvert-admin .wconvert-help-agents__links svg { inline-size:14px; block-size:14px; }
 
 /* Still stuck: one tinted band. */
@@ -78,7 +79,7 @@
 #wconvert-admin .wconvert-help-support__tip svg { inline-size:14px; block-size:14px; margin-block-start:.2em; }
 #wconvert-admin .wconvert-help-support__tip b { font-weight:600; }
 #wconvert-admin .wconvert-help-version { margin-block-start:-12px !important; padding-inline:2px; font-size:var(--text-micro); color:var(--muted-foreground); }
-#wconvert-admin .wconvert-help-version a { font-size:inherit; }
+#wconvert-admin .wconvert-help-version a { display:inline-flex; align-items:center; min-block-size:24px; padding-block:2px; font-size:inherit; }
 
 /* The button sits 8px in from the field's edge on every side. Its height and padding are important
    utilities, so the override has to be one too, in the same layer (as `shell/header.css` does). */

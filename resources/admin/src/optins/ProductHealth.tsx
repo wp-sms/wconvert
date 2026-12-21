@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
+import { adminSettings } from '../settings';
 import { readProductHealth, type ProductHealth } from './api';
 import { formatCount } from '../lib/format';
 
@@ -48,7 +49,9 @@ export function productHealthLabel(health?: ProductHealth): string | null {
   if (!health) return null;
   const warnings = health.checks.filter(check => check.state === 'warning').length;
   if (warnings) return sprintf(/* translators: %s: how many product checks gave a warning. */ _n('%s product warning', '%s product warnings', warnings, 'wconvert'), formatCount(warnings));
-  if (health.checks.some(check => check.state === 'unknown')) return __('Products not checked', 'wconvert');
+  if (health.checks.some(check => check.state === 'unknown')) {
+    return adminSettings()?.hasWooCommerce === false ? null : __('Products not checked', 'wconvert');
+  }
   if (health.checks.some(check => check.state === 'context')) return __('Check a sample basket', 'wconvert');
   return null;
 }

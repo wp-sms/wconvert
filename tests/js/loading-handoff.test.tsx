@@ -67,7 +67,7 @@ describe('the chunk fallback is the screen’s own first-load state', () => {
     expectHandOff(markup(<LeadsSection />), markup(<LeadLog />));
   });
 
-  it.each(['connections', 'experience', 'protection', 'data', 'reports'] as const)('Settings: %s', async (group) => {
+  it.each(['connections', 'experience', 'protection', 'data', 'site', 'reports'] as const)('Settings: %s', async (group) => {
     const { SettingsSection } = await import('../../resources/admin/src/sections');
     const { Settings } = await import('../../resources/admin/src/settings-page/Settings');
     // The rail is the page's own from the moment its code lands; the column is what loads.

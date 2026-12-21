@@ -93,6 +93,16 @@
 .wconvert-ghost__lines i:nth-child(4n) { inline-size: 64%; }
 .wconvert-ghost__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; }
 .wconvert-ghost__cols i { aspect-ratio: 1; border-radius: 1cqw; background: var(--ghost-soft); }
+.wconvert-stage[data-size='thumb'] {
+  --ghost-ink: color-mix(in srgb, var(--foreground) 14%, var(--ghost-page));
+  --ghost-soft: color-mix(in srgb, var(--foreground) 8%, var(--ghost-page));
+}
+.wconvert-stage[data-size='thumb'] .wconvert-stage__dim {
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.wconvert-stage[data-size='thumb'] .wconvert-stage__design {
+  outline: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+}
 .wconvert-stage[data-size='thumb'] .wconvert-ghost { gap: 4cqw; padding: 5cqw 7cqw; padding-block-start: calc(var(--wconvert-stage-bar, 0px) + 5cqw); }
 .wconvert-stage[data-size='thumb'] .wconvert-ghost__head i,
 .wconvert-stage[data-size='thumb'] .wconvert-ghost__hero > div i:nth-child(n + 3) { display: none; }

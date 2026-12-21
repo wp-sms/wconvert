@@ -25,7 +25,8 @@ WordPress or enable Google delivery. For families beyond those bundled in ADR 01
 local-hosting path; WConvert adds no upload manager or font-file cache.
 
 `wconvert_google_fonts` is a WordPress option, off by default. Enabling requires
-an explicit acknowledgment through Settings → Data & privacy; the API also
+an explicit acknowledgment through Settings → Site & access *(moved from Data &
+privacy during UX Foundations)*; the API also
 requires that acknowledgment when changing from off to on. Disabling requires
 no confirmation. The disclosure names Google, browser connections and IP
 addresses, including editor previews. This is the merchant's acknowledgment,

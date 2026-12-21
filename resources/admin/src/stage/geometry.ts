@@ -10,6 +10,8 @@ export interface Framing {
   readonly rtl: boolean;
   /** A bar's or a slide-in's saved placement; a card has none and takes the default. */
   readonly placement?: string | null;
+  /** Compact list/gallery thumbnail framing: larger design slots so small boxes stay legible. */
+  readonly thumb?: boolean;
 }
 
 export interface Size {
@@ -44,6 +46,12 @@ const SLOTS: Record<string, { readonly width: number; readonly height: number }>
   popup: { width: 0.72, height: 0.88 },
   slide_in: { width: 0.5, height: 0.86 },
   inline: { width: 0.88, height: 0.6 },
+};
+/** Compact thumbnails give each format more breathing room so designs stay recognizable at 84px–280px. */
+const THUMB_SLOTS: Record<string, { readonly width: number; readonly height: number }> = {
+  popup: { width: 0.86, height: 0.92 },
+  slide_in: { width: 0.72, height: 0.9 },
+  inline: { width: 0.94, height: 0.82 },
 };
 
 /**
@@ -86,7 +94,8 @@ export function place(framing: Framing, stage: Size, design: Size): Placed {
   }
 
   const actual = framing.zoom === 'actual';
-  const fraction = SLOTS[format] ?? SLOTS.popup;
+  const slots = framing.thumb && !actual ? THUMB_SLOTS : SLOTS;
+  const fraction = slots[format] ?? slots.popup;
   // At actual size the page grows until the slot holds the design at scale 1.
   const { width: W, height: H } = !actual ? stage
     : format === 'floating_bar' ? { width: Math.max(stage.width, w), height: stage.height }
@@ -115,7 +124,8 @@ export function place(framing: Framing, stage: Size, design: Size): Placed {
     }
     case 'inline': {
       const x = (W - w * scale) / 2;
-      const y = H * 0.22 + (H * fraction.height - h * scale) / 2;
+      const topOffset = framing.thumb && !actual ? H * 0.09 : H * 0.22;
+      const y = topOffset + (H * fraction.height - h * scale) / 2;
 
       return { x, y, scale, page, plate: plate(y, h * scale, W) };
     }
