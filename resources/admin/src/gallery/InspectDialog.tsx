@@ -1,12 +1,18 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { AdminDialogFooter } from '../shell/AdminDialog';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogDescription, DialogTitle } from '../components/ui/dialog';
 import { PickerDialogBody, PickerDialogContent, PickerDialogHeader } from '../discovery/PickerDialog';
 import { OptionStrip } from '../shell/OptionStrip';
 import { DesignStage } from '../stage/DesignStage';
+import { tierName, tierProductName } from '../goals/availability';
+import { adminSettings } from '../settings';
+import { PLUGINS_URL, proUrl } from '../shell/HeaderTools';
+import { proHintsShown } from '../shell/ProHint';
+import { PRO_PAGE_ID } from '../showcase/page';
+import '../showcase/showcase.css';
 import type { Template } from '@renderer/types';
 import { TemplateMarks } from './GalleryCard';
 import type { GalleryCard } from './model';
@@ -72,6 +78,46 @@ export function InspectView({ card, template, gist, action, error = null, conver
             <OptionStrip label={__('Screens', 'wconvert')} value={String(step)} onChange={value => setStep(Number(value))}
               options={screens.map((screen, index) => ({ value: String(index), label: screen.name || __('Screen', 'wconvert') }))} />
           </div>}
+          {card.availability === 'locked' && proHintsShown() && (
+            <div className="wconvert-inspect-pro">
+              <h3>
+                {sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Included with %s', 'wconvert'), tierProductName(card.tier))}
+              </h3>
+              <p>
+                {sprintf(
+                  /* translators: %s: the paid tier's name, e.g. “Pro”. */
+                  __('Unlocks Floating bars, Slide-ins, Fullscreen, 120+ %s templates, and all 10 %s modules.', 'wconvert'),
+                  tierName(card.tier),
+                  tierName(card.tier),
+                )}
+              </p>
+              <div className="wconvert-inspect-pro__actions wconvert-toolbar">
+                {adminSettings()?.proInstalledInactive ? (
+                  <Button asChild variant="brand">
+                    <a href={PLUGINS_URL}>
+                      {sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Activate %s in Plugins', 'wconvert'), tierName(card.tier))}
+                    </a>
+                  </Button>
+                ) : (
+                  <>
+                    <Button asChild variant="brand">
+                      <a href={proUrl('template-inspect')} target="_blank" rel="noopener noreferrer">
+                        {sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Get %s', 'wconvert'), tierProductName(card.tier))}
+                        <ArrowUpRight aria-hidden="true" className="size-3.5 rtl:-scale-x-100" />
+                        <span className="sr-only">{__('(opens in a new tab)', 'wconvert')}</span>
+                      </a>
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => {
+                      onBack();
+                      window.location.hash = `#${PRO_PAGE_ID}`;
+                    }}>
+                      {sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Compare Free & %s', 'wconvert'), tierName(card.tier))}
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </PickerDialogBody>

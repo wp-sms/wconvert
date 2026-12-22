@@ -61,6 +61,14 @@ remote fetch.
 > beside *Explore Pro*, and "Already bought Pro? Download it from your account"
 > under the list — to the account's downloads page. Still bundled, still no
 > remote call, and still nothing locked is shown._
+>
+> _Amended by [ADR 0194](0194-pro-showcase-and-visual-discovery.md): Free now
+> ships a dedicated lazy-loaded `#pro` showcase page reached from the header
+> pill, WordPress submenu, Plugins row action, Settings card, and footer, plus
+> contextual Ice-Blue discovery strips with a lazy Feature Spotlight modal and a
+> permanently dismissible milestone card above Campaigns (all gated on
+> `ProHints::shown()`). Section 3 (repair states never name Pro) and the rule
+> against drawing broken locked controls stay unchanged._
 
 **3. Free names no product when it explains an absence.** A state a free site
 only reaches after Pro was removed (a suspended rule, a saved destination of a

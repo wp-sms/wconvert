@@ -7,6 +7,7 @@ import {
   CircleCheck,
   History,
   Info,
+  Mail,
   MoreHorizontal,
   Pencil,
   Plug,
@@ -16,7 +17,10 @@ import {
   Send,
   Trash2,
   TriangleAlert,
+  Webhook,
 } from 'lucide-react';
+import { tierName } from '../goals/availability';
+import { ProSpotlightStrip } from '../showcase/ProSpotlightStrip';
 import { ProviderMark } from './ProviderMark';
 import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
 import {
@@ -529,6 +533,20 @@ export function Destinations({ destinationId, mode = 'settings', onEditingStateC
             setShowTypes(true);
             setAdding(type);
           }} />
+      )}
+
+      {mode === 'settings' && (
+        <ProSpotlightStrip
+          spotlight="integrations"
+          title={sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Connect external email & CRM tools with %s', 'wconvert'), tierName('pro'))}
+          description={__('Map custom answers or trigger signed webhooks.', 'wconvert')}
+          chips={[
+            { label: 'Mailchimp', icon: <Mail aria-hidden="true" /> },
+            { label: 'Brevo', icon: <Send aria-hidden="true" /> },
+            { label: 'Mailtrap', icon: <Mail aria-hidden="true" /> },
+            { label: __('Webhooks · Zapier · Make · n8n', 'wconvert'), icon: <Webhook aria-hidden="true" /> },
+          ]}
+        />
       )}
 
       {/*

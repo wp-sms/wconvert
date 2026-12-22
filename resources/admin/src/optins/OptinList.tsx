@@ -19,7 +19,7 @@ import { Skeleton } from '../components/ui/skeleton';
 import { listGoals, type GoalEntry } from '../goals/api';
 import { displayTypeLabel } from '../displayTypes';
 import { PickerSearch } from '../discovery/PickerSearch';
-import { productModuleActive } from '../settings';
+import { adminSettings, productModuleActive } from '../settings';
 import { ConfirmDialog } from '../shell/ConfirmDialog';
 import { EmptyState } from '../shell/EmptyState';
 import { OptionStrip } from '../shell/OptionStrip';
@@ -31,6 +31,7 @@ import { readOccasions, type OccasionNotice } from '../occasions/api';
 import { OccasionNoticeView } from '../occasions/Notice';
 import { GettingStarted, useChecklist } from './GettingStarted';
 import { ReviewCard } from '../onboarding/ReviewCard';
+import { ProMilestoneCard } from '../showcase/ProMilestoneCard';
 import { periodOf, readDashboard, readReport, type DashboardPayload, type PeriodQuery } from '../stats/api';
 import { nextActionOf, rowResultOf, shownLine } from './rowResult';
 import { formatCount, formatRange, labelOf, siteDay } from '../lib/format';
@@ -621,8 +622,10 @@ export function OptinList({
     ? <GettingStarted checklist={checklist.checklist} onCreate={onCreate} onEdit={onEdit} onReview={onReview} onHide={checklist.hide} />
     : null;
   // One card at a time: the review card waits until the checklist is put
-  // away, including its "You're all set" step (ADR 0191).
+  // away, including its "You're all set" step (ADR 0191). The Free Pro
+  // milestone card waits until neither is showing (ADR 0194).
   const review = checklist.status === 'hidden' ? <ReviewCard /> : null;
+  const proMilestone = checklist.status === 'hidden' && adminSettings()?.reviewAsk == null ? <ProMilestoneCard /> : null;
   // Until the card's milestones arrive the empty site keeps the table's own
   // skeleton, so the wait is one shape and not a second placeholder before it.
   const pending = empty && checklist.status === 'pending';
@@ -638,6 +641,7 @@ export function OptinList({
     <>
     {card}
     {review}
+    {proMilestone}
     <div className="wconvert-campaign-workspace" data-layout={layout}>
       {/*
         One sheet (GUIDELINES §1): the filters, the rows, the pager and the

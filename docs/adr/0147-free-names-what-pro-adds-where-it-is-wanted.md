@@ -62,15 +62,15 @@ runtime. It fails on `main` as of `aeef6f95`.
 1. **Free installs only.** A Pro install supplies every member (ADR 0146).
 2. **Only for people who can act on it:** the user can `install_plugins`. A
    multisite site admin, or a client given `manage_options`, sees none.
-3. **Text, never a control.** *Amended by [ADR 0156](0156-the-catalogue-is-one-design-per-object.md) for one surface: in the design picker a Pro design may be a locked image card (a picture and a link, still never a control), under rules 1, 2 and 7.* *Amended again by [ADR 0171](0171-one-template-gallery.md): that card is now in the one template gallery, in creation and in the editor, and a format only Pro's cards use says so in the gallery's Format select as "Slide-in · Pro" — an option's label, not a line beside it.* One plain line at the end of a list: no
+3. **Text, never a control.** *Amended by [ADR 0156](0156-the-catalogue-is-one-design-per-object.md) for one surface: in the design picker a Pro design may be a locked image card (a picture and a link, still never a control), under rules 1, 2 and 7.* *Amended again by [ADR 0171](0171-one-template-gallery.md): that card is now in the one template gallery, in creation and in the editor, and a format only Pro's cards use says so in the gallery's Format select as "Slide-in · Pro" — an option's label, not a line beside it.* *Amended by [ADR 0194](0194-pro-showcase-and-visual-discovery.md): contextual Ice-Blue discovery strips, Creation Step 1 Pro goal preview cards, the Template Inspect callout, and the Campaign `⋯` A/B spotlight row may open a lazy-loaded Feature Spotlight preview modal or navigate to `#pro`, still under rules 1, 2, 5, 7 and 8 and still never drawing broken locked controls.* One plain line at the end of a list: no
    padlock, no greyed item, nothing selectable, no modal, no badge or count,
    never blocking a task.
 4. **At most one visible at a time.** A menu's hint exists while its menu is
    open. ~~The format picker's sits in the design browser, a modal, so it never
    shares a viewport with the Flow map's.~~ *Corrected by [ADR 0171](0171-one-template-gallery.md): the format
    picker's line is gone; the gallery's "· Pro" option labels and locked cards
-   say it, inside the modal.* Never in the dashboard, the Plugins
-   screen, the block editor, admin notices, the front end or the inspector.
+   say it, inside the modal.* *Amended by [ADR 0194](0194-pro-showcase-and-visual-discovery.md): the Plugins screen carries one quiet "Explore WConvert Pro" action link to `#pro` (still never a banner or notice, and omitted when Pro is installed inactive), and Campaigns may show the dismissible milestone card only when neither the Getting Started checklist nor the Review card is visible.* Never in the dashboard, ~~the Plugins
+   screen,~~ the block editor, admin notices, the front end or the inspector.
 5. **Bundled copy, no remote call.** Links carry fixed UTMs only (G7). *Amended by [ADR 0189](0189-links-to-our-sites-carry-one-scheme.md): the surface moved from `utm_medium` to `utm_content`, in one scheme for every link to our sites; the fixed-values rule stays.*
 6. **Names come from data, not copy.** Rules from the `locked` members the
    menu already holds; destination services from `tiers.json`'s

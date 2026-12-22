@@ -55,7 +55,10 @@ describe('the hint line', () => {
   });
 
   it('carries only fixed values in its link', () => {
-    for (const surface of ['header', 'settings-list', 'rule-menu', 'rule-picks', 'flow-map', 'destinations', 'campaign-menu'] as const) {
+    for (const surface of [
+      'header', 'settings-list', 'rule-menu', 'rule-picks', 'flow-map', 'destinations', 'campaign-menu',
+      'pro-page-hero', 'pro-page-formats', 'pro-page-footer', 'template-inspect', 'spotlight-modal',
+    ] as const) {
       const url = new URL(proUrl(surface));
       expect([...url.searchParams.keys()]).toEqual(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']);
       expect(url.searchParams.get('utm_content')).toBe(surface);
@@ -136,12 +139,12 @@ describe('the header and More with Pro, with Pro installed but inactive', () => 
     expect(screen.getByRole('link', { name: 'Activate it' })).toHaveAttribute('href', 'plugins.php');
   });
 
-  it('tag the Explore links with their spot otherwise', () => {
+  it('lead into the in-app Pro showcase otherwise (ADR 0194)', () => {
     free();
     const { unmount } = render(<HeaderTools />);
-    expect(screen.getByRole('link', { name: /Explore/ })).toHaveAttribute('href', proUrl('header'));
+    expect(screen.getByRole('link', { name: /Explore/ })).toHaveAttribute('href', '#pro');
     unmount();
     render(<MoreWithPro />);
-    expect(screen.getByRole('link', { name: /Explore/ })).toHaveAttribute('href', proUrl('settings-list'));
+    expect(screen.getByRole('link', { name: /Explore/ })).toHaveAttribute('href', '#pro');
   });
 });

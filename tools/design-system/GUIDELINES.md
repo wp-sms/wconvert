@@ -169,6 +169,11 @@ and that includes a loading placeholder: skeletons are static, never pulsing (§
 > _Amended by [ADR 0191](../../docs/adr/0191-the-admin-asks-for-a-review-once.md):
 > the review card draws its paper's rules and its folded corner with gradients and
 > has 12px corners, as the approved mockup does. It has no motion._
+>
+> _Amended by [ADR 0194](../../docs/adr/0194-pro-showcase-and-visual-discovery.md):
+> `.wconvert-pro-motion` surfaces (Pro preview illustrations and the `#pro`
+> format stage) stay static at rest and play one smooth hover- or click-triggered
+> cycle, silenced by `prefers-reduced-motion: reduce`._
 This supersedes the earlier hard-offset shadow direction (ADR 0097). A ring or
 rail drawn with `box-shadow` has no blur and casts nothing, so it is a line and
 not a shadow: a selected state, a hairline around something clipped, the §15
@@ -301,6 +306,8 @@ line, a reassurance repeated on every card, a permanent "No unsaved changes".
 > _Amended by ADR 0147: **the Pro hint is the one marketing line allowed**, and it passes this section's test — without it a free merchant keeps hunting for a feature this install doesn't have. So it goes only in the list where that feature would sit (Add rule, format picker, Flow map, destinations, campaign ⋯), never on an empty state, a success screen or a dashboard._
 >
 > _Amended by [ADR 0191](../../docs/adr/0191-the-admin-asks-for-a-review-once.md): **the review card is the one other ask.** It sells nothing. After the first conversion it asks each admin, at most twice, for a wordpress.org review, at the top of Campaigns and of the Analytics overview, and an answer ends it._
+>
+> _Amended by [ADR 0194](../../docs/adr/0194-pro-showcase-and-visual-discovery.md): **contextual Pro discovery strips, the lazy Feature Spotlight modal, the `#pro` showcase page, and the permanently dismissible Campaigns milestone card** extend Free discovery under `ProHints::shown()`, never competing with the Getting Started checklist or Review card._
 
 **Save feedback is "Saved just now", beside the Save button** (`shell/SaveStatus`,
 ADR 0131). It appears when a save succeeds and clears on the next edit, so it
@@ -336,7 +343,9 @@ prints a field key or a WooCommerce status slug.
 | `DropdownMenu` | row actions past the first two |
 
 **Entry and dismissal are immediate.** A shared no-motion rule includes portaled
-admin layers and overrides retained vendored animation classes. Focus, keyboard
+admin layers and overrides retained vendored animation classes (excluding explicit
+`.wconvert-pro-motion` preview illustrations per [ADR 0194](../../docs/adr/0194-pro-showcase-and-visual-discovery.md),
+which still honour `prefers-reduced-motion: reduce`). Focus, keyboard
 behavior and dismissal semantics remain unchanged. Verify computed styles in the
 browser, since a class-name test cannot establish the final cascade.
 
@@ -832,7 +841,7 @@ Not gaps. Each was decided:
 | Toasts | a message worth showing stays on the screen |
 | WordPress admin notices | suppressed; the admin owns its page |
 | `toggle-group`, `radio-group` | native radios already do it, for free |
-| Decorative shadows, gradients and motion | Harbor uses solid surfaces and clear hierarchy. The review card's paper is the one gradient ([ADR 0191](../../docs/adr/0191-the-admin-asks-for-a-review-once.md)) |
+| Decorative shadows, gradients and motion | Harbor uses solid surfaces and clear hierarchy. The review card's paper is the one gradient ([ADR 0191](../../docs/adr/0191-the-admin-asks-for-a-review-once.md)); `.wconvert-pro-motion` preview illustrations are the one hover-triggered motion exception ([ADR 0194](../../docs/adr/0194-pro-showcase-and-visual-discovery.md)) |
 | A dismiss control on a region's error | it clears when the next fetch succeeds |
 | A loading spinner for a region | a skeleton mirrors what is coming |
 | An ID on a screen | names, or "Deleted campaign"; the developer disclosure, the inline shortcode and the page picker are the exceptions (§8) |

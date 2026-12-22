@@ -60,6 +60,13 @@ final class StatsRepository
      */
     private const FIRST_DAYS = 'SELECT kind, MIN(stat_date) AS first_day FROM %i WHERE scope = \'\' GROUP BY kind';
 
+    /**
+     * Lifetime headline conversions across every campaign, for the dismissible
+     * Pro milestone card on Free installs (ADR 0194). Read on demand and cached
+     * in a non-autoloaded transient by {@see \WConvert\Onboarding\ProMilestoneCard}.
+     */
+    private const TOTAL_CONVERSIONS = 'SELECT COALESCE(SUM(`count`), 0) AS total FROM %i WHERE scope = \'\' AND kind = %s';
+
     public function __construct(
         private readonly Connection $db,
     ) {
@@ -170,6 +177,16 @@ final class StatsRepository
         }
 
         return $first;
+    }
+
+    /**
+     * Lifetime headline conversion total across every campaign (`scope = ''`).
+     */
+    public function totalConversions(): int
+    {
+        $row = $this->db->row(Connection::TABLE_STATS, self::TOTAL_CONVERSIONS, StatKind::Conversion->value);
+
+        return max(0, (int) ($row['total'] ?? 0));
     }
 
     /**

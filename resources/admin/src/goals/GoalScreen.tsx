@@ -28,6 +28,7 @@ import { GalleryToolbar, NO_CHOICES, type GalleryChoices } from '../gallery/Gall
 import { CollectionBar, CollectionShelf, ShelfOff } from '../gallery/CollectionShelf';
 import { InspectDialog } from '../gallery/InspectDialog';
 import { useAskForPage } from '../gallery/useAskForPage';
+import { ProGoalRow } from '../showcase/ProGoalRow';
 import '../gallery/gallery.css';
 
 /**
@@ -296,8 +297,9 @@ export function GoalScreen({ onCreated, onBusyChange, onCheckOptins, occasion: i
         <EmptyState icon={Sparkles} title={__('No goals available', 'wconvert')}
           action={onCheckOptins && <Button variant="outline" onClick={onCheckOptins}>{__('Back to campaigns', 'wconvert')}</Button>}>
           {__('Goals come from WConvert and the plugins that extend it.', 'wconvert')}
-        </EmptyState> : <ChoiceGrid>{shown.map((entry) => <GoalCard key={entry.id} goal={entry}
-          surface="creation_flow" choose={__('Choose', 'wconvert')} onChoose={choose} />)}</ChoiceGrid>}
+        </EmptyState> : <><ChoiceGrid>{shown.map((entry) => <GoalCard key={entry.id} goal={entry}
+          surface="creation_flow" choose={__('Choose', 'wconvert')} onChoose={choose} />)}</ChoiceGrid>
+          {!pinned && <ProGoalRow />}</>}
       </RegionBody>}
     </Region>;
   }

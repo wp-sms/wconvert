@@ -21,6 +21,7 @@ const readProtectionStatus = sharedRead(() =>
   apiFetch<{ rules_configured?: boolean; rules_available?: boolean }>({ path: '/wconvert/v1/protection' }),
 );
 import { PlanBadge } from './Brand';
+import { PRO_PAGE_ID } from '../showcase/page';
 import { DOCS_URL, GUIDES, PRICING_URL, SITE_URL, SUPPORT_URL, docsUrl, linkTags, taggedUrl, type ProSurface } from './docs';
 
 /** WordPress's Plugins screen, where an installed but inactive Pro is activated (ADR 0147). */
@@ -138,30 +139,26 @@ export function HeaderTools({ currentPage }: { currentPage?: string } = {}) {
   const count = notices ? notices.campaigns.length + notices.sending + Number(notices.formsPaused) : 0;
   return (
     <div className="wconvert-header-tools">
-      {tier === 'free' && proInactive && (
-        // Pro is on disk and not running: what to do is on Plugins, not on the sales page (ADR 0147).
-        <a className="wconvert-explore-pro" href={PLUGINS_URL}>
-          {sprintf(/* translators: %s: the product, e.g. “WConvert Pro”. */ __('%s is installed. Activate it', 'wconvert'), tierProductName('pro'))}
-        </a>
-      )}
-      {tier === 'free' && !proInactive && (
+      {tier === 'free' && canAdminister() && proInactive && (
+        // Pro is on disk and not running: what to do is on Plugins, not on the sales page (ADR 0147, ADR 0194).
         <a
-          className="wconvert-explore-pro"
-          href={proUrl('header')}
-          target="_blank"
-          rel="noreferrer"
+          className="wconvert-explore-pro wconvert-explore-pro--activate wconvert-pro-motion"
+          href={PLUGINS_URL}
+          aria-label={sprintf(/* translators: %s: the product, e.g. “WConvert Pro”. */ __('%s is installed. Activate it', 'wconvert'), tierProductName('pro'))}
         >
-          {sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Explore %s', 'wconvert'), tierName('pro'))}
+          <Sparkles aria-hidden="true" />
+          <span>{sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Activate %s', 'wconvert'), tierName('pro'))}</span>
         </a>
       )}
-      {tier === 'free' && !proInactive && (
-        <span className="wconvert-already-bought">
-          {__('Already bought?', 'wconvert')}{' '}
-          <a href={PORTAL_DOWNLOADS_URL} target="_blank" rel="noreferrer">
-            {__('Download it', 'wconvert')}<span aria-hidden="true"> <span className="inline-block rtl:-scale-x-100">↗</span></span>
-            <span className="sr-only">{__('(opens in a new tab)', 'wconvert')}</span>
-          </a>
-        </span>
+      {tier === 'free' && canAdminister() && !proInactive && (
+        <a
+          className="wconvert-explore-pro wconvert-pro-motion"
+          href={`#${PRO_PAGE_ID}`}
+          aria-current={currentPage === PRO_PAGE_ID ? 'page' : undefined}
+        >
+          <Sparkles aria-hidden="true" />
+          <span>{sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Explore %s', 'wconvert'), tierName('pro'))}</span>
+        </a>
       )}
       {/* The plan badge's phone copy: the navigation row hides its own below 600px. */}
       <span className="wconvert-plan-mobile"><PlanBadge tier={tier} currentPage={currentPage} /></span>

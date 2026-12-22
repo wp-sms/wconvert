@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { useCopy } from '../hooks/useCopy';
 import { adminSettings } from '../settings';
+import { ProSpotlightStrip } from '../showcase/ProSpotlightStrip';
 
 /** Kept in parity with InlineOptinShortcode::TAG by the placement contract test. */
 export function inlineShortcode(optinId: string): string {
@@ -40,6 +41,12 @@ export function ManualPlacement({ optinId, published }: { readonly optinId: stri
         <Shortcode optinId={optinId} />
       </div>
     </div>
+    <ProSpotlightStrip
+      art="inline"
+      spotlight="inline"
+      title={__('Auto-insert in posts or lock bonus content', 'wconvert')}
+      description={__('Place after any paragraph automatically, or unlock content after signup.', 'wconvert')}
+    />
   </div>;
 }
 

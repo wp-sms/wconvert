@@ -1,8 +1,11 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { ConvertingAct } from '../structure/catalogue';
 import type { DisplayPlan } from '@loader/display-rules';
 import { Button } from '../../components/ui/button';
+import { tierProductName } from '../../goals/availability';
+import { hasWooCommerce } from '../../settings';
+import { ProSpotlightStrip } from '../../showcase/ProSpotlightStrip';
 import { HowOften } from './HowOften';
 import { Dates } from './Dates';
 import { Where } from './Where';
@@ -140,7 +143,38 @@ export function DisplayRules({ vocabulary, value, overlay, act = 'submit', onCha
         {active === 'where' && <><Where types={vocabulary.targeting} targeting={value.targeting} showInclude={shown.id === 'selected'} onChange={targeting => (shown.open ? change : write)({ targeting })} />
           {placement && <div className="wconvert-display-placement"><h4 id="wconvert-display-placement" tabIndex={-1}>{__('Placement', 'wconvert')}</h4>{placement.controls}</div>}</>}
         {active === 'who' && plan && shown.open && <AudienceEditor value={plan.audience} types={audienceTypes} onChange={audience => update({ ...plan, audience })} />}
+        {active === 'who' && (
+          <ProSpotlightStrip
+            key="who-pro"
+            art="targeting"
+            spotlight="triggers"
+            title={hasWooCommerce()
+              ? sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Also in %s: traffic & cart rules', 'wconvert'), tierProductName('pro'))
+              : sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Also in %s: traffic rules', 'wconvert'), tierProductName('pro'))}
+            description={__('Match the offer to how visitors arrived.', 'wconvert')}
+            chips={[
+              __('Referrer', 'wconvert'),
+              __('UTM params', 'wconvert'),
+              __('Ad blockers', 'wconvert'),
+              ...(hasWooCommerce() ? [__('Cart items & total', 'wconvert')] : []),
+            ]}
+          />
+        )}
         {active === 'when' && plan && shown.open && <OpeningEditor value={plan.opening} types={vocabulary.triggers} heldBy={held?.id} onChange={opening => update({ ...plan, opening })} />}
+        {active === 'when' && (
+          <ProSpotlightStrip
+            key="when-pro"
+            art="triggers"
+            spotlight="triggers"
+            title={sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Also in %s: gesture triggers', 'wconvert'), tierProductName('pro'))}
+            description={__('Open at high-intent moments without interrupting early.', 'wconvert')}
+            chips={[
+              __('Exit intent', 'wconvert'),
+              __('Scroll back up', 'wconvert'),
+              __('Click element', 'wconvert'),
+            ]}
+          />
+        )}
         {active === 'how-often' && <HowOften act={act} frequency={value.frequency} priority={value.priority} overlay={overlay} reopenEnabled={reopenEnabled}
           custom={shown.open === true} onFrequency={frequency => change({ frequency })} onPriority={priority => change({ priority })} />}
         {active === 'dates' && shown.open && <Dates schedule={value.schedule} onSchedule={schedule => change({ schedule })} />}

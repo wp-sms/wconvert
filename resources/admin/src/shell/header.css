@@ -20,7 +20,21 @@
 #wconvert-admin .wconvert-section-nav a:hover { color:var(--frame-text); }
 #wconvert-admin .wconvert-brand-plan { align-self:stretch; display:flex; align-items:center; color:var(--frame-muted); }
 #wconvert-admin .wconvert-header-tools { margin-inline-start:auto; display:flex; align-items:center; gap:10px; }
-#wconvert-admin .wconvert-header-tools .wconvert-explore-pro { color:var(--ice); font-size:var(--text-note); font-weight:500; text-decoration:none; white-space:nowrap; }
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 13px; border-radius:999px;
+  background:var(--ice); color:var(--frame-ink); border:1px solid var(--ice);
+  font-size:var(--text-note); font-weight:600; text-decoration:none; white-space:nowrap;
+  transition:background 180ms ease, border-color 180ms ease;
+}
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro svg { inline-size:14px; block-size:14px; flex:none; transition:transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro:hover svg { transform:rotate(24deg) scale(1.08); }
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro:hover,
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro--activate { background:var(--frame-signal); border-color:var(--frame-signal); color:var(--frame-ink); }
+#wconvert-admin .wconvert-header-tools .wconvert-explore-pro[aria-current='page'] {
+  background:var(--frame-signal); border-color:var(--frame-signal); color:var(--frame-ink);
+  box-shadow:0 0 0 2px var(--frame-ink), 0 0 0 4px var(--frame-signal);
+}
 #wconvert-admin .wconvert-already-bought { color:var(--frame-muted); font-size:var(--text-note); white-space:nowrap; }
 #wconvert-admin .wconvert-already-bought a { color:var(--frame-text); }
 #wconvert-admin .wconvert-notifications-trigger { position:relative; }
@@ -80,7 +94,8 @@
   #wconvert-admin .wconvert-service-footer .wconvert-publisher:is(:link,:visited,:hover,:focus,:active) { text-decoration:none !important; }
   /* The wordmark is a home link; wp-admin's link colours must not repaint it. */
   #wconvert-admin a.wconvert-brand:is(:link,:visited,:hover,:focus,:active) { color:var(--frame-text) !important; text-decoration:none !important; box-shadow:none !important; }
-  /* wp-admin's link colours must not repaint the badge either. */
+  /* wp-admin's link colours must not repaint the badge or header Pro pill either. */
+  #wconvert-admin a.wconvert-explore-pro:is(:link,:visited,:hover,:focus,:active) { color:var(--frame-ink) !important; text-decoration:none !important; }
   #wconvert-admin a.wconvert-plan-badge:is(:link,:visited,:focus,:active) { color:var(--frame-text) !important; text-decoration:none !important; box-shadow:none !important; }
   #wconvert-admin a.wconvert-plan-badge[data-paid]:is(:link,:visited,:hover,:focus,:active) { color:var(--frame-ink) !important; }
   #wconvert-admin a.wconvert-plan-badge[data-prompt]:is(:link,:visited,:focus,:active) { color:var(--frame-signal) !important; }
@@ -127,8 +142,9 @@
   #wconvert-admin .wconvert-masthead { min-block-size:68px; gap:8px; }
   #wconvert-admin .wconvert-brand { gap:6px; min-inline-size:0; }
   #wconvert-admin .wconvert-brand-mark { inline-size:26px; block-size:26px; }
-  #wconvert-admin .wconvert-header-tools { gap:2px; flex-shrink:0; }
-  #wconvert-admin .wconvert-header-tools .wconvert-explore-pro, #wconvert-admin .wconvert-already-bought, #wconvert-admin .wconvert-brand-plan { display:none; }
+  #wconvert-admin .wconvert-header-tools { gap:4px; flex-shrink:0; }
+  #wconvert-admin .wconvert-header-tools .wconvert-explore-pro { padding:4px 10px; font-size:var(--text-micro); }
+  #wconvert-admin .wconvert-already-bought, #wconvert-admin .wconvert-brand-plan { display:none; }
   /* A badge that is a link and may carry a dot moves to the tools row on a phone instead of vanishing. */
   #wconvert-admin .wconvert-plan-mobile { display:inline-flex; margin-inline-end:2px; }
   #wconvert-admin .wconvert-plan-mobile .wconvert-plan-badge { padding:3px 7px; }

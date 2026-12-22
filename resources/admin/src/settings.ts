@@ -171,6 +171,8 @@ export interface AdminSettings {
   readonly checklistHidden?: boolean;
   /** Which look of the review card to show this user, or null (ADR 0191). */
   readonly reviewAsk?: 'first' | 'last' | null;
+  /** Dismissible Pro milestone card on active Free installs, or null (ADR 0194). */
+  readonly proMilestone?: { readonly conversions: number } | null;
   /**
    * The header's plan badge as a link, when another bundle supplies one: where
    * it goes, words other than the plan's name, whether it is a prompt, and a

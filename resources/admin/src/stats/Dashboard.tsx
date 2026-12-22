@@ -43,6 +43,9 @@ import { families, rangeLabel, reportCSV } from './reporting';
 import { AboutTip, CampaignTable, Change, ChangeValue, changeOf, Experiment, GoalDetail } from './ReportDetails';
 import './analytics.css';
 import { ReviewCard } from '../onboarding/ReviewCard';
+import { tierName } from '../goals/availability';
+import { hasWooCommerce } from '../settings';
+import { ProSpotlightStrip } from '../showcase/ProSpotlightStrip';
 import { AnalyticsSkeleton, ReportBack, ReportHeadingSkeleton } from './AnalyticsSkeleton';
 import {
   MonthlyTargets,
@@ -548,6 +551,23 @@ function DashboardContent({
       {payload && payload.goals.length > 0 && (overview || (optin && !selection.experiment)) && <CommerceReport period={payload} campaignNames={campaignNames} optinId={overview ? undefined : optin?.id} onSummary={overview ? setSales : undefined} />}
       {payload && optin && !selection.experiment && <><JourneyReport id={optin.id} period={payload} /><Interests id={optin.id} period={payload} /></>}
       {payload && overview && payload.goals.length > 0 && <ReportTarget name="targets" label={__('Monthly targets', 'wconvert')}><MonthlyTargets report={targets} reference={referenceOf(payload)} /></ReportTarget>}
+      {payload && overview && payload.goals.length > 0 && (
+        hasWooCommerce() ? (
+          <ProSpotlightStrip
+            art="woo-sales"
+            spotlight="woo"
+            title={sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Track WooCommerce sales & GA4 events with %s', 'wconvert'), tierName('pro'))}
+            description={__('See paid orders per campaign, compare A/B tests, and forward GA4/GTM/Plausible events.', 'wconvert')}
+          />
+        ) : (
+          <ProSpotlightStrip
+            art="ab"
+            spotlight="ab"
+            title={__('Add A/B reports & GA4 / GTM / Plausible', 'wconvert')}
+            description={__('Compare campaign variants and forward events to your analytics tag.', 'wconvert')}
+          />
+        )
+      )}
       {payload && payload.goals.length > 0 && (
         <Disclosure variant="inline" title={__('How these numbers work', 'wconvert')} className="wa-help">
           {/* A glossary to scan: the term, then one short line (ADR 0132). */}

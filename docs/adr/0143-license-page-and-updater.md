@@ -143,7 +143,7 @@ nothing, and asserts no file on the front-end read path touches it.
     are for `manage_options` only — Site Health itself opens to anyone who may
     install plugins — say nothing about a managed licence's details, and the
     Plugins line never shows on the network's Plugins screen. Free's two upsell places each gain a plain
-    "Already bought?" link to the account's downloads.
+    "Already bought?" link to the account's downloads. *(Amended by [ADR 0194](0194-pro-showcase-and-visual-discovery.md): the header's inline download link moved onto the `#pro` showcase page alongside Settings' `MoreWithPro` card, keeping both plain download doors without cluttering the masthead.)*
 12. **Only an administrator finishes a sign-in.** The account sign-in's return
     parameters are dropped on `admin_init` at 9 unless the user has
     `manage_options` (veronalabs/wp-premium-sdk#28; a port of WSMS's guard).
