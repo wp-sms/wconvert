@@ -114,6 +114,7 @@ final class NothingTranslatesAtBootTest extends TestCase
         \WConvert\Rest\ReportController::class => '/reports/weekly',
         \WConvert\Rest\GettingStartedController::class => '/getting-started/hide',
         \WConvert\Rest\ReviewAskController::class => '/review-ask',
+        \WConvert\Rest\ProMilestoneController::class => '/pro-milestone/dismiss',
         DestinationController::class => '/destinations',
         \WConvert\Rest\PrivacyController::class => '/privacy/data-map',
         \WConvert\Rest\ProtectionController::class => '/protection',

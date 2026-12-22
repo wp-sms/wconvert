@@ -192,4 +192,13 @@ final class StatsRepositoryTest extends TestCase
         $this->assertSame([], $this->db->upserts);
         $this->assertSame([], $this->db->deletes);
     }
+
+    public function testTotalConversionsSumsHeadlineConversionCounters(): void
+    {
+        $this->db->answers[] = [['total' => '128']];
+
+        $this->assertSame(128, $this->stats->totalConversions());
+        $this->assertSame([StatKind::Conversion->value], $this->db->reads[0]['params']);
+        $this->assertStringContainsString("WHERE scope = '' AND kind = %s", $this->db->reads[0]['sql']);
+    }
 }

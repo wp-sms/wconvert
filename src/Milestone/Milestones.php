@@ -84,6 +84,15 @@ final class Milestones
     }
 
     /**
+     * Lifetime headline conversions across every campaign, for the dismissible
+     * Free milestone card (ADR 0194).
+     */
+    public function totalConversions(): int
+    {
+        return $this->stats->totalConversions();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function read(): array

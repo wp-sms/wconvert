@@ -15,7 +15,7 @@ A check of every link in Free and Pro found them all working, but tagged four di
 | `utm_campaign` | Which product's link | `wconvert-free`, `wconvert-pro` |
 | `utm_content` | Which spot | below |
 
-`utm_content` is one of `header`, `settings-list`, `rule-menu`, `rule-picks`, `flow-map`, `destinations`, `campaign-menu`, `template-card`, `guide`, `help`, `help-search`, `footer`, `plugins-screen`, `admin-notice`, `inspector` or `license`. The landing page already says what the link was for, so the tags don't repeat it.
+`utm_content` is one of `header`, `settings-list`, `rule-menu`, `rule-picks`, `flow-map`, `destinations`, `campaign-menu`, `pro-page-hero`, `pro-page-formats`, `pro-page-footer`, `template-inspect`, `spotlight-modal`, `template-card`, `guide`, `help`, `help-search`, `footer`, `plugins-screen`, `admin-notice`, `inspector` or `license`. *(Five showcase/spotlight spots added by [ADR 0194](0194-pro-showcase-and-visual-discovery.md).)* The landing page already says what the link was for, so the tags don't repeat it.
 
 **Fixed values only.** Never the site, the version, the user or a count ([ADR 0147](0147-free-names-what-pro-adds-where-it-is-wanted.md) rule 5).
 

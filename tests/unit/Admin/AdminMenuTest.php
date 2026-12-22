@@ -91,6 +91,7 @@ final class AdminMenuTest extends TestCase
     /** The automatic first item is renamed Campaigns; the sections and Help link to the same page's hash routes (ADR 0176). */
     public function testTheSubmenuIsEverySectionThenHelp(): void
     {
+        $GLOBALS['wconvertTestCapabilities'] = [];
         (new AdminMenu(new AdminNotices(new PublishedSet(new FakeOptionStore()))))->registerSubmenu();
 
         $this->assertSame([
@@ -100,5 +101,21 @@ final class AdminMenuTest extends TestCase
             ['Settings', 'manage_options', 'admin.php?page=wconvert#settings'],
             ['Help', 'manage_options', 'admin.php?page=wconvert#help'],
         ], $GLOBALS['wconvertTestSubmenu']['wconvert']);
+    }
+
+    /** When Pro hints are shown on a Free install, WConvert Pro appears at the end of the submenu (ADR 0194). */
+    public function testTheSubmenuAddsProShowcaseWhenProHintsAreShown(): void
+    {
+        $GLOBALS['wconvertTestCapabilities'] = ['install_plugins'];
+        try {
+            (new AdminMenu(new AdminNotices(new PublishedSet(new FakeOptionStore()))))->registerSubmenu();
+
+            $this->assertSame(
+                ['WConvert Pro', 'install_plugins', AdminMenu::PRO_HREF],
+                end($GLOBALS['wconvertTestSubmenu']['wconvert'])
+            );
+        } finally {
+            $GLOBALS['wconvertTestCapabilities'] = [];
+        }
     }
 }

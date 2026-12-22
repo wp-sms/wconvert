@@ -20,8 +20,9 @@ export const PUBLISHER_URL = 'https://veronalabs.com/';
 /** The plugin that owns a link, as its `utm_campaign` (ADR 0189). */
 export type LinkProduct = 'wconvert-free' | 'wconvert-pro';
 
-/** The spots a link can sit in, as its `utm_content` (ADR 0189). PHP's twin passes the same words as plain strings. */
-export type ProSurface = 'header' | 'settings-list' | 'rule-menu' | 'rule-picks' | 'flow-map' | 'destinations' | 'campaign-menu';
+/** The spots a link can sit in, as its `utm_content` (ADR 0189, amended by ADR 0194). PHP's twin passes the same words as plain strings. */
+export type ProSurface = 'header' | 'settings-list' | 'rule-menu' | 'rule-picks' | 'flow-map' | 'destinations' | 'campaign-menu'
+  | 'pro-page-hero' | 'pro-page-formats' | 'pro-page-footer' | 'template-inspect' | 'spotlight-modal';
 export type LinkSpot = ProSurface | 'guide' | 'help' | 'help-search' | 'footer' | 'license'
   | 'template-card' | 'plugins-screen' | 'admin-notice' | 'inspector';
 

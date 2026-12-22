@@ -1,6 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { ChevronUp } from 'lucide-react';
 import { adminSettings } from '../settings';
+import { tierProductName } from '../goals/availability';
+import { PRO_PAGE_ID } from '../showcase/page';
+import { proHintsShown } from './ProHint';
 import { BrandMark, PlanBadge } from './Brand';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
 import { HELP_URLS, HelpLinks } from './HeaderTools';
@@ -24,6 +27,9 @@ export function Footer({ currentPage }: { currentPage?: string } = {}) {
       <nav className="wconvert-service-resource" aria-label={__('Resources', 'wconvert')}>
         <span className="wconvert-service-label" aria-hidden="true">{__('Resources', 'wconvert')}</span>
         <ul>
+          {tier === 'free' && proHintsShown() && (
+            <li><a href={`#${PRO_PAGE_ID}`}>{tierProductName('pro')}</a></li>
+          )}
           <li><a href={HELP_URLS.start} target="_blank" rel="noreferrer">{__('Getting started', 'wconvert')}</a></li>
           <li><a href={HELP_URLS.guides} target="_blank" rel="noreferrer">{__('Guides', 'wconvert')}</a></li>
           <li><a href={HELP_URLS.changes} target="_blank" rel="noreferrer">{__('What’s new', 'wconvert')}</a></li>

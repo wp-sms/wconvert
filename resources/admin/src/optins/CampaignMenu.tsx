@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChartNoAxesCombined, Copy, EyeOff, Inbox, Info, MonitorPlay, MoreHorizontal, Split, Trash2, Trophy, Upload } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { OptionGroup, OptionItem, OptionMenuContent, OptionSeparator, refusal } from '../shell/OptionMenu';
-import { renderingFor, tierProductName } from '../goals/availability';
+import { renderingFor, tierName, tierProductName } from '../goals/availability';
 import { adminSettings } from '../settings';
 import { leadsHref, reportHref } from '../nav';
-import { ProHintItem, proHintsShown } from '../shell/ProHint';
+import { PLUGINS_URL } from '../shell/HeaderTools';
+import { proHintsShown } from '../shell/ProHint';
+import { LazySpotlightHost } from '../showcase/ProSpotlightStrip';
 import { draftPreviewUrl } from '../siteLinks';
 import { canUnpublish, statusOf, type OptinSummary } from './api';
 import type { DecisionKind } from './decisionCopy';
@@ -52,7 +54,9 @@ export function CampaignMenu({
 }) {
   const trigger = useRef<HTMLButtonElement>(null),
     status = statusOf(row);
+  const [abSpotlight, setAbSpotlight] = useState(false);
   const availability = adminSettings()?.variants?.availability ?? 'locked';
+  const inactive = adminSettings()?.proInstalledInactive === true;
   const tests = onTest !== undefined;
   const upsell = tests && !arm && availability !== 'ready' && renderingFor(availability, 'settings_list') === 'upsell';
   const preview = draftPreviewUrl(row.id);
@@ -67,6 +71,7 @@ export function CampaignMenu({
     />
   );
   return (
+    <>
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
@@ -110,8 +115,25 @@ export function CampaignMenu({
             onSelect={() => onDecision('delete', trigger.current)} />
         </OptionGroup>
         {/* Upsells are grey with a lock (GUIDELINES §14): a line, not a dead item, because the route does not exist on this build. */}
-        {/* Where "Create A/B test" would sit: one link row, last, with no feature icon (ADR 0147). */}
-        {tests && !arm && availability === 'locked' && proHintsShown() && <OptionGroup><ProHintItem surface="campaign-menu" features={[__('A/B testing', 'wconvert')]} /></OptionGroup>}
+        {/* Where "Create A/B test" would sit: spotlight preview row in Ice Blue (ADR 0194), or direct Plugins link when installed inactive. */}
+        {tests && !arm && availability === 'locked' && proHintsShown() && (
+          <OptionGroup>
+            {inactive ? (
+              <OptionItem
+                className="wconvert-pro-menu-item"
+                name={sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Split-test (A/B) — Activate %s', 'wconvert'), tierName('pro'))}
+                href={PLUGINS_URL}
+              />
+            ) : (
+              <OptionItem
+                className="wconvert-pro-menu-item"
+                name={__('Split-test (A/B)', 'wconvert')}
+                trail={<span className="wconvert-pro-pill-tag">{tierName('pro')}</span>}
+                onSelect={() => setAbSpotlight(true)}
+              />
+            )}
+          </OptionGroup>
+        )}
         {upsell && (
           <OptionGroup heading={sprintf(/* translators: %s: the product that supplies it, e.g. “WConvert Pro”. */ __('With %s', 'wconvert'), tierProductName(adminSettings()?.variants?.tier ?? undefined))} icon="lock">
             <OptionItem icon={Split} name={__('Create A/B test', 'wconvert')} />
@@ -119,5 +141,7 @@ export function CampaignMenu({
         )}
       </OptionMenuContent>
     </DropdownMenu>
+    <LazySpotlightHost kind={abSpotlight ? 'ab' : null} returnFocusTo={trigger} onClose={() => setAbSpotlight(false)} />
+    </>
   );
 }

@@ -31,7 +31,7 @@ _Amended by [ADR 0130](0130-the-admin-wears-the-wconvert-io-brand.md): primary
 and frame are both espresso #302720, ink blue #1F5A6B marks what is clickable
 or selected, the canvas is a near-neutral warm white #F6F5F1, cards stay white,
 and citron #E2F475 marks the active tab, unread dot and focus on the frame._ Shared shadows
-are removed. All admin motion, including portaled layers, is disabled; actual
+are removed. All admin motion, including portaled layers, is disabled *(amended by [ADR 0194](0194-pro-showcase-and-visual-discovery.md): `.wconvert-pro-motion` preview illustrations and the `#pro` format stage remain calm at rest and run hover/click-triggered animations, still silenced by `prefers-reduced-motion: reduce`)*; actual
 WordPress behavior outside the app is not changed. Reading-page heading buttons and selects
 share a 48px floor; existing compact and coarse-pointer scopes remain. Campaigns
 uses one white sheet, larger identity previews, ghost row actions and status

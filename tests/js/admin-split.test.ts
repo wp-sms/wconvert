@@ -180,6 +180,17 @@ describe('the lazy boundary', () => {
   });
 
   /**
+   * The Pro showcase page, spotlight modal and large SVG illustrations stay
+   * lazy (ADR 0194), so Campaigns never downloads them on initial load.
+   */
+  it('keeps the Pro showcase page, spotlight modal and illustrations off the main file', () => {
+    const showcaseFiles = inside(resolve(SRC, 'showcase'));
+    expect(showcaseFiles).not.toContain('showcase/ProPage.tsx');
+    expect(showcaseFiles).not.toContain('showcase/ProSpotlightModal.tsx');
+    expect(showcaseFiles).not.toContain('showcase/illustrations.tsx');
+  });
+
+  /**
    * **One chunk per section, Campaigns aside** (ADR 0038, as amended). The
    * landing screen is in the main file; every other section is fetched when
    * it is first shown, through `sectionLoaders.ts`. A static import of any of

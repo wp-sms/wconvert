@@ -20,12 +20,15 @@ import { ConfirmDialog } from './shell/ConfirmDialog';
 import { RegionSkeleton } from './shell/RegionSkeleton';
 import { extraPageFor, registerPage } from './extraPages';
 import { HELP_PAGE } from './help/page';
+import { PRO_PAGE } from './showcase/page';
 import { markSubmenuCurrent } from './shell/menuHighlight';
 import { canAdminister } from './settings';
 
-// Free's own registered page (ADR 0144). Here rather than in `main.tsx`, so
-// Pro's entry, which imports this app and not free's entry, has it too.
+// Free's own registered pages (ADR 0144, ADR 0194). Here rather than in
+// `main.tsx`, so Pro's entry, which imports this app and not free's entry,
+// resolves the routes cleanly too.
 registerPage(HELP_PAGE);
+registerPage(PRO_PAGE);
 
 /**
  * The WConvert admin screen.

@@ -265,6 +265,8 @@ delete_metadata('user', 0, 'wconvert_picker_preferences_' . get_current_blog_id(
 delete_metadata('user', 0, 'wconvert_checklist_hidden_' . get_current_blog_id(), '', true);
 // Onboarding\ReviewAsk: what each admin chose on the review card.
 delete_metadata('user', 0, 'wconvert_review_ask_' . get_current_blog_id(), '', true);
+// Onboarding\ProMilestoneCard: who dismissed the Free Pro milestone card.
+delete_metadata('user', 0, 'wconvert_pro_card_dismissed_' . get_current_blog_id(), '', true);
 
 // Short-lived picker write leases belong only to this site's options table.
 // Static, like the statement above.

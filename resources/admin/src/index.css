@@ -474,6 +474,12 @@
   /* An ice chip's edge and hover, a step deeper than --ice. */
   --ice-strong: #9cc7d3;
   --ice-hover: #cfe5ec;
+  /* Pro showcase surfaces (ADR 0194): deep espresso art canvas, warm paper card, and AA ice copy (6.9:1 on --ice). */
+  --pro-ink-deep: #241d17;
+  --pro-ink-hover: #52453b;
+  --pro-paper: #faf6ed;
+  --pro-paper-edge: #e5dccb;
+  --pro-ice-copy: #2a5360;
   /* The inspect view's preview column, a shade off the card. */
   --inspect-surface: #faf9f6;
 
@@ -1926,11 +1932,18 @@ html.wp-toolbar:has(body.wconvert-fullscreen) {
     :is(select, input[type="search"]) { line-height: 1.25 !important; }
 }
 
-/* Harbor is static, including layers portaled outside the mount node (ADR 0097). */
+/* Harbor is static, except explicit hover-triggered Pro preview illustrations
+ * and format stage transitions (ADR 0097, amended by ADR 0194).
+ * `prefers-reduced-motion: reduce` in `@layer base` above still silences all
+ * motion whenever the merchant asks for reduced motion. */
 @layer utilities {
-  #wconvert-admin *, #wconvert-admin *::before, #wconvert-admin *::after,
-  body:has(#wconvert-admin) [data-slot], body:has(#wconvert-admin) [data-slot] *,
-  body:has(#wconvert-admin) [data-slot]::before, body:has(#wconvert-admin) [data-slot]::after {
+  #wconvert-admin *:not(.wconvert-pro-motion, .wconvert-pro-motion *),
+  #wconvert-admin *:not(.wconvert-pro-motion, .wconvert-pro-motion *)::before,
+  #wconvert-admin *:not(.wconvert-pro-motion, .wconvert-pro-motion *)::after,
+  body:has(#wconvert-admin) [data-slot]:not(.wconvert-pro-motion, .wconvert-pro-motion *),
+  body:has(#wconvert-admin) [data-slot] *:not(.wconvert-pro-motion, .wconvert-pro-motion *),
+  body:has(#wconvert-admin) [data-slot]:not(.wconvert-pro-motion, .wconvert-pro-motion *)::before,
+  body:has(#wconvert-admin) [data-slot] *:not(.wconvert-pro-motion, .wconvert-pro-motion *)::after {
     animation:none !important;
     transition:none !important;
     scroll-behavior:auto !important;

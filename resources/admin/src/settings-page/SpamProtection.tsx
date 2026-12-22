@@ -18,6 +18,8 @@ import { messageOf } from '../shell/loadable';
 import { formatCount, formatWhen, labelOf } from '../lib/format';
 import { GuideLink } from '../shell/GuideLink';
 import { GUIDES, docsUrl } from '../shell/docs';
+import { tierProductName } from '../goals/availability';
+import { ProSpotlightStrip } from '../showcase/ProSpotlightStrip';
 import { useSettingsEditing, type SettingsEditing } from './useSettingsEditing';
 
 type Provider = 'none' | 'turnstile' | 'recaptcha' | 'hcaptcha';
@@ -154,6 +156,13 @@ export function SpamProtection({ onEditingStateChange }: { onEditingStateChange?
           <AlertDescription><Button variant="outline" onClick={() => edit({ rules: [] })}>{__('Remove unavailable filters', 'wconvert')}</Button></AlertDescription>
         </Alert>}
       </fieldset>
+      {!saved.rules_available && !saved.rules_configured && (
+        <ProSpotlightStrip
+          art="spam"
+          title={sprintf(/* translators: %s: the paid product's name, e.g. “WConvert Pro”. */ __('Block disposable domains with %s', 'wconvert'), tierProductName('pro'))}
+          description={__('Site-wide email & domain blocklists with VIP exceptions.', 'wconvert')}
+        />
+      )}
     </RegionBody>
     <RegionFooter className="flex flex-wrap items-center gap-3">
       {saved.provider !== 'none' && <>

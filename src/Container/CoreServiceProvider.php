@@ -152,6 +152,7 @@ final class CoreServiceProvider implements ServiceProvider
         \WConvert\Rest\ReportController::class,
         \WConvert\Rest\GettingStartedController::class,
         \WConvert\Rest\ReviewAskController::class,
+        \WConvert\Rest\ProMilestoneController::class,
         DestinationController::class,
         PrivacyController::class,
         \WConvert\Rest\ProtectionController::class,
@@ -756,6 +757,11 @@ final class CoreServiceProvider implements ServiceProvider
         $container->register(\WConvert\Onboarding\ReviewAsk::class, static fn () => new \WConvert\Onboarding\ReviewAsk());
         $container->register(\WConvert\Rest\ReviewAskController::class, static fn (ServiceContainer $c) => new \WConvert\Rest\ReviewAskController(
             $c->resolve(\WConvert\Onboarding\ReviewAsk::class)
+        ));
+        // The dismissible Pro milestone card on active Free installs (ADR 0194).
+        $container->register(\WConvert\Onboarding\ProMilestoneCard::class, static fn () => new \WConvert\Onboarding\ProMilestoneCard());
+        $container->register(\WConvert\Rest\ProMilestoneController::class, static fn (ServiceContainer $c) => new \WConvert\Rest\ProMilestoneController(
+            $c->resolve(\WConvert\Onboarding\ProMilestoneCard::class)
         ));
         $container->register(\WConvert\Onboarding\FirstRunRedirect::class, static fn (ServiceContainer $c) => new \WConvert\Onboarding\FirstRunRedirect(
             static fn (): bool => $c->resolve(OptinRepository::class)->names() !== []

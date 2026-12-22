@@ -46,6 +46,9 @@ final class AdminMenu
     /** The Help page, as this one admin page with a hash. */
     public const HELP_HREF = 'admin.php?page=' . self::SLUG . '#help';
 
+    /** The in-app Pro showcase page, as this one admin page with a hash (ADR 0194). */
+    public const PRO_HREF = 'admin.php?page=' . self::SLUG . '#pro';
+
     /**
      * The screen, or one of its hash routes (`nav.ts`), relative to wp-admin.
      * The one place PHP spells the slug and a section together (ADR 0176).
@@ -109,6 +112,14 @@ final class AdminMenu
     private static ?\Closure $firstConversion = null;
 
     /**
+     * Lifetime headline conversions behind the dismissible Pro milestone card
+     * (ADR 0194). Null when no milestones provider was supplied (unit tests).
+     *
+     * @var (\Closure(): int)|null
+     */
+    private static ?\Closure $totalConversions = null;
+
+    /**
      * @param (\Closure(): \WConvert\Milestone\Milestones)|null $milestones
      */
     public function __construct(
@@ -117,6 +128,7 @@ final class AdminMenu
     ) {
         if ($milestones !== null) {
             self::$firstConversion = static fn (): ?string => $milestones()->firstConversion();
+            self::$totalConversions = static fn (): int => $milestones()->totalConversions();
         }
     }
 
@@ -226,6 +238,26 @@ final class AdminMenu
         add_submenu_page(self::SLUG, __('Leads', 'wconvert'), __('Leads', 'wconvert'), $manage, self::href('leads'));
         add_submenu_page(self::SLUG, __('Settings', 'wconvert'), __('Settings', 'wconvert'), \WConvert\Rest\Routes::ADMIN_CAPABILITY, self::href('settings'));
         add_submenu_page(self::SLUG, __('Help', 'wconvert'), __('Help', 'wconvert'), $manage, self::HELP_HREF);
+
+        $pro = new WpProPresence();
+
+        if (ProHints::shown($pro)) {
+            $tiers = TierManifest::load()->forTheAdmin();
+            $product = $tiers['pro']['product_name'] ?? 'WConvert Pro';
+            $tier = $tiers['pro']['name'] ?? 'Pro';
+            $inactive = ProHints::proInstalledInactive($pro);
+            $label = $inactive
+                ? sprintf(/* translators: %s: the paid tier's name, e.g. “Pro”. */ __('Activate %s', 'wconvert'), $tier)
+                : $product;
+
+            add_submenu_page(
+                self::SLUG,
+                $label,
+                $label,
+                $inactive ? 'activate_plugins' : 'install_plugins',
+                $inactive ? 'plugins.php' : self::PRO_HREF
+            );
+        }
     }
 
     /**
@@ -349,6 +381,8 @@ final class AdminMenu
     {
         $manifest = TierManifest::load();
         $pro = new WpProPresence();
+        $checklistHidden = (new \WConvert\Onboarding\ChecklistDismissal())->hidden(get_current_user_id());
+        $reviewAsk = self::reviewAsk();
 
         return [
             // The CSV download is a navigation to `admin-post.php`, so the
@@ -457,10 +491,36 @@ final class AdminMenu
             // card names {@see self::VARIANT_MODULE}'s tier.
             'variants' => self::whetherTestsCanRun($manifest, $pro),
             // The getting-started checklist's one stored fact (ADR 0176).
-            'checklistHidden' => (new \WConvert\Onboarding\ChecklistDismissal())->hidden(get_current_user_id()),
+            'checklistHidden' => $checklistHidden,
             // Which look of the review card to show, or null (ADR 0191).
-            'reviewAsk' => self::reviewAsk(),
+            'reviewAsk' => $reviewAsk,
+            // Dismissible Pro milestone card on active Free installs (ADR 0194).
+            'proMilestone' => self::proMilestone($pro, $checklistHidden, $reviewAsk),
         ];
+    }
+
+    /**
+     * Dismissible Pro milestone card on active Free installs (ADR 0194).
+     * Never scans stats unless the checklist is hidden, the review card is not
+     * showing, Pro hints are enabled, and the user has not dismissed it.
+     *
+     * @return array{conversions: int}|null
+     */
+    private static function proMilestone(ProPresence $pro, bool $checklistHidden, ?string $reviewAsk): ?array
+    {
+        $read = self::$totalConversions;
+
+        if ($read === null || !\WConvert\Rest\Routes::canManage()) {
+            return null;
+        }
+
+        return (new \WConvert\Onboarding\ProMilestoneCard())->state(
+            get_current_user_id(),
+            $pro,
+            static fn (): int => \WConvert\Onboarding\ProMilestoneCard::cachedTotalConversions($read),
+            $checklistHidden,
+            $reviewAsk
+        );
     }
 
     /**
