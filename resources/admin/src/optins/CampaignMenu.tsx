@@ -141,7 +141,7 @@ export function CampaignMenu({
         )}
       </OptionMenuContent>
     </DropdownMenu>
-    <LazySpotlightHost kind={abSpotlight ? 'ab' : null} onClose={() => setAbSpotlight(false)} />
+    <LazySpotlightHost kind={abSpotlight ? 'ab' : null} returnFocusTo={trigger} onClose={() => setAbSpotlight(false)} />
     </>
   );
 }

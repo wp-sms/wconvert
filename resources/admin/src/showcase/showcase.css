@@ -563,13 +563,16 @@
   border-radius: var(--radius-lg);
   padding: 12px 14px;
   transform-origin: 100% 100%;
-  transition: opacity 360ms var(--pro-ease-out-expo), transform 400ms var(--pro-ease-out-expo);
+  visibility: visible;
+  transition: opacity 360ms var(--pro-ease-out-expo), transform 400ms var(--pro-ease-out-expo), visibility 0s linear 0s;
 }
 
 #wconvert-admin .wconvert-pro-demo-reopen-card[data-open='false'] {
   opacity: 0;
   transform: translateY(10px) scale(0.92);
   pointer-events: none;
+  visibility: hidden;
+  transition: opacity 360ms var(--pro-ease-out-expo), transform 400ms var(--pro-ease-out-expo), visibility 0s linear 360ms;
 }
 
 #wconvert-admin .wconvert-pro-demo-reopen-card__head {
@@ -1218,11 +1221,13 @@ body .wconvert-pro-menu-item .wconvert-option-menu__name {
     gap: 0 !important;
     padding: 0 !important;
     max-inline-size: 36.25rem !important;
+    max-block-size: calc(100dvh - 2rem) !important;
     overflow: hidden !important;
   }
 }
 
 .wconvert-pro-modal__head {
+  flex: none;
   padding: 15px 20px;
   padding-inline-end: 48px;
   border-block-end: 1px solid var(--border);
@@ -1230,6 +1235,12 @@ body .wconvert-pro-menu-item .wconvert-option-menu__name {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.wconvert-pro-modal__scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
 }
 
 .wconvert-pro-modal__head [data-slot="dialog-title"] {
@@ -1310,6 +1321,7 @@ body .wconvert-pro-menu-item .wconvert-option-menu__name {
 }
 
 .wconvert-pro-modal__foot {
+  flex: none;
   padding: 13px 20px;
   border-block-start: 1px solid var(--border);
   background: var(--card);

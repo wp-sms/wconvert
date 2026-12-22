@@ -1,3 +1,4 @@
+import { useRef, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -94,9 +95,18 @@ function spotlightCopy(kind: SpotlightKind): SpotlightCopy {
  * offers a Replay button, links to `#pro`, and adapts automatically when Pro
  * is installed inactive.
  */
-export function ProSpotlightModal({ kind, onClose }: { kind: SpotlightKind | null; onClose: () => void }) {
+export function ProSpotlightModal({
+  kind,
+  onClose,
+  returnFocusTo,
+}: {
+  kind: SpotlightKind | null;
+  onClose: () => void;
+  returnFocusTo?: RefObject<HTMLElement | null>;
+}) {
   const copy = kind ? spotlightCopy(kind) : null;
   const { playing, runId, replay } = useReplayOnHover(copy?.duration ?? 2200, kind !== null);
+  const navigatingAway = useRef(false);
   const inactive = adminSettings()?.proInstalledInactive === true;
   const tier = tierName('pro');
   const product = tierProductName('pro');
@@ -104,36 +114,50 @@ export function ProSpotlightModal({ kind, onClose }: { kind: SpotlightKind | nul
   return (
     <Dialog open={kind !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       {kind !== null && copy !== null && (
-        <DialogContent className="wconvert-pro-modal">
+        <DialogContent
+          className="wconvert-pro-modal"
+          onCloseAutoFocus={(event) => {
+            if (navigatingAway.current) {
+              navigatingAway.current = false;
+              return;
+            }
+            if (!returnFocusTo?.current?.isConnected) return;
+            event.preventDefault();
+            returnFocusTo.current.focus({ preventScroll: true });
+          }}
+        >
           <div className="wconvert-pro-modal__head">
             <span className="wconvert-pro-pill-tag">{product}</span>
             <DialogTitle>{copy.title}</DialogTitle>
             <DialogDescription className="sr-only">{copy.desc}</DialogDescription>
           </div>
-          <div className={`wconvert-pro-modal__art wconvert-pro-motion ${playing ? 'is-playing' : ''}`}>
-            <button type="button" className="wconvert-pro-modal__replay" onClick={replay}>
-              <RotateCcw aria-hidden="true" className="size-3" />
-              {__('Replay', 'wconvert')}
-            </button>
-            <div key={runId} className="flex w-full justify-center">
-              <ModalSpotlightArt kind={kind} />
+          <div className="wconvert-pro-modal__scroll">
+            <div className={`wconvert-pro-modal__art wconvert-pro-motion ${playing ? 'is-playing' : ''}`}>
+              <button type="button" className="wconvert-pro-modal__replay" onClick={replay}>
+                <RotateCcw aria-hidden="true" className="size-3" />
+                {__('Replay', 'wconvert')}
+              </button>
+              <div key={runId} className="flex w-full justify-center">
+                <ModalSpotlightArt kind={kind} />
+              </div>
             </div>
-          </div>
-          <div className="wconvert-pro-modal__body">
-            <p className="wconvert-pro-modal__desc">{copy.desc}</p>
-            <ul className="wconvert-pro-modal__bullets">
-              {copy.bullets.map((line) => <li key={line}>{line}</li>)}
-            </ul>
-            <p className="wconvert-pro-modal__note m-0">
-              {sprintf(
-                /* translators: %s: the paid tier's name, e.g. “Pro”. */
-                __('Included with all 10 %s modules · Unlimited views & leads.', 'wconvert'),
-                tier,
-              )}
-            </p>
+            <div className="wconvert-pro-modal__body">
+              <p className="wconvert-pro-modal__desc">{copy.desc}</p>
+              <ul className="wconvert-pro-modal__bullets">
+                {copy.bullets.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+              <p className="wconvert-pro-modal__note m-0">
+                {sprintf(
+                  /* translators: %s: the paid tier's name, e.g. “Pro”. */
+                  __('Included with all 10 %s modules · Unlimited views & leads.', 'wconvert'),
+                  tier,
+                )}
+              </p>
+            </div>
           </div>
           <div className="wconvert-pro-modal__foot wconvert-toolbar">
             <Button type="button" variant="outline" onClick={() => {
+              navigatingAway.current = true;
               onClose();
               window.location.hash = `#${PRO_PAGE_ID}`;
             }}>

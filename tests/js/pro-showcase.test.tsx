@@ -5,8 +5,10 @@ import { ProPage } from '../../resources/admin/src/showcase/ProPage';
 import { ProGoalRow } from '../../resources/admin/src/showcase/ProGoalRow';
 import { ProSpotlightStrip } from '../../resources/admin/src/showcase/ProSpotlightStrip';
 import { InspectView } from '../../resources/admin/src/gallery/InspectDialog';
+import { CampaignMenu } from '../../resources/admin/src/optins/CampaignMenu';
 import { proUrl, PLUGINS_URL } from '../../resources/admin/src/shell/HeaderTools';
 import type { GalleryCard } from '../../resources/admin/src/gallery/model';
+import type { OptinSummary } from '../../resources/admin/src/optins/api';
 
 const milestoneApi = vi.hoisted(() => ({ dismissProMilestone: vi.fn() }));
 vi.mock('../../resources/admin/src/showcase/proMilestoneApi', () => milestoneApi);
@@ -66,10 +68,19 @@ describe('Pro showcase page (#pro)', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: 'Reopen button' }));
     const pill = screen.getByRole('button', { name: /Get 10% off/ });
+    const card = screen.getByText('WELCOME10', { selector: 'span' }).closest('[data-open]') as HTMLElement;
+    expect(card).toHaveAttribute('data-open', 'false');
+    expect(card).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('button', { name: 'Close preview card' })).toBeNull();
+
     await userEvent.click(pill);
-    expect(screen.getByText('WELCOME10')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Close preview card' }));
-    expect(screen.getByText('WELCOME10').closest('[data-open]')).toHaveAttribute('data-open', 'false');
+    expect(card).toHaveAttribute('data-open', 'true');
+    expect(card).toHaveAttribute('aria-hidden', 'false');
+    const closeBtn = screen.getByRole('button', { name: 'Close preview card' });
+    await userEvent.click(closeBtn);
+    expect(card).toHaveAttribute('data-open', 'false');
+    expect(card).toHaveAttribute('aria-hidden', 'true');
+    expect(pill).toHaveFocus();
   });
 
   it('flips CTAs to Plugins when Pro is installed inactive and renders active confirmation on Pro', () => {
@@ -143,6 +154,54 @@ describe('Contextual spotlight strips, modal, Pro goals, and template inspect ca
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'All Pro features' }));
     expect(window.location.hash).toBe('#pro');
+  });
+
+  it('restores focus to the launching Preview button and CampaignMenu trigger when dismissed with Escape', async () => {
+    boot({ proHints: true, variants: { availability: 'locked', tier: 'pro' } });
+    const row = {
+      id: '01J9XK2B4M0000000000000001',
+      name: 'Welcome Popup',
+      parent_id: null,
+      published_at: '2026-10-01T00:00:00Z',
+      deleted_at: null,
+      has_unpublished_changes: false,
+      suspended: null,
+      arms: [],
+    } as unknown as OptinSummary;
+    render(
+      <>
+        <ProSpotlightStrip art="triggers" spotlight="triggers" title="Gesture triggers" description="Open on exit." />
+        <CampaignMenu
+          row={row}
+          name="Welcome Popup"
+          parent={row}
+          arm={false}
+          busy={false}
+          navigationBusy={false}
+          missingDesign={false}
+          reportReady={false}
+          period={{ days: 30 }}
+          onDuplicate={vi.fn()}
+          onTest={vi.fn()}
+          onDecision={vi.fn()}
+        />
+      </>,
+    );
+
+    const preview = screen.getByRole('button', { name: 'Preview' });
+    await userEvent.click(preview);
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(preview).toHaveFocus();
+
+    const more = screen.getByRole('button', { name: 'More actions for Welcome Popup' });
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole('menuitem', { name: /Split-test \(A\/B\)/ }));
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(more).toHaveFocus();
   });
 
   it('shows the Ice-Blue Pro callout inside InspectView for locked templates only', () => {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -20,6 +20,7 @@ import './showcase.css';
  */
 export function ProGoalRow() {
   const [spotlight, setSpotlight] = useState<SpotlightKind | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   if (!proHintsShown()) return null;
 
@@ -27,6 +28,11 @@ export function ProGoalRow() {
   const tier = tierName('pro');
   const product = tierProductName('pro');
   const inactive = adminSettings()?.proInstalledInactive === true;
+
+  const openSpotlight = (kind: SpotlightKind, trigger: HTMLElement | null) => {
+    triggerRef.current = trigger;
+    setSpotlight(kind);
+  };
 
   return (
     <section className="wconvert-pro-goals" aria-labelledby="wconvert-pro-goals-heading">
@@ -44,7 +50,7 @@ export function ProGoalRow() {
           art={<GoalQuizArt />}
           inactive={inactive}
           tier={tier}
-          onPreview={() => setSpotlight('quiz')}
+          onPreview={(trigger) => openSpotlight('quiz', trigger)}
         />
         {woo && (
           <>
@@ -55,7 +61,7 @@ export function ProGoalRow() {
               art={<GoalCartRecoveryArt />}
               inactive={inactive}
               tier={tier}
-              onPreview={() => setSpotlight('woo')}
+              onPreview={(trigger) => openSpotlight('woo', trigger)}
             />
             <ProGoalCard
               title={__('Increase basket value', 'wconvert')}
@@ -64,12 +70,12 @@ export function ProGoalRow() {
               art={<GoalBasketValueArt />}
               inactive={inactive}
               tier={tier}
-              onPreview={() => setSpotlight('woo')}
+              onPreview={(trigger) => openSpotlight('woo', trigger)}
             />
           </>
         )}
       </div>
-      <LazySpotlightHost kind={spotlight} onClose={() => setSpotlight(null)} />
+      <LazySpotlightHost kind={spotlight} returnFocusTo={triggerRef} onClose={() => setSpotlight(null)} />
     </section>
   );
 }
@@ -89,7 +95,7 @@ function ProGoalCard({
   readonly art: ReactNode;
   readonly inactive: boolean;
   readonly tier: string;
-  readonly onPreview: () => void;
+  readonly onPreview: (trigger: HTMLElement | null) => void;
 }) {
   const { playing, onMouseEnter } = useReplayOnHover(2100);
   return (
@@ -114,7 +120,7 @@ function ProGoalCard({
               </a>
             </Button>
           ) : (
-            <Button type="button" variant="outline" onClick={onPreview}>
+            <Button type="button" variant="outline" onClick={(event) => onPreview(event.currentTarget)}>
               {__('Preview', 'wconvert')}
             </Button>
           )}

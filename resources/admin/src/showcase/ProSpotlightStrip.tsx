@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '../components/ui/button';
 import { tierName } from '../goals/availability';
@@ -18,13 +18,25 @@ export type MiniArtKind = 'triggers' | 'targeting' | 'inline' | 'spam' | 'woo-sa
 
 /**
  * Shared lazy spotlight modal launcher: keeps `ProSpotlightModal` and its
- * large illustrations completely out of `main.js` until a merchant clicks Preview.
+ * large illustrations completely out of `main.js` until a merchant clicks
+ * Preview, then keeps the Dialog root mounted after first open so Radix's
+ * `onCloseAutoFocus` can reliably restore focus to the launching control.
  */
-export function LazySpotlightHost({ kind, onClose }: { kind: SpotlightKind | null; onClose: () => void }) {
-  if (kind === null) return null;
+export function LazySpotlightHost({
+  kind,
+  onClose,
+  returnFocusTo,
+}: {
+  kind: SpotlightKind | null;
+  onClose: () => void;
+  returnFocusTo?: RefObject<HTMLElement | null>;
+}) {
+  const [everOpened, setEverOpened] = useState(false);
+  if (kind !== null && !everOpened) setEverOpened(true);
+  if (!everOpened) return null;
   return (
     <Suspense fallback={null}>
-      <LazySpotlightModal kind={kind} onClose={onClose} />
+      <LazySpotlightModal kind={kind} onClose={onClose} returnFocusTo={returnFocusTo} />
     </Suspense>
   );
 }
@@ -56,6 +68,7 @@ export function ProSpotlightStrip({
   readonly className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const previewTrigger = useRef<HTMLButtonElement | null>(null);
   const { playing, onMouseEnter } = useReplayOnHover(2150);
 
   if (!proHintsShown()) return null;
@@ -100,7 +113,7 @@ export function ProSpotlightStrip({
               </a>
             </Button>
           ) : spotlight ? (
-            <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+            <Button ref={previewTrigger} type="button" variant="outline" onClick={() => setOpen(true)}>
               {actionLabel ?? __('Preview', 'wconvert')}
             </Button>
           ) : (
@@ -112,7 +125,7 @@ export function ProSpotlightStrip({
           )}
         </div>
       </div>
-      {spotlight && <LazySpotlightHost kind={open ? spotlight : null} onClose={() => setOpen(false)} />}
+      {spotlight && <LazySpotlightHost kind={open ? spotlight : null} returnFocusTo={previewTrigger} onClose={() => setOpen(false)} />}
     </>
   );
 }

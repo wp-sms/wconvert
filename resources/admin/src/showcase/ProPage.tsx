@@ -53,6 +53,7 @@ export function ProPage() {
   const tabBaseId = useId();
   const dir = useDirection();
   const tabRefs = useRef<Partial<Record<FormatKey, HTMLButtonElement | null>>>({});
+  const reopenPillRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => () => {
     if (pingTimer.current !== null) window.clearTimeout(pingTimer.current);
@@ -149,10 +150,11 @@ export function ProPage() {
     tabRefs.current[nextKey]?.focus();
   };
 
-  const toggleReopen = (force?: boolean) => {
+  const toggleReopen = (force?: boolean, returnFocus = false) => {
     const next = typeof force === 'boolean' ? force : !reopenOpen;
     setReopenOpen(next);
     if (!next) {
+      if (returnFocus) reopenPillRef.current?.focus();
       setReopenPing(true);
       if (pingTimer.current !== null) window.clearTimeout(pingTimer.current);
       pingTimer.current = window.setTimeout(() => setReopenPing(false), 420);
@@ -352,14 +354,20 @@ export function ProPage() {
 
               {format === 'reopen' && (
                 <div key="reopen">
-                  <div className="wconvert-pro-demo-reopen-card" data-open={reopenOpen ? 'true' : 'false'}>
+                  <div
+                    className="wconvert-pro-demo-reopen-card"
+                    data-open={reopenOpen ? 'true' : 'false'}
+                    aria-hidden={!reopenOpen}
+                    inert={!reopenOpen}
+                  >
                     <div className="wconvert-pro-demo-reopen-card__head">
                       <strong>{__('Your welcome code', 'wconvert')}</strong>
                       <button
                         type="button"
                         className="wconvert-pro-demo-reopen-card__close"
+                        tabIndex={reopenOpen ? 0 : -1}
                         aria-label={__('Close preview card', 'wconvert')}
-                        onClick={() => toggleReopen(false)}
+                        onClick={() => toggleReopen(false, true)}
                       >
                         ✕
                       </button>
@@ -368,8 +376,10 @@ export function ProPage() {
                     <span className="wconvert-pro-demo-code">WELCOME10</span>
                   </div>
                   <button
+                    ref={reopenPillRef}
                     type="button"
                     className="wconvert-pro-demo-reopen-pill"
+                    aria-expanded={reopenOpen}
                     data-ping={reopenPing ? 'true' : undefined}
                     onClick={() => toggleReopen()}
                   >
