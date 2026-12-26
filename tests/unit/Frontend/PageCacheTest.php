@@ -8,6 +8,7 @@ use WConvert\Container\CoreServiceProvider;
 use WConvert\Container\ServiceContainer;
 use WConvert\Database\Connection;
 use WConvert\Frontend\PageCache;
+use WConvert\Optin\SiteFrequency;
 use WConvert\Pro\Bootstrap;
 use WConvert\Pro\Container\ProServiceProvider;
 use WConvert\Queue\Queue;
@@ -28,7 +29,8 @@ require_once __DIR__ . '/../Support/installed-cache-plugins.php';
  * =============================================================================
  * WHAT A CACHED PAGE CARRIES CHANGED, SO THE PAGE CACHE IS PURGED.
  * =============================================================================
- * Two events change it. The published set — inlined into every page — changes
+ * The site-wide allowance is inlined too, so changing it invalidates cached pages.
+ * The published set — inlined into every page — changes
  * when a campaign is published, paused or edited, and free purges on that
  * (ADR 0150). Pro going on or off changes the loader's asset URL (ADR 0014),
  * and Pro's lifecycle hooks purge on that.
@@ -222,6 +224,39 @@ final class PageCacheTest extends TestCase
         PageCache::purge();
 
         $this->assertTrue($fired);
+    }
+
+    public function testSiteFrequencyPurgesOnlyAfterAnEffectiveChange(): void
+    {
+        $options = new FakeOptionStore();
+        $site = new SiteFrequency($options);
+        $payloads = [];
+        add_action(PageCache::PURGED, static function () use ($site, &$payloads): void {
+            $payloads[] = $site->forPayload();
+        });
+
+        $site->set([]);
+        self::assertSame([], $payloads);
+        $site->set(['maxImpressions' => 3]);
+        self::assertSame([$site->forPayload()], $payloads);
+        $site->set(['maxImpressions' => 3, 'stopAfterDismiss' => false]);
+        self::assertCount(1, $payloads);
+        $site->set([]);
+        self::assertCount(2, $payloads);
+        self::assertNull($payloads[1]);
+    }
+
+    public function testRefusedSiteFrequencyWriteDoesNotPurge(): void
+    {
+        $options = new FakeOptionStore();
+        $options->refused[] = SiteFrequency::OPTION;
+        $site = new SiteFrequency($options);
+        add_action(PageCache::PURGED, static function (): void {
+            self::fail('The cached allowance is still current.');
+        });
+
+        $site->set(['stopAfterDismiss' => true]);
+        self::assertNull($site->forPayload());
     }
 
     /**
