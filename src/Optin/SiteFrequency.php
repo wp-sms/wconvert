@@ -2,6 +2,7 @@
 
 namespace WConvert\Optin;
 
+use WConvert\Frontend\PageCache;
 use WConvert\Storage\OptionStore;
 
 defined('ABSPATH') || exit;
@@ -130,7 +131,13 @@ final class SiteFrequency
      */
     public function set(array $config): void
     {
-        $this->options->set(self::OPTION, self::spell(self::atThisScope($config)));
+        $next = self::spell(self::atThisScope($config));
+        $changed = $next !== $this->authored();
+
+        // Cached pages carry the site allowance inline in data-allowance.
+        if ($this->options->set(self::OPTION, $next) && $changed) {
+            PageCache::purge();
+        }
     }
 
     /**
